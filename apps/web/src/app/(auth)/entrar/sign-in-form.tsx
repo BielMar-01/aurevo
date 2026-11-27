@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { PasswordInput } from "@/components/password-input";
+import { signIn } from "../actions";
+
+export function SignInForm() {
+  const [state, action, pending] = useActionState(signIn, {});
+
+  return (
+    <form action={action} className="card flex flex-col gap-4">
+      <h1 className="font-display text-2xl font-bold">Entrar</h1>
+      <label className="flex flex-col gap-1 font-semibold">
+        E-mail
+        <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />
+      </label>
+      <PasswordInput label="Senha" name="password" autoComplete="current-password" />
+      {state.error && (
+        <p role="alert" className="text-negative">
+          {state.error}
+        </p>
+      )}
+      <button className="button-primary" disabled={pending}>
+        {pending ? "Entrando…" : "Entrar"}
+      </button>
+      <p className="text-center text-ink-muted">
+        Não tem conta?{" "}
+        <Link href="/cadastrar" className="font-semibold text-brand underline">
+          Criar conta
+        </Link>
+      </p>
+    </form>
+  );
+}

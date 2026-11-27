@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Tokens de docs/design/tokens.json. Use sempre os tokens, nunca valores fixos. */
+:root {
+  color-scheme: light dark;
+  --surface-100: light-dark(#f7f6fb, #12101f);
+  --surface-200: light-dark(#ffffff, #1b1830);
+  --surface-300: light-dark(#eeecf7, #26223f);
+  --line: light-dark(#d9d6ea, #3a355c);
+  --line-strong: light-dark(#8a84a8, #7a74a6);
+  --ink: light-dark(#1b1633, #f2f0fa);
+  --ink-muted: light-dark(#5a5575, #b2adcc);
+  --ink-subtle: light-dark(#6b6688, #9893b8);
+  --brand: light-dark(#4a2fbd, #a996ff);
+  --on-brand: light-dark(#ffffff, #12101f);
+  --brand-soft: light-dark(#e8e3fb, #2c2552);
+  --brand-soft-ink: light-dark(#3a2399, #d3c9ff);
+  --brand-deep: light-dark(#2b1c78, #5b43c9);
+  --on-brand-deep: #ffffff;
+  --on-brand-deep-muted: light-dark(#d9d2ff, #ece8ff);
+  --aura: light-dark(#f2b53d, #f5c45e);
+  --on-aura: #1b1633;
+  --positive: light-dark(#0b7a52, #4fd6a0);
+  --negative: light-dark(#b5303f, #ff8a98);
+  --warning: light-dark(#8a5a00, #f5c45e);
+  --warning-soft: light-dark(#fff0cc, #3a2d0e);
+  --info: light-dark(#1e5fbf, #7db2ff);
+  --info-soft: light-dark(#e0ecfb, #172b4a);
+  --space-couple: light-dark(#b3306a, #ff8fbe);
+  --space-couple-soft: light-dark(#fbe4ee, #3d1a2d);
+  --space-family: light-dark(#0b7285, #5cd3e6);
+  --space-family-soft: light-dark(#dcf1f4, #10343a);
+}
+
+@theme inline {
+  --color-surface-100: var(--surface-100);
+  --color-surface-200: var(--surface-200);
+  --color-surface-300: var(--surface-300);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-ink: var(--brand-soft-ink);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand-deep: var(--on-brand-deep);
+  --color-on-brand-deep-muted: var(--on-brand-deep-muted);
+  --color-aura: var(--aura);
+  --color-on-aura: var(--on-aura);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-space-couple: var(--space-couple);
+  --color-space-couple-soft: var(--space-couple-soft);
+  --color-space-family: var(--space-family);
+  --color-space-family-soft: var(--space-family-soft);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-sm: 0 1px 2px rgb(27 22 51 / 0.08);
+  --shadow-md: 0 6px 20px rgb(43 28 120 / 0.1);
+}
+
+body {
+  background: var(--surface-100);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-surface-200 p-6 shadow-sm;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-md border border-line-strong bg-surface-200 px-4 text-base text-ink;
+  }
+  .button-primary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 font-semibold text-on-brand disabled:opacity-60;
+  }
+  .button-ghost {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-5 font-semibold text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
