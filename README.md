@@ -1,0 +1,44 @@
+# Aurevo
+
+Assistente virtual de vida completo: dinheiro, tarefas, rotina, hábitos, listas, casa, pets e família. Web responsivo primeiro, depois PWA e mobile.
+
+Slogan: **Sua vida com mais clareza.**
+
+## Estrutura
+- `docs/product/` visão, escopo, espaços, convites, privacidade e Modo Kids
+- `docs/design/` marca, tokens, PWA, logos e o protótipo (`mock/aurevo-mock.html`, abre direto no navegador)
+- `docs/planning/` decisões tomadas e perguntas em aberto
+- `docs/reference/` documento mestre original (base financeira, stack e fases)
+
+## Como ver o protótipo
+Abra `docs/design/mock/aurevo-mock.html`. Use a barra superior para alternar entre você e Mariana, tema, celular/desktop e ver um convite recebido.
+
+## Desenvolvimento
+Requisitos: Node 22 ou superior e pnpm 11.
+
+```
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm check    # lint, tipos, testes e build
+```
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `apps/web` | Next.js: telas, login e PWA (manifest e ícones; ainda sem modo offline) |
+| `packages/core` | Regras puras: dinheiro livre, formatação e senha |
+| `packages/db` | Migrações SQL com RLS e testes em Postgres embarcado (PGlite) |
+
+Os testes do banco simulam o schema `auth` do Supabase. Ainda é preciso validar as migrações num projeto Supabase real.
+
+O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Deploy na Vercel
+1. Importe o repositório e defina **Root Directory** como `apps/web`.
+2. Sem variáveis de ambiente, o deploy roda em **modo demonstração** (dados de exemplo, nada é salvo).
+
+## Ativar contas (Supabase)
+1. Crie um projeto no Supabase.
+2. Aplique, em ordem, os arquivos de `packages/db/supabase/migrations/`.
+3. Cadastre na Vercel as variáveis de [apps/web/.env.example](apps/web/.env.example) e refaça o deploy.
+4. Em **Authentication > URL Configuration**, informe o endereço do site e libere `https://SEU-DOMINIO/auth/callback`.
+5. Em **Authentication > Providers > Email**, exija senha de 8 caracteres com minúscula, maiúscula, número e símbolo. A validação do app não cobre chamadas feitas direto à API.
