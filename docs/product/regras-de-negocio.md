@@ -1,0 +1,132 @@
+# Regras de negócio
+
+Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]** são sugestões ajustáveis. Itens marcados **[decidir]** dependem de resposta do dono do produto (ver `planning/decisoes-e-pendencias.md`).
+
+## 1. Conta e perfil
+- RN-001 Cada pessoa tem uma conta própria (e-mail/login) e um **espaço Pessoal** criado automaticamente, privado e impossível de compartilhar por inteiro.
+- RN-002 Crianças são perfis dependentes, sem e-mail, vinculados a um responsável (RN-081).
+- RN-003 Excluir a conta apaga os dados pessoais; o histórico que a pessoa compartilhou em espaços permanece anonimizado como "ex-membro" **[decidir]**.
+- RN-004 A pessoa pode exportar todos os seus dados.
+
+## 2. Espaços e papéis
+- RN-010 Tipos de espaço: Pessoal, Casal, Família, Casa, Viagem.
+- RN-011 Papéis: **Dono** (gerencia membros e configurações), **Membro** (usa e edita o que é compartilhado), **Responsável** (como Membro, mais aprova missões Kids), **Dependente** (criança).
+- RN-012 Casal tem no máximo 2 pessoas **[padrão; decidir]**. Família e Casa não têm limite fixo.
+- RN-013 O Dono não sai enquanto houver outras pessoas: precisa transferir a posse antes.
+- RN-014 Cada pessoa vê, na tela, apenas os espaços de que participa.
+
+## 3. Convites
+- RN-020 O convite é gerado por Dono ou Responsável, com código curto, link e QR.
+- RN-021 Vale por **7 dias** **[padrão]**, uso único, e pode ser cancelado a qualquer momento.
+- RN-022 Antes de aceitar, a pessoa vê só: tipo do espaço, quem convidou e o que o espaço usa. Nenhum dado do espaço aparece.
+- RN-023 Quem aceita precisa de conta (pode criar na hora) e escolhe o que compartilha. Tudo que não for marcado fica **desligado** (RN-031).
+- RN-024 Aceitar não dá acesso ao histórico anterior do espaço além do que já está marcado como compartilhado **[decidir]**.
+- RN-025 Conexão entre contas exige aceite explícito dos dois lados; não há aprovação extra do Dono além do convite **[decidir]**.
+- RN-026 Sair do espaço: a pessoa leva o que é dela; o que foi compartilhado e já virou histórico do espaço permanece. Desliga todos os compartilhamentos dela.
+
+## 4. Visibilidade e privacidade
+- RN-030 Todo item (tarefa, transação, meta, etc.) pertence a um espaço, tem dono e visibilidade: **Só você** ou **Compartilhado**.
+- RN-031 Nada é compartilhado sem ação explícita. O padrão de qualquer item novo no espaço Pessoal é "Só você".
+- RN-032 Itens "Só você" nunca aparecem para outros membros, nem como lacuna ou contagem.
+- RN-033 **Só o resumo:** o dono publica um item de resumo (ex.: "Lazer pessoal do mês: R$ 412") derivado do dado privado; os detalhes continuam privados.
+- RN-034 Itens compartilhados podem ser editados por qualquer membro do espaço, exceto exclusão definitiva (só quem criou ou o Dono).
+- RN-035 Mudar a visibilidade de um item é imediato e reversível; ao voltar para "Só você", os outros deixam de vê-lo.
+
+## 5. Tarefas, rotina, hábitos, leitura e estudo
+- RN-040 **Tarefa:** título, espaço, data/hora opcional, repetição opcional, conclusão com data. Concluir é reversível.
+- RN-041 **Hábito:** meta de frequência; marcar o dia soma à sequência. A sequência é mostrada de forma positiva; falhar reinicia sem punição visual **[padrão]**.
+- RN-042 **Meta de vida:** título, prazo opcional, progresso manual ou por marcos.
+- RN-043 **Leitura:** livro com total de páginas e página atual; progresso em %.
+- RN-044 **Estudo:** matéria com meta semanal em minutos; registrar tempo soma ao progresso da semana.
+- RN-045 **Listas** (mercado, tarefas da casa, desejos): itens marcáveis; lista de mercado tem preço estimado por item e total estimado.
+- RN-046 Item adicionado por voz/texto ("comprar leite e café") cria um item por produto na lista indicada; sem lista indicada, vai para a lista de mercado do espaço de uso mais provável e a Aurevo informa onde colocou.
+- RN-047 **Casa e pet:** cuidados com data e recorrência (vermífugo, vacina, troca de filtro). Aparecem em Hoje conforme a proximidade e geram lembrete.
+- RN-048 Tarefa da casa pode ter responsável (um membro) e rodízio opcional.
+
+## 6. Dinheiro
+### 6.1 Cadastros
+- RN-050 Contas (corrente, carteira, poupança) e cartões são cadastrados à mão no MVP; importação automática vem depois.
+- RN-051 Valores em **centavos inteiros**, moeda BRL. Despesa é negativa, receita positiva.
+- RN-052 Categorias padrão editáveis (Alimentação, Mercado, Transporte, Moradia, Saúde, Assinaturas, Lazer, Compras, Outros).
+
+### 6.2 Lançamentos
+- RN-053 Um lançamento tem valor, data, categoria, conta/cartão, descrição, origem (texto, áudio, foto, web, WhatsApp) e visibilidade.
+- RN-054 Lançamento sem categoria clara fica **"Confirmar"** e nunca é gravado como definitivo sem confirmação (RN-090).
+- RN-055 Compra **parcelada** cria N parcelas futuras; o impacto no mês é só a parcela do mês, e o total assumido é mostrado.
+- RN-056 Desfazer um lançamento é permitido; a exclusão é lógica (mantém histórico de auditoria).
+- RN-057 Gasto no cartão entra na fatura aberta do cartão, não reduz o saldo até o pagamento da fatura.
+
+### 6.3 Dinheiro realmente livre
+- RN-060 **Fórmula:** `livre = saldo − contas pendentes − fatura − reservado para metas − despesas previstas − margem de segurança`.
+- RN-061 **Saldo** = soma das contas correntes e carteiras (não inclui investimentos nem poupança de meta).
+- RN-062 **Contas pendentes** = contas a pagar com vencimento até o fim do período de referência (fim do mês **[padrão]**; opção: até a próxima receita).
+- RN-063 **Fatura** = fatura aberta/fechada ainda não paga.
+- RN-064 **Reservado para metas** = aporte mensal planejado das metas, ainda não aportado no mês.
+- RN-065 **Despesas previstas** = recorrentes e estimadas do período ainda não lançadas. Um gasto lançado **consome** a previsão correspondente; só o excedente reduz o livre.
+- RN-066 **Margem de segurança** = o maior entre um valor fixo configurável e 5% da renda média mensal **[padrão]**.
+- RN-067 Valores a receber de terceiros **não** entram no livre até serem recebidos; aparecem à parte ("A receber").
+- RN-068 A tela sempre mostra as linhas do cálculo e **"baseado em X de Y fontes"** (contas conectadas/cadastradas).
+- RN-069 Se o livre for negativo, a tela mostra "faltam R$ X" em aviso (âmbar), não em vermelho; vermelho é só para atraso e erro.
+
+### 6.4 Quem me deve, divisão e acerto
+- RN-070 **Dividir um gasto** com outra pessoa: minha parte vira despesa; a parte da outra vira **valor a receber**. O livre cai só pela minha parte e a diferença volta quando a pessoa pagar (RN-067).
+- RN-071 Marcar "recebi" move o valor para o saldo da conta escolhida e baixa o recebível.
+- RN-072 "Lembrar" gera uma mensagem gentil em rascunho; **nada é enviado sem a aprovação do usuário**.
+- RN-073 **Acerto do casal:** soma o que cada um pagou das despesas compartilhadas do mês e divide por igual **[padrão; opção proporcional à renda]**; mostra quem transfere quanto. "Marcar como acertado" apenas registra; a Aurevo não move dinheiro.
+
+### 6.5 Metas financeiras e simulador
+- RN-074 Meta: valor-alvo, valor atual, aporte mensal; mostra % e estimativa de meses restantes (`ceil((alvo − atual) / aporte)`).
+- RN-075 Aportar reduz primeiro o "reservado" do mês; se já estava reservado, o livre não muda.
+- RN-076 **Simulador "Posso comprar?":** à vista, o impacto é `livre − valor`; parcelado, é `livre − parcela`, mostrando também o total assumido. Cabe se o livre resultante ≥ 0. A simulação **nunca grava nada**.
+
+### 6.6 Fechamento e alertas
+- RN-077 **Fechamento mensal guiado:** revisar pendências, categorizar o que ficou "Confirmar", conferir metas, ver resumo e comparar com o mês anterior.
+- RN-078 Alertas explicáveis, cada um dizendo o motivo: conta vence em 3 dias; fatura passa de 70% do limite definido; livre abaixo da margem; meta atrasada; gasto atípico (acima de 2× a média da categoria). **[padrões]**
+- RN-079 Cada alerta pode ser silenciado por tipo.
+
+## 7. Assistente e caixa de entrada
+- RN-090 **A IA interpreta; o sistema calcula.** Toda entrada vira um rascunho estruturado; só vira registro após confirmação do usuário.
+- RN-091 O rascunho mostra valor, data, categoria, conta, divisão e origem, com indicação "Certo" ou "Confirmar".
+- RN-092 Ações: **Registrar**, **Editar**, **Descartar**. Rascunhos sem resposta expiram em 7 dias **[padrão]**.
+- RN-093 Entradas aceitas: texto, áudio (transcrito), foto de comprovante, PDF e, depois, WhatsApp via n8n. Todas usam a mesma caixa de entrada e as mesmas regras.
+- RN-094 Cada entrada tem **chave de idempotência**; reenviar a mesma mensagem não duplica registro.
+- RN-095 Perguntas ("quanto tenho livre?", "quem me deve?", "quais contas vencem amanhã?") são respondidas com os dados reais, sem gravar nada.
+- RN-096 Se a IA não entender, diz que não entendeu e sugere exemplos; nunca inventa valor.
+- RN-097 A resposta cita a origem dos números (as linhas do cálculo) quando envolver dinheiro.
+- RN-098 Pedidos sobre dados privados feitos num espaço compartilhado respeitam a visibilidade: a IA só usa o que o usuário pode ver naquele contexto.
+
+## 8. Modo Kids
+- RN-080 A criança é um perfil dependente sem e-mail; o modo Kids roda na sessão do responsável e usa PIN de 4 dígitos para voltar ao modo adulto (5 erros bloqueiam por 15 min **[padrão]**).
+- RN-081 O consentimento do responsável é registrado (LGPD, menores) antes de criar o perfil.
+- RN-082 **Obrigações** (escovar os dentes) não geram pontos; **extras** geram pontos. O responsável define qual é qual.
+- RN-083 Estados da missão: `a fazer → aguardando aprovação → aprovada` (ou volta a `a fazer` se recusada, com mensagem gentil e sem punição visual).
+- RN-084 Só **Responsável/Dono** aprova ou recusa; a aprovação é idempotente (não duplica pontos).
+- RN-085 **Teto diário** de pontos (30 **[padrão]**); pontos acima do teto não são concedidos.
+- RN-086 Pontos ficam num **razão** (somente acréscimos e resgates); o saldo nunca é negativo.
+- RN-087 **Resgate** exige confirmação do responsável e saldo suficiente. Recompensa em dinheiro vira **crédito virtual** registrado; a Aurevo **não movimenta dinheiro**, os responsáveis pagam por fora.
+- RN-088 Sem ranking entre irmãos, sem visual de punição, linguagem simples e alvos de toque de 56 px.
+- RN-089 Missões se renovam por dia ou por semana conforme a configuração; missões não feitas não acumulam dívida.
+
+## 9. Offline e sincronização
+- RN-100 O app instalado abre e funciona sem internet com os dados do último sincronismo.
+- RN-101 Mudanças feitas offline entram numa **fila** com id de operação; ao reconectar, são enviadas em ordem e sem duplicar.
+- RN-102 Offline é permitido para: marcar tarefa/hábito/item/missão, registrar gasto por texto (rascunho local), pagar conta, marcar recebido. Foto e áudio ficam guardados e são processados ao reconectar.
+- RN-103 Exigem internet: convidar, aceitar convite, aprovar missão em outro aparelho, sincronizar com bancos.
+- RN-104 Conflito em campo simples: última escrita vence. Contadores (pontos, aportes) combinam por **operação**, não pelo valor final.
+- RN-105 A tela mostra "Sem conexão" e quantas ações aguardam envio; depois confirma o total sincronizado.
+- RN-106 Ao sair da conta, o cache e a fila locais são apagados.
+
+## 10. Notificações
+- RN-110 Tipos: contas a vencer, tarefas do dia, hábitos, cuidados da casa/pet, missão aguardando aprovação, convite recebido, valor recebido.
+- RN-111 Horário de silêncio configurável; notificação sempre diz o motivo.
+- RN-112 Itens "Só você" nunca geram notificação para outras pessoas.
+- RN-113 Pedido de permissão de notificação e de instalação do app só depois do primeiro valor percebido.
+
+## 11. Segurança, LGPD e auditoria
+- RN-120 Toda leitura/escrita passa por regras de acesso no banco (RLS); a chave de serviço nunca vai ao navegador.
+- RN-121 Dados de crianças: coleta mínima, consentimento registrado, sem anúncios nem perfilamento.
+- RN-122 Registro de auditoria das ações sensíveis (convite, saída, aprovação, resgate, exclusão).
+- RN-123 O usuário pode revogar compartilhamentos, exportar e apagar seus dados.
+
+## 12. Planos e cobrança **[decidir]**
+- RN-130 Modelo de preço (por espaço, por usuário ou por família) ainda não definido; o sistema deve permitir limitar recursos por plano sem alterar as regras acima.

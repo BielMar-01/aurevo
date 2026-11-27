@@ -1,0 +1,20 @@
+# Decisões e pendências
+
+## Decididas
+- Reposicionamento para assistente de vida completo.
+- Modelo Espaços + Itens; pessoal sempre privado por padrão.
+- Marca: violeta + dourado, Manrope + Inter, sem gradientes, gasto comum nunca em vermelho.
+- Web responsivo primeiro, depois PWA, depois mobile.
+
+## Em aberto (precisam de resposta do dono do produto)
+1. Usuário âncora: indivíduo, casal ou família?
+2. Vida inteira desde o dia 1 ou finanças + rotina primeiro?
+3. Faixa etária do Modo Kids.
+4. Preço por espaço ou por usuário?
+5. Casal é sempre 2 pessoas?
+6. Quem entra num espaço vê o histórico anterior?
+7. Conexões exigem aprovação do dono?
+
+## Pendências técnicas
+- Criar o projeto no Supabase, aplicar as migrações e cadastrar as variáveis na Vercel.
+- Validar o protótipo em dispositivos reais.
