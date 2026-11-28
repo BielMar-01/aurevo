@@ -127,6 +127,27 @@ describe("listas", () => {
     expect(operationSchema.safeParse(create(1, extra)).success).toBe(false);
   });
 
+  it("compartilha, volta a ser só seu e preserva o casal conhecido", () => {
+    const share = (shared: boolean): Operation => ({ id: id(400), itemId: id(1), type: "setShared", shared });
+    const base = { ...EMPTY, couple: { partnerName: "Bia" } };
+    const shared = applyOperations(base, [market(1), share(true)]);
+    expect(shared.listItems![0]!.shared).toBe(true);
+    expect(shared.couple).toEqual({ partnerName: "Bia" });
+    expect(applyOperations(shared, [share(false)]).listItems![0]!.shared).toBe(false);
+  });
+
+  it("a próxima de uma repetida compartilhada continua compartilhada", () => {
+    const { tasks } = applyOperations(EMPTY, [
+      create(1, { repeat: "daily", dueAt: "2026-11-10T12:00:00-03:00", shared: true }),
+      done(1, AT, 2),
+    ]);
+    expect(tasks.map((t) => t.shared)).toEqual([true, true]);
+  });
+
+  it("hábito não é compartilhado", () => {
+    expect(operationSchema.safeParse(create(1, { kind: "habit", shared: true })).success).toBe(false);
+  });
+
   it("aceita operações guardadas por versões anteriores", () => {
     expect(operationSchema.safeParse(create(1, {})).success).toBe(true);
     expect(operationSchema.safeParse(done(1, AT)).success).toBe(true);

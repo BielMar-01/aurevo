@@ -32,7 +32,10 @@ export const operationSchema = z.discriminatedUnion("type", [
       repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
       list: listKey.optional(),
       priceCents: price.optional(),
+      /** Criado direto no Casal. Sem isso, nasce "Só você" (RN-031). */
+      shared: z.boolean().optional(),
     })
+    .refine((op) => !op.shared || op.kind !== "habit", "hábito não é compartilhado")
     .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
     .refine((op) => !op.repeat || (op.kind === "task" && op.dueAt !== null), "repetição pede data")
     .refine(
@@ -47,6 +50,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     nextId: z.guid().optional(),
   }),
   z.object({ ...base, type: z.literal("setPrice"), priceCents: price.nullable() }),
+  /** RN-035: passa entre "Só você" e o Casal. */
+  z.object({ ...base, type: z.literal("setShared"), shared: z.boolean() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
   z.object({ ...base, type: z.literal("setCheck"), day: z.iso.date(), checked: z.boolean() }),
 ]);
@@ -67,7 +72,15 @@ export interface SyncResult {
   status: "applied" | "rejected";
 }
 
-export interface Task {
+/** Presentes só quando há o que dizer sobre o Casal. */
+export interface Sharing {
+  shared?: boolean;
+  /** Quem criou, quando não foi a própria pessoa. */
+  author?: string | null;
+  canDelete?: boolean;
+}
+
+export interface Task extends Sharing {
   id: string;
   title: string;
   dueAt: string | null;
@@ -80,7 +93,7 @@ export interface Task {
   previousId?: string | null;
 }
 
-export interface ListItem {
+export interface ListItem extends Sharing {
   id: string;
   list: ListKey;
   title: string;
@@ -101,6 +114,8 @@ export interface TodayData {
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
   listItems?: ListItem[];
+  /** null: a pessoa não tem espaço de Casal. partnerName null: ainda sem a outra pessoa. */
+  couple?: { partnerName: string | null } | null;
 }
 
 const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
@@ -156,12 +171,21 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               repeat,
               repeatDay: repeat === "monthly" && op.dueAt ? repeatDayOf(op.dueAt) : null,
               previousId: null,
+              ...(op.shared ? { shared: true } : {}),
             });
           }
         } else if (op.kind === "list_item") {
           if (!listItems.has(id)) {
             const priceCents = op.priceCents ?? null;
-            listItems.set(id, { id, title, createdAt, list: op.list!, priceCents, doneAt: null });
+            listItems.set(id, {
+              id,
+              title,
+              createdAt,
+              list: op.list!,
+              priceCents,
+              doneAt: null,
+              ...(op.shared ? { shared: true } : {}),
+            });
           }
         } else if (!habits.has(id)) {
           habits.set(id, { id, title, createdAt, days: [] });
@@ -181,6 +205,13 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       case "setPrice": {
         const item = listItems.get(op.itemId);
         if (item) listItems.set(item.id, { ...item, priceCents: op.priceCents });
+        break;
+      }
+      case "setShared": {
+        const task = tasks.get(op.itemId);
+        if (task) tasks.set(task.id, { ...task, shared: op.shared });
+        const item = listItems.get(op.itemId);
+        if (item) listItems.set(item.id, { ...item, shared: op.shared });
         break;
       }
       case "delete":
@@ -204,6 +235,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     tasks: [...tasks.values()],
     habits: [...habits.values()],
     listItems: [...listItems.values()],
+    ...(data.couple === undefined ? {} : { couple: data.couple }),
   };
 }
 
