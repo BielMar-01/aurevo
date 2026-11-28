@@ -1,23 +1,52 @@
 import { z } from "zod";
-import { startOfDay } from "./day";
+import { dueAtFromDay, startOfDay, todayInSaoPaulo } from "./day";
+import { MAX_CENTS } from "./money-input";
+import { nextTaskDay, type TaskRepeat } from "./recurrence";
+
+/** RN-045. */
+export const LISTS = { market: "Mercado", house: "Casa", wishes: "Desejos" } as const;
+export type ListKey = keyof typeof LISTS;
+/** Listas em que cada item pode ter um preço estimado. */
+export const PRICED_LISTS: readonly ListKey[] = ["market", "wishes"];
+
+const listKey = z.enum(["market", "house", "wishes"]);
+const price = z.number().int().min(0).max(MAX_CENTS);
 
 /**
- * Operações offline da tela Hoje (RN-101 e RN-104).
+ * Operações offline de Hoje e Listas (RN-101 e RN-104).
  * Cada uma descreve a intenção e pode ser reenviada sem mudar o resultado.
  */
 const base = { id: z.guid(), itemId: z.guid() };
 const instant = z.iso.datetime({ offset: true });
 
 export const operationSchema = z.discriminatedUnion("type", [
+  z
+    .object({
+      ...base,
+      type: z.literal("create"),
+      kind: z.enum(["task", "habit", "list_item"]),
+      title: z.string().trim().min(1).max(200),
+      dueAt: instant.nullable(),
+      createdAt: instant,
+      // Opcionais: filas salvas por versões anteriores não os têm.
+      repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
+      list: listKey.optional(),
+      priceCents: price.optional(),
+    })
+    .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
+    .refine((op) => !op.repeat || (op.kind === "task" && op.dueAt !== null), "repetição pede data")
+    .refine(
+      (op) => op.priceCents === undefined || (op.list && PRICED_LISTS.includes(op.list)),
+      "esta lista não tem preço",
+    ),
   z.object({
     ...base,
-    type: z.literal("create"),
-    kind: z.enum(["task", "habit"]),
-    title: z.string().trim().min(1).max(200),
-    dueAt: instant.nullable(),
-    createdAt: instant,
+    type: z.literal("setDone"),
+    doneAt: instant.nullable(),
+    /** Id da próxima tarefa, caso esta se repita. Vem do aparelho para valer offline. */
+    nextId: z.guid().optional(),
   }),
-  z.object({ ...base, type: z.literal("setDone"), doneAt: instant.nullable() }),
+  z.object({ ...base, type: z.literal("setPrice"), priceCents: price.nullable() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
   z.object({ ...base, type: z.literal("setCheck"), day: z.iso.date(), checked: z.boolean() }),
 ]);
@@ -44,6 +73,20 @@ export interface Task {
   dueAt: string | null;
   doneAt: string | null;
   createdAt: string;
+  repeat?: TaskRepeat | null;
+  /** Dia combinado de uma repetição mensal. */
+  repeatDay?: number | null;
+  /** A tarefa que gerou esta. */
+  previousId?: string | null;
+}
+
+export interface ListItem {
+  id: string;
+  list: ListKey;
+  title: string;
+  priceCents: number | null;
+  doneAt: string | null;
+  createdAt: string;
 }
 
 export interface Habit {
@@ -56,12 +99,46 @@ export interface Habit {
 export interface TodayData {
   tasks: Task[];
   habits: Habit[];
+  /** Ausente no que foi guardado antes das listas. */
+  listItems?: ListItem[];
+}
+
+const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
+
+/** Concluir uma repetida cria a próxima; reabrir remove a que ninguém usou. */
+function repeatTask(tasks: Map<string, Task>, task: Task, doneAt: string | null, nextId?: string) {
+  const successor = [...tasks.values()].find((other) => other.previousId === task.id);
+  if (!doneAt) {
+    const used =
+      !successor ||
+      successor.doneAt ||
+      [...tasks.values()].some((other) => other.previousId === successor.id);
+    if (!used) tasks.delete(successor.id);
+    return;
+  }
+  if (successor || !nextId || !task.repeat || !task.dueAt) return;
+  const dueDay = todayInSaoPaulo(new Date(task.dueAt));
+  const day = nextTaskDay(
+    dueDay,
+    task.repeat,
+    task.repeatDay ?? repeatDayOf(task.dueAt),
+    todayInSaoPaulo(new Date(doneAt)),
+  );
+  tasks.set(nextId, {
+    ...task,
+    id: nextId,
+    dueAt: dueAtFromDay(day),
+    doneAt: null,
+    createdAt: doneAt,
+    previousId: task.id,
+  });
 }
 
 /** Aplica a fila sobre o último estado recebido do servidor. Não altera a entrada. */
 export function applyOperations(data: TodayData, operations: Operation[]): TodayData {
   const tasks = new Map(data.tasks.map((task) => [task.id, task]));
   const habits = new Map(data.habits.map((habit) => [habit.id, habit]));
+  const listItems = new Map((data.listItems ?? []).map((item) => [item.id, item]));
 
   for (const op of operations) {
     switch (op.type) {
@@ -69,7 +146,22 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         const { itemId: id, title, createdAt } = op;
         if (op.kind === "task") {
           if (!tasks.has(id)) {
-            tasks.set(id, { id, title, createdAt, dueAt: op.dueAt, doneAt: null });
+            const repeat = op.repeat ?? null;
+            tasks.set(id, {
+              id,
+              title,
+              createdAt,
+              dueAt: op.dueAt,
+              doneAt: null,
+              repeat,
+              repeatDay: repeat === "monthly" && op.dueAt ? repeatDayOf(op.dueAt) : null,
+              previousId: null,
+            });
+          }
+        } else if (op.kind === "list_item") {
+          if (!listItems.has(id)) {
+            const priceCents = op.priceCents ?? null;
+            listItems.set(id, { id, title, createdAt, list: op.list!, priceCents, doneAt: null });
           }
         } else if (!habits.has(id)) {
           habits.set(id, { id, title, createdAt, days: [] });
@@ -78,12 +170,23 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       }
       case "setDone": {
         const task = tasks.get(op.itemId);
-        if (task) tasks.set(task.id, { ...task, doneAt: op.doneAt });
+        if (task) {
+          tasks.set(task.id, { ...task, doneAt: op.doneAt });
+          repeatTask(tasks, task, op.doneAt, op.nextId);
+        }
+        const item = listItems.get(op.itemId);
+        if (item) listItems.set(item.id, { ...item, doneAt: op.doneAt });
+        break;
+      }
+      case "setPrice": {
+        const item = listItems.get(op.itemId);
+        if (item) listItems.set(item.id, { ...item, priceCents: op.priceCents });
         break;
       }
       case "delete":
         tasks.delete(op.itemId);
         habits.delete(op.itemId);
+        listItems.delete(op.itemId);
         break;
       case "setCheck": {
         const habit = habits.get(op.itemId);
@@ -97,7 +200,11 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     }
   }
 
-  return { tasks: [...tasks.values()], habits: [...habits.values()] };
+  return {
+    tasks: [...tasks.values()],
+    habits: [...habits.values()],
+    listItems: [...listItems.values()],
+  };
 }
 
 const time = (value: string | null, fallback: number) => (value ? Date.parse(value) : fallback);
@@ -115,6 +222,37 @@ export function visibleTasks(tasks: Task[], today: string): Task[] {
         time(a.dueAt, Number.MAX_SAFE_INTEGER) - time(b.dueAt, Number.MAX_SAFE_INTEGER) ||
         Date.parse(a.createdAt) - Date.parse(b.createdAt),
     );
+}
+
+/** Repetidas que só vencem depois de hoje ficam à parte, para não encher o dia. */
+export function splitTasks(tasks: Task[], today: string): { now: Task[]; later: Task[] } {
+  const isLater = (task: Task) =>
+    Boolean(task.repeat && !task.doneAt && task.dueAt) &&
+    todayInSaoPaulo(new Date(task.dueAt!)) > today;
+  return { now: tasks.filter((t) => !isLater(t)), later: tasks.filter(isLater) };
+}
+
+/** Itens de uma lista: o que falta primeiro, na ordem em que foi anotado. */
+export function itemsOfList(items: ListItem[], list: ListKey): ListItem[] {
+  return items
+    .filter((item) => item.list === list)
+    .sort(
+      (a, b) =>
+        Number(Boolean(a.doneAt)) - Number(Boolean(b.doneAt)) ||
+        Date.parse(a.createdAt) - Date.parse(b.createdAt),
+    );
+}
+
+/** RN-045: total estimado do que falta e do que já foi marcado. */
+export function listTotals(items: ListItem[]) {
+  const sum = (some: ListItem[]) => some.reduce((total, i) => total + (i.priceCents ?? 0), 0);
+  const open = items.filter((i) => !i.doneAt);
+  return {
+    openCount: open.length,
+    openCents: sum(open),
+    doneCents: sum(items.filter((i) => i.doneAt)),
+    openWithoutPrice: open.filter((i) => i.priceCents === null).length,
+  };
 }
 
 export function sortHabits(habits: Habit[]): Habit[] {

@@ -48,7 +48,7 @@ describe("applyOperations", () => {
       { id: OP, itemId: TASK, type: "delete", deletedAt: NOW },
       { id: OP, itemId: TASK, type: "setDone", doneAt: NOW },
     ]);
-    expect(result).toEqual(empty);
+    expect(result).toEqual({ ...empty, listItems: [] });
   });
 
   it("não altera os dados recebidos", () => {
