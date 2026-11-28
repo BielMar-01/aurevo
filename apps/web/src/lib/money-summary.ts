@@ -1,0 +1,13 @@
+import type { FreeMoneyResult } from "@aurevo/core";
+import type { Bill } from "@/lib/server/money";
+
+/** Resposta de /api/money. */
+export interface MoneySummary {
+  userId: string;
+  today: string;
+  overview: FreeMoneyResult & { until: string };
+  receivableCents: number;
+  /** Atrasadas e as que vencem nos próximos dias. */
+  bills: Bill[];
+  accounts: { id: string; name: string }[];
+}

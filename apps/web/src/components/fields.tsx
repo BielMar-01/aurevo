@@ -23,6 +23,15 @@ export function MoneyField({ label, ...input }: { label: string } & React.Compon
   );
 }
 
+export function CheckField({ label, ...input }: { label: string } & React.ComponentProps<"input">) {
+  return (
+    <label className="flex min-h-11 items-center gap-3 font-semibold">
+      <input type="checkbox" className="size-5 accent-brand" {...input} />
+      {label}
+    </label>
+  );
+}
+
 export function SelectField({
   label,
   options,

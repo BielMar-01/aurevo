@@ -4,15 +4,16 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
+import { shortDay } from "@/lib/format-day";
 import { loadMoney } from "@/lib/server/money";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
+import { PurchaseSimulator } from "./purchase-simulator";
 import {
   AccountsSection,
   AdjustmentsSection,
   BillsSection,
   ReceivablesSection,
-  shortDay,
   TransactionsSection,
 } from "./sections";
 
@@ -53,6 +54,7 @@ export default async function MoneyPage() {
             open
           />
         )}
+        {sources > 0 && <PurchaseSimulator freeCents={money.overview.freeCents} />}
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className="flex flex-col gap-4">
             <AccountsSection {...money} />

@@ -11,6 +11,7 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { saveOfflineShell } from "@/lib/offline/service-worker";
 import { getState, SERVER_STATE, subscribe } from "@/lib/offline/store";
 import { HabitList } from "./habit-list";
+import { MoneyPanel } from "./money-panel";
 import { SyncBanner } from "./sync-banner";
 import { TaskList } from "./task-list";
 import { formatToday } from "./format";
@@ -37,6 +38,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
       <PageHeader title="Hoje" aside={owned && formatToday()} />
       <SyncBanner status={status} local={owned} delivered={delivered} catchingUp={catchingUp} />
+      <MoneyPanel userId={userId} />
       {view ? (
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <TaskList tasks={visibleTasks(view.tasks, today)} waiting={waiting} />

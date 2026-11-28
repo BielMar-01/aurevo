@@ -8,7 +8,8 @@ import {
 import { randomUUID } from "node:crypto";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
-import { Field, MoneyField, SelectField } from "@/components/fields";
+import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
+import { shortDay } from "@/lib/format-day";
 import type { loadMoney } from "@/lib/server/money";
 import {
   createAccount,
@@ -21,16 +22,10 @@ import {
   payBill,
   saveAdjustments,
   settleReceivable,
+  updateBillAmount,
 } from "./actions";
 
 type Money = Awaited<ReturnType<typeof loadMoney>>;
-
-/** AAAA-MM-DD vira "27 nov". */
-export function shortDay(day: string) {
-  return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(`${day}T12:00:00Z`),
-  );
-}
 
 export const toOptions = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value }));
@@ -56,6 +51,7 @@ function Disclosure({ label, open, children }: { label: string; open?: boolean; 
 }
 
 const amountClass = "shrink-0 font-display text-[17px] font-bold tabular-nums";
+const asInput = (cents: number) => formatBRL(cents).replace("R$ ", "");
 
 export function AccountsSection({ accounts }: Pick<Money, "accounts">) {
   return (
@@ -116,13 +112,23 @@ export function BillsSection({ unpaidBills, accounts, today }: Pick<Money, "unpa
                   <p className={`text-[13px] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}>
                     {status === "overdue" ? "atrasada, venceu " : "vence "}
                     {status === "today" ? "hoje" : shortDay(bill.dueDay)}
+                    {bill.repeats && " · todo mês"}
                   </p>
+                  {bill.timesThisMonth > 1 && (
+                    <p className="text-[13px] text-ink-muted">
+                      {bill.timesThisMonth} vencimentos até o fim do mês entram no cálculo.
+                    </p>
+                  )}
                 </div>
                 <p className={amountClass}>{formatBRL(bill.amountCents)}</p>
                 <ConfirmDeleteButton
                   action={deleteBill.bind(null, bill.id)}
                   label={`Excluir conta a pagar: ${bill.title}`}
-                  question={`Excluir "${bill.title}"?`}
+                  question={
+                    bill.repeats
+                      ? `Excluir "${bill.title}"? A repetição mensal também acaba.`
+                      : `Excluir "${bill.title}"?`
+                  }
                 />
               </div>
               {accounts.length > 0 && (
@@ -136,6 +142,23 @@ export function BillsSection({ unpaidBills, accounts, today }: Pick<Money, "unpa
                   />
                 </ActionForm>
               )}
+              <Disclosure label="Alterar valor">
+                <ActionForm
+                  action={updateBillAmount}
+                  submitLabel="Salvar valor"
+                  className="flex flex-wrap items-end gap-2"
+                >
+                  <input type="hidden" name="bill" value={bill.id} />
+                  <MoneyField
+                    key={`bill-${bill.id}-${bill.amountCents}`}
+                    label="Novo valor (R$)"
+                    name="amount"
+                    aria-label={`Novo valor de ${bill.title}`}
+                    defaultValue={asInput(bill.amountCents)}
+                    required
+                  />
+                </ActionForm>
+              </Disclosure>
             </li>
           );
         })}
@@ -146,6 +169,7 @@ export function BillsSection({ unpaidBills, accounts, today }: Pick<Money, "unpa
           <MoneyField label="Valor (R$)" name="amount" required />
           <Field label="Vencimento" name="day" type="date" required />
           <SelectField label="Categoria" name="category" options={toOptions(EXPENSE_CATEGORIES)} defaultValue="Moradia" />
+          <CheckField label="Repete todo mês" name="repeat" />
         </ActionForm>
       </Disclosure>
     </Section>
@@ -248,8 +272,6 @@ export function TransactionsSection({ transactions, accounts }: Pick<Money, "tra
     </Section>
   );
 }
-
-const asInput = (cents: number) => formatBRL(cents).replace("R$ ", "");
 
 export function AdjustmentsSection({ adjustments }: Pick<Money, "adjustments">) {
   return (

@@ -1,0 +1,168 @@
+"use client";
+
+import { dueAtFromDay, dueStatus, formatBRL } from "@aurevo/core";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActionForm } from "@/components/action-form";
+import { SelectField } from "@/components/fields";
+import { FreeMoneyCard } from "@/components/free-money-card";
+import { shortDay } from "@/lib/format-day";
+import type { MoneySummary } from "@/lib/money-summary";
+import { payBill } from "../dinheiro/actions";
+
+type State =
+  | { kind: "loading" }
+  | { kind: "offline" }
+  | { kind: "error" }
+  | { kind: "hidden" }
+  | { kind: "ready"; summary: MoneySummary };
+
+/**
+ * O dinheiro vem sempre da rede e fica só na memória: a tela Hoje funciona sem internet,
+ * mas um saldo antigo guardado no aparelho enganaria.
+ */
+function useMoneySummary(userId: string) {
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const latest = useRef(0);
+
+  const refresh = useCallback(async () => {
+    const request = ++latest.current;
+    let next: State;
+    try {
+      const response = await fetch("/api/money", { cache: "no-store" });
+      if (response.ok) {
+        const summary = (await response.json()) as MoneySummary;
+        // Outra pessoa entrou neste aparelho: a tela aberta não é dela.
+        next = summary.userId === userId ? { kind: "ready", summary } : { kind: "hidden" };
+      } else {
+        // Sessão vencida já é avisada pela faixa de sincronização.
+        next = { kind: response.status === 401 ? "hidden" : "error" };
+      }
+    } catch {
+      next = { kind: "offline" };
+    }
+    // Uma resposta antiga não pode passar por cima de uma mais nova.
+    if (request === latest.current) setState(next);
+  }, [userId]);
+
+  useEffect(() => {
+    const online = () => void refresh();
+    const offline = () => {
+      latest.current++;
+      setState({ kind: "offline" });
+    };
+    const visible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    const first = setTimeout(online, 0);
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [refresh]);
+
+  return { state, refresh };
+}
+
+export function MoneyPanel({ userId }: { userId: string }) {
+  const { state, refresh } = useMoneySummary(userId);
+  const [paid, setPaid] = useState<string>();
+
+  if (state.kind === "loading" || state.kind === "hidden") return null;
+  if (state.kind === "offline") {
+    return <p className="card mb-4 text-ink-muted">Dinheiro livre e contas precisam de internet.</p>;
+  }
+  if (state.kind === "error") {
+    return (
+      <div className="card mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-ink-muted">Não consegui carregar o seu dinheiro.</p>
+        <button type="button" onClick={() => void refresh()} className="button-ghost">
+          Tentar de novo
+        </button>
+      </div>
+    );
+  }
+
+  const { overview, bills, accounts, receivableCents, today } = state.summary;
+  const hasAccounts = accounts.length > 0;
+  const receivable =
+    receivableCents > 0 ? `A receber de terceiros: ${formatBRL(receivableCents)} · ` : "";
+
+  return (
+    <div className="mb-4 grid items-start gap-4 lg:grid-cols-2">
+      {hasAccounts ? (
+        <FreeMoneyCard result={overview} note={`${receivable}Até ${shortDay(overview.until)}.`} />
+      ) : (
+        <p className="card">
+          <Link href="/dinheiro" className="font-semibold text-brand underline">
+            Cadastre uma conta
+          </Link>{" "}
+          para ver o seu dinheiro livre aqui.
+        </p>
+      )}
+      <section className="card">
+        <h2 className="font-display text-2xl font-bold">Contas a vencer</h2>
+        <p role="status" className="font-semibold text-positive empty:hidden">
+          {paid && `Pagamento registrado: ${paid}.`}
+        </p>
+        {bills.length === 0 && (
+          <p className="mt-3 text-ink-muted">Nada atrasado nem vencendo nos próximos 7 dias.</p>
+        )}
+        <ul className="divide-y divide-line">
+          {bills.map((bill) => {
+            const status = dueStatus(dueAtFromDay(bill.dueDay)!, new Date(`${today}T15:00:00Z`));
+            return (
+              <li key={bill.id} className="py-3">
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold break-words">{bill.title}</p>
+                    <p
+                      className={`text-[13px] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}
+                    >
+                      {status === "overdue" ? "atrasada, venceu " : "vence "}
+                      {status === "today" ? "hoje" : shortDay(bill.dueDay)}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-display text-[17px] font-bold tabular-nums">
+                    {formatBRL(bill.amountCents)}
+                  </p>
+                </div>
+                {hasAccounts && (
+                  <ActionForm
+                    action={async (form) => {
+                      setPaid(undefined);
+                      const result = await payBill(form);
+                      if (!result.error) {
+                        setPaid(bill.title);
+                        await refresh();
+                      }
+                      return result;
+                    }}
+                    submitLabel="Pagar"
+                    className="mt-2 flex flex-wrap items-end gap-2"
+                  >
+                    <input type="hidden" name="bill" value={bill.id} />
+                    <SelectField
+                      label="Pagar com"
+                      name="account"
+                      aria-label={`Pagar ${bill.title} com`}
+                      options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+                    />
+                  </ActionForm>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <Link href="/dinheiro" className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand">
+          Ver tudo em Dinheiro
+        </Link>
+      </section>
+    </div>
+  );
+}

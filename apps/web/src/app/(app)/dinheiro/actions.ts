@@ -145,6 +145,9 @@ export async function createBill(form: FormData): Promise<ActionResult> {
   if (amount === null) return BAD_AMOUNT;
   if (amount <= 0) return { error: MESSAGES.invalid_amount };
   if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) return INVALID;
+  const day = text(form, "day");
+  const repeat =
+    form.get("repeat") === "on" ? { repeat: "monthly", repeat_day: Number(day.slice(8)) } : {};
 
   const { supabase, userId } = await session();
   const space = await supabase
@@ -158,9 +161,38 @@ export async function createBill(form: FormData): Promise<ActionResult> {
     visibility: "private",
     title,
     due_at: dueAt,
-    data: { amount_cents: amount, category },
+    data: { amount_cents: amount, category, ...repeat },
     client_op_id: operationId,
   });
+  return finish(error);
+}
+
+/** Contas como luz e água mudam de valor a cada mês. */
+export async function updateBillAmount(form: FormData): Promise<ActionResult> {
+  const bill = uuid(form, "bill");
+  const amount = parseBRL(text(form, "amount"));
+  if (!bill) return INVALID;
+  if (amount === null) return BAD_AMOUNT;
+  if (amount <= 0) return { error: MESSAGES.invalid_amount };
+
+  const { supabase, userId } = await session();
+  const current = await supabase
+    .from("items")
+    .select("data")
+    .eq("id", bill)
+    .eq("owner_id", userId)
+    .eq("kind", "bill")
+    .is("done_at", null)
+    .is("deleted_at", null)
+    .single();
+  if (current.error) return { error: GENERIC };
+  const { data, error } = await supabase
+    .from("items")
+    .update({ data: { ...current.data.data, amount_cents: amount } })
+    .eq("id", bill)
+    .is("done_at", null)
+    .select("id");
+  if (!error && data.length === 0) return { error: GENERIC };
   return finish(error);
 }
 

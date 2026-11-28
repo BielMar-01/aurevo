@@ -1,4 +1,6 @@
 import {
+  billCount,
+  endOfMonth,
   freeMoneyOverview,
   startOfMonth,
   todayInSaoPaulo,
@@ -18,6 +20,12 @@ export interface Bill {
   title: string;
   amountCents: number;
   dueDay: string;
+  /** Repete todo mês. */
+  repeats: boolean;
+  /** Preenchido quando os meses seguintes ainda não existem e precisam ser contados. */
+  repeatDay: number | null;
+  /** Quantos vencimentos entram no dinheiro livre deste mês. */
+  timesThisMonth: number;
 }
 
 export async function loadAccounts(supabase: SupabaseClient, userId: string) {
@@ -80,12 +88,34 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     throw new Error("money_unavailable");
   }
 
-  const unpaidBills: Bill[] = bills.data.map((row) => ({
-    id: row.id,
-    title: row.title,
-    amountCents: Number(row.data.amount_cents),
-    dueDay: todayInSaoPaulo(new Date(row.due_at)),
-  }));
+  // Quem já tem a conta seguinte criada (mesmo excluída) não projeta os próximos meses.
+  const repeating = bills.data.filter((row) => row.data.repeat === "monthly").map((row) => row.id);
+  const followed = new Set<string>();
+  if (repeating.length > 0) {
+    const next = await supabase
+      .from("items")
+      .select("previous_bill_id")
+      .eq("owner_id", userId)
+      .in("previous_bill_id", repeating);
+    if (next.error) throw new Error("money_unavailable");
+    for (const row of next.data) followed.add(row.previous_bill_id);
+  }
+
+  const until = endOfMonth(today);
+  const unpaidBills: Bill[] = bills.data.map((row) => {
+    const dueDay = todayInSaoPaulo(new Date(row.due_at));
+    const repeats = row.data.repeat === "monthly";
+    const repeatDay = repeats && !followed.has(row.id) ? Number(row.data.repeat_day) : null;
+    return {
+      id: row.id,
+      title: row.title,
+      amountCents: Number(row.data.amount_cents),
+      dueDay,
+      repeats,
+      repeatDay,
+      timesThisMonth: billCount({ dueDay, repeatDay }, until),
+    };
+  });
 
   const adjustments = {
     reservedForGoalsCents: Number(settings.data?.reserved_goals_cents ?? 0),
