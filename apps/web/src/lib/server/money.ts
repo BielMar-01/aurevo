@@ -66,7 +66,9 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       .order("created_at"),
     supabase
       .from("transactions")
-      .select("id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id")
+      .select(
+        "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, couple_space_id",
+      )
       .eq("owner_id", userId)
       .is("deleted_at", null)
       .order("occurred_on", { ascending: false })

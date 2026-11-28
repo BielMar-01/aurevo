@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { INVITE_COOKIE, inviteCodeFromPath } from "@/lib/invite";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const AUTH_PAGES = ["/entrar", "/cadastrar"];
@@ -27,11 +28,23 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = AUTH_PAGES.includes(pathname);
   const signedIn = Boolean(data?.claims);
 
+  const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
     const redirect = NextResponse.redirect(new URL(signedIn ? "/hoje" : "/entrar", request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    if (invite && !signedIn) {
+      redirect.cookies.set(INVITE_COOKIE, invite, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: request.nextUrl.protocol === "https:",
+        maxAge: 7 * 24 * 60 * 60,
+        path: "/",
+      });
+    }
     return redirect;
   }
+  // Chegou ao convite já com sessão: o código guardado cumpriu o papel.
+  if (invite && request.cookies.has(INVITE_COOKIE)) response.cookies.delete(INVITE_COOKIE);
 
   return response;
 }

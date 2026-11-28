@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
+import { CoupleExpenseButton } from "./couple-expense-button";
 import { shortDay } from "@/lib/format-day";
 import type { loadMoney } from "@/lib/server/money";
 import {
@@ -235,7 +236,11 @@ const KIND_LABEL: Record<string, string> = {
   reimbursement: "Recebimento",
 };
 
-export function TransactionsSection({ transactions, accounts }: Pick<Money, "transactions" | "accounts">) {
+export function TransactionsSection({
+  transactions,
+  accounts,
+  hasPartner,
+}: Pick<Money, "transactions" | "accounts"> & { hasPartner: boolean }) {
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   return (
     <Section title="Últimos lançamentos">
@@ -253,6 +258,9 @@ export function TransactionsSection({ transactions, accounts }: Pick<Money, "tra
                   {shortDay(t.occurred_on)} · {names.get(t.account_id)} · {KIND_LABEL[t.kind] ?? t.category}
                   {split && ` · ${formatBRL(split.other_cents)} de ${split.with}`}
                 </p>
+                {hasPartner && t.kind === "expense" && !split && (
+                  <CoupleExpenseButton id={t.id} title={title} couple={Boolean(t.couple_space_id)} />
+                )}
               </div>
               {/* Gasto comum nunca é vermelho. */}
               <p className={amountClass}>{cents > 0 ? `+${formatBRL(cents)}` : formatBRL(cents)}</p>

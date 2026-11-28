@@ -41,7 +41,12 @@ export function TodayScreen({ userId }: { userId: string }) {
       {view && <ListsLink items={view.listItems ?? []} />}
       {view && tasks ? (
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-          <TaskList tasks={tasks.now} later={tasks.later} waiting={waiting} />
+          <TaskList
+            tasks={tasks.now}
+            later={tasks.later}
+            waiting={waiting}
+            hasCouple={Boolean(view.couple)}
+          />
           <HabitList habits={sortHabits(view.habits)} today={today} waiting={waiting} />
         </div>
       ) : (

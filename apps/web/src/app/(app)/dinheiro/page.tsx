@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
+import { loadCouple } from "@/lib/server/couple";
 import { loadMoney } from "@/lib/server/money";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
@@ -34,7 +35,10 @@ export default async function MoneyPage() {
 
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
-  const money = await loadMoney(supabase, data.claims.sub);
+  const [money, couple] = await Promise.all([
+    loadMoney(supabase, data.claims.sub),
+    loadCouple(supabase, data.claims.sub),
+  ]);
   const sources = money.accounts.length;
 
   return (
@@ -62,7 +66,7 @@ export default async function MoneyPage() {
             <ReceivablesSection {...money} />
           </div>
           <div className="flex flex-col gap-4">
-            <TransactionsSection {...money} />
+            <TransactionsSection {...money} hasPartner={Boolean(couple?.partner)} />
             <AdjustmentsSection {...money} />
           </div>
         </div>

@@ -10,6 +10,8 @@ interface Props {
   label: string;
   /** Data e repetição: só para tarefas. */
   withDate?: boolean;
+  /** Quem tem Casal escolhe quem vê. */
+  withVisibility?: boolean;
 }
 
 const REPEAT_OPTIONS = [
@@ -18,7 +20,7 @@ const REPEAT_OPTIONS = [
 ];
 
 /** Salva primeiro no aparelho, então funciona com ou sem rede. */
-export function NewItemForm({ kind, label, withDate }: Props) {
+export function NewItemForm({ kind, label, withDate, withVisibility }: Props) {
   const [error, setError] = useState<string>();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -34,6 +36,8 @@ export function NewItemForm({ kind, label, withDate }: Props) {
     const dueAt = day ? dueAtFromDay(day) : null;
     if (day && !dueAt) return setError("Essa data não existe.");
 
+    const shared = values.get("visibility") === "couple";
+
     // Limpa na hora, para um segundo toque não criar o item de novo.
     form.reset();
     setError(undefined);
@@ -46,6 +50,7 @@ export function NewItemForm({ kind, label, withDate }: Props) {
       dueAt,
       createdAt: new Date().toISOString(),
       ...(repeat ? { repeat } : {}),
+      ...(shared ? { shared } : {}),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
   }
@@ -64,6 +69,17 @@ export function NewItemForm({ kind, label, withDate }: Props) {
           </label>
           <SelectField label="Repetir" name="repeat" options={REPEAT_OPTIONS} />
         </>
+      )}
+      {withVisibility && (
+        // RN-031: o padrão é sempre "Só você".
+        <SelectField
+          label="Quem vê"
+          name="visibility"
+          options={[
+            { value: "", label: "Só você" },
+            { value: "couple", label: "Casal" },
+          ]}
+        />
       )}
       <button className="button-primary">Adicionar</button>
       {error && (

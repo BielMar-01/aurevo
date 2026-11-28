@@ -17,6 +17,11 @@ export default async function SignInPage({
           Este link expirou ou já foi usado. Tente entrar com sua senha.
         </p>
       )}
+      {aviso === "conta-excluida" && (
+        <p role="status" className="rounded-md bg-info-soft p-4 text-info">
+          Sua conta foi excluída.
+        </p>
+      )}
       <SignInForm />
     </>
   );

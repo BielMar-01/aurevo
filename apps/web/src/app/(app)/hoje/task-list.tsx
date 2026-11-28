@@ -1,10 +1,10 @@
 "use client";
 
 import { dueStatus, TASK_REPEATS, type Task } from "@aurevo/core";
-import { Circle, CircleCheck, Lock, Repeat } from "lucide-react";
+import { Circle, CircleCheck, Repeat } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
 import { formatShortDate } from "./format";
-import { DeleteButton, WaitingChip } from "./item-parts";
+import { DeleteButton, ShareButton, VisibilityLabel, WaitingChip } from "./item-parts";
 import { NewItemForm } from "./new-item-form";
 
 function dueLabel(task: Task) {
@@ -20,7 +20,13 @@ function dueLabel(task: Task) {
   );
 }
 
-function TaskRow({ task, waiting }: { task: Task; waiting: boolean }) {
+interface RowProps {
+  task: Task;
+  waiting: boolean;
+  hasCouple: boolean;
+}
+
+function TaskRow({ task, waiting, hasCouple }: RowProps) {
   const isDone = Boolean(task.doneAt);
   const StateIcon = isDone ? CircleCheck : Circle;
 
@@ -54,22 +60,24 @@ function TaskRow({ task, waiting }: { task: Task; waiting: boolean }) {
               {TASK_REPEATS[task.repeat]}
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
-            <Lock aria-hidden className="size-4" />
-            Só você
-          </span>
+          <VisibilityLabel shared={task.shared} author={task.author} />
           {waiting && <WaitingChip />}
         </p>
       </div>
-      <DeleteButton
-        itemId={task.id}
-        label={`Excluir: ${task.title}`}
-        question={
-          task.repeat && !isDone
-            ? `Excluir "${task.title}"? A repetição também acaba.`
-            : undefined
-        }
-      />
+      {hasCouple && !task.author && (
+        <ShareButton itemId={task.id} title={task.title} shared={Boolean(task.shared)} />
+      )}
+      {task.canDelete !== false && (
+        <DeleteButton
+          itemId={task.id}
+          label={`Excluir: ${task.title}`}
+          question={
+            task.repeat && !isDone
+              ? `Excluir "${task.title}"? A repetição também acaba.`
+              : undefined
+          }
+        />
+      )}
     </li>
   );
 }
@@ -79,14 +87,15 @@ interface Props {
   /** Repetidas que só vencem depois de hoje. */
   later: Task[];
   waiting: Set<string>;
+  hasCouple: boolean;
 }
 
-export function TaskList({ tasks, later, waiting }: Props) {
+export function TaskList({ tasks, later, waiting, hasCouple }: Props) {
   const done = tasks.filter((task) => task.doneAt).length;
   const rows = (list: Task[]) => (
     <ul className="mt-2 divide-y divide-line">
       {list.map((task) => (
-        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} />
+        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} hasCouple={hasCouple} />
       ))}
     </ul>
   );
@@ -94,7 +103,7 @@ export function TaskList({ tasks, later, waiting }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="card">
-        <NewItemForm kind="task" label="Nova tarefa" withDate />
+        <NewItemForm kind="task" label="Nova tarefa" withDate withVisibility={hasCouple} />
       </div>
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">

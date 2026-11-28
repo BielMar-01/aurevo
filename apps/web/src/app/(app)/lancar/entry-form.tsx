@@ -3,7 +3,7 @@
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
-import { Field, MoneyField, SelectField } from "@/components/fields";
+import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
 import { createEntry } from "../dinheiro/actions";
 
 const TYPES = [
@@ -18,9 +18,11 @@ interface Props {
   accounts: { id: string; name: string }[];
   today: string;
   operationId: string;
+  /** Preenchido quando há com quem fazer o acerto do casal. */
+  partnerName?: string;
 }
 
-export function EntryForm({ accounts, today, operationId }: Props) {
+export function EntryForm({ accounts, today, operationId, partnerName }: Props) {
   const [type, setType] = useState<Type>("expense");
   const options = accounts.map((a) => ({ value: a.id, label: a.name }));
   const available = TYPES.filter((t) => t.value !== "transfer" || accounts.length > 1);
@@ -83,6 +85,14 @@ export function EntryForm({ accounts, today, operationId }: Props) {
           </>
         )}
         <Field label="Data" name="day" type="date" defaultValue={today} max={today} required />
+        {type === "expense" && partnerName && (
+          <div>
+            <CheckField label="Despesa do casal" name="couple" />
+            <p className="text-[13px] text-ink-muted">
+              Entra no acerto. {partnerName} vê valor, data, categoria e descrição, nunca a sua conta.
+            </p>
+          </div>
+        )}
         {type === "expense" && (
           <details>
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">

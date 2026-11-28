@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { SignOutButton } from "@/components/sign-out-button";
+import { loadCouple } from "@/lib/server/couple";
 import { createClient } from "@/lib/supabase/server";
+import { CoupleSection } from "./couple-section";
+import { DeleteAccount } from "./delete-account";
 
 export const metadata: Metadata = { title: "Espaços" };
 
 export default async function SpacesPage() {
+  await connection();
   const supabase = await createClient();
 
   if (!supabase) {
@@ -17,24 +23,32 @@ export default async function SpacesPage() {
     );
   }
 
-  // A RLS devolve só os espaços de que a pessoa participa (RN-014).
-  const { data: spaces, error } = await supabase.from("spaces").select("id, name").order("created_at");
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/entrar");
+  const couple = await loadCouple(supabase, data.claims.sub).catch(() => undefined);
 
   return (
     <>
       <PageHeader title="Espaços" />
-      {error ? (
-        <EmptyState>Não consegui carregar seus espaços. Atualize a página para tentar de novo.</EmptyState>
-      ) : (
-        <ul className="card divide-y divide-line py-2">
-          {spaces.map((space) => (
-            <li key={space.id} className="py-4 font-semibold">
-              {space.name}
-            </li>
-          ))}
-        </ul>
-      )}
-      <SignOutButton />
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        <section className="card">
+          <h2 className="font-display text-2xl font-bold">Pessoal</h2>
+          <p className="text-ink-muted">Só você vê.</p>
+        </section>
+        {couple === undefined ? (
+          <EmptyState>
+            Não consegui carregar o Casal. Atualize a página para tentar de novo.
+          </EmptyState>
+        ) : (
+          <CoupleSection supabase={supabase} couple={couple} />
+        )}
+        <div>
+          <SignOutButton />
+          <div className="mt-4">
+            <DeleteAccount />
+          </div>
+        </div>
+      </div>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { isStrongPassword } from "@aurevo/core";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { afterSignInPath } from "@/lib/server/invite";
 import { createClient } from "@/lib/supabase/server";
 
 export interface AuthState {
@@ -32,7 +33,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (error) {
     return { error: "Não consegui entrar. Confira o e-mail e a senha.", email };
   }
-  redirect("/hoje");
+  redirect(await afterSignInPath());
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
@@ -63,7 +64,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     },
   });
   if (error) return { ...typed, error: "Não consegui criar a conta. Tente de novo." };
-  if (data.session) redirect("/hoje");
+  if (data.session) redirect(await afterSignInPath());
 
   // A mesma resposta para e-mail novo ou já cadastrado.
   return { notice: "Enviamos um link de confirmação para o seu e-mail." };

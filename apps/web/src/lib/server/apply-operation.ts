@@ -1,5 +1,6 @@
 import { PRICED_LISTS, todayInSaoPaulo, type Operation } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadCouple } from "./couple";
 
 /**
  * applied: gravada (agora ou num envio anterior).
@@ -35,13 +36,21 @@ export async function applyOperation(
 ): Promise<Outcome> {
   switch (op.type) {
     case "create": {
-      // RN-031: o que nasce no espaço Pessoal é só da pessoa.
+      // RN-031: só nasce compartilhado o que a pessoa pediu.
+      let spaceId = personalSpaceId;
+      if (op.shared) {
+        const couple = await loadCouple(supabase, userId).catch(() => undefined);
+        if (couple === undefined) return "retry";
+        // Sem casal, não vira privado em silêncio: a pessoa é avisada.
+        if (!couple) return "rejected";
+        spaceId = couple.spaceId;
+      }
       const { error } = await supabase.from("items").insert({
         id: op.itemId,
-        space_id: personalSpaceId,
+        space_id: spaceId,
         owner_id: userId,
         kind: op.kind,
-        visibility: "private",
+        visibility: op.shared ? "shared" : "private",
         title: op.title,
         due_at: op.dueAt,
         data: itemData(op),
@@ -65,17 +74,27 @@ export async function applyOperation(
         .from("items")
         .select("data")
         .eq("id", op.itemId)
-        .eq("owner_id", userId)
+        // A RLS decide: o próprio item ou o que foi compartilhado.
         .eq("kind", "list_item")
         .is("deleted_at", null)
         .maybeSingle();
       if (current.error) return outcome(current.error);
       if (!current.data || !PRICED_LISTS.includes(current.data.data.list)) return "rejected";
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("items")
         .update({ data: { ...current.data.data, price_cents: op.priceCents } })
-        .eq("id", op.itemId);
-      return outcome(error);
+        .eq("id", op.itemId)
+        .select("id");
+      if (error) return outcome(error);
+      return data.length > 0 ? "applied" : "rejected";
+    }
+    case "setShared": {
+      const { data, error } = await supabase.rpc("move_item", {
+        p_item: op.itemId,
+        p_shared: op.shared,
+      });
+      if (error) return outcome(error);
+      return data ? "applied" : "rejected";
     }
     case "delete": {
       const { data, error } = await supabase

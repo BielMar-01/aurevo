@@ -11,11 +11,11 @@ import {
   type ListKey,
 } from "@aurevo/core";
 import { ArrowLeft, Circle, CircleCheck } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
-import { DeleteButton, WaitingChip } from "../hoje/item-parts";
+import { DeleteButton, ShareButton, WaitingChip } from "../hoje/item-parts";
 import { SyncBanner } from "../hoje/sync-banner";
 
 const KEYS = Object.keys(LISTS) as ListKey[];
@@ -28,7 +28,7 @@ function readPrice(text: string): { cents: number | undefined } | null {
   return cents === null || cents < 0 ? null : { cents };
 }
 
-function AddItemForm({ list }: { list: ListKey }) {
+function AddItemForm({ list, shared }: { list: ListKey; shared: boolean }) {
   const [error, setError] = useState<string>();
   const nameInput = useRef<HTMLInputElement>(null);
   const priced = PRICED_LISTS.includes(list);
@@ -55,6 +55,7 @@ function AddItemForm({ list }: { list: ListKey }) {
       title,
       dueAt: null,
       createdAt: new Date().toISOString(),
+      ...(shared ? { shared } : {}),
       ...(price.cents === undefined ? {} : { priceCents: price.cents }),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
@@ -145,7 +146,14 @@ function Price({ item }: { item: ListItem }) {
   );
 }
 
-function Items({ list, items, waiting }: { list: ListKey; items: ListItem[]; waiting: Set<string> }) {
+interface ItemsProps {
+  list: ListKey;
+  items: ListItem[];
+  waiting: Set<string>;
+  hasCouple: boolean;
+}
+
+function Items({ list, items, waiting, hasCouple }: ItemsProps) {
   const priced = PRICED_LISTS.includes(list);
   const totals = listTotals(items);
   const checked = items.filter((item) => item.doneAt);
@@ -204,6 +212,7 @@ function Items({ list, items, waiting }: { list: ListKey; items: ListItem[]; wai
                 <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
                   {item.title}
                 </p>
+                {item.author && <p className="text-[13px] text-ink-muted">por {item.author}</p>}
                 {waiting.has(item.id) && (
                   <p className="text-[13px]">
                     <WaitingChip />
@@ -211,7 +220,12 @@ function Items({ list, items, waiting }: { list: ListKey; items: ListItem[]; wai
                 )}
               </div>
               {priced && <Price item={item} />}
-              <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
+              {hasCouple && !item.author && (
+                <ShareButton itemId={item.id} title={item.title} shared={Boolean(item.shared)} />
+              )}
+              {item.canDelete !== false && (
+                <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
+              )}
             </li>
           );
         })}
@@ -225,10 +239,44 @@ function Items({ list, items, waiting }: { list: ListKey; items: ListItem[]; wai
   );
 }
 
+function Segmented({ label, options, selected, onSelect }: {
+  label: string;
+  options: { key: string; text: string }[];
+  selected: string;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-surface-300 p-1">
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          aria-pressed={option.key === selected}
+          onClick={() => onSelect(option.key)}
+          className={`min-h-11 rounded-full font-semibold ${option.key === selected ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
+        >
+          {option.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** /listas#casal abre direto na lista do casal, inclusive sem rede. */
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+const wantsCouple = () => window.location.hash === "#casal";
+
 export function ListsScreen({ userId }: { userId: string }) {
   const [list, setList] = useState<ListKey>("market");
+  const fromLink = useSyncExternalStore(subscribeHash, wantsCouple, () => false);
+  const [chosen, setChosen] = useState<boolean>();
   const { view, waiting, loading, banner } = useOfflineData(userId);
-  const all = view?.listItems ?? [];
+  const hasCouple = Boolean(view?.couple);
+  const shared = hasCouple && (chosen ?? fromLink);
+  const all = (view?.listItems ?? []).filter((item) => Boolean(item.shared) === shared);
 
   return (
     <>
@@ -241,22 +289,38 @@ export function ListsScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
-          <div role="group" aria-label="Escolher lista" className="grid grid-cols-3 gap-1 rounded-full bg-surface-300 p-1">
-            {KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={key === list}
-                onClick={() => setList(key)}
-                className={`min-h-11 rounded-full font-semibold ${key === list ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
-              >
-                {LISTS[key]} ({listTotals(itemsOfList(all, key)).openCount})
-              </button>
-            ))}
-          </div>
+          {hasCouple && (
+            <>
+              <Segmented
+                label="De quem é a lista"
+                options={[
+                  { key: "mine", text: "Só minhas" },
+                  { key: "couple", text: "Do casal" },
+                ]}
+                selected={shared ? "couple" : "mine"}
+                onSelect={(key) => setChosen(key === "couple")}
+              />
+              <p className="text-center text-[13px] text-ink-muted">
+                {!shared
+                  ? "Só você vê estas listas."
+                  : view.couple?.partnerName
+                    ? `Você e ${view.couple.partnerName} veem estas listas.`
+                    : "Quem entrar no seu Casal verá estas listas."}
+              </p>
+            </>
+          )}
+          <Segmented
+            label="Escolher lista"
+            options={KEYS.map((key) => ({
+              key,
+              text: `${LISTS[key]} (${listTotals(itemsOfList(all, key)).openCount})`,
+            }))}
+            selected={list}
+            onSelect={(key) => setList(key as ListKey)}
+          />
           {/* A chave descarta o que foi digitado ao trocar de lista. */}
-          <AddItemForm key={list} list={list} />
-          <Items list={list} items={itemsOfList(all, list)} waiting={waiting} />
+          <AddItemForm key={`${list}-${shared}`} list={list} shared={shared} />
+          <Items list={list} items={itemsOfList(all, list)} waiting={waiting} hasCouple={hasCouple} />
         </div>
       ) : (
         <EmptyState>

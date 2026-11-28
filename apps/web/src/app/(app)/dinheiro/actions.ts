@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   same_account: "Escolha duas contas diferentes.",
   account_not_found: "Essa conta não foi encontrada.",
   invalid_account: "Escolha uma conta que não seja cartão.",
+  no_partner: "A outra pessoa ainda não está no Casal.",
+  invalid_couple_expense: "Despesa dividida com alguém não entra no acerto do casal.",
   receivable_already_settled:
     "A parte dividida já foi recebida. Desfaça primeiro o recebimento.",
 };
@@ -114,6 +116,9 @@ export async function createEntry(form: FormData): Promise<ActionResult> {
   const other = otherText ? parseBRL(otherText) : 0;
   if (other === null) return BAD_AMOUNT;
 
+  const couple = type === "expense" && form.get("couple") === "on";
+  if (couple && debtor) return { error: MESSAGES.invalid_couple_expense };
+
   const { supabase } = await session();
   const { error } = await supabase.rpc("add_entry", {
     p_op: operationId,
@@ -125,6 +130,7 @@ export async function createEntry(form: FormData): Promise<ActionResult> {
     p_description: text(form, "description") || null,
     p_debtor: debtor || null,
     p_other: other,
+    p_couple: couple,
   });
   return finish(error);
 }
@@ -132,6 +138,15 @@ export async function createEntry(form: FormData): Promise<ActionResult> {
 export async function deleteTransaction(id: string): Promise<ActionResult> {
   const { supabase } = await session();
   const { error } = await supabase.rpc("delete_transaction", { p_id: id });
+  return finish(error);
+}
+
+export async function setCoupleExpense(id: string, couple: boolean): Promise<ActionResult> {
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("set_couple_expense", {
+    p_transaction: id,
+    p_couple: couple,
+  });
   return finish(error);
 }
 

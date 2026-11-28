@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { randomUUID } from "node:crypto";
 import { EmptyState, PageHeader } from "@/components/page-header";
+import { loadCouple } from "@/lib/server/couple";
 import { loadAccounts } from "@/lib/server/money";
 import { createClient } from "@/lib/supabase/server";
 import { EntryForm } from "./entry-form";
@@ -26,7 +27,10 @@ export default async function LaunchPage() {
 
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
-  const accounts = await loadAccounts(supabase, data.claims.sub);
+  const [accounts, couple] = await Promise.all([
+    loadAccounts(supabase, data.claims.sub),
+    loadCouple(supabase, data.claims.sub),
+  ]);
 
   return (
     <>
@@ -44,6 +48,7 @@ export default async function LaunchPage() {
           accounts={accounts.map(({ id, name }) => ({ id, name }))}
           today={todayInSaoPaulo()}
           operationId={randomUUID()}
+          partnerName={couple?.partner?.name}
         />
       )}
     </>
