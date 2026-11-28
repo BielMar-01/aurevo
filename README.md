@@ -35,7 +35,11 @@ Os testes do banco simulam o schema `auth` do Supabase.
 Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db-url "$DATABASE_URL" --workdir packages/db` (porta 5432 do pooler). Não edite uma migração já aplicada; crie outra.
 
 ### Modo offline
-A tela Hoje lê e grava primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
+Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
+
+### Listas e tarefas
+- **Listas** (`/listas`): Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline de Hoje, e as duas telas são guardadas no aparelho.
+- **Tarefas que se repetem:** todo dia, semana ou mês. Concluir e reabrir passam pela função `set_item_done`, que cria ou remove a próxima na mesma transação. O id da próxima nasce no aparelho, para dar para concluir várias seguidas sem rede. Repetições perdidas não se acumulam. A regra de datas está em `nextTaskDay` e em `next_task_due`, com teste que compara as duas.
 
 ### Dinheiro
 Funciona só com internet. Saldos vêm das movimentações (view `account_balances`). Lançamentos não são gravados direto na tabela: passam pelas funções `add_entry`, `add_transfer`, `pay_bill`, `settle_receivable` e `delete_transaction`, que mantêm os registros ligados coerentes.
