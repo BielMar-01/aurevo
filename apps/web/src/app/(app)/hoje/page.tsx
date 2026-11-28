@@ -6,6 +6,7 @@ import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY, DEMO_TASKS } from "./demo-data";
+import { TodayHabits } from "./today-habits";
 import { TodayTasks } from "./today-tasks";
 
 export const metadata: Metadata = { title: "Hoje" };
@@ -31,7 +32,10 @@ export default async function TodayPage() {
     <>
       <PageHeader title="Hoje" aside={today} />
       {supabase ? (
-        <TodayTasks supabase={supabase} />
+        <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+          <TodayTasks supabase={supabase} />
+          <TodayHabits supabase={supabase} />
+        </div>
       ) : (
         <div className="flex flex-col gap-4">
           <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} />

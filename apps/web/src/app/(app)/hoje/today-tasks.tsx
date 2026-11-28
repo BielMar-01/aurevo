@@ -2,7 +2,8 @@ import { startOfDay, todayInSaoPaulo } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { EmptyState } from "@/components/page-header";
-import { NewTaskForm } from "./new-task-form";
+import { createTask } from "./actions";
+import { NewItemForm } from "./new-item-form";
 import { TaskList, type Task } from "./task-list";
 
 const LIMIT = 200;
@@ -25,7 +26,9 @@ export async function TodayTasks({ supabase }: { supabase: SupabaseClient }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <NewTaskForm initialOperationId={randomUUID()} />
+      <div className="card">
+        <NewItemForm action={createTask} label="Nova tarefa" initialOperationId={randomUUID()} withDate />
+      </div>
       {error ? (
         <EmptyState>Não consegui carregar suas tarefas. Atualize a página para tentar de novo.</EmptyState>
       ) : tasks.length === 0 ? (
