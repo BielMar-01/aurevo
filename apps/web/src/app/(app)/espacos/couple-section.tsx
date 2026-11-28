@@ -121,10 +121,12 @@ async function Settlement({ supabase, couple }: { supabase: SupabaseClient; coup
         {months.map((m) => {
           const pending = Number(m.pending_cents);
           const amount = formatBRL(Math.abs(pending));
+          // Em minúscula para continuar a frase; sozinha, ganha a maiúscula.
           const sentence =
             pending > 0
               ? `${partner} transfere ${amount} para você.`
-              : `Você transfere ${amount} para ${partner}.`;
+              : `você transfere ${amount} para ${partner}.`;
+          const alone = sentence.charAt(0).toUpperCase() + sentence.slice(1);
           return (
             <li key={m.month} className="flex flex-wrap items-center gap-2 py-3">
               <div className="min-w-0 flex-1 basis-full">
@@ -140,7 +142,7 @@ async function Settlement({ supabase, couple }: { supabase: SupabaseClient; coup
               {pending !== 0 && (
                 <ActionButton
                   action={settleCouple.bind(null, couple.spaceId, m.month, pending)}
-                  question={`Marcar como acertado? ${sentence} A Aurevo só registra: o pagamento é feito por fora.`}
+                  question={`Marcar como acertado? ${alone} A Aurevo só registra: o pagamento é feito por fora.`}
                 >
                   Marcar como acertado
                 </ActionButton>
