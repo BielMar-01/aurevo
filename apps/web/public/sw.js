@@ -1,0 +1,89 @@
+/* Service worker da Aurevo: abre o app sem rede. Os dados ficam no IndexedDB, não aqui. */
+const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
+const STATIC = "aurevo-static-v1";
+const SHELL = "/hoje";
+const OFFLINE = "/offline";
+const MAX_STATIC = 200;
+
+async function cacheAssets(paths) {
+  const cache = await caches.open(STATIC);
+  await Promise.all(
+    paths.map(async (path) => {
+      if (!(await cache.match(path))) await cache.add(path).catch(() => {});
+    }),
+  );
+  // Descarta os arquivos mais antigos, que sobram de versões anteriores.
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_STATIC)).map((k) => cache.delete(k)));
+}
+
+const assetsIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) ?? [])];
+
+/** Guarda uma página só se ela veio inteira, sem redirecionar para o login. */
+async function savePage(path) {
+  const response = await fetch(path, { cache: "no-store", credentials: "same-origin" });
+  if (!response.ok || response.redirected) return;
+  const html = await response.clone().text();
+  await cacheAssets(assetsIn(html));
+  await (await caches.open(PAGES)).put(path, response);
+}
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(savePage(OFFLINE));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(names.filter((n) => n !== PAGES && n !== STATIC).map((n) => caches.delete(n)));
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "save-shell") return;
+  event.waitUntil(
+    (async () => {
+      await cacheAssets(event.data.assets);
+      // O aviso de sem conexão é refeito caso o cache tenha sido limpo.
+      await savePage(OFFLINE);
+      await savePage(SHELL);
+    })().catch(() => {}),
+  );
+});
+
+async function navigate(request) {
+  try {
+    return await fetch(request);
+  } catch (error) {
+    const { pathname } = new URL(request.url);
+    const pages = await caches.open(PAGES);
+    if (pathname === "/") return Response.redirect(SHELL);
+    const shell = pathname === SHELL ? await pages.match(SHELL) : undefined;
+    const fallback = shell ?? (await pages.match(OFFLINE));
+    if (fallback) return fallback;
+    throw error;
+  }
+}
+
+async function fromCache(request) {
+  const cache = await caches.open(STATIC);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") event.respondWith(navigate(request));
+  // Arquivos com hash no nome nunca mudam. /api nunca é guardada.
+  else if (url.pathname.startsWith("/_next/static/")) event.respondWith(fromCache(request));
+});

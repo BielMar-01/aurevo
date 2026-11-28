@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // O navegador sempre confere se há versão nova do service worker.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

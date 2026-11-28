@@ -37,6 +37,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Ficam de fora: arquivos estáticos, ícones, manifest e o retorno do e-mail de confirmação.
-  matcher: ["/((?!_next/|auth/|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico).*)"],
+  // Ficam de fora: arquivos estáticos, ícones, manifest, service worker, a tela sem conexão,
+  // o retorno do e-mail e a API (que responde 401 em vez de redirecionar).
+  matcher: ["/((?!_next/|api/|auth/|offline$|sw\\.js|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico).*)"],
 };

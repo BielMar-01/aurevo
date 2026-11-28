@@ -1,0 +1,263 @@
+"use client";
+
+import {
+  applyOperations,
+  SYNC_BATCH_SIZE,
+  type Operation,
+  type SyncResult,
+  type TodayData,
+} from "@aurevo/core";
+import { transact, type LocalState } from "./db";
+import { forgetOfflineShell } from "./service-worker";
+
+/**
+ * idle: tudo certo. unreachable: sem rede. auth: sessão vencida.
+ * error: o servidor falhou. storage: o aparelho não deixa guardar dados.
+ */
+export type SyncStatus = "idle" | "syncing" | "unreachable" | "auth" | "error" | "storage";
+
+export interface StoreState {
+  local: LocalState | null;
+  status: SyncStatus;
+  /** Quantas ações que estavam esperando foram enviadas na última volta da conexão. */
+  delivered: number;
+  /** Enviando ações que ficaram paradas por falta de rede ou falha. */
+  catchingUp: boolean;
+}
+
+const LOCK = "aurevo-sync";
+const RETRY_MS = 30_000;
+const NOTICE_MS = 8_000;
+const EMPTY: TodayData = { tasks: [], habits: [] };
+export const SERVER_STATE: StoreState = { local: null, status: "syncing", delivered: 0, catchingUp: false };
+
+let state = SERVER_STATE;
+let userId: string | null = null;
+let running = false;
+let again = false;
+/** Havia ações paradas por falta de rede ou falha: vale avisar quando subirem. */
+let stalled = false;
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+const listeners = new Set<() => void>();
+let channel: BroadcastChannel | null = null;
+
+function publish(patch: Partial<StoreState>) {
+  state = { ...state, ...patch };
+  for (const listener of listeners) listener();
+}
+
+export const getState = () => state;
+
+/** O aviso de envio dura alguns segundos: uma nova sincronização sem novidade não o apaga. */
+function announce(delivered: number) {
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => publish({ delivered: 0 }), NOTICE_MS);
+  publish({ delivered });
+}
+
+async function write(change: (current: LocalState | null) => LocalState | null | undefined) {
+  const local = await transact(change);
+  publish({ local });
+  channel?.postMessage("changed");
+  return local;
+}
+
+const blank = (owner: string): LocalState => ({
+  userId: owner,
+  data: null,
+  savedAt: null,
+  queue: [],
+  rejected: [],
+});
+
+/** Só altera se o aparelho ainda for desta pessoa (outra aba pode ter saído). */
+const mine = (change: (local: LocalState) => LocalState) => (current: LocalState | null) =>
+  current && current.userId === userId ? change(current) : undefined;
+
+function describe(local: LocalState, op: Operation): string {
+  if (op.type === "create") return op.title;
+  const data = applyOperations(local.data ?? EMPTY, local.queue);
+  const known = [...data.tasks, ...data.habits, ...(local.data?.tasks ?? []), ...(local.data?.habits ?? [])];
+  return known.find((item) => item.id === op.itemId)?.title ?? "uma alteração";
+}
+
+class SyncFailure extends Error {
+  constructor(readonly status: SyncStatus | "wrong_user") {
+    super(status);
+  }
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  } catch {
+    throw new SyncFailure("unreachable");
+  }
+  if (response.status === 401) throw new SyncFailure("auth");
+  if (response.status === 409) throw new SyncFailure("wrong_user");
+  if (!response.ok) throw new SyncFailure("error");
+  return response.json() as Promise<T>;
+}
+
+/** Envia a fila em lotes e confirma cada lote no aparelho assim que chega a resposta. */
+async function flush(owner: string): Promise<number> {
+  let sent = 0;
+  for (;;) {
+    const local = await transact(() => undefined);
+    if (!local || local.userId !== owner || local.queue.length === 0) return sent;
+
+    const operations = local.queue.slice(0, SYNC_BATCH_SIZE);
+    const { results } = await request<{ results: SyncResult[] }>("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: owner, operations }),
+    });
+
+    const outcome = new Map(results.map((result) => [result.id, result.status]));
+    await write(
+      mine((current) => {
+        const applied = current.queue.filter((op) => outcome.get(op.id) === "applied");
+        const refused = current.queue.filter((op) => outcome.get(op.id) === "rejected");
+        return {
+          ...current,
+          data: current.data && applyOperations(current.data, applied),
+          queue: current.queue.filter((op) => !outcome.has(op.id)),
+          rejected: [...current.rejected, ...refused.map((op) => describe(current, op))],
+        };
+      }),
+    );
+    sent += results.filter((result) => result.status === "applied").length;
+    // O servidor parou no meio: o resto fica para depois.
+    if (results.length < operations.length) throw new SyncFailure("error");
+  }
+}
+
+async function runOnce(owner: string) {
+  if (!navigator.onLine) {
+    stalled ||= Boolean(state.local?.queue.length);
+    publish({ status: "unreachable", delivered: 0 });
+    return;
+  }
+  publish({ status: "syncing", catchingUp: stalled });
+  try {
+    const sent = await flush(owner);
+    const snapshot = await request<{ userId: string; data: TodayData }>("/api/today");
+    if (snapshot.userId !== owner) throw new SyncFailure("wrong_user");
+    await write(
+      mine((current) => ({ ...current, data: snapshot.data, savedAt: new Date().toISOString() })),
+    );
+    publish({ status: "idle" });
+    if (stalled && sent > 0) announce(sent);
+    stalled = false;
+  } catch (error) {
+    const status = error instanceof SyncFailure ? error.status : "storage";
+    if (status === "wrong_user") {
+      // A sessão é de outra pessoa: nada deste aparelho pode ser enviado nem mostrado.
+      await clearLocalData();
+      window.location.reload();
+      return;
+    }
+    stalled ||= Boolean(state.local?.queue.length);
+    publish({ status, delivered: 0 });
+  }
+}
+
+/** Uma sincronização por vez, também entre abas, para respostas não chegarem fora de ordem. */
+export async function sync() {
+  const owner = userId;
+  if (!owner) return;
+  if (running) {
+    again = true;
+    return;
+  }
+  running = true;
+  try {
+    do {
+      again = false;
+      await navigator.locks.request(LOCK, () => runOnce(owner));
+    } while (again);
+  } finally {
+    running = false;
+  }
+}
+
+export async function enqueue(op: Operation) {
+  try {
+    const local = await write(mine((current) => ({ ...current, queue: [...current.queue, op] })));
+    // Outra aba saiu ou trocou de conta: nada foi gravado.
+    if (!local?.queue.some((queued) => queued.id === op.id)) {
+      publish({ status: "auth" });
+      return false;
+    }
+  } catch {
+    publish({ status: "storage" });
+    return false;
+  }
+  if (!navigator.onLine) stalled = true;
+  publish({ delivered: 0 });
+  void sync();
+  return true;
+}
+
+export async function dismissRejected() {
+  await write(mine((current) => ({ ...current, rejected: [] })));
+}
+
+/** RN-106: apaga o que está no aparelho, inclusive a tela salva para uso sem rede. */
+export async function clearLocalData() {
+  await transact(() => null);
+  publish({ local: null });
+  await forgetOfflineShell();
+}
+
+export async function pendingCount() {
+  const local = await transact(() => undefined);
+  return local?.queue.length ?? 0;
+}
+
+async function start(owner: string) {
+  userId = owner;
+  try {
+    const existing = await transact(() => undefined);
+    // Dados de outra conta são apagados antes de qualquer coisa aparecer.
+    if (existing && existing.userId !== owner) await forgetOfflineShell();
+    const local = await write((current) => (current?.userId === owner ? undefined : blank(owner)));
+    // App reaberto com ações pendentes: avisa quando elas subirem.
+    stalled = Boolean(local?.queue.length);
+  } catch {
+    publish({ status: "storage" });
+    return;
+  }
+  await sync();
+}
+
+/** Liga a loja à tela: carrega o que está no aparelho e tenta sincronizar quando fizer sentido. */
+export function subscribe(owner: string, listener: () => void) {
+  listeners.add(listener);
+
+  const retry = () => void sync();
+  const wentOffline = () => publish({ status: "unreachable" });
+  const visible = () => document.visibilityState === "visible" && retry();
+  window.addEventListener("online", retry);
+  window.addEventListener("offline", wentOffline);
+  document.addEventListener("visibilitychange", visible);
+  const timer = window.setInterval(() => {
+    if (state.local?.queue.length || state.status !== "idle") retry();
+  }, RETRY_MS);
+
+  channel = new BroadcastChannel(LOCK);
+  channel.onmessage = async () => publish({ local: await transact(() => undefined) });
+
+  void start(owner);
+
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("online", retry);
+    window.removeEventListener("offline", wentOffline);
+    document.removeEventListener("visibilitychange", visible);
+    window.clearInterval(timer);
+    channel?.close();
+    channel = null;
+  };
+}

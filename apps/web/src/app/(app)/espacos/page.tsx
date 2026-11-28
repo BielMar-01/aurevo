@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { signOut } from "@/app/(auth)/actions";
 import { EmptyState, PageHeader } from "@/components/page-header";
+import { SignOutButton } from "@/components/sign-out-button";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Espaços" };
@@ -34,9 +34,7 @@ export default async function SpacesPage() {
           ))}
         </ul>
       )}
-      <form action={signOut} className="mt-6">
-        <button className="button-ghost">Sair da conta</button>
-      </form>
+      <SignOutButton />
     </>
   );
 }

@@ -1,43 +1,61 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import type { ItemState } from "./actions";
+import { dueAtFromDay } from "@aurevo/core";
+import { useState } from "react";
+import { enqueue } from "@/lib/offline/store";
 
 interface Props {
-  action: (state: ItemState, form: FormData) => Promise<ItemState>;
+  kind: "task" | "habit";
   label: string;
-  initialOperationId: string;
   withDate?: boolean;
 }
 
-export function NewItemForm({ action, label, initialOperationId, withDate }: Props) {
-  // O mesmo id acompanha as tentativas de um item; só muda depois que ele é salvo.
-  const [operationId, setOperationId] = useState(initialOperationId);
-  const [state, submit, pending] = useActionState(async (previous: ItemState, form: FormData) => {
-    const result = await action(previous, form);
-    if (!result.error) setOperationId(crypto.randomUUID());
-    return result;
-  }, {});
+/** Salva primeiro no aparelho, então funciona com ou sem rede. */
+export function NewItemForm({ kind, label, withDate }: Props) {
+  const [error, setError] = useState<string>();
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const title = String(values.get("title") ?? "").trim();
+    const day = String(values.get("day") ?? "");
+
+    if (!title) return setError("Escreva um nome.");
+    const dueAt = day ? dueAtFromDay(day) : null;
+    if (day && !dueAt) return setError("Essa data não existe.");
+
+    // Limpa na hora, para um segundo toque não criar o item de novo.
+    form.reset();
+    setError(undefined);
+    const saved = await enqueue({
+      id: crypto.randomUUID(),
+      itemId: crypto.randomUUID(),
+      type: "create",
+      kind,
+      title,
+      dueAt,
+      createdAt: new Date().toISOString(),
+    });
+    if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
+  }
 
   return (
-    <form action={submit} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-      <input type="hidden" name="operationId" value={operationId} />
+    <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
       <label className="flex flex-1 flex-col gap-1 font-semibold sm:min-w-52">
         {label}
-        <input className="field font-normal" name="title" maxLength={200} defaultValue={state.title} required />
+        <input className="field font-normal" name="title" maxLength={200} required />
       </label>
       {withDate && (
         <label className="flex flex-col gap-1 font-semibold">
           Data (opcional)
-          <input className="field font-normal" type="date" name="day" defaultValue={state.day} />
+          <input className="field font-normal" type="date" name="day" />
         </label>
       )}
-      <button className="button-primary" disabled={pending}>
-        {pending ? "Salvando…" : "Adicionar"}
-      </button>
-      {state.error && (
+      <button className="button-primary">Adicionar</button>
+      {error && (
         <p role="alert" className="w-full text-negative">
-          {state.error}
+          {error}
         </p>
       )}
     </form>
