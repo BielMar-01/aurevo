@@ -4,6 +4,8 @@ Assistente virtual de vida completo: dinheiro, tarefas, rotina, hábitos, listas
 
 Slogan: **Sua vida com mais clareza.**
 
+Produção: https://aurevo-one-pied.vercel.app (cada push na `main` publica na Vercel).
+
 ## Estrutura
 - `docs/product/` visão, escopo, espaços, convites, privacidade e Modo Kids
 - `docs/design/` marca, tokens, PWA, logos e o protótipo (`mock/aurevo-mock.html`, abre direto no navegador)

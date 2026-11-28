@@ -16,7 +16,7 @@
 7. Conexões exigem aprovação do dono?
 
 ## Pendências técnicas
-- Cadastrar as variáveis na Vercel e as URLs de retorno no Supabase.
+- No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
 - Exclusão de conta ainda não funciona: `spaces.owner_id` e as demais referências a `profiles` não têm cascata. Depende de RN-003.
 - Excluir tarefa não tem confirmação nem desfazer na tela.
 - Modo offline: decidir entre fila própria sobre IndexedDB e PowerSync.
