@@ -9,6 +9,11 @@ export type ListKey = keyof typeof LISTS;
 /** Listas em que cada item pode ter um preço estimado. */
 export const PRICED_LISTS: readonly ListKey[] = ["market", "wishes"];
 
+/** Espaços em que dá para compartilhar tarefas e listas. */
+export const SHARED_SPACES = { couple: "Casal", family: "Família" } as const;
+export type SharedSpace = keyof typeof SHARED_SPACES;
+
+const sharedSpace = z.enum(["couple", "family"]);
 const listKey = z.enum(["market", "house", "wishes"]);
 const price = z.number().int().min(0).max(MAX_CENTS);
 
@@ -32,10 +37,12 @@ export const operationSchema = z.discriminatedUnion("type", [
       repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
       list: listKey.optional(),
       priceCents: price.optional(),
-      /** Criado direto no Casal. Sem isso, nasce "Só você" (RN-031). */
+      /** Criado já compartilhado. Sem isso, nasce "Só você" (RN-031). */
       shared: z.boolean().optional(),
+      /** Em qual espaço; filas antigas só conheciam o Casal. */
+      to: sharedSpace.optional(),
     })
-    .refine((op) => !op.shared || op.kind !== "habit", "hábito não é compartilhado")
+    .refine((op) => !(op.shared || op.to) || op.kind !== "habit", "hábito não é compartilhado")
     .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
     .refine((op) => !op.repeat || (op.kind === "task" && op.dueAt !== null), "repetição pede data")
     .refine(
@@ -50,8 +57,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     nextId: z.guid().optional(),
   }),
   z.object({ ...base, type: z.literal("setPrice"), priceCents: price.nullable() }),
-  /** RN-035: passa entre "Só você" e o Casal. */
-  z.object({ ...base, type: z.literal("setShared"), shared: z.boolean() }),
+  /** RN-035: passa entre "Só você" e um espaço compartilhado. */
+  z.object({ ...base, type: z.literal("setShared"), shared: z.boolean(), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
   z.object({ ...base, type: z.literal("setCheck"), day: z.iso.date(), checked: z.boolean() }),
 ]);
@@ -72,9 +79,11 @@ export interface SyncResult {
   status: "applied" | "rejected";
 }
 
-/** Presentes só quando há o que dizer sobre o Casal. */
+/** Presentes só quando o item é compartilhado. */
 export interface Sharing {
   shared?: boolean;
+  /** Ausente no que foi guardado quando só havia o Casal. */
+  space?: SharedSpace;
   /** Quem criou, quando não foi a própria pessoa. */
   author?: string | null;
   canDelete?: boolean;
@@ -116,7 +125,20 @@ export interface TodayData {
   listItems?: ListItem[];
   /** null: a pessoa não tem espaço de Casal. partnerName null: ainda sem a outra pessoa. */
   couple?: { partnerName: string | null } | null;
+  /** null: a pessoa não está numa Família. */
+  family?: { otherNames: string[] } | null;
 }
+
+/** Em qual espaço compartilhado o item está; null quando é só da pessoa. */
+export const spaceOf = (item: Sharing): SharedSpace | null =>
+  item.shared ? (item.space ?? "couple") : null;
+
+/** O espaço pedido numa operação, aceitando o formato antigo. */
+export const targetOf = (op: { shared?: boolean; to?: SharedSpace }): SharedSpace | null =>
+  op.to && op.shared !== false ? op.to : op.shared ? "couple" : null;
+
+const sharingFor = (target: SharedSpace | null) =>
+  target ? { shared: true, space: target } : {};
 
 const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
 
@@ -171,7 +193,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               repeat,
               repeatDay: repeat === "monthly" && op.dueAt ? repeatDayOf(op.dueAt) : null,
               previousId: null,
-              ...(op.shared ? { shared: true } : {}),
+              ...sharingFor(targetOf(op)),
             });
           }
         } else if (op.kind === "list_item") {
@@ -184,7 +206,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               list: op.list!,
               priceCents,
               doneAt: null,
-              ...(op.shared ? { shared: true } : {}),
+              ...sharingFor(targetOf(op)),
             });
           }
         } else if (!habits.has(id)) {
@@ -208,10 +230,12 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         break;
       }
       case "setShared": {
+        const target = targetOf(op);
+        const change = { shared: Boolean(target), space: target ?? undefined };
         const task = tasks.get(op.itemId);
-        if (task) tasks.set(task.id, { ...task, shared: op.shared });
+        if (task) tasks.set(task.id, { ...task, ...change });
         const item = listItems.get(op.itemId);
-        if (item) listItems.set(item.id, { ...item, shared: op.shared });
+        if (item) listItems.set(item.id, { ...item, ...change });
         break;
       }
       case "delete":
@@ -236,6 +260,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     habits: [...habits.values()],
     listItems: [...listItems.values()],
     ...(data.couple === undefined ? {} : { couple: data.couple }),
+    ...(data.family === undefined ? {} : { family: data.family }),
   };
 }
 

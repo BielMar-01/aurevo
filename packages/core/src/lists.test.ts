@@ -5,7 +5,9 @@ import {
   itemsOfList,
   listTotals,
   operationSchema,
+  spaceOf,
   splitTasks,
+  targetOf,
   type Operation,
   type TodayData,
 } from "./sync";
@@ -142,6 +144,21 @@ describe("listas", () => {
       done(1, AT, 2),
     ]);
     expect(tasks.map((t) => t.shared)).toEqual([true, true]);
+  });
+
+  it("vai para a Família, e filas antigas continuam significando Casal", () => {
+    const { listItems = [] } = applyOperations(EMPTY, [
+      create(1, { kind: "list_item", list: "market", to: "family" }),
+      create(2, { kind: "list_item", list: "market", shared: true }),
+      create(3, { kind: "list_item", list: "market" }),
+    ]);
+    expect(listItems.map(spaceOf)).toEqual(["family", "couple", null]);
+    // Guardado antes de existir a Família.
+    expect(spaceOf({ shared: true })).toBe("couple");
+    const move = (shared: boolean, to?: "family"): Operation =>
+      ({ id: id(401), itemId: id(3), type: "setShared", shared, ...(to ? { to } : {}) });
+    expect(spaceOf(applyOperations({ ...EMPTY, listItems }, [move(true, "family")]).listItems![2]!)).toBe("family");
+    expect(targetOf({ shared: false, to: "family" })).toBeNull();
   });
 
   it("hábito não é compartilhado", () => {

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { missionPeriod } from "../../core/src/kids";
 import { createDatabase } from "./harness";
 
 const MAE = "00000000-0000-0000-0000-00000000000a";
@@ -280,5 +281,16 @@ describe("saídas e exclusões", () => {
     const other = await value<string>(PAI, "select create_family_space()");
     const code = await invite(PAI, "member", other);
     await expect(h.as(FORA, "select accept_invite($1)", [code])).rejects.toThrow("already_in_family");
+  });
+});
+
+describe("período da missão", () => {
+  it("o app e o banco calculam igual", async () => {
+    for (const day of ["2026-11-23", "2026-11-28", "2026-11-29", "2027-01-01", "2028-02-29"]) {
+      for (const recurrence of ["daily", "weekly", "once"] as const) {
+        const [row] = await admin<{ p: string }>("select mission_period($1,$2)::text as p", [recurrence, day]);
+        expect(row!.p, `${recurrence} ${day}`).toBe(missionPeriod(recurrence, day));
+      }
+    }
   });
 });
