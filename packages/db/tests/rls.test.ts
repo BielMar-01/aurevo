@@ -121,6 +121,43 @@ describe("itens", () => {
   });
 });
 
+describe("hábitos", () => {
+  const PRIVATE_HABIT = "aaaaaaaa-0000-0000-0000-000000000005";
+  const SHARED_HABIT = "aaaaaaaa-0000-0000-0000-000000000006";
+  const check = (user: string, item: string, day = "2026-11-27") =>
+    h.as(user, "insert into habit_checks (item_id, day, user_id) values ($1,$2,$3)", [item, day, user]);
+
+  beforeAll(async () => {
+    await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title) values ($1,$3,$4,'habit','private','Ler'), ($2,$3,$4,'habit','shared','Caminhar')", [PRIVATE_HABIT, SHARED_HABIT, COUPLE, GABRIEL]);
+    await check(GABRIEL, PRIVATE_HABIT);
+    await check(GABRIEL, SHARED_HABIT);
+  });
+
+  it("o mesmo dia não conta duas vezes", async () => {
+    await expect(check(GABRIEL, PRIVATE_HABIT)).rejects.toThrow(/duplicate key/);
+  });
+
+  it("membro vê só os dias do hábito compartilhado", async () => {
+    expect(await count(MARIANA, "habit_checks")).toBe(1);
+    expect(await count(INTRUSO, "habit_checks")).toBe(0);
+  });
+
+  it("ninguém marca nem desmarca o hábito de outra pessoa", async () => {
+    await expect(check(MARIANA, SHARED_HABIT, "2026-11-26")).rejects.toThrow(/row-level security/);
+    const result = await h.as(MARIANA, "delete from habit_checks");
+    expect(result.affectedRows).toBe(0);
+  });
+
+  it("não marca dia em item que não é hábito", async () => {
+    await expect(check(GABRIEL, PRIVATE_ITEM)).rejects.toThrow(/row-level security/);
+  });
+
+  it("o dono desmarca o próprio dia", async () => {
+    const result = await h.as(GABRIEL, "delete from habit_checks where item_id = $1", [PRIVATE_HABIT]);
+    expect(result.affectedRows).toBe(1);
+  });
+});
+
 describe("transações e quem me deve", () => {
   beforeAll(async () => {
     await h.as(GABRIEL, "insert into transactions (space_id, owner_id, visibility, amount_cents, occurred_on) values ($1,$2,'private',-100,'2026-11-27'), ($1,$2,'shared',-200,'2026-11-27')", [COUPLE, GABRIEL]);
