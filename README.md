@@ -26,13 +26,16 @@ pnpm check    # lint, tipos, testes e build
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `apps/web` | Next.js: telas, login e PWA (manifest e ícones; ainda sem modo offline) |
-| `packages/core` | Regras puras: dinheiro livre, formatação e senha |
+| `apps/web` | Next.js: telas, login, PWA e tela Hoje com uso offline |
+| `packages/core` | Regras puras: dinheiro livre, datas, hábitos, fila offline, formatação e senha |
 | `packages/db` | Migrações SQL com RLS e testes em Postgres embarcado (PGlite) |
 
 Os testes do banco simulam o schema `auth` do Supabase.
 
 Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db-url "$DATABASE_URL" --workdir packages/db` (porta 5432 do pooler). Não edite uma migração já aplicada; crie outra.
+
+### Modo offline
+A tela Hoje lê e grava primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
 O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -61,6 +61,6 @@ Tabela `inbox` + endpoint `POST /api/inbox`.
 6. Kids e Família.
 
 ## Decisões em aberto (técnicas)
-- Biblioteca de sync: fila própria sobre IndexedDB ou PowerSync (decidir após a fatia 2).
+- Sync: **fila própria sobre IndexedDB** (decidido em 27/11/2026). Reavaliar PowerSync quando entrarem os espaços compartilhados.
 - ORM: Drizzle ou somente cliente Supabase com tipos gerados.
 - Modelo de contas e cartões: manual no MVP; importação (Open Finance) depois.
