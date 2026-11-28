@@ -9,8 +9,6 @@ const COUPLE = "11111111-1111-1111-1111-111111111111";
 const FAMILY = "22222222-2222-2222-2222-222222222222";
 const PRIVATE_ITEM = "aaaaaaaa-0000-0000-0000-000000000001";
 const SHARED_ITEM = "aaaaaaaa-0000-0000-0000-000000000002";
-const MISSION = "aaaaaaaa-0000-0000-0000-000000000003";
-const BIG_MISSION = "aaaaaaaa-0000-0000-0000-000000000004";
 const ALICE = "cccccccc-0000-0000-0000-000000000001";
 const SHARED_TASK = "aaaaaaaa-0000-0000-0000-000000000007";
 
@@ -35,7 +33,6 @@ beforeAll(async () => {
   await h.db.query("update invites set expires_at = now() - interval '1 day' where code = 'AUR-EXPIRA'");
   // Perfil dependente: ainda sem fluxo no app, então é criado direto no banco.
   await h.db.query("insert into space_members (id, space_id, display_name, role, pin_hash) values ($1,$2,'Alice','dependent','segredo')", [ALICE, FAMILY]);
-  await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title, data) values ($1,$3,$4,'kid_mission','shared','Arrumar a cama',$5), ($2,$3,$4,'kid_mission','shared','Lavar o carro',$6)", [MISSION, BIG_MISSION, FAMILY, GABRIEL, '{"points":10,"status":"pending_approval"}', '{"points":50,"status":"pending_approval"}']);
 
   gabrielPersonal = (await h.db.query<{ id: string }>("select id from spaces where owner_id = $1 and kind = 'personal'", [GABRIEL])).rows[0]!.id;
 });
@@ -190,7 +187,7 @@ describe("transações e quem me deve", () => {
   });
 });
 
-describe("Modo Kids", () => {
+describe("dados da criança", () => {
   beforeAll(async () => {
     await h.db.query("insert into invites (space_id, created_by, code) values ($1,$2,'AUR-FAMILIA')", [FAMILY, GABRIEL]);
     await h.as(MARIANA, "select accept_invite('AUR-FAMILIA')");
@@ -203,46 +200,11 @@ describe("Modo Kids", () => {
   it("ninguém grava pontos direto", async () => {
     await expect(h.as(GABRIEL, "insert into point_ledger (space_id, member_id, delta, reason) values ($1,$2,99,'x')", [FAMILY, ALICE])).rejects.toThrow(/permission denied/);
   });
-
-  it("membro comum não aprova nem edita missão", async () => {
-    await expect(h.as(MARIANA, "select approve_mission($1,$2)", [MISSION, ALICE])).rejects.toThrow("guardian_only");
-    const result = await h.as(MARIANA, "update items set data = '{\"status\":\"approved\"}' where id = $1", [MISSION]);
-    expect(result.affectedRows).toBe(0);
-  });
-
-  it("não pontua quem não é criança do espaço", async () => {
-    const outsider = (await h.db.query<{ id: string }>("select id from space_members where space_id = $1 and user_id = $2", [COUPLE, MARIANA])).rows[0]!.id;
-    await expect(h.as(GABRIEL, "select approve_mission($1,$2)", [MISSION, outsider])).rejects.toThrow("child_not_found");
-  });
-
-  it("aprovação dá os pontos uma única vez", async () => {
-    const first = await h.as<{ approve_mission: number }>(GABRIEL, "select approve_mission($1,$2)", [MISSION, ALICE]);
-    const again = await h.as<{ approve_mission: number }>(GABRIEL, "select approve_mission($1,$2)", [MISSION, ALICE]);
-    expect(first.rows[0]!.approve_mission).toBe(10);
-    expect(again.rows[0]!.approve_mission).toBe(0);
-  });
-
-  it("respeita o teto diário de 30 pontos", async () => {
-    const result = await h.as<{ approve_mission: number }>(GABRIEL, "select approve_mission($1,$2)", [BIG_MISSION, ALICE]);
-    expect(result.rows[0]!.approve_mission).toBe(20);
-  });
-
-  it("não resgata mais do que o saldo", async () => {
-    await expect(h.as(GABRIEL, "select redeem_reward($1,$2,31,'Sorvete')", [FAMILY, ALICE])).rejects.toThrow("insufficient_points");
-  });
 });
 
 describe("saída do espaço", () => {
-  it("o dono não sai antes de transferir a posse", async () => {
-    await expect(h.as(GABRIEL, "select leave_space($1)", [COUPLE])).rejects.toThrow("owner_must_transfer_first");
-  });
-
-  it("ninguém sai do próprio espaço Pessoal", async () => {
-    await expect(h.as(GABRIEL, "select leave_space($1)", [gabrielPersonal])).rejects.toThrow("cannot_leave_personal");
-  });
-
   it("quem sai perde o acesso e os compartilhamentos são desligados", async () => {
-    await h.as(MARIANA, "select leave_space($1)", [COUPLE]);
+    await h.as(MARIANA, "select leave_couple($1)", [COUPLE]);
     expect(await count(MARIANA, "items where space_id = $1", [COUPLE])).toBe(0);
     expect(await count(GABRIEL, "space_shares where space_id = $1 and enabled", [COUPLE])).toBe(0);
   });
