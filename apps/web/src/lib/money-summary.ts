@@ -1,4 +1,4 @@
-import type { FreeMoneyResult } from "@aurevo/core";
+import type { Alert, FreeMoneyResult } from "@aurevo/core";
 import type { Bill } from "@/lib/server/money";
 
 /** Resposta de /api/money. */
@@ -10,4 +10,6 @@ export interface MoneySummary {
   /** Atrasadas e as que vencem nos próximos dias. */
   bills: Bill[];
   accounts: { id: string; name: string }[];
+  /** Sem os de conta a vencer: elas já aparecem na lista. */
+  alerts: Alert[];
 }

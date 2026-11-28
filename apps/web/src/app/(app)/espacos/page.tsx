@@ -42,6 +42,21 @@ export default async function SpacesPage() {
         ) : (
           <CoupleSection supabase={supabase} couple={couple} />
         )}
+        <section className="card">
+          <h2 className="font-display text-2xl font-bold">Seus dados</h2>
+          <p className="mt-1 text-ink-muted">
+            Baixe uma cópia do que é seu. O arquivo tem informações pessoais: guarde com cuidado.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {/* Download de arquivo, não navegação entre telas. */}
+            <a href="/api/export" download className="button-ghost">
+              Todos os dados (JSON)
+            </a>
+            <a href="/api/export?formato=csv" download className="button-ghost">
+              Lançamentos (planilha)
+            </a>
+          </div>
+        </section>
         <div>
           <SignOutButton />
           <div className="mt-4">

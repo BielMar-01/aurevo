@@ -1,6 +1,5 @@
 "use client";
 
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
@@ -15,18 +14,28 @@ const TYPES = [
 type Type = (typeof TYPES)[number]["value"];
 
 interface Props {
-  accounts: { id: string; name: string }[];
+  accounts: { id: string; name: string; card: boolean }[];
+  categories: { expense: string[]; income: string[] };
   today: string;
   operationId: string;
   /** Preenchido quando há com quem fazer o acerto do casal. */
   partnerName?: string;
 }
 
-export function EntryForm({ accounts, today, operationId, partnerName }: Props) {
+const INSTALLMENTS = Array.from({ length: 24 }, (_, i) => ({
+  value: String(i + 1),
+  label: i === 0 ? "À vista" : `${i + 1}x`,
+}));
+
+export function EntryForm({ accounts, categories: all, today, operationId, partnerName }: Props) {
   const [type, setType] = useState<Type>("expense");
+  const [account, setAccount] = useState(accounts[0]?.id ?? "");
+  const [installments, setInstallments] = useState("1");
+  const onCard = type === "expense" && Boolean(accounts.find((a) => a.id === account)?.card);
+  const split = onCard && installments !== "1";
   const options = accounts.map((a) => ({ value: a.id, label: a.name }));
   const available = TYPES.filter((t) => t.value !== "transfer" || accounts.length > 1);
-  const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const categories = type === "income" ? all.income : all.expense;
 
   return (
     <div className="card mx-auto max-w-xl">
@@ -49,7 +58,14 @@ export function EntryForm({ accounts, today, operationId, partnerName }: Props) 
         ))}
       </fieldset>
       <ActionForm
-        action={createEntry}
+        action={async (form) => {
+          const result = await createEntry(form);
+          if (!result.error) {
+            setAccount(accounts[0]?.id ?? "");
+            setInstallments("1");
+          }
+          return result;
+        }}
         submitLabel="Registrar"
         successMessage="Lançamento registrado."
         initialOperationId={operationId}
@@ -60,7 +76,25 @@ export function EntryForm({ accounts, today, operationId, partnerName }: Props) 
           label={type === "transfer" ? "De" : "Conta ou cartão"}
           name="account"
           options={options}
+          value={account}
+          onChange={(e) => setAccount(e.target.value)}
         />
+        {onCard && (
+          <>
+            <SelectField
+              label="Parcelas"
+              name="installments"
+              options={INSTALLMENTS}
+              value={installments}
+              onChange={(e) => setInstallments(e.target.value)}
+            />
+            {split && (
+              <p className="text-[13px] text-ink-muted">
+                O valor acima é o total. Cada parcela pesa no dinheiro livre no mês dela.
+              </p>
+            )}
+          </>
+        )}
         {type === "transfer" ? (
           <>
             <SelectField label="Para" name="to" options={options} defaultValue={accounts[1]?.id} />
@@ -93,7 +127,7 @@ export function EntryForm({ accounts, today, operationId, partnerName }: Props) 
             </p>
           </div>
         )}
-        {type === "expense" && (
+        {type === "expense" && !split && (
           <details>
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
               Dividir com alguém

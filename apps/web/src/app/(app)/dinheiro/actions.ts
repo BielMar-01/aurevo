@@ -1,62 +1,33 @@
 "use server";
 
+import { ACCOUNT_KINDS, dueAtFromDay, parseBRL, todayInSaoPaulo } from "@aurevo/core";
+import { loadCategories } from "@/lib/server/money";
 import {
-  ACCOUNT_KINDS,
-  dueAtFromDay,
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  parseBRL,
-  todayInSaoPaulo,
-} from "@aurevo/core";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+  BAD_AMOUNT,
+  finish,
+  GENERIC,
+  INVALID,
+  isUuid,
+  MESSAGES,
+  optionalCents,
+  optionalDay,
+  session,
+  text,
+  uuid,
+  type ActionResult,
+} from "./actions-support";
 
-export interface ActionResult {
-  error?: string;
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Linha repetida: a mesma operação já tinha sido gravada. */
-const DUPLICATE = "23505";
-
-const MESSAGES: Record<string, string> = {
-  invalid_amount: "Informe um valor maior que zero.",
-  invalid_date: "Use uma data de hoje ou anterior.",
-  invalid_split: "Para dividir, informe o nome e uma parte menor ou igual ao valor.",
-  category_required: "Escolha uma categoria.",
-  same_account: "Escolha duas contas diferentes.",
-  account_not_found: "Essa conta não foi encontrada.",
-  invalid_account: "Escolha uma conta que não seja cartão.",
-  no_partner: "A outra pessoa ainda não está no Casal.",
-  invalid_couple_expense: "Despesa dividida com alguém não entra no acerto do casal.",
-  receivable_already_settled:
-    "A parte dividida já foi recebida. Desfaça primeiro o recebimento.",
+const BAD_CARD: ActionResult = {
+  error: "Confira o cartão: fechamento de 1 a 28, vencimento de 1 a 31 e limite maior que zero.",
 };
-const GENERIC = "Não consegui salvar. Tente de novo.";
 
-/** Quem pode ler e gravar é decidido no banco; aqui só garantimos que há sessão. */
-async function session() {
-  const supabase = await createClient();
-  if (!supabase) redirect("/dinheiro");
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/entrar");
-  return { supabase, userId: data.claims.sub };
+function cardFields(form: FormData) {
+  const closing = optionalDay(form, "closingDay", 28);
+  const due = optionalDay(form, "dueDay", 31);
+  const limit = optionalCents(form, "limit");
+  if (closing === undefined || due === undefined || limit === undefined || limit === 0) return null;
+  return { closing_day: closing, due_day: due, limit_cents: limit };
 }
-
-function finish(error: { code?: string; message: string } | null): ActionResult {
-  if (error && error.code !== DUPLICATE) return { error: MESSAGES[error.message] ?? GENERIC };
-  revalidatePath("/dinheiro");
-  return {};
-}
-
-const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-const uuid = (form: FormData, name: string) => {
-  const value = text(form, name);
-  return UUID.test(value) ? value : null;
-};
-const INVALID: ActionResult = { error: "Confira os campos e tente de novo." };
-const BAD_AMOUNT: ActionResult = { error: "Escreva o valor assim: 1.400,00" };
 
 export async function createAccount(form: FormData): Promise<ActionResult> {
   const id = uuid(form, "operationId");
@@ -65,6 +36,8 @@ export async function createAccount(form: FormData): Promise<ActionResult> {
   const typed = parseBRL(text(form, "balance") || "0");
   if (!id || !name || name.length > 60 || !Object.hasOwn(ACCOUNT_KINDS, kind)) return INVALID;
   if (typed === null) return BAD_AMOUNT;
+  const card = kind === "credit_card" ? cardFields(form) : {};
+  if (!card) return BAD_CARD;
 
   const { supabase, userId } = await session();
   const { error } = await supabase.from("accounts").insert({
@@ -74,7 +47,25 @@ export async function createAccount(form: FormData): Promise<ActionResult> {
     kind,
     // No cartão a pessoa informa quanto deve; guardado como negativo.
     opening_balance_cents: kind === "credit_card" ? -typed : typed,
+    ...card,
   });
+  return finish(error);
+}
+
+export async function updateAccount(form: FormData): Promise<ActionResult> {
+  const id = uuid(form, "account");
+  const name = text(form, "name");
+  if (!id || !name || name.length > 60) return INVALID;
+  const card = text(form, "kind") === "credit_card" ? cardFields(form) : {};
+  if (!card) return BAD_CARD;
+
+  const { supabase } = await session();
+  const { data, error } = await supabase
+    .from("accounts")
+    .update({ name, ...card })
+    .eq("id", id)
+    .select("id");
+  if (!error && data.length === 0) return { error: GENERIC };
   return finish(error);
 }
 
@@ -107,19 +98,31 @@ export async function createEntry(form: FormData): Promise<ActionResult> {
   }
 
   if (type !== "expense" && type !== "income") return INVALID;
-  const category = text(form, "category");
-  const categories: readonly string[] = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-  if (!categories.includes(category)) return { error: MESSAGES.category_required };
-
   const debtor = type === "expense" ? text(form, "debtor") : "";
   const otherText = type === "expense" ? text(form, "other") : "";
   const other = otherText ? parseBRL(otherText) : 0;
   if (other === null) return BAD_AMOUNT;
-
   const couple = type === "expense" && form.get("couple") === "on";
   if (couple && debtor) return { error: MESSAGES.invalid_couple_expense };
+  const installments = type === "expense" ? Number(text(form, "installments") || "1") : 1;
+  if (installments > 1 && (debtor || other)) {
+    return { error: "Compra parcelada não pode ser dividida com alguém." };
+  }
 
-  const { supabase } = await session();
+  const { supabase, userId } = await session();
+  const categories = await loadCategories(supabase, userId);
+  const category = text(form, "category");
+  if (!categories[type].includes(category)) return { error: MESSAGES.category_required };
+  const description = text(form, "description") || null;
+
+  if (installments > 1) {
+    const { error } = await supabase.rpc("add_installments", {
+      p_op: operationId, p_card: account, p_amount: amount, p_count: installments, p_day: day,
+      p_category: category, p_description: description, p_couple: couple,
+    });
+    return finish(error);
+  }
+
   const { error } = await supabase.rpc("add_entry", {
     p_op: operationId,
     p_account: account,
@@ -127,10 +130,33 @@ export async function createEntry(form: FormData): Promise<ActionResult> {
     p_amount: amount,
     p_day: day,
     p_category: category,
-    p_description: text(form, "description") || null,
+    p_description: description,
     p_debtor: debtor || null,
     p_other: other,
     p_couple: couple,
+  });
+  return finish(error);
+}
+
+export async function editTransaction(form: FormData): Promise<ActionResult> {
+  const id = uuid(form, "transaction");
+  const category = text(form, "category");
+  if (!id) return INVALID;
+  // Numa parcela, o formulário não envia conta, valor nem data.
+  const installment = !form.has("amount");
+  const amount = installment ? null : parseBRL(text(form, "amount"));
+  const account = installment ? null : uuid(form, "account");
+  const day = installment ? null : text(form, "day");
+  if (!installment) {
+    if (amount === null) return BAD_AMOUNT;
+    if (!account || !day || !dueAtFromDay(day)) return INVALID;
+  }
+  if (!category) return { error: MESSAGES.category_required };
+
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("edit_transaction", {
+    p_id: id, p_account: account, p_amount: amount, p_day: day,
+    p_category: category, p_description: text(form, "description") || null,
   });
   return finish(error);
 }
@@ -159,12 +185,12 @@ export async function createBill(form: FormData): Promise<ActionResult> {
   if (!operationId || !title || title.length > 200 || !dueAt) return INVALID;
   if (amount === null) return BAD_AMOUNT;
   if (amount <= 0) return { error: MESSAGES.invalid_amount };
-  if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) return INVALID;
   const day = text(form, "day");
   const repeat =
     form.get("repeat") === "on" ? { repeat: "monthly", repeat_day: Number(day.slice(8)) } : {};
 
   const { supabase, userId } = await session();
+  if (!(await loadCategories(supabase, userId)).expense.includes(category)) return INVALID;
   const space = await supabase
     .from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single();
   if (space.error) return { error: GENERIC };
@@ -212,6 +238,7 @@ export async function updateBillAmount(form: FormData): Promise<ActionResult> {
 }
 
 export async function deleteBill(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return INVALID;
   const { supabase } = await session();
   const { data, error } = await supabase
     .from("items")
@@ -271,16 +298,13 @@ export async function settleReceivable(form: FormData): Promise<ActionResult> {
   return finish(error);
 }
 
-export async function saveAdjustments(form: FormData): Promise<ActionResult> {
-  const values = ["reserved", "planned", "margin"].map((name) => parseBRL(text(form, name) || "0"));
-  if (values.some((value) => value === null || value < 0)) return BAD_AMOUNT;
-  const [reserved, planned, margin] = values;
+export async function saveSafetyMargin(form: FormData): Promise<ActionResult> {
+  const margin = parseBRL(text(form, "margin") || "0");
+  if (margin === null || margin < 0) return BAD_AMOUNT;
 
   const { supabase, userId } = await session();
   const { error } = await supabase.from("money_settings").upsert({
     user_id: userId,
-    reserved_goals_cents: reserved,
-    planned_expenses_cents: planned,
     safety_margin_cents: margin,
     updated_at: new Date().toISOString(),
   });

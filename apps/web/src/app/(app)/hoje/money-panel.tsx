@@ -4,6 +4,7 @@ import { dueAtFromDay, dueStatus, formatBRL } from "@aurevo/core";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
+import { AlertList } from "@/components/alert-list";
 import { SelectField } from "@/components/fields";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { shortDay } from "@/lib/format-day";
@@ -88,13 +89,18 @@ export function MoneyPanel({ userId }: { userId: string }) {
     );
   }
 
-  const { overview, bills, accounts, receivableCents, today } = state.summary;
+  const { overview, bills, accounts, receivableCents, today, alerts } = state.summary;
   const hasAccounts = accounts.length > 0;
   const receivable =
     receivableCents > 0 ? `A receber de terceiros: ${formatBRL(receivableCents)} · ` : "";
 
   return (
     <div className="mb-4 grid items-start gap-4 lg:grid-cols-2">
+      {alerts.length > 0 && (
+        <div className="lg:col-span-2">
+          <AlertList alerts={alerts} />
+        </div>
+      )}
       {hasAccounts ? (
         <FreeMoneyCard result={overview} note={`${receivable}Até ${shortDay(overview.until)}`} />
       ) : (

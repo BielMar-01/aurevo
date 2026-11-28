@@ -1,30 +1,23 @@
 import { calculateFreeMoney } from "@aurevo/core";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
+import { AlertList } from "@/components/alert-list";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import { loadCouple } from "@/lib/server/couple";
 import { loadMoney } from "@/lib/server/money";
-import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
+import { pageSession } from "./money-session";
+import { MoneyTabs } from "./money-tabs";
 import { PurchaseSimulator } from "./purchase-simulator";
-import {
-  AccountsSection,
-  AdjustmentsSection,
-  BillsSection,
-  ReceivablesSection,
-  TransactionsSection,
-} from "./sections";
+import { AccountsSection, BillsSection, ReceivablesSection, RecentSection } from "./sections";
 
 export const metadata: Metadata = { title: "Dinheiro" };
 
 export default async function MoneyPage() {
-  await connection();
-  const supabase = await createClient();
+  const session = await pageSession();
 
-  if (!supabase) {
+  if (!session) {
     return (
       <>
         <PageHeader title="Dinheiro" />
@@ -33,17 +26,16 @@ export default async function MoneyPage() {
     );
   }
 
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/entrar");
   const [money, couple] = await Promise.all([
-    loadMoney(supabase, data.claims.sub),
-    loadCouple(supabase, data.claims.sub),
+    loadMoney(session.supabase, session.userId),
+    loadCouple(session.supabase, session.userId),
   ]);
   const sources = money.accounts.length;
 
   return (
     <>
       <PageHeader title="Dinheiro" />
+      <MoneyTabs />
       <div className="flex flex-col gap-4">
         {sources === 0 ? (
           // Sem contas não há saldo: melhor não mostrar um número enganoso.
@@ -51,24 +43,24 @@ export default async function MoneyPage() {
             Cadastre sua primeira conta abaixo para a Aurevo calcular o seu dinheiro livre.
           </p>
         ) : (
-          <FreeMoneyCard
-            result={money.overview}
-            // RN-068: de onde vem o número.
-            note={`Até ${shortDay(money.overview.until)} · Baseado em ${sources} ${sources === 1 ? "conta cadastrada" : "contas cadastradas"}.`}
-            open
-          />
+          <>
+            <FreeMoneyCard
+              result={money.overview}
+              // RN-068: de onde vem o número.
+              note={`Até ${shortDay(money.overview.until)} · Baseado em ${sources} ${sources === 1 ? "conta cadastrada" : "contas cadastradas"}.`}
+              open
+            />
+            <AlertList alerts={money.alerts} />
+            <PurchaseSimulator freeCents={money.overview.freeCents} />
+          </>
         )}
-        {sources > 0 && <PurchaseSimulator freeCents={money.overview.freeCents} />}
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className="flex flex-col gap-4">
             <AccountsSection {...money} />
             <BillsSection {...money} />
             <ReceivablesSection {...money} />
           </div>
-          <div className="flex flex-col gap-4">
-            <TransactionsSection {...money} hasPartner={Boolean(couple?.partner)} />
-            <AdjustmentsSection {...money} />
-          </div>
+          <RecentSection {...money} hasPartner={Boolean(couple?.partner)} />
         </div>
       </div>
     </>

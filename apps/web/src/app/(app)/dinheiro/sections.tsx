@@ -1,65 +1,65 @@
-import {
-  ACCOUNT_KINDS,
-  dueStatus,
-  dueAtFromDay,
-  EXPENSE_CATEGORIES,
-  formatBRL,
-} from "@aurevo/core";
+import { ACCOUNT_KINDS, dueStatus, dueAtFromDay, formatBRL } from "@aurevo/core";
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
-import { CoupleExpenseButton } from "./couple-expense-button";
 import { shortDay } from "@/lib/format-day";
-import type { loadMoney } from "@/lib/server/money";
+import { asInput } from "@/lib/money-input-value";
+import type { CardAccount, loadMoney } from "@/lib/server/money";
 import {
-  createAccount,
   createBill,
   createReceivable,
   deleteAccount,
   deleteBill,
   deleteReceivable,
-  deleteTransaction,
   payBill,
-  saveAdjustments,
   settleReceivable,
+  updateAccount,
   updateBillAmount,
 } from "./actions";
+import { AddAccountForm } from "./add-account-form";
+import { CardFields } from "./card-fields";
+import { TransactionList } from "./transaction-list";
+import { amountClass, Disclosure, Section, toOptions } from "./ui";
 
 type Money = Awaited<ReturnType<typeof loadMoney>>;
 
-export const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }));
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** RN-063: fatura fechada, aberta e o que ainda vem de parcelas. */
+function CardDetails({ card }: { card: CardAccount }) {
+  const { invoices, limitCents } = card;
+  const later = invoices?.laterCents ?? -card.balanceCents - card.dueThisMonthCents;
   return (
-    <section className="card">
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
-      {children}
-    </section>
+    <div className="w-full text-[13px] text-ink-muted">
+      {invoices && invoices.closedCents > 0 && (
+        <p className={invoices.overdue ? "font-semibold text-negative" : undefined}>
+          Fatura fechada: {formatBRL(invoices.closedCents)}
+          {invoices.closedDueDay &&
+            ` · ${invoices.overdue ? "atrasada, venceu" : "vence"} ${shortDay(invoices.closedDueDay)}`}
+        </p>
+      )}
+      {invoices && (
+        <p>
+          Fatura aberta: {formatBRL(invoices.openCents)} · fecha {shortDay(invoices.closesOn)}
+        </p>
+      )}
+      {later > 0 && <p>Parcelas das próximas faturas: {formatBRL(later)}</p>}
+      {limitCents && (
+        <p>
+          Limite {formatBRL(limitCents)} · disponível{" "}
+          {formatBRL(Math.max(0, limitCents + Math.min(0, card.balanceCents)))}
+        </p>
+      )}
+    </div>
   );
 }
 
-function Disclosure({ label, open, children }: { label: string; open?: boolean; children: React.ReactNode }) {
-  return (
-    <details className="mt-3" open={open}>
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
-        {label}
-      </summary>
-      <div className="mt-2">{children}</div>
-    </details>
-  );
-}
-
-const amountClass = "shrink-0 font-display text-[17px] font-bold tabular-nums";
-const asInput = (cents: number) => formatBRL(cents).replace("R$ ", "");
-
-export function AccountsSection({ accounts }: Pick<Money, "accounts">) {
+export function AccountsSection({ accounts, cards }: Pick<Money, "accounts" | "cards">) {
   return (
     <Section title="Contas e cartões">
       <ul className="divide-y divide-line">
         {accounts.map((account) => {
-          const card = account.kind === "credit_card";
+          const card = cards.find((c) => c.id === account.id);
           return (
             <li key={account.id} className="flex flex-wrap items-center gap-2 py-2">
               <div className="min-w-0 flex-1">
@@ -70,8 +70,11 @@ export function AccountsSection({ accounts }: Pick<Money, "accounts">) {
                 </p>
               </div>
               <p className={amountClass}>
-                {card && account.balanceCents <= 0
-                  ? `Fatura ${formatBRL(-account.balanceCents)}`
+                {card
+                  ? card.balanceCents > 0
+                    ? formatBRL(card.balanceCents)
+                    : // O que pesa neste mês; as parcelas seguintes aparecem abaixo.
+                      `Fatura ${formatBRL(card.dueThisMonthCents)}`
                   : formatBRL(account.balanceCents)}
               </p>
               <ConfirmDeleteButton
@@ -79,26 +82,32 @@ export function AccountsSection({ accounts }: Pick<Money, "accounts">) {
                 label={`Excluir conta: ${account.name}`}
                 question={`Excluir a conta "${account.name}"?`}
               />
+              {card && <CardDetails card={card} />}
+              <Disclosure label={`Editar ${account.name}`}>
+                <ActionForm action={updateAccount} submitLabel="Salvar conta" successMessage="Conta atualizada.">
+                  <input type="hidden" name="account" value={account.id} />
+                  <input type="hidden" name="kind" value={account.kind} />
+                  <Field label="Nome" name="name" maxLength={60} defaultValue={account.name} required />
+                  {card && <CardFields {...card} />}
+                </ActionForm>
+              </Disclosure>
             </li>
           );
         })}
       </ul>
       <Disclosure label="Adicionar conta ou cartão" open={accounts.length === 0}>
-        <ActionForm action={createAccount} submitLabel="Adicionar conta" initialOperationId={randomUUID()}>
-          <Field label="Nome" name="name" maxLength={60} required />
-          <SelectField
-            label="Tipo"
-            name="kind"
-            options={Object.entries(ACCOUNT_KINDS).map(([value, label]) => ({ value, label }))}
-          />
-          <MoneyField label="Saldo de hoje (no cartão, quanto você deve)" name="balance" />
-        </ActionForm>
+        <AddAccountForm operationId={randomUUID()} />
       </Disclosure>
     </Section>
   );
 }
 
-export function BillsSection({ unpaidBills, accounts, today }: Pick<Money, "unpaidBills" | "accounts" | "today">) {
+export function BillsSection({
+  unpaidBills,
+  accounts,
+  today,
+  categories,
+}: Pick<Money, "unpaidBills" | "accounts" | "today" | "categories">) {
   return (
     <Section title="Contas a pagar">
       {unpaidBills.length === 0 && <p className="mt-3 text-ink-muted">Nenhuma conta em aberto.</p>}
@@ -169,7 +178,12 @@ export function BillsSection({ unpaidBills, accounts, today }: Pick<Money, "unpa
           <Field label="O que é" name="title" maxLength={200} required />
           <MoneyField label="Valor (R$)" name="amount" required />
           <Field label="Vencimento" name="day" type="date" required />
-          <SelectField label="Categoria" name="category" options={toOptions(EXPENSE_CATEGORIES)} defaultValue="Moradia" />
+          <SelectField
+            label="Categoria"
+            name="category"
+            options={toOptions(categories.expense)}
+            defaultValue={categories.expense.includes("Moradia") ? "Moradia" : "Outros"}
+          />
           <CheckField label="Repete todo mês" name="repeat" />
         </ActionForm>
       </Disclosure>
@@ -231,87 +245,16 @@ export function ReceivablesSection({ receivables, accounts }: Pick<Money, "recei
   );
 }
 
-const KIND_LABEL: Record<string, string> = {
-  transfer: "Transferência",
-  reimbursement: "Recebimento",
-};
-
-export function TransactionsSection({
-  transactions,
-  accounts,
-  hasPartner,
-}: Pick<Money, "transactions" | "accounts"> & { hasPartner: boolean }) {
-  const names = new Map(accounts.map((a) => [a.id, a.name]));
+export function RecentSection(
+  props: Pick<Money, "transactions" | "accounts" | "categories" | "today"> & { hasPartner: boolean },
+) {
   return (
     <Section title="Últimos lançamentos">
-      {transactions.length === 0 && <p className="mt-3 text-ink-muted">Nada lançado ainda.</p>}
-      <ul className="divide-y divide-line">
-        {transactions.map((t) => {
-          const cents = Number(t.amount_cents);
-          const title = t.description || t.category || KIND_LABEL[t.kind] || "Lançamento";
-          const split = t.split as { with: string; other_cents: number } | null;
-          return (
-            <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold break-words">{title}</p>
-                <p className="text-[13px] break-words text-ink-muted">
-                  {shortDay(t.occurred_on)} · {names.get(t.account_id)} · {KIND_LABEL[t.kind] ?? t.category}
-                  {split && ` · ${formatBRL(split.other_cents)} de ${split.with}`}
-                </p>
-                {hasPartner && t.kind === "expense" && !split && (
-                  <CoupleExpenseButton id={t.id} title={title} couple={Boolean(t.couple_space_id)} />
-                )}
-              </div>
-              {/* Gasto comum nunca é vermelho. */}
-              <p className={amountClass}>{cents > 0 ? `+${formatBRL(cents)}` : formatBRL(cents)}</p>
-              <ConfirmDeleteButton
-                action={deleteTransaction.bind(null, t.id)}
-                label={`Desfazer lançamento: ${title}, ${formatBRL(cents)}`}
-                question={
-                  t.transfer_id
-                    ? "Desfazer esta transferência? As duas pontas serão desfeitas."
-                    : `Desfazer "${title}"?`
-                }
-              />
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
-export function AdjustmentsSection({ adjustments }: Pick<Money, "adjustments">) {
-  return (
-    <Section title="Ajustes do cálculo">
-      <p className="mt-1 text-ink-muted">
-        Metas e despesas previstas ainda são informadas por você: atualize quando gastar ou guardar.
-      </p>
-      <Disclosure label="Editar ajustes">
-        <ActionForm action={saveAdjustments} submitLabel="Salvar ajustes" successMessage="Ajustes salvos.">
-          <MoneyField
-            key={`reserved-${adjustments.reservedForGoalsCents}`}
-            label="Ainda falta guardar para metas neste mês (R$)"
-            name="reserved"
-            defaultValue={asInput(adjustments.reservedForGoalsCents)}
-          />
-          <MoneyField
-            key={`planned-${adjustments.plannedExpensesCents}`}
-            label="Ainda esperado de gastos neste mês (R$)"
-            name="planned"
-            defaultValue={asInput(adjustments.plannedExpensesCents)}
-          />
-          <MoneyField
-            key={`margin-${adjustments.fixedSafetyMarginCents}`}
-            label="Margem de segurança mínima (R$)"
-            name="margin"
-            defaultValue={asInput(adjustments.fixedSafetyMarginCents)}
-          />
-          <p className="text-[13px] text-ink-muted">
-            A margem usada é o maior valor entre este e 5% da sua renda média mensal.
-          </p>
-        </ActionForm>
-      </Disclosure>
+      {props.transactions.length === 0 && <p className="mt-3 text-ink-muted">Nada lançado ainda.</p>}
+      <TransactionList {...props} />
+      <Link href="/dinheiro/lancamentos" className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand">
+        Ver por mês e parcelas futuras
+      </Link>
     </Section>
   );
 }
