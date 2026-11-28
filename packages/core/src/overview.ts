@@ -1,4 +1,5 @@
 import { calculateFreeMoney, safetyMarginCents, type FreeMoneyResult } from "./free-money";
+import { occurrencesUntil } from "./recurrence";
 
 export const EXPENSE_CATEGORIES = [
   "Alimentação",
@@ -60,8 +61,11 @@ export function averageMonthlyIncome(incomes: Income[], today: string): number {
 export interface OverviewInput {
   today: string;
   accounts: { kind: AccountKind; balanceCents: number }[];
-  /** Só as contas ainda não pagas, com o vencimento em AAAA-MM-DD. */
-  unpaidBills: { amountCents: number; dueDay: string }[];
+  /**
+   * Só as contas ainda não pagas, com o vencimento em AAAA-MM-DD. `repeatDay` vem preenchido
+   * quando a conta é mensal e o mês seguinte ainda não foi criado.
+   */
+  unpaidBills: { amountCents: number; dueDay: string; repeatDay?: number | null }[];
   reservedForGoalsCents: number;
   plannedExpensesCents: number;
   fixedSafetyMarginCents: number;
@@ -69,6 +73,15 @@ export interface OverviewInput {
 }
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+/** Quantas vezes uma conta em aberto pesa até `until`. */
+export function billCount(
+  bill: { dueDay: string; repeatDay?: number | null },
+  until: string,
+): number {
+  if (bill.repeatDay) return occurrencesUntil(bill.dueDay, bill.repeatDay, until);
+  return bill.dueDay <= until ? 1 : 0;
+}
 
 /** Monta o cálculo de RN-060 a partir do que foi cadastrado. */
 export function freeMoneyOverview(input: OverviewInput): FreeMoneyResult & { until: string } {
@@ -81,9 +94,7 @@ export function freeMoneyOverview(input: OverviewInput): FreeMoneyResult & { unt
         .map((a) => a.balanceCents),
     ),
     // RN-062: vence até o fim do mês, incluindo o que está atrasado.
-    pendingBillsCents: sum(
-      input.unpaidBills.filter((b) => b.dueDay <= until).map((b) => b.amountCents),
-    ),
+    pendingBillsCents: sum(input.unpaidBills.map((b) => b.amountCents * billCount(b, until))),
     // RN-063: o que se deve nos cartões. Crédito a favor num cartão não abate outro.
     cardInvoiceCents: sum(
       input.accounts
