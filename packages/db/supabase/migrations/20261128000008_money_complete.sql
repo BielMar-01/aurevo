@@ -327,3 +327,13 @@ revoke all on function add_installments, edit_transaction, rename_category, cont
   from public, anon;
 grant execute on function add_installments, edit_transaction, rename_category, contribute_goal
   to authenticated;
+
+-- ---------- Exportação (RN-004) ----------
+-- Os acertos não são lidos direto da tabela; cada pessoa leva os que a envolvem.
+create function my_settlements() returns setof couple_settlements
+language sql stable security definer set search_path = public as $$
+  select * from couple_settlements where from_user = auth.uid() or to_user = auth.uid()
+   order by created_at;
+$$;
+revoke all on function my_settlements from public, anon;
+grant execute on function my_settlements to authenticated;
