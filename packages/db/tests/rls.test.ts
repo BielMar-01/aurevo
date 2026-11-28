@@ -159,15 +159,19 @@ describe("hábitos", () => {
 });
 
 describe("transações e quem me deve", () => {
+  const ACCOUNT = "dddddddd-0000-0000-0000-000000000001";
+
   beforeAll(async () => {
-    await h.as(GABRIEL, "insert into transactions (space_id, owner_id, visibility, amount_cents, occurred_on) values ($1,$2,'private',-100,'2026-11-27'), ($1,$2,'shared',-200,'2026-11-27')", [COUPLE, GABRIEL]);
+    await h.as(GABRIEL, "insert into accounts (id, owner_id, name, kind) values ($1,$2,'Banco','checking')", [ACCOUNT, GABRIEL]);
+    // Ainda não há fluxo para lançamento compartilhado: criado direto no banco para testar a leitura.
+    await h.db.query("insert into transactions (space_id, owner_id, account_id, kind, visibility, amount_cents, occurred_on) values ($1,$2,$3,'expense','private',-100,'2026-11-27'), ($1,$2,$3,'expense','shared',-200,'2026-11-27')", [COUPLE, GABRIEL, ACCOUNT]);
     await h.as(GABRIEL, "insert into receivables (owner_id, debtor_name, amount_cents) values ($1,'Giovanna',6000)", [GABRIEL]);
   });
 
-  it("membro vê só a transação compartilhada e não a edita", async () => {
+  it("membro vê só a transação compartilhada, sem a conta nem o saldo", async () => {
     expect(await count(MARIANA, "transactions")).toBe(1);
-    const result = await h.as(MARIANA, "update transactions set amount_cents = 0");
-    expect(result.affectedRows).toBe(0);
+    expect(await count(MARIANA, "accounts")).toBe(0);
+    await expect(h.as(MARIANA, "update transactions set amount_cents = -1")).rejects.toThrow(/permission denied/);
   });
 
   it("o que alguém me deve é só meu", async () => {
