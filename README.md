@@ -37,6 +37,20 @@ Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db
 ### Modo offline
 Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
+### Dinheiro completo
+- **Telas:** Resumo, Lançamentos (por mês, com parcelas futuras), Planejamento e Fechamento.
+- **Cartão:** com o dia de fechamento, mostra fatura fechada, aberta e parcelas seguintes (`packages/core/src/cards.ts`). No dinheiro livre pesa só o que cai até o fim do mês.
+- **Parcelas:** `add_installments` cria uma por mês e mantém o resto na primeira; desfazer uma desfaz a compra.
+- **Metas:** o aporte é uma transferência real para uma Poupança (`contribute_goal`). O reservado é o aporte planejado ainda não feito no mês.
+- **Despesas previstas:** orçamento por categoria, consumido pelos gastos do mês, sem contar pagamento de contas.
+- **Alertas:** calculados em `packages/core/src/alerts.ts`; cada tipo pode ser desligado.
+- **Exportação:** `/api/export` (JSON de tudo o que é da pessoa) e `?formato=csv` (lançamentos).
+
+### Família e Modo Kids
+- **Família:** sem limite de adultos; papéis Dono, Responsável e Membro. Só o Dono convida Responsável e remove adultos.
+- **Modo Kids:** missões, pontos e trocas só são gravados por funções do banco. A criança é um perfil sem conta, criado com consentimento, e só o nome é guardado.
+- **Modo criança (`/kids`):** roda na sessão do responsável. Um cookie trava o aparelho: o proxy redireciona qualquer outra página e `apiSession` responde 403. Ao entrar, as telas offline são apagadas. Sai com o PIN (5 erros bloqueiam por 15 min) ou com a senha da conta. **É uma trava de uso para a criança, não uma barreira contra um adulto com acesso técnico ao aparelho.**
+
 ### Casal e exclusão de conta
 - **Convite:** código aleatório, vale 7 dias, uso único e um aberto por vez. Quem chega pelo link sem sessão tem o código guardado num cookie até entrar. Espaço e convite só são criados por função no banco.
 - **Compartilhamento:** o que é "Só você" fica no espaço Pessoal; o compartilhado fica no espaço do Casal. A troca é a função `move_item`. Os dois marcam e editam; item de lista qualquer um tira; tarefa só quem criou ou o Dono. Funciona offline pela mesma fila. Com a tela aberta, o app busca novidades a cada 30 segundos.

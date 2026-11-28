@@ -10,7 +10,7 @@
 - Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
 
 ## Pendências do Casal
-- Família e Modo Kids ainda não têm telas. Não há escolha de categorias compartilhadas no convite (RN-023): o compartilhamento é item a item. Sem QR code (RN-020) nem "Só o resumo" (RN-033) na tela.
+- Não há escolha de categorias compartilhadas no convite (RN-023): o compartilhamento é item a item. Sem QR code (RN-020) nem "Só o resumo" (RN-033) na tela.
 - Não são compartilhados: contas a pagar, metas e hábitos.
 - Acerto só em partes iguais (sem proporção à renda), com as 200 despesas mais recentes na lista, sem desfazer um "acertado" e sem registrar o pagamento nas contas de cada um.
 - Despesa já dividida em "Quem me deve" não entra no acerto.
@@ -35,12 +35,24 @@
 
 ## Pendências do Dinheiro
 - **RN-070 e RN-067 se contradizem.** Ao dividir um gasto, RN-070 diz que o dinheiro livre cai só pela minha parte; RN-067 diz que o valor a receber não entra no livre. Vale hoje a RN-067: o valor todo sai, e a parte do outro volta quando for recebida. Confirmar.
-- "Reservado para metas" e "despesas previstas" são digitados à mão; um gasto lançado não consome a previsão (RN-064 e RN-065).
-- A fatura é tudo o que se deve no cartão: não há fechamento, vencimento nem parcelamento (RN-055).
-- Não dá para editar lançamento ou conta; desfaça e lance de novo. Conta com histórico não pode ser excluída nem arquivada.
-- Contas a pagar repetem só todo mês: não há semanal, anual, data final, pausa nem receita recorrente. Dá para alterar o valor, mas não o vencimento; para pular um mês, é preciso excluir e cadastrar de novo.
+- Os campos antigos "reservado para metas" e "despesas previstas" saíram da tela: agora vêm das metas e dos orçamentos. As colunas continuam no banco, sem uso.
+- Cartão: fechamento só até o dia 28; sem pagamento parcial com juros, antecipação de parcela, estorno vinculado, cartão adicional nem previsão de faturas por mês.
+- Edição: transferência e recebimento não são editados; em compra parcelada só mudam categoria e descrição. A edição não guarda o valor anterior (sem trilha de auditoria). Conta com histórico não pode ser excluída nem arquivada.
+- Metas: sem metas do casal ou da família, e sem retirada (desfaça a transferência do aporte).
+- Alertas aparecem só no app, sem notificação (RN-110 a RN-113). "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
+- Fechamento: não há fila "Confirmar" (RN-054), que depende do Assistente.
+- Contas a pagar repetem só todo mês: não há semanal, anual, data final, pausa nem receita recorrente. Dá para alterar o valor, mas não o vencimento.
 - "Posso comprar?" olha só o mês atual: não prevê as parcelas nos meses seguintes nem considera juros.
-- Sem categorias editáveis (RN-052) e filtro por mês.
+- A margem de segurança usa a renda dos 3 meses completos anteriores.
+
+## Pendências da Família e do Modo Kids
+- **Faixa etária e revisão jurídica (LGPD):** o texto de consentimento foi escrito pela equipe de desenvolvimento e precisa de revisão antes de uso com crianças de outras famílias.
+- O modo criança é uma trava de uso: outras abas já abertas antes de travar continuam com o conteúdo na tela. Feche-as antes de entregar o aparelho.
+- Modo Kids só funciona com internet (RN-102 prevê marcar missão offline). Não há acesso da criança em outro aparelho, nem QR.
+- Teto diário fixo em 30 pontos na tela (o banco aceita outro em `spaces.settings`). Missões não podem ser editadas.
+- Sem aviso de missão aguardando aprovação fora da tela do Modo Kids.
+- Família: sem trocar o papel de quem já entrou, sem transferir a posse manualmente, sem responsável por tarefa nem rodízio (RN-048), sem dinheiro da família.
+- Um adulto só participa de um Casal e de uma Família por vez.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
