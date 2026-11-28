@@ -3,9 +3,10 @@ import { Circle, CircleCheck, Lock, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { FreeMoneyCard } from "@/components/free-money-card";
-import { EmptyState, PageHeader } from "@/components/page-header";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { PageHeader } from "@/components/page-header";
+import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY, DEMO_TASKS } from "./demo-data";
+import { TodayTasks } from "./today-tasks";
 
 export const metadata: Metadata = { title: "Hoje" };
 
@@ -18,6 +19,7 @@ const SPACE_CHIP = {
 export default async function TodayPage() {
   // A data é a do momento do acesso, não a do build.
   await connection();
+  const supabase = await createClient();
   const today = new Intl.DateTimeFormat("pt-BR", {
     weekday: "short",
     day: "numeric",
@@ -28,8 +30,8 @@ export default async function TodayPage() {
   return (
     <>
       <PageHeader title="Hoje" aside={today} />
-      {supabaseEnv() ? (
-        <EmptyState>Nada para hoje ainda. Tarefas e hábitos chegam na próxima etapa.</EmptyState>
+      {supabase ? (
+        <TodayTasks supabase={supabase} />
       ) : (
         <div className="flex flex-col gap-4">
           <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} />
