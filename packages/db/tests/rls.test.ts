@@ -12,6 +12,7 @@ const SHARED_ITEM = "aaaaaaaa-0000-0000-0000-000000000002";
 const MISSION = "aaaaaaaa-0000-0000-0000-000000000003";
 const BIG_MISSION = "aaaaaaaa-0000-0000-0000-000000000004";
 const ALICE = "cccccccc-0000-0000-0000-000000000001";
+const SHARED_TASK = "aaaaaaaa-0000-0000-0000-000000000007";
 
 let h: Awaited<ReturnType<typeof createDatabase>>;
 let gabrielPersonal: string;
@@ -26,9 +27,11 @@ beforeAll(async () => {
   await h.createUser(MARIANA, "Mariana");
   await h.createUser(INTRUSO, "Intruso");
 
-  await h.as(GABRIEL, "insert into spaces (id, kind, name, owner_id) values ($1,'couple','Casal',$3), ($2,'family','Família',$3)", [COUPLE, FAMILY, GABRIEL]);
+  // Espaço de família ainda não tem fluxo no app: os dois são criados direto no banco.
+  await h.db.query("insert into spaces (id, kind, name, owner_id) values ($1,'couple','Casal',$3), ($2,'family','Família',$3)", [COUPLE, FAMILY, GABRIEL]);
   await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title, data) values ($1,$3,$4,'task','private','Privado','{}'), ($2,$3,$4,'list_item','shared','Comprar leite','{\"list\":\"market\"}')", [PRIVATE_ITEM, SHARED_ITEM, COUPLE, GABRIEL]);
-  await h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-CASAL1'), ($1,$2,'AUR-EXPIRA')", [COUPLE, GABRIEL]);
+  await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title) values ($1,$2,$3,'task','shared','Tarefa compartilhada')", [SHARED_TASK, COUPLE, GABRIEL]);
+  await h.db.query("insert into invites (space_id, created_by, code) values ($1,$2,'AUR-CASAL1'), ($1,$2,'AUR-EXPIRA')", [COUPLE, GABRIEL]);
   await h.db.query("update invites set expires_at = now() - interval '1 day' where code = 'AUR-EXPIRA'");
   // Perfil dependente: ainda sem fluxo no app, então é criado direto no banco.
   await h.db.query("insert into space_members (id, space_id, display_name, role, pin_hash) values ($1,$2,'Alice','dependent','segredo')", [ALICE, FAMILY]);
@@ -44,7 +47,7 @@ describe("cadastro", () => {
   });
 
   it("não deixa criar outro espaço Pessoal", async () => {
-    await expect(h.as(GABRIEL, "insert into spaces (kind, name, owner_id) values ('personal','Outro',$1)", [GABRIEL])).rejects.toThrow(/row-level security/);
+    await expect(h.db.query("insert into spaces (kind, name, owner_id) values ('personal','Outro',$1)", [GABRIEL])).rejects.toThrow(/spaces_one_personal/);
   });
 
   it("não mostra o espaço Pessoal nem o perfil de outra pessoa", async () => {
@@ -60,11 +63,16 @@ describe("cadastro", () => {
 
 describe("convites", () => {
   it("quem não é do espaço não cria convite para ele", async () => {
-    await expect(h.as(INTRUSO, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-INVASAO')", [COUPLE, INTRUSO])).rejects.toThrow(/row-level security/);
+    await expect(h.as(INTRUSO, "select create_invite($1)", [COUPLE])).rejects.toThrow("cannot_invite");
   });
 
   it("o espaço Pessoal não aceita convite", async () => {
-    await expect(h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-PESSOAL')", [gabrielPersonal, GABRIEL])).rejects.toThrow(/row-level security/);
+    await expect(h.as(GABRIEL, "select create_invite($1)", [gabrielPersonal])).rejects.toThrow("cannot_invite");
+  });
+
+  it("espaço e convite não são gravados direto na tabela", async () => {
+    await expect(h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AAAAAAAA')", [COUPLE, GABRIEL])).rejects.toThrow(/permission denied/);
+    await expect(h.as(GABRIEL, "insert into spaces (kind, name, owner_id) values ('couple','Outro',$1)", [GABRIEL])).rejects.toThrow(/permission denied/);
   });
 
   it("convite expirado não tem pré-visualização nem aceite", async () => {
@@ -83,11 +91,11 @@ describe("convites", () => {
   });
 
   it("membro comum não convida", async () => {
-    await expect(h.as(MARIANA, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-MEMBRO')", [COUPLE, MARIANA])).rejects.toThrow(/row-level security/);
+    await expect(h.as(MARIANA, "select create_invite($1)", [COUPLE])).rejects.toThrow("cannot_invite");
   });
 
   it("casal não passa de duas pessoas", async () => {
-    await h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-TERCEIRO')", [COUPLE, GABRIEL]);
+    await h.db.query("insert into invites (space_id, created_by, code) values ($1,$2,'AUR-TERCEIRO')", [COUPLE, GABRIEL]);
     await expect(h.as(INTRUSO, "select accept_invite('AUR-TERCEIRO')")).rejects.toThrow("space_full");
   });
 });
@@ -114,10 +122,12 @@ describe("itens", () => {
 
   it.each([
     ["assumir a posse", `owner_id = '${MARIANA}'`, "immutable_column"],
+    ["apagar o autor", "owner_id = null", "immutable_column"],
+    ["mudar de espaço", `space_id = '${FAMILY}'`, "immutable_column"],
     ["esconder do dono", "visibility = 'private'", "only_owner_changes_visibility"],
     ["excluir", "deleted_at = now()", "only_owner_deletes"],
-  ])("membro não consegue %s de item compartilhado", async (_, change, error) => {
-    await expect(h.as(MARIANA, `update items set ${change} where id = $1`, [SHARED_ITEM])).rejects.toThrow(error);
+  ])("membro não consegue %s de uma tarefa compartilhada", async (_, change, error) => {
+    await expect(h.as(MARIANA, `update items set ${change} where id = $1`, [SHARED_TASK])).rejects.toThrow(error);
   });
 });
 
@@ -182,7 +192,7 @@ describe("transações e quem me deve", () => {
 
 describe("Modo Kids", () => {
   beforeAll(async () => {
-    await h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-FAMILIA')", [FAMILY, GABRIEL]);
+    await h.db.query("insert into invites (space_id, created_by, code) values ($1,$2,'AUR-FAMILIA')", [FAMILY, GABRIEL]);
     await h.as(MARIANA, "select accept_invite('AUR-FAMILIA')");
   });
 
