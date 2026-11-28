@@ -16,6 +16,14 @@
 6. Quem entra num espaço vê o histórico anterior?
 7. Conexões exigem aprovação do dono?
 
+## Pendências do Dinheiro
+- **RN-070 e RN-067 se contradizem.** Ao dividir um gasto, RN-070 diz que o dinheiro livre cai só pela minha parte; RN-067 diz que o valor a receber não entra no livre. Vale hoje a RN-067: o valor todo sai, e a parte do outro volta quando for recebida. Confirmar.
+- "Reservado para metas" e "despesas previstas" são digitados à mão; um gasto lançado não consome a previsão (RN-064 e RN-065).
+- A fatura é tudo o que se deve no cartão: não há fechamento, vencimento nem parcelamento (RN-055).
+- Não dá para editar lançamento ou conta; desfaça e lance de novo. Conta com histórico não pode ser excluída nem arquivada.
+- Sem recorrência de contas a pagar, categorias editáveis (RN-052), simulador "Posso comprar?" (RN-076) e filtro por mês.
+- Contas a pagar e dinheiro livre ainda não aparecem na tela Hoje.
+
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
 - Exclusão de conta ainda não funciona: `spaces.owner_id` e as demais referências a `profiles` não têm cascata. Depende de RN-003.

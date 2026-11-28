@@ -26,7 +26,7 @@ pnpm check    # lint, tipos, testes e build
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `apps/web` | Next.js: telas, login, PWA e tela Hoje com uso offline |
+| `apps/web` | Next.js: telas, login, PWA, Hoje (com uso offline), Dinheiro e Lançar |
 | `packages/core` | Regras puras: dinheiro livre, datas, hábitos, fila offline, formatação e senha |
 | `packages/db` | Migrações SQL com RLS e testes em Postgres embarcado (PGlite) |
 
@@ -36,6 +36,9 @@ Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db
 
 ### Modo offline
 A tela Hoje lê e grava primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
+
+### Dinheiro
+Funciona só com internet. Saldos vêm das movimentações (view `account_balances`). Lançamentos não são gravados direto na tabela: passam pelas funções `add_entry`, `add_transfer`, `pay_bill`, `settle_receivable` e `delete_transaction`, que mantêm os registros ligados coerentes.
 
 O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
