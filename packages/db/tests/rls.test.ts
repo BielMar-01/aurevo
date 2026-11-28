@@ -27,7 +27,7 @@ beforeAll(async () => {
   await h.createUser(INTRUSO, "Intruso");
 
   await h.as(GABRIEL, "insert into spaces (id, kind, name, owner_id) values ($1,'couple','Casal',$3), ($2,'family','Família',$3)", [COUPLE, FAMILY, GABRIEL]);
-  await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title) values ($1,$3,$4,'task','private','Privado'), ($2,$3,$4,'list_item','shared','Comprar leite')", [PRIVATE_ITEM, SHARED_ITEM, COUPLE, GABRIEL]);
+  await h.as(GABRIEL, "insert into items (id, space_id, owner_id, kind, visibility, title, data) values ($1,$3,$4,'task','private','Privado','{}'), ($2,$3,$4,'list_item','shared','Comprar leite','{\"list\":\"market\"}')", [PRIVATE_ITEM, SHARED_ITEM, COUPLE, GABRIEL]);
   await h.as(GABRIEL, "insert into invites (space_id, created_by, code) values ($1,$2,'AUR-CASAL1'), ($1,$2,'AUR-EXPIRA')", [COUPLE, GABRIEL]);
   await h.db.query("update invites set expires_at = now() - interval '1 day' where code = 'AUR-EXPIRA'");
   // Perfil dependente: ainda sem fluxo no app, então é criado direto no banco.
