@@ -8,24 +8,7 @@ export function Section({ title, children }: { title: string; children: React.Re
   );
 }
 
-export function Disclosure({
-  label,
-  open,
-  children,
-}: {
-  label: string;
-  open?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <details className="mt-3 w-full" open={open}>
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
-        {label}
-      </summary>
-      <div className="mt-2">{children}</div>
-    </details>
-  );
-}
+export { Disclosure } from "./disclosure";
 
 export const amountClass = "shrink-0 font-display text-[17px] font-bold tabular-nums";
 
