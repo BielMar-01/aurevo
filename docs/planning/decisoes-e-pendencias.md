@@ -19,5 +19,6 @@
 - Cadastrar as variáveis na Vercel e as URLs de retorno no Supabase.
 - Exclusão de conta ainda não funciona: `spaces.owner_id` e as demais referências a `profiles` não têm cascata. Depende de RN-003.
 - Excluir tarefa não tem confirmação nem desfazer na tela.
-- Hábitos e modo offline na tela Hoje.
+- Modo offline: decidir entre fila própria sobre IndexedDB e PowerSync.
+- Hábitos têm só frequência diária (RN-041 prevê meta de frequência).
 - Validar o protótipo em dispositivos reais.
