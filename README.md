@@ -37,6 +37,12 @@ Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db
 ### Modo offline
 Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
+### Casal e exclusão de conta
+- **Convite:** código aleatório, vale 7 dias, uso único e um aberto por vez. Quem chega pelo link sem sessão tem o código guardado num cookie até entrar. Espaço e convite só são criados por função no banco.
+- **Compartilhamento:** o que é "Só você" fica no espaço Pessoal; o compartilhado fica no espaço do Casal. A troca é a função `move_item`. Os dois marcam e editam; item de lista qualquer um tira; tarefa só quem criou ou o Dono. Funciona offline pela mesma fila. Com a tela aberta, o app busca novidades a cada 30 segundos.
+- **Acerto:** a despesa continua privada em `transactions`. A outra pessoa só recebe dados pelas funções `couple_expenses` e `couple_balances` (nunca a conta usada). Conta apenas o que o par atual lançou depois de formado. "Marcar como acertado" só registra.
+- **Exclusão de conta:** `delete_my_account` apaga o que é pessoal, inclusive lançamentos marcados como do casal, e mantém tarefas e listas compartilhadas sem autor ("ex-membro").
+
 ### Listas e tarefas
 - **Listas** (`/listas`): Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline de Hoje, e as duas telas são guardadas no aparelho.
 - **Tarefas que se repetem:** todo dia, semana ou mês. Concluir e reabrir passam pela função `set_item_done`, que cria ou remove a próxima na mesma transação. O id da próxima nasce no aparelho, para dar para concluir várias seguidas sem rede. Repetições perdidas não se acumulam. A regra de datas está em `nextTaskDay` e em `next_task_due`, com teste que compara as duas.

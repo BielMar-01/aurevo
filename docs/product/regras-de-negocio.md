@@ -5,13 +5,13 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 ## 1. Conta e perfil
 - RN-001 Cada pessoa tem uma conta própria (e-mail/login) e um **espaço Pessoal** criado automaticamente, privado e impossível de compartilhar por inteiro.
 - RN-002 Crianças são perfis dependentes, sem e-mail, vinculados a um responsável (RN-081).
-- RN-003 Excluir a conta apaga os dados pessoais; o histórico que a pessoa compartilhou em espaços permanece anonimizado como "ex-membro" **[decidir]**.
+- RN-003 Excluir a conta apaga os dados pessoais; as tarefas e listas que a pessoa compartilhou em espaços permanecem anonimizadas como "ex-membro". Lançamentos são pessoais e são apagados, mesmo os marcados no acerto. *(Decidido em 2026-11-28.)*
 - RN-004 A pessoa pode exportar todos os seus dados.
 
 ## 2. Espaços e papéis
 - RN-010 Tipos de espaço: Pessoal, Casal, Família, Casa, Viagem.
 - RN-011 Papéis: **Dono** (gerencia membros e configurações), **Membro** (usa e edita o que é compartilhado), **Responsável** (como Membro, mais aprova missões Kids), **Dependente** (criança).
-- RN-012 Casal tem no máximo 2 pessoas **[padrão; decidir]**. Família e Casa não têm limite fixo.
+- RN-012 Casal tem no máximo 2 pessoas, e cada pessoa participa de um Casal por vez. *(Decidido em 2026-11-28.)* Família e Casa não têm limite fixo.
 - RN-013 O Dono não sai enquanto houver outras pessoas: precisa transferir a posse antes.
 - RN-014 Cada pessoa vê, na tela, apenas os espaços de que participa.
 
@@ -20,7 +20,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 - RN-021 Vale por **7 dias** **[padrão]**, uso único, e pode ser cancelado a qualquer momento.
 - RN-022 Antes de aceitar, a pessoa vê só: tipo do espaço, quem convidou e o que o espaço usa. Nenhum dado do espaço aparece.
 - RN-023 Quem aceita precisa de conta (pode criar na hora) e escolhe o que compartilha. Tudo que não for marcado fica **desligado** (RN-031).
-- RN-024 Aceitar não dá acesso ao histórico anterior do espaço além do que já está marcado como compartilhado **[decidir]**.
+- RN-024 Quem entra vê o que está marcado como compartilhado no espaço, inclusive o que já existia. O acerto de despesas conta só o que o par atual lançou depois de formado. *(Decidido em 2026-11-28.)*
 - RN-025 Conexão entre contas exige aceite explícito dos dois lados; não há aprovação extra do Dono além do convite **[decidir]**.
 - RN-026 Sair do espaço: a pessoa leva o que é dela; o que foi compartilhado e já virou histórico do espaço permanece. Desliga todos os compartilhamentos dela.
 

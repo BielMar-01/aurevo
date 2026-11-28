@@ -6,15 +6,25 @@
 - Marca: violeta + dourado, Manrope + Inter, sem gradientes, gasto comum nunca em vermelho.
 - Web responsivo primeiro, depois PWA, depois mobile.
 - Modo offline com fila própria sobre IndexedDB.
+- Casal tem 2 pessoas; quem entra vê o que está compartilhado no espaço; excluir a conta mantém o compartilhado como "ex-membro" (2026-11-28).
+- Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
+
+## Pendências do Casal
+- Família e Modo Kids ainda não têm telas. Não há escolha de categorias compartilhadas no convite (RN-023): o compartilhamento é item a item. Sem QR code (RN-020) nem "Só o resumo" (RN-033) na tela.
+- Não são compartilhados: contas a pagar, metas e hábitos.
+- Acerto só em partes iguais (sem proporção à renda), com as 200 despesas mais recentes na lista, sem desfazer um "acertado" e sem registrar o pagamento nas contas de cada um.
+- Despesa já dividida em "Quem me deve" não entra no acerto.
+- Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos.
+- Se alguém sair e outra pessoa entrar, ela vê as tarefas e listas compartilhadas que ficaram no espaço.
+- O Dono não remove a outra pessoa; cada um só sai por conta própria.
+- Exportar os dados antes de excluir a conta (RN-004) ainda não existe.
 
 ## Em aberto (precisam de resposta do dono do produto)
 1. Usuário âncora: indivíduo, casal ou família?
 2. Vida inteira desde o dia 1 ou finanças + rotina primeiro?
 3. Faixa etária do Modo Kids.
 4. Preço por espaço ou por usuário?
-5. Casal é sempre 2 pessoas?
-6. Quem entra num espaço vê o histórico anterior?
-7. Conexões exigem aprovação do dono?
+5. Conexões exigem aprovação do dono?
 
 ## Pendências de Listas e tarefas
 - São três listas fixas: não dá para criar, renomear ou compartilhar (o compartilhamento vem com o Casal). Itens não têm quantidade e o nome não pode ser editado: exclua e anote de novo.
@@ -34,7 +44,6 @@
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
-- Exclusão de conta ainda não funciona: `spaces.owner_id` e as demais referências a `profiles` não têm cascata. Depende de RN-003.
 - Excluir tarefa não tem confirmação nem desfazer na tela.
 - Offline cobre Hoje e Listas. Dinheiro e os demais fluxos de RN-102 entram junto com as próprias telas.
 - Offline: no conflito vale a ação que chega por último ao servidor, mesmo que tenha sido feita antes. Rever antes de dados financeiros, que não podem sincronizar em silêncio.
