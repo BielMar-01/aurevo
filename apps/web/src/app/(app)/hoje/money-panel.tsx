@@ -96,7 +96,7 @@ export function MoneyPanel({ userId }: { userId: string }) {
   return (
     <div className="mb-4 grid items-start gap-4 lg:grid-cols-2">
       {hasAccounts ? (
-        <FreeMoneyCard result={overview} note={`${receivable}Até ${shortDay(overview.until)}.`} />
+        <FreeMoneyCard result={overview} note={`${receivable}Até ${shortDay(overview.until)}`} />
       ) : (
         <p className="card">
           <Link href="/dinheiro" className="font-semibold text-brand underline">
