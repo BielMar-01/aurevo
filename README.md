@@ -40,6 +40,10 @@ A tela Hoje lê e grava primeiro no aparelho (IndexedDB). Cada ação entra numa
 ### Dinheiro
 Funciona só com internet. Saldos vêm das movimentações (view `account_balances`). Lançamentos não são gravados direto na tabela: passam pelas funções `add_entry`, `add_transfer`, `pay_bill`, `settle_receivable` e `delete_transaction`, que mantêm os registros ligados coerentes.
 
+- **Contas mensais:** pagar cria a do mês seguinte; desfazer o pagamento remove a que foi criada, se ninguém mexeu nela; excluir a conta em aberto encerra a repetição. Enquanto a seguinte não existe, o dinheiro livre conta todos os vencimentos até o fim do mês. A regra de datas está em `packages/core/src/recurrence.ts` e na função `next_monthly_due`, com teste que compara as duas.
+- **Posso comprar?:** calculado no aparelho, sem gravar nada.
+- **Em Hoje:** o dinheiro livre e as contas atrasadas ou dos próximos 7 dias vêm de `/api/money`. Não são guardados no aparelho: sem internet, a tela mostra um aviso no lugar.
+
 O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Deploy na Vercel

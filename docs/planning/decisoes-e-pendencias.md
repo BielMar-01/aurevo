@@ -21,8 +21,9 @@
 - "Reservado para metas" e "despesas previstas" são digitados à mão; um gasto lançado não consome a previsão (RN-064 e RN-065).
 - A fatura é tudo o que se deve no cartão: não há fechamento, vencimento nem parcelamento (RN-055).
 - Não dá para editar lançamento ou conta; desfaça e lance de novo. Conta com histórico não pode ser excluída nem arquivada.
-- Sem recorrência de contas a pagar, categorias editáveis (RN-052), simulador "Posso comprar?" (RN-076) e filtro por mês.
-- Contas a pagar e dinheiro livre ainda não aparecem na tela Hoje.
+- Contas a pagar repetem só todo mês: não há semanal, anual, data final, pausa nem receita recorrente. Dá para alterar o valor, mas não o vencimento; para pular um mês, é preciso excluir e cadastrar de novo.
+- "Posso comprar?" olha só o mês atual: não prevê as parcelas nos meses seguintes nem considera juros.
+- Sem categorias editáveis (RN-052) e filtro por mês.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
