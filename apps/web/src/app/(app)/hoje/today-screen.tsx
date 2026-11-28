@@ -1,12 +1,22 @@
 "use client";
 
-import { itemsOfList, listTotals, LISTS, sortHabits, splitTasks, visibleTasks, type ListItem, type ListKey } from "@aurevo/core";
+import {
+  itemsOfList,
+  listTotals,
+  LISTS,
+  sortHabits,
+  splitTasks,
+  visibleTasks,
+  type ListItem,
+  type ListKey,
+} from "@aurevo/core";
 import { ChevronRight } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { HabitList } from "./habit-list";
 import { MoneyPanel } from "./money-panel";
 import { SyncBanner } from "./sync-banner";
+import { sharedSpacesIn } from "./spaces";
 import { TaskList } from "./task-list";
 import { formatToday } from "./format";
 
@@ -45,7 +55,7 @@ export function TodayScreen({ userId }: { userId: string }) {
             tasks={tasks.now}
             later={tasks.later}
             waiting={waiting}
-            hasCouple={Boolean(view.couple)}
+            spaces={sharedSpacesIn(view)}
           />
           <HabitList habits={sortHabits(view.habits)} today={today} waiting={waiting} />
         </div>

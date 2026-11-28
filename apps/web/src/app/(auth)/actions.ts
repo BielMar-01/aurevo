@@ -1,8 +1,9 @@
 "use server";
 
 import { isStrongPassword } from "@aurevo/core";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { KIDS_COOKIE } from "@/lib/kids-cookie";
 import { afterSignInPath } from "@/lib/server/invite";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,6 +34,8 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (error) {
     return { error: "Não consegui entrar. Confira o e-mail e a senha.", email };
   }
+  // Quem digitou a senha é o adulto: o modo criança deixa de valer.
+  (await cookies()).delete(KIDS_COOKIE);
   redirect(await afterSignInPath());
 }
 
@@ -73,5 +76,6 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 export async function signOut() {
   const supabase = await createClient();
   await supabase?.auth.signOut();
+  (await cookies()).delete(KIDS_COOKIE);
   redirect("/entrar");
 }

@@ -1,6 +1,13 @@
 "use client";
 
-import { dueAtFromDay, TASK_REPEATS, todayInSaoPaulo, type TaskRepeat } from "@aurevo/core";
+import {
+  dueAtFromDay,
+  SHARED_SPACES,
+  TASK_REPEATS,
+  todayInSaoPaulo,
+  type SharedSpace,
+  type TaskRepeat,
+} from "@aurevo/core";
 import { useState } from "react";
 import { SelectField } from "@/components/fields";
 import { enqueue } from "@/lib/offline/store";
@@ -10,8 +17,8 @@ interface Props {
   label: string;
   /** Data e repetição: só para tarefas. */
   withDate?: boolean;
-  /** Quem tem Casal escolhe quem vê. */
-  withVisibility?: boolean;
+  /** Quem tem Casal ou Família escolhe quem vê. */
+  spaces?: SharedSpace[];
 }
 
 const REPEAT_OPTIONS = [
@@ -20,7 +27,7 @@ const REPEAT_OPTIONS = [
 ];
 
 /** Salva primeiro no aparelho, então funciona com ou sem rede. */
-export function NewItemForm({ kind, label, withDate, withVisibility }: Props) {
+export function NewItemForm({ kind, label, withDate, spaces = [] }: Props) {
   const [error, setError] = useState<string>();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -36,7 +43,7 @@ export function NewItemForm({ kind, label, withDate, withVisibility }: Props) {
     const dueAt = day ? dueAtFromDay(day) : null;
     if (day && !dueAt) return setError("Essa data não existe.");
 
-    const shared = values.get("visibility") === "couple";
+    const to = String(values.get("visibility") ?? "") as SharedSpace | "";
 
     // Limpa na hora, para um segundo toque não criar o item de novo.
     form.reset();
@@ -50,7 +57,7 @@ export function NewItemForm({ kind, label, withDate, withVisibility }: Props) {
       dueAt,
       createdAt: new Date().toISOString(),
       ...(repeat ? { repeat } : {}),
-      ...(shared ? { shared } : {}),
+      ...(to ? { shared: true, to } : {}),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
   }
@@ -70,14 +77,14 @@ export function NewItemForm({ kind, label, withDate, withVisibility }: Props) {
           <SelectField label="Repetir" name="repeat" options={REPEAT_OPTIONS} />
         </>
       )}
-      {withVisibility && (
+      {spaces.length > 0 && (
         // RN-031: o padrão é sempre "Só você".
         <SelectField
           label="Quem vê"
           name="visibility"
           options={[
             { value: "", label: "Só você" },
-            { value: "couple", label: "Casal" },
+            ...spaces.map((value) => ({ value, label: SHARED_SPACES[value] })),
           ]}
         />
       )}

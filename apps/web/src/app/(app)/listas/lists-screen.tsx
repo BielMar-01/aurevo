@@ -7,15 +7,20 @@ import {
   LISTS,
   parseBRL,
   PRICED_LISTS,
+  SHARED_SPACES,
+  spaceOf,
   type ListItem,
   type ListKey,
+  type SharedSpace,
+  type TodayData,
 } from "@aurevo/core";
 import { ArrowLeft, Circle, CircleCheck } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
-import { DeleteButton, ShareButton, WaitingChip } from "../hoje/item-parts";
+import { DeleteButton, ShareControl, WaitingChip } from "../hoje/item-parts";
+import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
 
 const KEYS = Object.keys(LISTS) as ListKey[];
@@ -28,7 +33,7 @@ function readPrice(text: string): { cents: number | undefined } | null {
   return cents === null || cents < 0 ? null : { cents };
 }
 
-function AddItemForm({ list, shared }: { list: ListKey; shared: boolean }) {
+function AddItemForm({ list, space }: { list: ListKey; space: SharedSpace | null }) {
   const [error, setError] = useState<string>();
   const nameInput = useRef<HTMLInputElement>(null);
   const priced = PRICED_LISTS.includes(list);
@@ -55,7 +60,7 @@ function AddItemForm({ list, shared }: { list: ListKey; shared: boolean }) {
       title,
       dueAt: null,
       createdAt: new Date().toISOString(),
-      ...(shared ? { shared } : {}),
+      ...(space ? { shared: true, to: space } : {}),
       ...(price.cents === undefined ? {} : { priceCents: price.cents }),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
@@ -150,10 +155,10 @@ interface ItemsProps {
   list: ListKey;
   items: ListItem[];
   waiting: Set<string>;
-  hasCouple: boolean;
+  spaces: SharedSpace[];
 }
 
-function Items({ list, items, waiting, hasCouple }: ItemsProps) {
+function Items({ list, items, waiting, spaces }: ItemsProps) {
   const priced = PRICED_LISTS.includes(list);
   const totals = listTotals(items);
   const checked = items.filter((item) => item.doneAt);
@@ -220,8 +225,8 @@ function Items({ list, items, waiting, hasCouple }: ItemsProps) {
                 )}
               </div>
               {priced && <Price item={item} />}
-              {hasCouple && !item.author && (
-                <ShareButton itemId={item.id} title={item.title} shared={Boolean(item.shared)} />
+              {spaces.length > 0 && !item.author && (
+                <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
               )}
               {item.canDelete !== false && (
                 <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
@@ -262,21 +267,40 @@ function Segmented({ label, options, selected, onSelect }: {
   );
 }
 
-/** /listas#casal abre direto na lista do casal, inclusive sem rede. */
+/** /listas#casal e /listas#familia abrem direto na lista certa, inclusive sem rede. */
 const subscribeHash = (onChange: () => void) => {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
 };
-const wantsCouple = () => window.location.hash === "#casal";
+const HASHES: Record<string, SharedSpace> = { "#casal": "couple", "#familia": "family" };
+const spaceFromLink = () => HASHES[window.location.hash] ?? null;
+const SCOPE_LABEL: Record<SharedSpace, string> = { couple: "Do casal", family: "Da família" };
+
+const names = (list: string[]) =>
+  new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" }).format(list);
+
+function audience(view: TodayData, space: SharedSpace | null): string {
+  if (!space) return "Só você vê estas listas.";
+  const others =
+    space === "couple"
+      ? view.couple?.partnerName
+        ? [view.couple.partnerName]
+        : []
+      : (view.family?.otherNames ?? []);
+  return others.length > 0
+    ? `Você e ${names(others)} veem estas listas.`
+    : `Quem entrar no espaço ${SHARED_SPACES[space]} verá estas listas.`;
+}
 
 export function ListsScreen({ userId }: { userId: string }) {
   const [list, setList] = useState<ListKey>("market");
-  const fromLink = useSyncExternalStore(subscribeHash, wantsCouple, () => false);
-  const [chosen, setChosen] = useState<boolean>();
+  const fromLink = useSyncExternalStore(subscribeHash, spaceFromLink, () => null);
+  const [chosen, setChosen] = useState<SharedSpace | "mine">();
   const { view, waiting, loading, banner } = useOfflineData(userId);
-  const hasCouple = Boolean(view?.couple);
-  const shared = hasCouple && (chosen ?? fromLink);
-  const all = (view?.listItems ?? []).filter((item) => Boolean(item.shared) === shared);
+  const spaces = view ? sharedSpacesIn(view) : [];
+  const wanted = chosen === "mine" ? null : (chosen ?? fromLink);
+  const space = wanted && spaces.includes(wanted) ? wanted : null;
+  const all = (view?.listItems ?? []).filter((item) => spaceOf(item) === space);
 
   return (
     <>
@@ -289,24 +313,18 @@ export function ListsScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
-          {hasCouple && (
+          {spaces.length > 0 && (
             <>
               <Segmented
                 label="De quem é a lista"
                 options={[
                   { key: "mine", text: "Só minhas" },
-                  { key: "couple", text: "Do casal" },
+                  ...spaces.map((key) => ({ key, text: SCOPE_LABEL[key] })),
                 ]}
-                selected={shared ? "couple" : "mine"}
-                onSelect={(key) => setChosen(key === "couple")}
+                selected={space ?? "mine"}
+                onSelect={(key) => setChosen(key as SharedSpace | "mine")}
               />
-              <p className="text-center text-[13px] text-ink-muted">
-                {!shared
-                  ? "Só você vê estas listas."
-                  : view.couple?.partnerName
-                    ? `Você e ${view.couple.partnerName} veem estas listas.`
-                    : "Quem entrar no seu Casal verá estas listas."}
-              </p>
+              <p className="text-center text-[13px] text-ink-muted">{audience(view, space)}</p>
             </>
           )}
           <Segmented
@@ -319,8 +337,8 @@ export function ListsScreen({ userId }: { userId: string }) {
             onSelect={(key) => setList(key as ListKey)}
           />
           {/* A chave descarta o que foi digitado ao trocar de lista. */}
-          <AddItemForm key={`${list}-${shared}`} list={list} shared={shared} />
-          <Items list={list} items={itemsOfList(all, list)} waiting={waiting} hasCouple={hasCouple} />
+          <AddItemForm key={`${list}-${space}`} list={list} space={space} />
+          <Items list={list} items={itemsOfList(all, list)} waiting={waiting} spaces={spaces} />
         </div>
       ) : (
         <EmptyState>

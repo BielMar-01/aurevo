@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { SignOutButton } from "@/components/sign-out-button";
-import { loadCouple } from "@/lib/server/couple";
+import { loadSharedSpaces } from "@/lib/server/couple";
 import { createClient } from "@/lib/supabase/server";
 import { CoupleSection } from "./couple-section";
 import { DeleteAccount } from "./delete-account";
+import { FamilySection } from "./family-section";
 
 export const metadata: Metadata = { title: "Espaços" };
 
@@ -25,7 +26,7 @@ export default async function SpacesPage() {
 
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
-  const couple = await loadCouple(supabase, data.claims.sub).catch(() => undefined);
+  const shared = await loadSharedSpaces(supabase, data.claims.sub).catch(() => undefined);
 
   return (
     <>
@@ -35,12 +36,15 @@ export default async function SpacesPage() {
           <h2 className="font-display text-2xl font-bold">Pessoal</h2>
           <p className="text-ink-muted">Só você vê.</p>
         </section>
-        {couple === undefined ? (
+        {shared === undefined ? (
           <EmptyState>
-            Não consegui carregar o Casal. Atualize a página para tentar de novo.
+            Não consegui carregar o Casal e a Família. Atualize a página para tentar de novo.
           </EmptyState>
         ) : (
-          <CoupleSection supabase={supabase} couple={couple} />
+          <>
+            <CoupleSection supabase={supabase} couple={shared.couple} />
+            <FamilySection supabase={supabase} family={shared.family} />
+          </>
         )}
         <section className="card">
           <h2 className="font-display text-2xl font-bold">Seus dados</h2>

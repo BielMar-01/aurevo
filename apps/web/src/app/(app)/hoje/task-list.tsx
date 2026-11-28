@@ -1,10 +1,10 @@
 "use client";
 
-import { dueStatus, TASK_REPEATS, type Task } from "@aurevo/core";
+import { dueStatus, spaceOf, TASK_REPEATS, type SharedSpace, type Task } from "@aurevo/core";
 import { Circle, CircleCheck, Repeat } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
 import { formatShortDate } from "./format";
-import { DeleteButton, ShareButton, VisibilityLabel, WaitingChip } from "./item-parts";
+import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
 import { NewItemForm } from "./new-item-form";
 
 function dueLabel(task: Task) {
@@ -23,10 +23,10 @@ function dueLabel(task: Task) {
 interface RowProps {
   task: Task;
   waiting: boolean;
-  hasCouple: boolean;
+  spaces: SharedSpace[];
 }
 
-function TaskRow({ task, waiting, hasCouple }: RowProps) {
+function TaskRow({ task, waiting, spaces }: RowProps) {
   const isDone = Boolean(task.doneAt);
   const StateIcon = isDone ? CircleCheck : Circle;
 
@@ -60,12 +60,12 @@ function TaskRow({ task, waiting, hasCouple }: RowProps) {
               {TASK_REPEATS[task.repeat]}
             </span>
           )}
-          <VisibilityLabel shared={task.shared} author={task.author} />
+          <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
           {waiting && <WaitingChip />}
         </p>
       </div>
-      {hasCouple && !task.author && (
-        <ShareButton itemId={task.id} title={task.title} shared={Boolean(task.shared)} />
+      {spaces.length > 0 && !task.author && (
+        <ShareControl itemId={task.id} title={task.title} current={spaceOf(task)} spaces={spaces} />
       )}
       {task.canDelete !== false && (
         <DeleteButton
@@ -87,15 +87,15 @@ interface Props {
   /** Repetidas que só vencem depois de hoje. */
   later: Task[];
   waiting: Set<string>;
-  hasCouple: boolean;
+  spaces: SharedSpace[];
 }
 
-export function TaskList({ tasks, later, waiting, hasCouple }: Props) {
+export function TaskList({ tasks, later, waiting, spaces }: Props) {
   const done = tasks.filter((task) => task.doneAt).length;
   const rows = (list: Task[]) => (
     <ul className="mt-2 divide-y divide-line">
       {list.map((task) => (
-        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} hasCouple={hasCouple} />
+        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} spaces={spaces} />
       ))}
     </ul>
   );
@@ -103,7 +103,7 @@ export function TaskList({ tasks, later, waiting, hasCouple }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="card">
-        <NewItemForm kind="task" label="Nova tarefa" withDate withVisibility={hasCouple} />
+        <NewItemForm kind="task" label="Nova tarefa" withDate spaces={spaces} />
       </div>
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">

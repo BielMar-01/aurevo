@@ -1,39 +1,79 @@
 "use client";
 
-import type { Sharing } from "@aurevo/core";
+import { SHARED_SPACES, spaceOf, type SharedSpace, type Sharing } from "@aurevo/core";
 import { CloudUpload, Lock, Trash2, UserRound, Users } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
 
 /** Quem vê o item, e quem o criou quando não foi a própria pessoa. */
-export function VisibilityLabel({ shared, author }: Sharing) {
-  const Icon = shared ? Users : Lock;
+export function VisibilityLabel(item: Sharing) {
+  const space = spaceOf(item);
+  const Icon = space ? Users : Lock;
   return (
     <>
-      {shared && (
-        <span className="rounded-full bg-space-couple-soft px-3 py-0.5 font-semibold text-space-couple">
-          Casal
+      {space && (
+        <span
+          className={`rounded-full px-3 py-0.5 font-semibold ${space === "couple" ? "bg-space-couple-soft text-space-couple" : "bg-space-family-soft text-space-family"}`}
+        >
+          {SHARED_SPACES[space]}
         </span>
       )}
       <span className="inline-flex items-center gap-1">
         <Icon aria-hidden className="size-4" />
-        {shared ? (author ? `por ${author}` : "Compartilhado") : "Só você"}
+        {space ? (item.author ? `por ${item.author}` : "Compartilhado") : "Só você"}
       </span>
     </>
   );
 }
 
+const WITH: Record<SharedSpace, string> = { couple: "o casal", family: "a família" };
+
+interface ShareProps {
+  itemId: string;
+  title: string;
+  current: SharedSpace | null;
+  /** Os espaços que a pessoa tem. */
+  spaces: SharedSpace[];
+}
+
 /** RN-035: muda quem vê. Só aparece para quem criou. */
-export function ShareButton({ itemId, title, shared }: { itemId: string; title: string; shared: boolean }) {
-  const Icon = shared ? UserRound : Users;
-  const label = shared ? `Deixar só para você: ${title}` : `Compartilhar com o casal: ${title}`;
+export function ShareControl({ itemId, title, current, spaces }: ShareProps) {
+  const move = (to: SharedSpace | null) =>
+    void enqueue({
+      id: crypto.randomUUID(),
+      itemId,
+      type: "setShared",
+      shared: Boolean(to),
+      ...(to ? { to } : {}),
+    });
+
+  // Com os dois espaços, um botão de liga e desliga não diria para onde vai.
+  if (spaces.length > 1) {
+    return (
+      <select
+        aria-label={`Quem vê: ${title}`}
+        className="field w-auto! shrink-0 px-2! text-[13px]!"
+        value={current ?? ""}
+        onChange={(e) => move((e.target.value || null) as SharedSpace | null)}
+      >
+        <option value="">Só você</option>
+        {spaces.map((space) => (
+          <option key={space} value={space}>
+            {SHARED_SPACES[space]}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  const only = spaces[0]!;
+  const Icon = current ? UserRound : Users;
+  const label = current ? `Deixar só para você: ${title}` : `Compartilhar com ${WITH[only]}: ${title}`;
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      onClick={() => {
-        void enqueue({ id: crypto.randomUUID(), itemId, type: "setShared", shared: !shared });
-      }}
+      onClick={() => move(current ? null : only)}
       className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted"
     >
       <Icon aria-hidden className="size-5" strokeWidth={1.75} />

@@ -1,0 +1,255 @@
+import {
+  formatBRL,
+  MISSION_RECURRENCES,
+  missionPeriod,
+  missionsToday,
+  olderPending,
+} from "@aurevo/core";
+import { ArrowLeft, Star } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { randomUUID } from "node:crypto";
+import { ActionButton } from "@/components/action-button";
+import { ActionForm } from "@/components/action-form";
+import { ConfirmDeleteButton } from "@/components/delete-button";
+import { CheckField, Field, SelectField } from "@/components/fields";
+import { PageHeader } from "@/components/page-header";
+import { shortDay } from "@/lib/format-day";
+import { loadSharedSpaces } from "@/lib/server/couple";
+import { balanceOf, earnedOn, loadKids } from "@/lib/server/kids";
+import { createClient } from "@/lib/supabase/server";
+import { Disclosure, Section } from "../../../dinheiro/ui";
+import {
+  addChild,
+  addReward,
+  approveMission,
+  deleteMission,
+  markCreditPaid,
+  redeemReward,
+  removeChild,
+  removeReward,
+  returnMission,
+  setKidsPin,
+} from "./actions";
+import { EnterKidsButton, MissionForm, RewardForm } from "./kids-forms";
+
+export const metadata: Metadata = { title: "Modo Kids" };
+
+const STATE_LABEL = {
+  todo: "A fazer",
+  pending: "Aguardando aprovação",
+  approved: "Aprovada",
+  returned: "Para fazer de novo",
+};
+
+function Decide({ id, period, title }: { id: string; period: string; title: string }) {
+  return (
+    <div className="flex w-full flex-wrap gap-2">
+      <ActionButton action={approveMission.bind(null, id, period)}>
+        Aprovar<span className="sr-only"> {title}</span>
+      </ActionButton>
+      <ActionButton action={returnMission.bind(null, id, period)} className="button-ghost">
+        Pedir para refazer<span className="sr-only"> {title}</span>
+      </ActionButton>
+    </div>
+  );
+}
+
+export default async function GuardianKidsPage() {
+  await connection();
+  const supabase = await createClient();
+  if (!supabase) redirect("/espacos");
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/entrar");
+  const { family } = await loadSharedSpaces(supabase, data.claims.sub);
+  if (!family?.isGuardian) redirect("/espacos");
+
+  const [kids, pin] = await Promise.all([loadKids(supabase, family), supabase.rpc("has_kids_pin")]);
+  if (pin.error) throw new Error("kids_unavailable");
+  const credits = kids.ledger.filter((e) => e.moneyCents > 0 && !e.paidAt);
+  const childName = new Map(family.children.map((c) => [c.memberId, c.name]));
+  const today = missionsToday(kids.missions, kids.checks, kids.today);
+  const older = olderPending(kids.missions, kids.checks, kids.today);
+
+  return (
+    <>
+      <PageHeader title="Modo Kids" />
+      <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
+        <ArrowLeft aria-hidden className="size-5" />
+        Voltar para Espaços
+      </Link>
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        <Section title="PIN do responsável">
+          <p className="mt-1 text-ink-muted">
+            {pin.data
+              ? "É pedido para sair do modo criança. 5 erros bloqueiam por 15 minutos."
+              : "Crie um PIN de 4 números para poder usar o modo criança."}
+          </p>
+          <Disclosure label={pin.data ? "Trocar o PIN" : "Criar PIN"} open={!pin.data}>
+            <ActionForm action={setKidsPin} submitLabel="Salvar PIN" successMessage="PIN salvo.">
+              <Field label="Novo PIN (4 números)" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required />
+              <Field label="Repita o PIN" name="confirmation" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required />
+            </ActionForm>
+          </Disclosure>
+        </Section>
+
+        {family.children.map((child) => {
+          const missions = today.filter((m) => m.memberId === child.memberId);
+          const waiting = older.filter((m) => m.memberId === child.memberId);
+          const balance = balanceOf(kids.ledger, child.memberId);
+          const earned = earnedOn(kids.ledger, child.memberId, kids.today);
+          const affordable = kids.rewards.filter((r) => r.cost <= balance);
+          return (
+            <Section key={child.memberId} title={child.name}>
+              <p className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-aura px-4 py-1 font-display text-lg font-bold text-on-aura">
+                  <Star aria-hidden className="size-5" />
+                  {balance} pontos
+                </span>
+                <span className="text-[13px] text-ink-muted">
+                  Hoje: {earned} de {kids.dailyCap} pontos do teto diário.
+                </span>
+              </p>
+              <ul className="mt-2 divide-y divide-line">
+                {missions.map((m) => (
+                  <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold break-words">{m.title}</p>
+                      <p className="text-[13px] text-ink-muted">
+                        {m.points === 0 ? "Obrigação" : `Extra, ${m.points} pontos`} ·{" "}
+                        {MISSION_RECURRENCES[m.recurrence]} · {STATE_LABEL[m.state]}
+                        {m.state === "approved" && m.granted > 0 && ` (+${m.granted})`}
+                        {m.state === "approved" && m.granted < m.points && " (teto do dia)"}
+                      </p>
+                    </div>
+                    <ConfirmDeleteButton
+                      action={deleteMission.bind(null, m.id)}
+                      label={`Excluir missão: ${m.title}`}
+                      question={`Excluir a missão "${m.title}"? Os pontos já dados continuam.`}
+                    />
+                    {m.state === "pending" && (
+                      <Decide
+                        id={m.id}
+                        title={m.title}
+                        // O período de hoje: pode haver outra marcação antiga da mesma missão.
+                        period={missionPeriod(m.recurrence, kids.today)}
+                      />
+                    )}
+                  </li>
+                ))}
+                {waiting.map((m) => (
+                  <li key={`${m.id}-${m.period}`} className="flex flex-wrap items-center gap-2 py-3">
+                    <p className="w-full font-semibold break-words">
+                      {m.title}{" "}
+                      <span className="font-normal text-ink-muted">
+                        {m.recurrence === "once" ? "" : `de ${shortDay(m.period)}`} · aguardando aprovação
+                      </span>
+                    </p>
+                    <Decide id={m.id} period={m.period} title={m.title} />
+                  </li>
+                ))}
+              </ul>
+              {missions.length === 0 && waiting.length === 0 && (
+                <p className="text-ink-muted">Nenhuma missão ainda.</p>
+              )}
+              <Disclosure label={`Nova missão para ${child.name}`}>
+                <MissionForm child={child.memberId} operationId={randomUUID()} />
+              </Disclosure>
+              {affordable.length > 0 && (
+                <Disclosure label={`Trocar pontos de ${child.name}`}>
+                  <ActionForm action={redeemReward} submitLabel="Confirmar troca" successMessage="Troca registrada." initialOperationId={randomUUID()}>
+                    <input type="hidden" name="child" value={child.memberId} />
+                    <SelectField
+                      label="Recompensa"
+                      name="reward"
+                      options={affordable.map((r) => ({ value: r.id, label: `${r.title} (${r.cost})` }))}
+                    />
+                  </ActionForm>
+                </Disclosure>
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <EnterKidsButton memberId={child.memberId} name={child.name} />
+                <ActionButton
+                  action={removeChild.bind(null, child.memberId)}
+                  question={`Remover o perfil de ${child.name}? As missões, os pontos e o histórico serão apagados de vez.`}
+                  className="min-h-11 px-3 text-[13px] font-semibold text-ink-muted underline"
+                >
+                  Remover perfil de {child.name}
+                </ActionButton>
+              </div>
+            </Section>
+          );
+        })}
+
+        <Section title="Loja de recompensas">
+          {kids.rewards.length === 0 && <p className="mt-2 text-ink-muted">Nenhuma recompensa ainda.</p>}
+          <ul className="divide-y divide-line">
+            {kids.rewards.map((r) => (
+              <li key={r.id} className="flex items-center gap-2 py-2">
+                <p className="min-w-0 flex-1 font-semibold break-words">
+                  {r.title}
+                  <span className="block text-[13px] font-normal text-ink-muted">
+                    {r.cost} pontos
+                    {r.moneyCents > 0 && ` · crédito de ${formatBRL(r.moneyCents)}`}
+                  </span>
+                </p>
+                <ConfirmDeleteButton
+                  action={removeReward.bind(null, r.id)}
+                  label={`Excluir recompensa: ${r.title}`}
+                  question={`Excluir a recompensa "${r.title}"?`}
+                />
+              </li>
+            ))}
+          </ul>
+          <Disclosure label="Nova recompensa">
+            <ActionForm action={addReward} submitLabel="Criar recompensa">
+              <RewardForm space={family.spaceId} />
+            </ActionForm>
+          </Disclosure>
+        </Section>
+
+        {credits.length > 0 && (
+          <Section title="Créditos a pagar">
+            <p className="mt-1 text-ink-muted">A Aurevo não movimenta dinheiro: pague por fora e marque aqui.</p>
+            <ul className="divide-y divide-line">
+              {credits.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
+                  <p className="min-w-0 flex-1 font-semibold break-words">
+                    {childName.get(c.memberId)}: {formatBRL(c.moneyCents)}
+                    <span className="block text-[13px] font-normal text-ink-muted">
+                      {c.reason} · {shortDay(c.day)}
+                    </span>
+                  </p>
+                  <ActionButton action={markCreditPaid.bind(null, c.id)} className="button-ghost">
+                    Marcar como pago
+                  </ActionButton>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <Section title="Perfis de criança">
+          <Disclosure label="Adicionar criança" open={family.children.length === 0}>
+            <ActionForm action={addChild} submitLabel="Criar perfil">
+              <input type="hidden" name="space" value={family.spaceId} />
+              <Field label="Nome ou apelido" name="name" maxLength={40} required />
+              <p className="text-[13px] text-ink-muted">
+                Guardamos só este nome, as missões e os pontos. Não pedimos idade, e-mail nem foto,
+                não há anúncios nem criação de perfil de consumo. Os adultos da Família veem esses
+                dados. Você pode apagar tudo quando quiser.
+              </p>
+              <CheckField
+                label="Sou responsável legal pela criança (ou tenho autorização) e concordo com esse uso"
+                name="consent"
+                required
+              />
+            </ActionForm>
+          </Disclosure>
+        </Section>
+      </div>
+    </>
+  );
+}

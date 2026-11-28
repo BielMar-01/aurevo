@@ -16,7 +16,9 @@ const MESSAGES: Record<string, string> = {
   invite_unavailable: "Este convite não vale mais. Peça um novo.",
   already_member: "Você já está neste espaço.",
   already_in_couple: "Você já tem um Casal. Para aceitar outro, saia dele em Espaços.",
+  already_in_family: "Você já tem uma Família. Para aceitar outra, saia dela em Espaços.",
   space_full: "Este Casal já tem duas pessoas.",
+  cannot_remove: "Não consegui remover essa pessoa.",
   cannot_invite: "Só quem é dono do espaço pode convidar.",
   settlement_changed: "O valor mudou enquanto a tela estava aberta. Confira e tente de novo.",
 };
@@ -42,9 +44,30 @@ export async function createCoupleSpace(): Promise<ActionResult> {
   return finish(error);
 }
 
-export async function createInvite(spaceId: string): Promise<ActionResult> {
+export async function createInvite(
+  spaceId: string,
+  role: "member" | "guardian",
+): Promise<ActionResult> {
   const { supabase } = await session();
-  const { error } = await supabase.rpc("create_invite", { p_space: spaceId });
+  const { error } = await supabase.rpc("create_invite", { p_space: spaceId, p_role: role });
+  return finish(error);
+}
+
+export async function createFamilySpace(): Promise<ActionResult> {
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("create_family_space");
+  return finish(error);
+}
+
+export async function leaveFamily(spaceId: string): Promise<ActionResult> {
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("leave_family", { p_space: spaceId });
+  return finish(error);
+}
+
+export async function removeFamilyMember(memberId: string): Promise<ActionResult> {
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("remove_family_member", { p_member: memberId });
   return finish(error);
 }
 

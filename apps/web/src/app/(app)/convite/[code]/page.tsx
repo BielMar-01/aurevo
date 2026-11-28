@@ -19,9 +19,11 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   // RN-022: antes de aceitar, só o tipo do espaço, quem convidou e a validade.
   const preview = code ? await supabase.rpc("preview_invite", { p_code: code }) : null;
   if (preview?.error) throw new Error("invite_unavailable");
-  const invite = preview?.data?.[0] as { space_kind: string; inviter_name: string } | undefined;
+  const invite = preview?.data?.[0] as
+    | { space_kind: string; inviter_name: string; invite_role: "member" | "guardian" }
+    | undefined;
 
-  if (!code || !invite || invite.space_kind !== "couple") {
+  if (!code || !invite || !["couple", "family"].includes(invite.space_kind)) {
     return (
       <>
         <PageHeader title="Convite" />
@@ -32,6 +34,37 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           </Link>
           .
         </EmptyState>
+      </>
+    );
+  }
+
+  if (invite.space_kind === "family") {
+    return (
+      <>
+        <PageHeader title="Convite" />
+        <div className="card mx-auto flex max-w-xl flex-col gap-3">
+          <h2 className="font-display text-2xl font-bold break-words">
+            {invite.inviter_name} convidou você para uma Família
+          </h2>
+          <p>
+            Você entra como{" "}
+            <strong>{invite.invite_role === "guardian" ? "Responsável" : "Membro"}</strong>.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Todos veem as tarefas e listas marcadas como “Família”, inclusive as já criadas.</li>
+            <li>Os membros podem marcar e editar o que é compartilhado.</li>
+            <li>Os adultos veem os perfis das crianças, as missões e os pontos.</li>
+            {invite.invite_role === "guardian" && (
+              <li>Como Responsável, você também cria perfis, aprova missões e convida membros.</li>
+            )}
+            <li>
+              <strong>O resto continua só seu:</strong> contas, saldos, lançamentos, hábitos e o que
+              for “Só você”.
+            </li>
+            <li>Ao sair, o que foi compartilhado continua no espaço.</li>
+          </ul>
+          <AcceptInvite code={code} label="Entrar na Família" />
+        </div>
       </>
     );
   }
@@ -56,7 +89,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           </li>
           <li>Ao sair, o que foi compartilhado continua no espaço.</li>
         </ul>
-        <AcceptInvite code={code} />
+        <AcceptInvite code={code} label="Entrar no Casal" />
       </div>
     </>
   );

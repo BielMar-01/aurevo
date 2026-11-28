@@ -1,12 +1,12 @@
 import { formatBRL } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
-import { headers } from "next/headers";
 import { ActionButton } from "@/components/action-button";
 import { shortDay } from "@/lib/format-day";
 import type { Couple } from "@/lib/server/couple";
-import { cancelInvite, createCoupleSpace, createInvite, leaveCouple, settleCouple } from "./actions";
-import { CopyButton, EnterCodeForm } from "./invite-parts";
+import { createCoupleSpace, leaveCouple, settleCouple } from "./actions";
+import { InviteBox } from "./invite-box";
+import { EnterCodeForm } from "./invite-parts";
 
 const monthName = (day: string) =>
   new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -29,59 +29,6 @@ function NoCouple() {
       <p className="font-semibold">Recebeu um convite?</p>
       <EnterCodeForm />
     </section>
-  );
-}
-
-async function Invite({ supabase, couple }: { supabase: SupabaseClient; couple: Couple }) {
-  const { data, error } = await supabase
-    .from("invites")
-    .select("id, code, expires_at")
-    .eq("space_id", couple.spaceId)
-    .is("used_at", null)
-    .is("revoked_at", null)
-    .gt("expires_at", new Date().toISOString())
-    .limit(1)
-    .maybeSingle();
-  if (error) throw new Error("invite_unavailable");
-
-  if (!data) {
-    return (
-      <div className="flex flex-wrap gap-2">
-        <ActionButton action={createInvite.bind(null, couple.spaceId)}>Gerar convite</ActionButton>
-      </div>
-    );
-  }
-
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("host") ?? "";
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-  const expires = new Intl.DateTimeFormat("pt-BR", {
-    day: "numeric",
-    month: "short",
-    timeZone: "America/Sao_Paulo",
-  }).format(new Date(data.expires_at));
-
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-ink-muted">
-        Envie só para a pessoa certa: quem usar o convite entra no seu Casal. Vale até {expires},
-        serve uma vez e você pode cancelar quando quiser.
-      </p>
-      <p className="self-start rounded-md bg-surface-300 px-4 py-3 font-display text-2xl font-extrabold tracking-wider break-all select-all">
-        {data.code}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <CopyButton text={data.code} label="Copiar código" />
-        <CopyButton text={`${protocol}://${host}/convite/${data.code}`} label="Copiar link" />
-        <ActionButton
-          action={cancelInvite.bind(null, data.id)}
-          question="Cancelar este convite?"
-          className="min-h-11 px-3 font-semibold text-ink-muted underline"
-        >
-          Cancelar convite
-        </ActionButton>
-      </div>
-    </div>
   );
 }
 
@@ -195,7 +142,13 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
         </div>
         {!partner &&
           (couple.isOwner ? (
-            <Invite supabase={supabase} couple={couple} />
+            <InviteBox
+              supabase={supabase}
+              spaceId={couple.spaceId}
+              role="member"
+              label="Gerar convite"
+              spaceName="no seu Casal"
+            />
           ) : (
             <p className="text-ink-muted">Só quem é dono do espaço pode convidar.</p>
           ))}

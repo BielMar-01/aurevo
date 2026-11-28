@@ -247,8 +247,9 @@ export function subscribe(owner: string, listener: () => void) {
   window.addEventListener("offline", wentOffline);
   document.addEventListener("visibilitychange", visible);
   const timer = window.setInterval(() => {
-    // Com Casal, a outra pessoa também muda as listas: vale buscar com a tela aberta.
-    const watching = state.local?.data?.couple && document.visibilityState === "visible";
+    // Com Casal ou Família, outras pessoas também mudam as listas: vale buscar com a tela aberta.
+    const data = state.local?.data;
+    const watching = (data?.couple || data?.family) && document.visibilityState === "visible";
     if (state.local?.queue.length || state.status !== "idle" || watching) retry();
   }, RETRY_MS);
 

@@ -1,6 +1,6 @@
-import { PRICED_LISTS, todayInSaoPaulo, type Operation } from "@aurevo/core";
+import { PRICED_LISTS, targetOf, todayInSaoPaulo, type Operation } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadCouple } from "./couple";
+import { loadSharedSpaces } from "./couple";
 
 /**
  * applied: gravada (agora ou num envio anterior).
@@ -38,19 +38,21 @@ export async function applyOperation(
     case "create": {
       // RN-031: só nasce compartilhado o que a pessoa pediu.
       let spaceId = personalSpaceId;
-      if (op.shared) {
-        const couple = await loadCouple(supabase, userId).catch(() => undefined);
-        if (couple === undefined) return "retry";
-        // Sem casal, não vira privado em silêncio: a pessoa é avisada.
-        if (!couple) return "rejected";
-        spaceId = couple.spaceId;
+      const target = targetOf(op);
+      if (target) {
+        const spaces = await loadSharedSpaces(supabase, userId).catch(() => undefined);
+        if (spaces === undefined) return "retry";
+        const space = spaces[target];
+        // Sem o espaço, não vira privado em silêncio: a pessoa é avisada.
+        if (!space) return "rejected";
+        spaceId = space.spaceId;
       }
       const { error } = await supabase.from("items").insert({
         id: op.itemId,
         space_id: spaceId,
         owner_id: userId,
         kind: op.kind,
-        visibility: op.shared ? "shared" : "private",
+        visibility: target ? "shared" : "private",
         title: op.title,
         due_at: op.dueAt,
         data: itemData(op),
@@ -89,9 +91,9 @@ export async function applyOperation(
       return data.length > 0 ? "applied" : "rejected";
     }
     case "setShared": {
-      const { data, error } = await supabase.rpc("move_item", {
+      const { data, error } = await supabase.rpc("move_item_to", {
         p_item: op.itemId,
-        p_shared: op.shared,
+        p_to: targetOf(op) ?? "personal",
       });
       if (error) return outcome(error);
       return data ? "applied" : "rejected";

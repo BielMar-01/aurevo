@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { INVITE_COOKIE, inviteCodeFromPath } from "@/lib/invite";
+import { KIDS_COOKIE, KIDS_PATH } from "@/lib/kids-cookie";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const AUTH_PAGES = ["/entrar", "/cadastrar"];
@@ -28,6 +29,12 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = AUTH_PAGES.includes(pathname);
   const signedIn = Boolean(data?.claims);
 
+  // Modo criança: com a sessão do responsável aberta, só a tela das missões abre (RN-080).
+  if (signedIn && request.cookies.has(KIDS_COOKIE) && pathname !== KIDS_PATH) {
+    const locked = NextResponse.redirect(new URL(KIDS_PATH, request.url));
+    for (const cookie of response.cookies.getAll()) locked.cookies.set(cookie);
+    return locked;
+  }
   const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
     const redirect = NextResponse.redirect(new URL(signedIn ? "/hoje" : "/entrar", request.url));

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
 import { acceptInvite } from "../../espacos/actions";
 
-export function AcceptInvite({ code }: { code: string }) {
+export function AcceptInvite({ code, label }: { code: string; label: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       <ActionButton
@@ -18,7 +18,7 @@ export function AcceptInvite({ code }: { code: string }) {
           return result;
         }}
       >
-        Entrar no Casal
+        {label}
       </ActionButton>
       <Link href="/hoje" className="button-ghost">
         Agora não

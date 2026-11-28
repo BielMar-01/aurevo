@@ -1,6 +1,12 @@
-import { startOfDay, todayInSaoPaulo, type Sharing, type TodayData } from "@aurevo/core";
+import {
+  startOfDay,
+  todayInSaoPaulo,
+  type SharedSpace,
+  type Sharing,
+  type TodayData,
+} from "@aurevo/core";
 import { apiSession, json } from "@/lib/server/api";
-import { loadCouple } from "@/lib/server/couple";
+import { loadSharedSpaces } from "@/lib/server/couple";
 
 /** Janela de histórico lida para calcular a sequência dos hábitos. */
 const HISTORY_DAYS = 400;
@@ -13,13 +19,14 @@ export async function GET() {
   const start = new Date();
   start.setUTCDate(start.getUTCDate() - HISTORY_DAYS);
 
-  const [personal, couple] = await Promise.all([
+  const [personal, shared] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
-    loadCouple(supabase, userId).catch(() => undefined),
+    loadSharedSpaces(supabase, userId).catch(() => undefined),
   ]);
-  if (personal.error || couple === undefined) return json({ error: "temporary" }, 503);
-  // Tarefas e listas vêm do Pessoal e do Casal; a RLS esconde o que é só da outra pessoa.
-  const spaces = [personal.data.id, ...(couple ? [couple.spaceId] : [])];
+  if (personal.error || shared === undefined) return json({ error: "temporary" }, 503);
+  const { couple, family } = shared;
+  // Tarefas e listas vêm do Pessoal, do Casal e da Família; a RLS esconde o que é só de outros.
+  const spaces = [personal.data.id, couple?.spaceId, family?.spaceId].filter(Boolean) as string[];
 
   const [tasks, habits, listItems] = await Promise.all([
     supabase
@@ -57,19 +64,25 @@ export async function GET() {
     row: { space_id: string; owner_id: string | null },
     kind: "task" | "list_item",
   ): Sharing => {
-    if (!couple || row.space_id !== couple.spaceId) return {};
+    const key: SharedSpace | null =
+      row.space_id === couple?.spaceId ? "couple" : row.space_id === family?.spaceId ? "family" : null;
+    const space = key && shared[key];
+    if (!space) return {};
     const mine = row.owner_id === userId;
-    const partner = couple.partner;
     return {
       shared: true,
-      author: mine ? null : partner && row.owner_id === partner.userId ? partner.name : "ex-membro",
+      space: key,
+      author: mine
+        ? null
+        : (space.others.find((m) => m.userId === row.owner_id)?.name ?? "ex-membro"),
       // RN-034: tarefa só sai por quem criou ou pelo Dono; item de lista, por qualquer um.
-      canDelete: mine || couple.isOwner || kind === "list_item",
+      canDelete: mine || space.isOwner || kind === "list_item",
     };
   };
 
   const data: TodayData = {
     couple: couple ? { partnerName: couple.partner?.name ?? null } : null,
+    family: family ? { otherNames: family.others.map((m) => m.name) } : null,
     tasks: tasks.data.map((row) => ({
       id: row.id,
       title: row.title,
