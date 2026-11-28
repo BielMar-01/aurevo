@@ -1,7 +1,16 @@
 import { formatBRL, type FreeMoneyResult } from "@aurevo/core";
 
 /** RN-068 e RN-069: mostra as linhas do cálculo; valor negativo não usa vermelho. */
-export function FreeMoneyCard({ result }: { result: FreeMoneyResult }) {
+export function FreeMoneyCard({
+  result,
+  note,
+  open,
+}: {
+  result: FreeMoneyResult;
+  /** De onde vem o número. */
+  note?: string;
+  open?: boolean;
+}) {
   const short = result.shortfallCents > 0;
 
   return (
@@ -12,7 +21,8 @@ export function FreeMoneyCard({ result }: { result: FreeMoneyResult }) {
       <p className="mt-1 font-display text-[44px] leading-[48px] font-extrabold tracking-tight tabular-nums">
         {short ? `Faltam ${formatBRL(result.shortfallCents)}` : formatBRL(result.freeCents)}
       </p>
-      <details className="mt-2">
+      {note && <p className="mt-1 text-on-brand-deep-muted">{note}</p>}
+      <details className="mt-2" open={open}>
         <summary className="flex min-h-11 cursor-pointer items-center text-on-brand-deep-muted">
           Ver o cálculo
         </summary>
