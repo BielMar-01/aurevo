@@ -28,7 +28,9 @@ pnpm check    # lint, tipos, testes e build
 | `packages/core` | Regras puras: dinheiro livre, formatação e senha |
 | `packages/db` | Migrações SQL com RLS e testes em Postgres embarcado (PGlite) |
 
-Os testes do banco simulam o schema `auth` do Supabase. Ainda é preciso validar as migrações num projeto Supabase real.
+Os testes do banco simulam o schema `auth` do Supabase.
+
+Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db-url "$DATABASE_URL" --workdir packages/db` (porta 5432 do pooler). Não edite uma migração já aplicada; crie outra.
 
 O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
 

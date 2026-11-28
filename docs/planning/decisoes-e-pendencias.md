@@ -16,5 +16,8 @@
 7. Conexões exigem aprovação do dono?
 
 ## Pendências técnicas
-- Criar o projeto no Supabase, aplicar as migrações e cadastrar as variáveis na Vercel.
+- Cadastrar as variáveis na Vercel e as URLs de retorno no Supabase.
+- Exclusão de conta ainda não funciona: `spaces.owner_id` e as demais referências a `profiles` não têm cascata. Depende de RN-003.
+- Excluir tarefa não tem confirmação nem desfazer na tela.
+- Hábitos e modo offline na tela Hoje.
 - Validar o protótipo em dispositivos reais.
