@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyOperations,
+  operationSchema,
+  visibleTasks,
+  type Operation,
+  type TodayData,
+} from "./sync";
+
+const OP = "11111111-1111-4111-8111-111111111111";
+const TASK = "22222222-2222-4222-8222-222222222222";
+const HABIT = "33333333-3333-4333-8333-333333333333";
+const NOW = "2026-11-27T15:00:00.000Z";
+
+const empty: TodayData = { tasks: [], habits: [] };
+const createTask: Operation = {
+  id: OP, itemId: TASK, type: "create", kind: "task", title: "Pagar luz", dueAt: null, createdAt: NOW,
+};
+const createHabit: Operation = { ...createTask, itemId: HABIT, kind: "habit", title: "Ler" };
+
+describe("applyOperations", () => {
+  it("aplicar a fila duas vezes dá o mesmo resultado", () => {
+    const queue: Operation[] = [
+      createTask,
+      createHabit,
+      { id: OP, itemId: TASK, type: "setDone", doneAt: NOW },
+      { id: OP, itemId: HABIT, type: "setCheck", day: "2026-11-27", checked: true },
+    ];
+    const once = applyOperations(empty, queue);
+    expect(applyOperations(once, queue)).toEqual(once);
+    expect(once.tasks).toHaveLength(1);
+    expect(once.tasks[0]!.doneAt).toBe(NOW);
+    expect(once.habits[0]!.days).toEqual(["2026-11-27"]);
+  });
+
+  it("respeita a ordem: a última ação vence", () => {
+    const result = applyOperations(empty, [
+      createHabit,
+      { id: OP, itemId: HABIT, type: "setCheck", day: "2026-11-27", checked: true },
+      { id: OP, itemId: HABIT, type: "setCheck", day: "2026-11-27", checked: false },
+    ]);
+    expect(result.habits[0]!.days).toEqual([]);
+  });
+
+  it("exclui e ignora ações sobre item que não existe", () => {
+    const result = applyOperations(empty, [
+      createTask,
+      { id: OP, itemId: TASK, type: "delete", deletedAt: NOW },
+      { id: OP, itemId: TASK, type: "setDone", doneAt: NOW },
+    ]);
+    expect(result).toEqual(empty);
+  });
+
+  it("não altera os dados recebidos", () => {
+    const data = applyOperations(empty, [createTask]);
+    const copy = JSON.parse(JSON.stringify(data)) as TodayData;
+    applyOperations(data, [{ id: OP, itemId: TASK, type: "setDone", doneAt: NOW }]);
+    expect(data).toEqual(copy);
+  });
+});
+
+describe("visibleTasks", () => {
+  const task = (title: string, dueAt: string | null, doneAt: string | null = null) => ({
+    id: title, title, dueAt, doneAt, createdAt: NOW,
+  });
+
+  it("esconde o que foi concluído antes de hoje e ordena pelo prazo", () => {
+    const result = visibleTasks(
+      [
+        task("sem data", null),
+        task("feita ontem", null, "2026-11-27T02:59:00Z"),
+        task("feita hoje", "2026-11-28T12:00:00-03:00", "2026-11-27T03:00:00Z"),
+        task("atrasada", "2026-11-01T12:00:00+00:00"),
+      ],
+      "2026-11-27",
+    );
+    expect(result.map((t) => t.title)).toEqual(["atrasada", "feita hoje", "sem data"]);
+  });
+});
+
+describe("operationSchema", () => {
+  it("aceita uma operação válida", () => {
+    expect(operationSchema.safeParse(createTask).success).toBe(true);
+  });
+
+  it.each([
+    ["tipo desconhecido", { ...createTask, type: "drop" }],
+    ["título vazio", { ...createTask, title: "   " }],
+    ["título longo", { ...createTask, title: "a".repeat(201) }],
+    ["tipo de item não permitido", { ...createTask, kind: "kid_mission" }],
+    ["identificador inválido", { ...createTask, itemId: "1" }],
+    ["dia que não existe", { id: OP, itemId: HABIT, type: "setCheck", day: "2026-02-30", checked: true }],
+  ])("recusa %s", (_, value) => {
+    expect(operationSchema.safeParse(value).success).toBe(false);
+  });
+});
