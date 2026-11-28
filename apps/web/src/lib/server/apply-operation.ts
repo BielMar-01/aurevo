@@ -1,4 +1,4 @@
-import { todayInSaoPaulo, type Operation } from "@aurevo/core";
+import { PRICED_LISTS, todayInSaoPaulo, type Operation } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
@@ -15,6 +15,16 @@ const PERMANENT = /^(22|23|42501|P0001)/;
 function outcome(error: { code: string } | null): Outcome {
   if (!error || error.code === DUPLICATE) return "applied";
   return PERMANENT.test(error.code) ? "rejected" : "retry";
+}
+
+type Create = Extract<Operation, { type: "create" }>;
+
+function itemData(op: Create) {
+  if (op.kind === "list_item") return { list: op.list, price_cents: op.priceCents ?? null };
+  if (!op.repeat || !op.dueAt) return {};
+  return op.repeat === "monthly"
+    ? { repeat: op.repeat, repeat_day: Number(todayInSaoPaulo(new Date(op.dueAt)).slice(8)) }
+    : { repeat: op.repeat };
 }
 
 export async function applyOperation(
@@ -34,20 +44,45 @@ export async function applyOperation(
         visibility: "private",
         title: op.title,
         due_at: op.dueAt,
+        data: itemData(op),
         created_at: op.createdAt,
         client_op_id: op.id,
       });
       return outcome(error);
     }
-    case "setDone":
+    case "setDone": {
+      // No banco, concluir uma repetida e criar a próxima acontecem juntos.
+      const { data, error } = await supabase.rpc("set_item_done", {
+        p_item: op.itemId,
+        p_done_at: op.doneAt,
+        p_next_id: op.nextId ?? null,
+      });
+      if (error) return outcome(error);
+      return data ? "applied" : "rejected";
+    }
+    case "setPrice": {
+      const current = await supabase
+        .from("items")
+        .select("data")
+        .eq("id", op.itemId)
+        .eq("owner_id", userId)
+        .eq("kind", "list_item")
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (current.error) return outcome(current.error);
+      if (!current.data || !PRICED_LISTS.includes(current.data.data.list)) return "rejected";
+      const { error } = await supabase
+        .from("items")
+        .update({ data: { ...current.data.data, price_cents: op.priceCents } })
+        .eq("id", op.itemId);
+      return outcome(error);
+    }
     case "delete": {
-      const change =
-        op.type === "delete" ? { deleted_at: op.deletedAt } : { done_at: op.doneAt };
       const { data, error } = await supabase
         .from("items")
-        .update(change)
+        .update({ deleted_at: op.deletedAt })
         .eq("id", op.itemId)
-        .in("kind", op.type === "delete" ? ["task", "habit"] : ["task"])
+        .in("kind", ["task", "habit", "list_item"])
         .select("id");
       if (error) return outcome(error);
       // Sem linha alterada: o item não existe ou não é desta pessoa.

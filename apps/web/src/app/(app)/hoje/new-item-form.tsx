@@ -1,14 +1,21 @@
 "use client";
 
-import { dueAtFromDay } from "@aurevo/core";
+import { dueAtFromDay, TASK_REPEATS, todayInSaoPaulo, type TaskRepeat } from "@aurevo/core";
 import { useState } from "react";
+import { SelectField } from "@/components/fields";
 import { enqueue } from "@/lib/offline/store";
 
 interface Props {
   kind: "task" | "habit";
   label: string;
+  /** Data e repetição: só para tarefas. */
   withDate?: boolean;
 }
+
+const REPEAT_OPTIONS = [
+  { value: "", label: "Não repete" },
+  ...Object.entries(TASK_REPEATS).map(([value, label]) => ({ value, label })),
+];
 
 /** Salva primeiro no aparelho, então funciona com ou sem rede. */
 export function NewItemForm({ kind, label, withDate }: Props) {
@@ -19,7 +26,9 @@ export function NewItemForm({ kind, label, withDate }: Props) {
     const form = event.currentTarget;
     const values = new FormData(form);
     const title = String(values.get("title") ?? "").trim();
-    const day = String(values.get("day") ?? "");
+    const repeat = String(values.get("repeat") ?? "") as TaskRepeat | "";
+    // Uma repetida sem data começa hoje.
+    const day = String(values.get("day") ?? "") || (repeat ? todayInSaoPaulo() : "");
 
     if (!title) return setError("Escreva um nome.");
     const dueAt = day ? dueAtFromDay(day) : null;
@@ -36,6 +45,7 @@ export function NewItemForm({ kind, label, withDate }: Props) {
       title,
       dueAt,
       createdAt: new Date().toISOString(),
+      ...(repeat ? { repeat } : {}),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
   }
@@ -47,10 +57,13 @@ export function NewItemForm({ kind, label, withDate }: Props) {
         <input className="field font-normal" name="title" maxLength={200} required />
       </label>
       {withDate && (
-        <label className="flex flex-col gap-1 font-semibold">
-          Data (opcional)
-          <input className="field font-normal" type="date" name="day" />
-        </label>
+        <>
+          <label className="flex flex-col gap-1 font-semibold">
+            Data (opcional)
+            <input className="field font-normal" type="date" name="day" />
+          </label>
+          <SelectField label="Repetir" name="repeat" options={REPEAT_OPTIONS} />
+        </>
       )}
       <button className="button-primary">Adicionar</button>
       {error && (

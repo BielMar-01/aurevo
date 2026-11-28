@@ -12,20 +12,28 @@ export function WaitingChip() {
   );
 }
 
-export function DeleteButton({ itemId, label }: { itemId: string; label: string }) {
+interface DeleteProps {
+  itemId: string;
+  label: string;
+  /** Pergunta antes de apagar, quando a exclusão leva mais do que o item. */
+  question?: string;
+}
+
+export function DeleteButton({ itemId, label, question }: DeleteProps) {
   return (
     <button
       type="button"
       aria-label={label}
       // RN-056: exclusão lógica.
-      onClick={() =>
+      onClick={() => {
+        if (question && !window.confirm(question)) return;
         void enqueue({
           id: crypto.randomUUID(),
           itemId,
           type: "delete",
           deletedAt: new Date().toISOString(),
-        })
-      }
+        });
+      }}
       className="flex size-11 items-center justify-center rounded-full text-ink-muted"
     >
       <Trash2 aria-hidden className="size-5" strokeWidth={1.75} />

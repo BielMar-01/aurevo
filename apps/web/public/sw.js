@@ -1,7 +1,8 @@
 /* Service worker da Aurevo: abre o app sem rede. Os dados ficam no IndexedDB, não aqui. */
 const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
 const STATIC = "aurevo-static-v1";
-const SHELL = "/hoje";
+// Telas que funcionam sem rede. A primeira é a de entrada.
+const SHELLS = ["/hoje", "/listas"];
 const OFFLINE = "/offline";
 const MAX_STATIC = 200;
 
@@ -50,7 +51,7 @@ self.addEventListener("message", (event) => {
       await cacheAssets(event.data.assets);
       // O aviso de sem conexão é refeito caso o cache tenha sido limpo.
       await savePage(OFFLINE);
-      await savePage(SHELL);
+      await Promise.all(SHELLS.map(savePage));
     })().catch(() => {}),
   );
 });
@@ -61,8 +62,8 @@ async function navigate(request) {
   } catch (error) {
     const { pathname } = new URL(request.url);
     const pages = await caches.open(PAGES);
-    if (pathname === "/") return Response.redirect(SHELL);
-    const shell = pathname === SHELL ? await pages.match(SHELL) : undefined;
+    if (pathname === "/") return Response.redirect(SHELLS[0]);
+    const shell = SHELLS.includes(pathname) ? await pages.match(pathname) : undefined;
     const fallback = shell ?? (await pages.match(OFFLINE));
     if (fallback) return fallback;
     throw error;

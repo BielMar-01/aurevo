@@ -33,13 +33,14 @@ export function AppNav() {
       </div>
       <ul className="grid h-16 grid-cols-5 items-center px-2 sm:flex sm:h-auto sm:flex-col sm:items-stretch sm:gap-2">
         {ITEMS.map(({ href, label, icon: Icon, launch }) => {
-          const active = pathname === href;
+          // As listas fazem parte de Hoje.
+          const active = pathname === href || (href === "/hoje" && pathname === "/listas");
           return (
             // No trilho e na barra lateral, o lançamento vai para o fim da lista.
             <li key={href} className={launch ? "sm:order-last" : undefined}>
               <Link
                 href={href}
-                aria-current={active ? "page" : undefined}
+                aria-current={active ? (pathname === href ? "page" : "true") : undefined}
                 className={
                   launch
                     ? "mx-auto flex size-13 items-center justify-center rounded-full bg-aura font-semibold text-on-aura shadow-md sm:size-14 lg:w-full lg:gap-2"

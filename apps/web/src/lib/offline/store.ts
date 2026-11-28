@@ -77,7 +77,11 @@ const mine = (change: (local: LocalState) => LocalState) => (current: LocalState
 function describe(local: LocalState, op: Operation): string {
   if (op.type === "create") return op.title;
   const data = applyOperations(local.data ?? EMPTY, local.queue);
-  const known = [...data.tasks, ...data.habits, ...(local.data?.tasks ?? []), ...(local.data?.habits ?? [])];
+  const known = [data, local.data ?? EMPTY].flatMap((d) => [
+    ...d.tasks,
+    ...d.habits,
+    ...(d.listItems ?? []),
+  ]);
   return known.find((item) => item.id === op.itemId)?.title ?? "uma alteração";
 }
 

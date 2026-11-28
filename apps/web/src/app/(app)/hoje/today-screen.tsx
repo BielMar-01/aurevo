@@ -1,52 +1,52 @@
 "use client";
 
-import {
-  applyOperations,
-  sortHabits,
-  todayInSaoPaulo,
-  visibleTasks,
-} from "@aurevo/core";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { itemsOfList, listTotals, LISTS, sortHabits, splitTasks, visibleTasks, type ListItem, type ListKey } from "@aurevo/core";
+import { ChevronRight } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/page-header";
-import { saveOfflineShell } from "@/lib/offline/service-worker";
-import { getState, SERVER_STATE, subscribe } from "@/lib/offline/store";
+import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { HabitList } from "./habit-list";
 import { MoneyPanel } from "./money-panel";
 import { SyncBanner } from "./sync-banner";
 import { TaskList } from "./task-list";
 import { formatToday } from "./format";
 
+function ListsLink({ items }: { items: ListItem[] }) {
+  const summary = (Object.keys(LISTS) as ListKey[])
+    .map((list) => `${LISTS[list]}: ${listTotals(itemsOfList(items, list)).openCount}`)
+    .join(" · ");
+  return (
+    // Navegação completa: sem rede, o service worker entrega a tela guardada.
+    <a href="/listas" className="card mb-4 flex items-center justify-between gap-3">
+      <span>
+        <span className="block font-display text-2xl font-bold">Listas</span>
+        <span className="text-ink-muted">{summary}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+    </a>
+  );
+}
+
 /** Lê sempre do aparelho; a rede só atualiza o que está guardado. */
 export function TodayScreen({ userId }: { userId: string }) {
-  const listen = useCallback((listener: () => void) => subscribe(userId, listener), [userId]);
-  const { local, status, delivered, catchingUp } = useSyncExternalStore(listen, getState, () => SERVER_STATE);
-
-  const synced = status === "idle";
-  useEffect(() => {
-    // Só depois de carregar com sucesso: garante uma sessão válida na tela guardada.
-    if (synced) void saveOfflineShell().catch(() => {});
-  }, [synced]);
-
-  const owned = local?.userId === userId ? local : null;
-  const today = todayInSaoPaulo();
-  const view = owned?.data ? applyOperations(owned.data, owned.queue) : null;
-  const stuck = status === "syncing" ? catchingUp : !synced;
-  const waiting = new Set(stuck ? owned?.queue.map((op) => op.itemId) : []);
+  const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
+  const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
 
   return (
     <>
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
       <PageHeader title="Hoje" aside={owned && formatToday()} />
-      <SyncBanner status={status} local={owned} delivered={delivered} catchingUp={catchingUp} />
+      <SyncBanner {...banner} />
       <MoneyPanel userId={userId} />
-      {view ? (
+      {/* Antes das tarefas: no mercado, a lista precisa estar à mão. */}
+      {view && <ListsLink items={view.listItems ?? []} />}
+      {view && tasks ? (
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-          <TaskList tasks={visibleTasks(view.tasks, today)} waiting={waiting} />
+          <TaskList tasks={tasks.now} later={tasks.later} waiting={waiting} />
           <HabitList habits={sortHabits(view.habits)} today={today} waiting={waiting} />
         </div>
       ) : (
         <EmptyState>
-          {status === "syncing"
+          {loading
             ? "Carregando…"
             : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
         </EmptyState>

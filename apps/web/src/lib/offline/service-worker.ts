@@ -3,7 +3,7 @@ const enabled = () => process.env.NODE_ENV === "production" && "serviceWorker" i
 
 let saved = false;
 
-/** Guarda a tela Hoje e os arquivos que ela usou, para abrir sem rede. */
+/** Guarda as telas Hoje e Listas e os arquivos que ela usou, para abrir sem rede. */
 export async function saveOfflineShell() {
   if (!enabled() || saved) return;
   await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
@@ -21,6 +21,7 @@ export async function forgetOfflineShell() {
   // Direto no Cache Storage: funciona mesmo antes de o service worker assumir a página.
   saved = false;
   if (!("caches" in window)) return;
-  // Só a tela da conta; o aviso de "sem conexão" continua disponível.
-  await (await caches.open("aurevo-pages-v1")).delete("/hoje");
+  // Só as telas da conta; o aviso de "sem conexão" continua disponível.
+  const pages = await caches.open("aurevo-pages-v1");
+  await Promise.all(["/hoje", "/listas"].map((path) => pages.delete(path)));
 }

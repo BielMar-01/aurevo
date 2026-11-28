@@ -1,7 +1,7 @@
 "use client";
 
-import { dueStatus, type Task } from "@aurevo/core";
-import { Circle, CircleCheck, Lock } from "lucide-react";
+import { dueStatus, TASK_REPEATS, type Task } from "@aurevo/core";
+import { Circle, CircleCheck, Lock, Repeat } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
 import { formatShortDate } from "./format";
 import { DeleteButton, WaitingChip } from "./item-parts";
@@ -20,8 +20,76 @@ function dueLabel(task: Task) {
   );
 }
 
-export function TaskList({ tasks, waiting }: { tasks: Task[]; waiting: Set<string> }) {
+function TaskRow({ task, waiting }: { task: Task; waiting: boolean }) {
+  const isDone = Boolean(task.doneAt);
+  const StateIcon = isDone ? CircleCheck : Circle;
+
+  return (
+    <li className="flex items-center gap-1 py-2">
+      <button
+        type="button"
+        aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
+        onClick={() =>
+          void enqueue({
+            id: crypto.randomUUID(),
+            itemId: task.id,
+            type: "setDone",
+            doneAt: isDone ? null : new Date().toISOString(),
+            ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
+          })
+        }
+        className={`flex size-11 items-center justify-center rounded-full ${isDone ? "text-brand" : "text-line-strong"}`}
+      >
+        <StateIcon aria-hidden className="size-6" />
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
+          {task.title}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+          {dueLabel(task)}
+          {task.repeat && (
+            <span className="inline-flex items-center gap-1">
+              <Repeat aria-hidden className="size-4" />
+              {TASK_REPEATS[task.repeat]}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1">
+            <Lock aria-hidden className="size-4" />
+            Só você
+          </span>
+          {waiting && <WaitingChip />}
+        </p>
+      </div>
+      <DeleteButton
+        itemId={task.id}
+        label={`Excluir: ${task.title}`}
+        question={
+          task.repeat && !isDone
+            ? `Excluir "${task.title}"? A repetição também acaba.`
+            : undefined
+        }
+      />
+    </li>
+  );
+}
+
+interface Props {
+  tasks: Task[];
+  /** Repetidas que só vencem depois de hoje. */
+  later: Task[];
+  waiting: Set<string>;
+}
+
+export function TaskList({ tasks, later, waiting }: Props) {
   const done = tasks.filter((task) => task.doneAt).length;
+  const rows = (list: Task[]) => (
+    <ul className="mt-2 divide-y divide-line">
+      {list.map((task) => (
+        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} />
+      ))}
+    </ul>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,7 +97,11 @@ export function TaskList({ tasks, waiting }: { tasks: Task[]; waiting: Set<strin
         <NewItemForm kind="task" label="Nova tarefa" withDate />
       </div>
       {tasks.length === 0 ? (
-        <p className="card text-ink-muted">Nenhuma tarefa aberta. Adicione a primeira acima.</p>
+        <p className="card text-ink-muted">
+          {later.length === 0
+            ? "Nenhuma tarefa aberta. Adicione a primeira acima."
+            : "Nada para hoje."}
+        </p>
       ) : (
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -38,46 +110,16 @@ export function TaskList({ tasks, waiting }: { tasks: Task[]; waiting: Set<strin
               {done} de {tasks.length} feitas
             </p>
           </div>
-          <ul className="mt-2 divide-y divide-line">
-            {tasks.map((task) => {
-              const isDone = Boolean(task.doneAt);
-              const StateIcon = isDone ? CircleCheck : Circle;
-              return (
-                <li key={task.id} className="flex items-center gap-1 py-2">
-                  <button
-                    type="button"
-                    aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
-                    onClick={() =>
-                      void enqueue({
-                        id: crypto.randomUUID(),
-                        itemId: task.id,
-                        type: "setDone",
-                        doneAt: isDone ? null : new Date().toISOString(),
-                      })
-                    }
-                    className={`flex size-11 items-center justify-center rounded-full ${isDone ? "text-brand" : "text-line-strong"}`}
-                  >
-                    <StateIcon aria-hidden className="size-6" />
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
-                      {task.title}
-                    </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-                      {dueLabel(task)}
-                      <span className="inline-flex items-center gap-1">
-                        <Lock aria-hidden className="size-4" />
-                        Só você
-                      </span>
-                      {waiting.has(task.id) && <WaitingChip />}
-                    </p>
-                  </div>
-                  <DeleteButton itemId={task.id} label={`Excluir: ${task.title}`} />
-                </li>
-              );
-            })}
-          </ul>
+          {rows(tasks)}
         </section>
+      )}
+      {later.length > 0 && (
+        <details className="card">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
+            Repetem depois ({later.length})
+          </summary>
+          {rows(later)}
+        </details>
       )}
     </div>
   );
