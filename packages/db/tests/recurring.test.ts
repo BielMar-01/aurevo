@@ -105,7 +105,7 @@ describe("conta mensal", () => {
   });
 
   it.each([
-    { repeat: "weekly", repeat_day: 5 },
+    { repeat: "daily", repeat_day: 5 },
     { repeat: "monthly" },
     { repeat: "monthly", repeat_day: 0 },
     { repeat: "monthly", repeat_day: 32 },

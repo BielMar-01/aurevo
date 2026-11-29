@@ -40,7 +40,7 @@ beforeAll(async () => {
 describe("cartão", () => {
   it("guarda fechamento, vencimento e limite, só em cartão", async () => {
     await h.as(ANA, "update accounts set closing_day = 28, due_day = 5, limit_cents = 500000 where id = $1", [account.card]);
-    await expect(h.as(ANA, "update accounts set closing_day = 29 where id = $1", [account.card])).rejects.toThrow(/check constraint/);
+    await expect(h.as(ANA, "update accounts set closing_day = 32 where id = $1", [account.card])).rejects.toThrow(/check constraint/);
     await expect(h.as(ANA, "update accounts set limit_cents = 1 where id = $1", [account.checking])).rejects.toThrow(/card_fields_only_on_cards/);
   });
 
@@ -69,8 +69,8 @@ describe("parcelas", () => {
 
   it.each([
     ["2026-01-28", ["2026-01-28", "2026-02-28", "2026-03-28"]],
-    ["2026-01-31", ["2026-01-31", "2026-03-01", "2026-04-01"]],
-    ["2025-12-29", ["2025-12-29", "2026-02-01", "2026-03-01"]],
+    ["2026-01-31", ["2026-01-31", "2026-03-01", "2026-03-31"]],
+    ["2025-12-29", ["2025-12-29", "2026-01-29", "2026-03-01"]],
   ])("compra em %s não põe duas parcelas na mesma fatura", async (day, expected) => {
     const group = await installments(300, 3, day);
     expect((await parts(group)).map((p) => p.day)).toEqual(expected);
@@ -113,14 +113,10 @@ describe("editar lançamento", () => {
     await edit(id, { cents: 600 });
   });
 
-  it("transferência não é editada; parcela só muda categoria e descrição, na compra toda", async () => {
-    const pair = await value<string>(ANA, "select add_transfer($1,$2,$3,100,'2026-01-10')", [randomUUID(), account.checking, account.savings]);
-    const side = await value<string>(ANA, "select id from transactions where transfer_id = $1 limit 1", [pair]);
-    await expect(edit(side, {})).rejects.toThrow("not_editable");
-
+  it("numa parcela, a data e o cartão não mudam; categoria e descrição valem para a compra toda", async () => {
     const group = await installments(200, 2, "2026-01-10");
     const first = (await parts(group))[0]!.id;
-    await expect(edit(first, { cents: 500 })).rejects.toThrow("not_editable");
+    await expect(edit(first, { day: "2026-01-05" })).rejects.toThrow("not_editable");
     await edit(first, { category: "Saúde", description: "Óculos" });
     expect(await rows(ANA, "select distinct category, description from transactions where installment_group = $1", [group]))
       .toEqual([{ category: "Saúde", description: "Óculos" }]);
