@@ -113,3 +113,59 @@ export function occurrencesUntil(dueDay: string, anchorDay: number, until: strin
   }
   return count;
 }
+
+export const BILL_REPEATS = {
+  weekly: "Toda semana",
+  monthly: "Todo mês",
+  yearly: "Todo ano",
+} as const;
+
+export type BillRepeat = keyof typeof BILL_REPEATS;
+
+export interface BillRule {
+  repeat: BillRepeat;
+  every?: number | null;
+  /** Último vencimento possível, inclusive. */
+  until?: string | null;
+}
+
+/**
+ * O vencimento seguinte de uma conta, ou null quando a repetição terminou. Diferente das
+ * tarefas, cada vencimento conta, mesmo atrasado. O banco repete esta regra em next_bill_due.
+ */
+export function nextBillDay(dueDay: string, rule: BillRule, anchorDay: number): string | null {
+  const every = rule.every ?? 1;
+  let day = dueDay;
+  if (rule.repeat === "weekly") {
+    day = fromTime(toTime(dueDay) + 7 * every * DAY_MS);
+  } else {
+    const months = every * (rule.repeat === "yearly" ? 12 : 1);
+    for (let i = 0; i < months; i++) day = nextMonthlyDay(day, anchorDay);
+  }
+  return rule.until && day > rule.until ? null : day;
+}
+
+const BILL_UNITS: Record<BillRepeat, string> = { weekly: "semanas", monthly: "meses", yearly: "anos" };
+
+export function describeBillRule(rule: BillRule): string {
+  const every = rule.every ?? 1;
+  const base = every > 1 ? `A cada ${every} ${BILL_UNITS[rule.repeat]}` : BILL_REPEATS[rule.repeat];
+  const until = rule.until && `${rule.until.slice(8)}/${rule.until.slice(5, 7)}/${rule.until.slice(0, 4)}`;
+  return `${base}${until ? ` até ${until}` : ""}`;
+}
+
+/** Os vencimentos de uma conta em aberto até `until`, contando os que ainda não foram criados. */
+export function billDaysUntil(
+  dueDay: string,
+  rule: BillRule | null,
+  anchorDay: number,
+  until: string,
+): string[] {
+  const days: string[] = [];
+  let day: string | null = dueDay;
+  while (day && day <= until && days.length < MAX_OCCURRENCES) {
+    days.push(day);
+    day = rule ? nextBillDay(day, rule, anchorDay) : null;
+  }
+  return days;
+}

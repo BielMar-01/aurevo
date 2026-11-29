@@ -5,15 +5,21 @@ const iso = (year: number, month: number, day: number) =>
 
 const parts = (day: string) => day.split("-").map(Number) as [number, number, number];
 
+/** O fechamento de um mês (índice de 0 a 11), limitado ao último dia dele. */
+const closingIn = (year: number, month: number, closingDay: number) =>
+  iso(year, month, Math.min(closingDay, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));
+
 /** O fechamento mais recente antes de `today` (no dia do fechamento a fatura ainda está aberta). */
 export function lastClosing(today: string, closingDay: number): string {
-  const [year, month, day] = parts(today);
-  return iso(year, month - (day > closingDay ? 1 : 2), closingDay);
+  const [year, month] = parts(today);
+  const current = closingIn(year, month - 1, closingDay);
+  return today > current ? current : closingIn(year, month - 2, closingDay);
 }
 
 export function nextClosing(today: string, closingDay: number): string {
-  const [year, month, day] = parts(today);
-  return iso(year, month - (day > closingDay ? 0 : 1), closingDay);
+  const [year, month] = parts(today);
+  const current = closingIn(year, month - 1, closingDay);
+  return today > current ? closingIn(year, month, closingDay) : current;
 }
 
 /** Primeiro dia `dueDay` depois do fechamento, limitado ao fim do mês. */
@@ -69,4 +75,30 @@ export function cardInvoices(input: CardInput): CardInvoices {
     closesOn: next,
     laterCents: Math.max(0, input.owedCents) - untilNext,
   };
+}
+
+export interface FutureInvoice {
+  closesOn: string;
+  dueDay: string | null;
+  cents: number;
+}
+
+/** O que já está comprometido em cada fatura depois da atual, na ordem em que fecham. */
+export function invoiceForecast(
+  input: Pick<CardInput, "today" | "closingDay" | "dueDay" | "charges">,
+): FutureInvoice[] {
+  const open = nextClosing(input.today, input.closingDay);
+  const totals = new Map<string, number>();
+  for (const charge of input.charges) {
+    if (charge.day <= open) continue;
+    const closing = nextClosing(charge.day, input.closingDay);
+    totals.set(closing, (totals.get(closing) ?? 0) + charge.cents);
+  }
+  return [...totals]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([closesOn, cents]) => ({
+      closesOn,
+      dueDay: input.dueDay ? dueAfter(closesOn, input.dueDay) : null,
+      cents,
+    }));
 }

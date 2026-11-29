@@ -13,7 +13,8 @@ export interface Goal {
 export function goalReserveCents(goal: Goal): number {
   const missingAtMonthStart = goal.targetCents - (goal.savedCents - goal.monthCents);
   const planned = Math.max(0, Math.min(goal.monthlyCents, missingAtMonthStart));
-  return Math.max(0, planned - goal.monthCents);
+  // Retirar da meta não faz o mês pedir mais que o aporte planejado.
+  return Math.max(0, planned - Math.max(0, goal.monthCents));
 }
 
 /** RN-074. null quando falta valor e não há aporte planejado. */

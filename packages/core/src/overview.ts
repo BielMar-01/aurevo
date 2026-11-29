@@ -1,5 +1,5 @@
 import { calculateFreeMoney, safetyMarginCents, type FreeMoneyResult } from "./free-money";
-import { occurrencesUntil } from "./recurrence";
+import { billDaysUntil, type BillRule } from "./recurrence";
 
 export const EXPENSE_CATEGORIES = [
   "Alimentação",
@@ -10,6 +10,7 @@ export const EXPENSE_CATEGORIES = [
   "Assinaturas",
   "Lazer",
   "Compras",
+  "Juros e tarifas",
   "Outros",
 ] as const;
 
@@ -61,11 +62,8 @@ export function averageMonthlyIncome(incomes: Income[], today: string): number {
 export interface OverviewInput {
   today: string;
   accounts: { kind: AccountKind; balanceCents: number }[];
-  /**
-   * Só as contas ainda não pagas, com o vencimento em AAAA-MM-DD. `repeatDay` vem preenchido
-   * quando a conta é mensal e o mês seguinte ainda não foi criado.
-   */
-  unpaidBills: { amountCents: number; dueDay: string; repeatDay?: number | null }[];
+  /** Só as contas ainda não pagas, com o vencimento em AAAA-MM-DD. */
+  unpaidBills: (ProjectedBill & { amountCents: number })[];
   reservedForGoalsCents: number;
   plannedExpensesCents: number;
   fixedSafetyMarginCents: number;
@@ -74,13 +72,23 @@ export interface OverviewInput {
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
+export interface ProjectedBill {
+  dueDay: string;
+  /**
+   * Preenchidos quando os vencimentos seguintes ainda não existem e precisam ser contados.
+   * Só `repeatDay` quer dizer mensal.
+   */
+  repeatDay?: number | null;
+  rule?: BillRule | null;
+}
+
+const ruleFor = (bill: ProjectedBill): BillRule | null =>
+  bill.rule ?? (bill.repeatDay ? { repeat: "monthly" } : null);
+
 /** Quantas vezes uma conta em aberto pesa até `until`. */
-export function billCount(
-  bill: { dueDay: string; repeatDay?: number | null },
-  until: string,
-): number {
-  if (bill.repeatDay) return occurrencesUntil(bill.dueDay, bill.repeatDay, until);
-  return bill.dueDay <= until ? 1 : 0;
+export function billCount(bill: ProjectedBill, until: string): number {
+  const anchor = bill.repeatDay ?? Number(bill.dueDay.slice(8));
+  return billDaysUntil(bill.dueDay, ruleFor(bill), anchor, until).length;
 }
 
 /** Monta o cálculo de RN-060 a partir do que foi cadastrado. */
