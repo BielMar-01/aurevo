@@ -17,7 +17,6 @@
 - Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos.
 - Se alguém sair e outra pessoa entrar, ela vê as tarefas e listas compartilhadas que ficaram no espaço.
 - O Dono não remove a outra pessoa; cada um só sai por conta própria.
-- Exportar os dados antes de excluir a conta (RN-004) ainda não existe.
 
 ## Em aberto (precisam de resposta do dono do produto)
 1. Usuário âncora: indivíduo, casal ou família?
@@ -39,13 +38,14 @@
 ## Pendências do Dinheiro
 - **RN-070 e RN-067 se contradizem.** Ao dividir um gasto, RN-070 diz que o dinheiro livre cai só pela minha parte; RN-067 diz que o valor a receber não entra no livre. Vale hoje a RN-067: o valor todo sai, e a parte do outro volta quando for recebida. Confirmar.
 - Os campos antigos "reservado para metas" e "despesas previstas" saíram da tela: agora vêm das metas e dos orçamentos. As colunas continuam no banco, sem uso.
-- Cartão: fechamento só até o dia 28; sem pagamento parcial com juros, antecipação de parcela, estorno vinculado, cartão adicional nem previsão de faturas por mês.
-- Edição: transferência e recebimento não são editados; em compra parcelada só mudam categoria e descrição. A edição não guarda o valor anterior (sem trilha de auditoria). Conta com histórico não pode ser excluída nem arquivada.
-- Metas: sem metas do casal ou da família, e sem retirada (desfaça a transferência do aporte).
-- Alertas aparecem só no app, sem notificação (RN-110 a RN-113). "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
+- Cartão: os juros são os que a pessoa informa (nada é calculado); a antecipação pega sempre as últimas parcelas; um cartão adicional não troca de cartão principal. Pagar a fatura abate primeiro o mais antigo.
+- Estorno não vale em gasto dividido nem do casal. Compra com estorno só é desfeita depois de desfazer o estorno.
+- Histórico de alterações: guarda os valores anteriores de lançamentos editados; aparece na tela de Lançamentos (até 200 por mês) e na exportação. Contas a pagar e metas não têm histórico.
+- Em compra parcelada não mudam a data nem o cartão. Numa transferência de meta, só valor e data.
+- "Posso comprar?": os próximos meses são uma estimativa (renda média, ou as receitas esperadas quando não há histórico) e não mostram o dinheiro livre futuro.
+- Metas do casal ou da família entram nos blocos de Casal e Família.
+- Alertas aparecem só no app (notificações no bloco de Avisos). "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
 - Fechamento: não há fila "Confirmar" (RN-054), que depende do Assistente.
-- Contas a pagar repetem só todo mês: não há semanal, anual, data final, pausa nem receita recorrente. Dá para alterar o valor, mas não o vencimento.
-- "Posso comprar?" olha só o mês atual: não prevê as parcelas nos meses seguintes nem considera juros.
 - A margem de segurança usa a renda dos 3 meses completos anteriores.
 
 ## Pendências da Família e do Modo Kids
