@@ -1,9 +1,20 @@
 "use client";
 
-import { dueStatus, spaceOf, TASK_REPEATS, type SharedSpace, type Task } from "@aurevo/core";
-import { Circle, CircleCheck, Repeat } from "lucide-react";
+import {
+  describeRepeat,
+  dueStatus,
+  ruleOf,
+  spaceOf,
+  type Person,
+  type SharedSpace,
+  type Task,
+} from "@aurevo/core";
+import { Circle, CircleCheck, Repeat, UserCheck } from "lucide-react";
+import { useState } from "react";
 import { enqueue } from "@/lib/offline/store";
+import { EditButton, EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
+import { readTask, TaskFields } from "./item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
 import { NewItemForm } from "./new-item-form";
 
@@ -20,63 +31,113 @@ function dueLabel(task: Task) {
   );
 }
 
+type People = Partial<Record<SharedSpace, Person[]>>;
+
+function assigneeLabel(task: Task, people: Person[], userId: string) {
+  if (!task.assignee) return null;
+  const mine = task.assignee === userId;
+  const name = people.find((p) => p.id === task.assignee)?.name;
+  if (!mine && !name) return null;
+  if (task.rotation) return mine ? "Sua vez" : `Vez de ${name}`;
+  return mine ? "Com você" : `Com ${name}`;
+}
+
 interface RowProps {
   task: Task;
   waiting: boolean;
   spaces: SharedSpace[];
+  people: People;
+  userId: string;
 }
 
-function TaskRow({ task, waiting, spaces }: RowProps) {
+function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
+  const [editing, setEditing] = useState(false);
   const isDone = Boolean(task.doneAt);
   const StateIcon = isDone ? CircleCheck : Circle;
+  const space = spaceOf(task);
+  const members = space ? (people[space] ?? []) : [];
+  const rule = ruleOf(task);
+  const assigned = assigneeLabel(task, members, userId);
+  // Quem não criou também edita o que é compartilhado (RN-034); só quem criou muda quem vê.
+  const canShare = spaces.length > 0 && !task.author;
 
   return (
-    <li className="flex items-center gap-1 py-2">
-      <button
-        type="button"
-        aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
-        onClick={() =>
-          void enqueue({
-            id: crypto.randomUUID(),
-            itemId: task.id,
-            type: "setDone",
-            doneAt: isDone ? null : new Date().toISOString(),
-            ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
-          })
-        }
-        className={`flex size-11 items-center justify-center rounded-full ${isDone ? "text-brand" : "text-line-strong"}`}
-      >
-        <StateIcon aria-hidden className="size-6" />
-      </button>
-      <div className="min-w-0 flex-1">
-        <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
-          {task.title}
-        </p>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-          {dueLabel(task)}
-          {task.repeat && (
-            <span className="inline-flex items-center gap-1">
-              <Repeat aria-hidden className="size-4" />
-              {TASK_REPEATS[task.repeat]}
-            </span>
-          )}
-          <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
-          {waiting && <WaitingChip />}
-        </p>
+    <li className="py-2">
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
+          onClick={() => {
+            setEditing(false);
+            void enqueue({
+              id: crypto.randomUUID(),
+              itemId: task.id,
+              type: "setDone",
+              doneAt: isDone ? null : new Date().toISOString(),
+              ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
+            });
+          }}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full ${isDone ? "text-brand" : "text-line-strong"}`}
+        >
+          <StateIcon aria-hidden className="size-6" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
+            {task.title}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+            {dueLabel(task)}
+            {rule && (
+              <span className="inline-flex items-center gap-1">
+                <Repeat aria-hidden className="size-4" />
+                {describeRepeat(rule)}
+              </span>
+            )}
+            {assigned && (
+              <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                <UserCheck aria-hidden className="size-4" />
+                {assigned}
+              </span>
+            )}
+            <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
+            {waiting && <WaitingChip />}
+          </p>
+        </div>
+        {!isDone && (
+          <EditButton label={`Editar: ${task.title}`} open={editing} onClick={() => setEditing(!editing)} />
+        )}
+        {task.canDelete !== false && (
+          <DeleteButton
+            itemId={task.id}
+            label={`Excluir: ${task.title}`}
+            question={
+              task.repeat && !isDone
+                ? `Excluir "${task.title}"? A repetição também acaba.`
+                : `Excluir "${task.title}"?`
+            }
+          />
+        )}
       </div>
-      {spaces.length > 0 && !task.author && (
-        <ShareControl itemId={task.id} title={task.title} current={spaceOf(task)} spaces={spaces} />
-      )}
-      {task.canDelete !== false && (
-        <DeleteButton
+      {editing && !isDone && (
+        <EditPanel
           itemId={task.id}
-          label={`Excluir: ${task.title}`}
-          question={
-            task.repeat && !isDone
-              ? `Excluir "${task.title}"? A repetição também acaba.`
-              : undefined
+          kind="task"
+          title={task.title}
+          read={readTask}
+          onClose={() => setEditing(false)}
+          extra={
+            canShare && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                <span className="text-[13px] text-ink-muted">
+                  Mudar quem vê tira o responsável.
+                </span>
+                <ShareControl itemId={task.id} title={task.title} current={space} spaces={spaces} />
+              </div>
+            )
           }
-        />
+        >
+          <TaskFields key={space ?? "mine"} task={task} people={members} />
+        </EditPanel>
       )}
     </li>
   );
@@ -88,14 +149,23 @@ interface Props {
   later: Task[];
   waiting: Set<string>;
   spaces: SharedSpace[];
+  people: People;
+  userId: string;
 }
 
-export function TaskList({ tasks, later, waiting, spaces }: Props) {
+export function TaskList({ tasks, later, waiting, spaces, people, userId }: Props) {
   const done = tasks.filter((task) => task.doneAt).length;
   const rows = (list: Task[]) => (
     <ul className="mt-2 divide-y divide-line">
       {list.map((task) => (
-        <TaskRow key={task.id} task={task} waiting={waiting.has(task.id)} spaces={spaces} />
+        <TaskRow
+          key={task.id}
+          task={task}
+          waiting={waiting.has(task.id)}
+          spaces={spaces}
+          people={people}
+          userId={userId}
+        />
       ))}
     </ul>
   );
@@ -103,7 +173,7 @@ export function TaskList({ tasks, later, waiting, spaces }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="card">
-        <NewItemForm kind="task" label="Nova tarefa" withDate spaces={spaces} />
+        <NewItemForm kind="task" label="Nova tarefa" spaces={spaces} people={people} />
       </div>
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">

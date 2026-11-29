@@ -1,4 +1,11 @@
-import { PRICED_LISTS, targetOf, todayInSaoPaulo, type Operation } from "@aurevo/core";
+import {
+  isFixedList,
+  PRICED_LISTS,
+  targetOf,
+  todayInSaoPaulo,
+  type Operation,
+  type SharedSpace,
+} from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadSharedSpaces } from "./couple";
 
@@ -18,14 +25,98 @@ function outcome(error: { code: string } | null): Outcome {
   return PERMANENT.test(error.code) ? "rejected" : "retry";
 }
 
-type Create = Extract<Operation, { type: "create" }>;
+/** Para as funções do banco que devolvem false quando o alvo não existe para a pessoa. */
+function answered(result: { data: unknown; error: { code: string } | null }): Outcome {
+  if (result.error) return outcome(result.error);
+  return result.data ? "applied" : "rejected";
+}
 
-function itemData(op: Create) {
-  if (op.kind === "list_item") return { list: op.list, price_cents: op.priceCents ?? null };
-  if (!op.repeat || !op.dueAt) return {};
-  return op.repeat === "monthly"
-    ? { repeat: op.repeat, repeat_day: Number(todayInSaoPaulo(new Date(op.dueAt)).slice(8)) }
-    : { repeat: op.repeat };
+/** Para alterações diretas: nenhuma linha alterada quer dizer que a RLS não deixou. */
+function changed(result: { data: unknown[] | null; error: { code: string } | null }): Outcome {
+  if (result.error) return outcome(result.error);
+  return result.data?.length ? "applied" : "rejected";
+}
+
+type Create = Extract<Operation, { type: "create" }>;
+type Edit = Extract<Operation, { type: "edit" }>;
+
+/** Campos de `data` que a pessoa escolhe, por tipo de item. */
+const EDITABLE = {
+  task: ["repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation"],
+  habit: ["weekdays", "times_per_week"],
+  list_item: ["quantity"],
+} as const;
+
+const withoutEmpty = (data: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined));
+
+const dayOfMonth = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
+
+function chosenData(op: Create | Edit, anchorDay?: number) {
+  if (op.kind === "habit") {
+    return withoutEmpty({ weekdays: op.habitDays, times_per_week: op.timesPerWeek });
+  }
+  if (op.kind === "list_item") return withoutEmpty({ quantity: op.quantity });
+  const monthly = op.repeat === "monthly" && op.dueAt;
+  return withoutEmpty({
+    repeat: op.repeat,
+    repeat_day: monthly ? (anchorDay ?? dayOfMonth(op.dueAt!)) : undefined,
+    every: op.every,
+    weekdays: op.weekdays,
+    until: op.until,
+    assignee: op.assignee,
+    rotation: op.rotation,
+  });
+}
+
+/** O espaço onde algo novo nasce. null: a pessoa não tem esse espaço. */
+async function spaceFor(
+  supabase: SupabaseClient,
+  userId: string,
+  personalSpaceId: string,
+  target: SharedSpace | null,
+): Promise<string | null | "retry"> {
+  if (!target) return personalSpaceId;
+  const spaces = await loadSharedSpaces(supabase, userId).catch(() => undefined);
+  if (spaces === undefined) return "retry";
+  return spaces[target]?.spaceId ?? null;
+}
+
+async function editItem(supabase: SupabaseClient, op: Edit): Promise<Outcome> {
+  const current = await supabase
+    .from("items")
+    .select("data, due_at")
+    // A RLS decide: o próprio item ou o que foi compartilhado (RN-034).
+    .eq("id", op.itemId)
+    .eq("kind", op.kind)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (current.error) return outcome(current.error);
+  if (!current.data) return "rejected";
+
+  const { data, due_at: dueBefore } = current.data;
+  const keep = Object.fromEntries(
+    Object.entries(data as Record<string, unknown>).filter(
+      ([key]) => !(EDITABLE[op.kind] as readonly string[]).includes(key),
+    ),
+  );
+  // Sem mudar a data, o dia combinado continua: 31 não vira 28 depois de fevereiro.
+  const sameDay =
+    op.dueAt && dueBefore && Date.parse(op.dueAt) === Date.parse(dueBefore)
+      ? (data.repeat_day as number | undefined)
+      : undefined;
+
+  return changed(
+    await supabase
+      .from("items")
+      .update({
+        title: op.title,
+        data: { ...keep, ...chosenData(op, sameDay) },
+        ...(op.kind === "task" ? { due_at: op.dueAt ?? null } : {}),
+      })
+      .eq("id", op.itemId)
+      .select("id"),
+  );
 }
 
 export async function applyOperation(
@@ -37,16 +128,14 @@ export async function applyOperation(
   switch (op.type) {
     case "create": {
       // RN-031: só nasce compartilhado o que a pessoa pediu.
-      let spaceId = personalSpaceId;
       const target = targetOf(op);
-      if (target) {
-        const spaces = await loadSharedSpaces(supabase, userId).catch(() => undefined);
-        if (spaces === undefined) return "retry";
-        const space = spaces[target];
-        // Sem o espaço, não vira privado em silêncio: a pessoa é avisada.
-        if (!space) return "rejected";
-        spaceId = space.spaceId;
-      }
+      const spaceId = await spaceFor(supabase, userId, personalSpaceId, target);
+      // Sem o espaço, não vira privado em silêncio: a pessoa é avisada.
+      if (spaceId === "retry" || !spaceId) return spaceId ? "retry" : "rejected";
+      const data =
+        op.kind === "list_item"
+          ? { list: op.list, price_cents: op.priceCents ?? null, ...chosenData(op) }
+          : chosenData(op);
       const { error } = await supabase.from("items").insert({
         id: op.itemId,
         space_id: spaceId,
@@ -55,22 +144,23 @@ export async function applyOperation(
         visibility: target ? "shared" : "private",
         title: op.title,
         due_at: op.dueAt,
-        data: itemData(op),
+        data,
         created_at: op.createdAt,
         client_op_id: op.id,
       });
       return outcome(error);
     }
-    case "setDone": {
+    case "edit":
+      return editItem(supabase, op);
+    case "setDone":
       // No banco, concluir uma repetida e criar a próxima acontecem juntos.
-      const { data, error } = await supabase.rpc("set_item_done", {
-        p_item: op.itemId,
-        p_done_at: op.doneAt,
-        p_next_id: op.nextId ?? null,
-      });
-      if (error) return outcome(error);
-      return data ? "applied" : "rejected";
-    }
+      return answered(
+        await supabase.rpc("set_item_done", {
+          p_item: op.itemId,
+          p_done_at: op.doneAt,
+          p_next_id: op.nextId ?? null,
+        }),
+      );
     case "setPrice": {
       const current = await supabase
         .from("items")
@@ -81,34 +171,36 @@ export async function applyOperation(
         .is("deleted_at", null)
         .maybeSingle();
       if (current.error) return outcome(current.error);
-      if (!current.data || !PRICED_LISTS.includes(current.data.data.list)) return "rejected";
-      const { data, error } = await supabase
-        .from("items")
-        .update({ data: { ...current.data.data, price_cents: op.priceCents } })
-        .eq("id", op.itemId)
-        .select("id");
-      if (error) return outcome(error);
-      return data.length > 0 ? "applied" : "rejected";
+      if (!current.data) return "rejected";
+      const list = current.data.data.list as string;
+      if (isFixedList(list)) {
+        if (!PRICED_LISTS.includes(list)) return "rejected";
+      } else {
+        const custom = await supabase.from("lists").select("priced").eq("id", list).maybeSingle();
+        if (custom.error) return outcome(custom.error);
+        if (!custom.data?.priced) return "rejected";
+      }
+      return changed(
+        await supabase
+          .from("items")
+          .update({ data: { ...current.data.data, price_cents: op.priceCents } })
+          .eq("id", op.itemId)
+          .select("id"),
+      );
     }
-    case "setShared": {
-      const { data, error } = await supabase.rpc("move_item_to", {
-        p_item: op.itemId,
-        p_to: targetOf(op) ?? "personal",
-      });
-      if (error) return outcome(error);
-      return data ? "applied" : "rejected";
-    }
-    case "delete": {
-      const { data, error } = await supabase
-        .from("items")
-        .update({ deleted_at: op.deletedAt })
-        .eq("id", op.itemId)
-        .in("kind", ["task", "habit", "list_item"])
-        .select("id");
-      if (error) return outcome(error);
-      // Sem linha alterada: o item não existe ou não é desta pessoa.
-      return data.length > 0 ? "applied" : "rejected";
-    }
+    case "setShared":
+      return answered(
+        await supabase.rpc("move_item_to", { p_item: op.itemId, p_to: targetOf(op) ?? "personal" }),
+      );
+    case "delete":
+      return changed(
+        await supabase
+          .from("items")
+          .update({ deleted_at: op.deletedAt })
+          .eq("id", op.itemId)
+          .in("kind", ["task", "habit", "list_item"])
+          .select("id"),
+      );
     case "setCheck": {
       if (op.day > todayInSaoPaulo()) return "rejected";
       const { error } = op.checked
@@ -118,5 +210,30 @@ export async function applyOperation(
         : await supabase.from("habit_checks").delete().eq("item_id", op.itemId).eq("day", op.day);
       return outcome(error);
     }
+    case "createList": {
+      const spaceId = await spaceFor(supabase, userId, personalSpaceId, op.to ?? null);
+      if (spaceId === "retry" || !spaceId) return spaceId ? "retry" : "rejected";
+      const { error } = await supabase.from("lists").insert({
+        id: op.itemId,
+        space_id: spaceId,
+        owner_id: userId,
+        name: op.name,
+        priced: op.priced,
+        created_at: op.createdAt,
+      });
+      return outcome(error);
+    }
+    case "renameList":
+      return changed(
+        await supabase.from("lists").update({ name: op.name }).eq("id", op.itemId).select("id"),
+      );
+    case "setListShared":
+      return answered(
+        await supabase.rpc("move_list", { p_list: op.itemId, p_to: op.to ?? "personal" }),
+      );
+    case "deleteList":
+      return answered(
+        await supabase.rpc("delete_list", { p_list: op.itemId, p_at: op.deletedAt }),
+      );
   }
 }

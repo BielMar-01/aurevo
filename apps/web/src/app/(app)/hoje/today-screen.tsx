@@ -20,10 +20,13 @@ import { sharedSpacesIn } from "./spaces";
 import { TaskList } from "./task-list";
 import { formatToday } from "./format";
 
-function ListsLink({ items }: { items: ListItem[] }) {
-  const summary = (Object.keys(LISTS) as ListKey[])
-    .map((list) => `${LISTS[list]}: ${listTotals(itemsOfList(items, list)).openCount}`)
-    .join(" · ");
+function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
+  const summary = [
+    ...(Object.keys(LISTS) as ListKey[]).map(
+      (list) => `${LISTS[list]}: ${listTotals(itemsOfList(items, list)).openCount}`,
+    ),
+    ...(created > 0 ? [`mais ${created} ${created === 1 ? "lista" : "listas"}`] : []),
+  ].join(" · ");
   return (
     // Navegação completa: sem rede, o service worker entrega a tela guardada.
     <a href="/listas" className="card mb-4 flex items-center justify-between gap-3">
@@ -48,7 +51,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       <MoneyPanel userId={userId} />
       {/* Antes das tarefas: no mercado, a lista precisa estar à mão. */}
-      {view && <ListsLink items={view.listItems ?? []} />}
+      {view && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
       {view && tasks ? (
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <TaskList
@@ -56,6 +59,8 @@ export function TodayScreen({ userId }: { userId: string }) {
             later={tasks.later}
             waiting={waiting}
             spaces={sharedSpacesIn(view)}
+            people={{ couple: view.couple?.people, family: view.family?.people }}
+            userId={userId}
           />
           <HabitList habits={sortHabits(view.habits)} today={today} waiting={waiting} />
         </div>

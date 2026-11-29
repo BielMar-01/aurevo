@@ -28,7 +28,7 @@ export async function GET() {
   // Tarefas e listas vêm do Pessoal, do Casal e da Família; a RLS esconde o que é só de outros.
   const spaces = [personal.data.id, couple?.spaceId, family?.spaceId].filter(Boolean) as string[];
 
-  const [tasks, habits, listItems] = await Promise.all([
+  const [tasks, habits, listItems, lists] = await Promise.all([
     supabase
       .from("items")
       .select("id, title, due_at, done_at, created_at, data, previous_task_id, space_id, owner_id")
@@ -40,7 +40,7 @@ export async function GET() {
       .limit(500),
     supabase
       .from("items")
-      .select("id, title, created_at, habit_checks(day)")
+      .select("id, title, created_at, data, habit_checks(day)")
       .eq("kind", "habit")
       .eq("owner_id", userId)
       .eq("space_id", personal.data.id)
@@ -57,12 +57,19 @@ export async function GET() {
       .is("deleted_at", null)
       .order("created_at")
       .limit(500),
+    supabase
+      .from("lists")
+      .select("id, name, priced, created_at, space_id, owner_id")
+      .in("space_id", spaces)
+      .is("deleted_at", null)
+      .order("created_at")
+      .limit(100),
   ]);
-  if (tasks.error || habits.error || listItems.error) return json({ error: "temporary" }, 503);
+  if (tasks.error || habits.error || listItems.error || lists.error) return json({ error: "temporary" }, 503);
 
   const sharing = (
     row: { space_id: string; owner_id: string | null },
-    kind: "task" | "list_item",
+    kind: "task" | "list_item" | "list",
   ): Sharing => {
     const key: SharedSpace | null =
       row.space_id === couple?.spaceId ? "couple" : row.space_id === family?.spaceId ? "family" : null;
@@ -75,14 +82,20 @@ export async function GET() {
       author: mine
         ? null
         : (space.others.find((m) => m.userId === row.owner_id)?.name ?? "ex-membro"),
-      // RN-034: tarefa só sai por quem criou ou pelo Dono; item de lista, por qualquer um.
+      // RN-034: tarefa e lista só saem por quem criou ou pelo Dono; item de lista, por qualquer um.
       canDelete: mine || space.isOwner || kind === "list_item",
     };
   };
 
+  // Quem pode ser responsável por uma tarefa em cada espaço.
+  const people = (space: { others: { userId: string; name: string }[] }) => [
+    { id: userId, name: "Você" },
+    ...space.others.map((m) => ({ id: m.userId, name: m.name })),
+  ];
+
   const data: TodayData = {
-    couple: couple ? { partnerName: couple.partner?.name ?? null } : null,
-    family: family ? { otherNames: family.others.map((m) => m.name) } : null,
+    couple: couple ? { partnerName: couple.partner?.name ?? null, people: people(couple) } : null,
+    family: family ? { otherNames: family.others.map((m) => m.name), people: people(family) } : null,
     tasks: tasks.data.map((row) => ({
       id: row.id,
       title: row.title,
@@ -91,6 +104,11 @@ export async function GET() {
       createdAt: row.created_at,
       repeat: row.data.repeat ?? null,
       repeatDay: row.data.repeat_day ?? null,
+      every: row.data.every ?? null,
+      weekdays: row.data.weekdays ?? null,
+      until: row.data.until ?? null,
+      assignee: row.data.assignee ?? null,
+      rotation: row.data.rotation ?? null,
       previousId: row.previous_task_id,
       ...sharing(row, "task"),
     })),
@@ -98,16 +116,26 @@ export async function GET() {
       id: row.id,
       list: row.data.list,
       title: row.title,
+      quantity: row.data.quantity ?? null,
       priceCents: row.data.price_cents ?? null,
       doneAt: row.done_at,
       createdAt: row.created_at,
       ...sharing(row, "list_item"),
+    })),
+    lists: lists.data.map((row) => ({
+      id: row.id,
+      name: row.name,
+      priced: row.priced,
+      createdAt: row.created_at,
+      ...sharing(row, "list"),
     })),
     habits: habits.data.map((row) => ({
       id: row.id,
       title: row.title,
       createdAt: row.created_at,
       days: (row.habit_checks as { day: string }[]).map((check) => check.day),
+      weekdays: row.data.weekdays ?? null,
+      timesPerWeek: row.data.times_per_week ?? null,
     })),
   };
 

@@ -81,7 +81,9 @@ function describe(local: LocalState, op: Operation): string {
     ...d.tasks,
     ...d.habits,
     ...(d.listItems ?? []),
+    ...(d.lists ?? []).map((list) => ({ id: list.id, title: list.name })),
   ]);
+  if (op.type === "createList") return op.name;
   return known.find((item) => item.id === op.itemId)?.title ?? "uma alteração";
 }
 

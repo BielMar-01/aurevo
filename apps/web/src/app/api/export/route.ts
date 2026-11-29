@@ -7,6 +7,7 @@ import { fetchAll } from "@/lib/server/fetch-all";
 const TABLES = [
   { name: "items", owner: "owner_id", order: ["created_at", "id"] },
   { name: "habit_checks", owner: "user_id", order: ["item_id", "day"] },
+  { name: "lists", owner: "owner_id", order: ["created_at", "id"] },
   { name: "accounts", owner: "owner_id", order: ["created_at", "id"] },
   { name: "transactions", owner: "owner_id", order: ["occurred_on", "id"] },
   { name: "receivables", owner: "owner_id", order: ["created_at", "id"] },
@@ -18,6 +19,8 @@ const TABLES = [
   { name: "month_closings", owner: "owner_id", order: ["month"] },
   { name: "inbox", owner: "user_id", order: ["created_at", "id"] },
 ] as const;
+
+const table = (name: (typeof TABLES)[number]["name"]) => TABLES.find((t) => t.name === name)!;
 
 type Row = Record<string, unknown>;
 type Page = PromiseLike<{ data: Row[] | null; error: unknown }>;
@@ -49,8 +52,8 @@ export async function GET(request: NextRequest) {
   try {
     if (request.nextUrl.searchParams.get("formato") === "csv") {
       const [transactions, accounts] = await Promise.all([
-        read(TABLES[3]),
-        read(TABLES[2]),
+        read(table("transactions")),
+        read(table("accounts")),
       ]);
       const names = new Map(accounts.map((a) => [a.id, `${a.name} (${ACCOUNT_KINDS[a.kind as AccountKind]})`]));
       const rows = transactions

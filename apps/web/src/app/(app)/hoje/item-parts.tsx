@@ -33,11 +33,13 @@ interface ShareProps {
   current: SharedSpace | null;
   /** Os espaços que a pessoa tem. */
   spaces: SharedSpace[];
+  /** Quando o que muda não é um item, como uma lista inteira. */
+  onMove?: (to: SharedSpace | null) => void;
 }
 
 /** RN-035: muda quem vê. Só aparece para quem criou. */
-export function ShareControl({ itemId, title, current, spaces }: ShareProps) {
-  const move = (to: SharedSpace | null) =>
+export function ShareControl({ itemId, title, current, spaces, onMove }: ShareProps) {
+  const send = (to: SharedSpace | null) =>
     void enqueue({
       id: crypto.randomUUID(),
       itemId,
@@ -45,6 +47,7 @@ export function ShareControl({ itemId, title, current, spaces }: ShareProps) {
       shared: Boolean(to),
       ...(to ? { to } : {}),
     });
+  const move = onMove ?? send;
 
   // Com os dois espaços, um botão de liga e desliga não diria para onde vai.
   if (spaces.length > 1) {

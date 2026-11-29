@@ -2,6 +2,7 @@
 
 import {
   formatBRL,
+  isFixedList,
   itemsOfList,
   listTotals,
   LISTS,
@@ -13,12 +14,15 @@ import {
   type ListKey,
   type SharedSpace,
   type TodayData,
+  type UserList,
 } from "@aurevo/core";
-import { ArrowLeft, Circle, CircleCheck } from "lucide-react";
+import { ArrowLeft, Circle, CircleCheck, Plus } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
+import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
+import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { DeleteButton, ShareControl, WaitingChip } from "../hoje/item-parts";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
@@ -33,10 +37,20 @@ function readPrice(text: string): { cents: number | undefined } | null {
   return cents === null || cents < 0 ? null : { cents };
 }
 
-function AddItemForm({ list, space }: { list: ListKey; space: SharedSpace | null }) {
+interface AddItemProps {
+  list: string;
+  priced: boolean;
+  space: SharedSpace | null;
+}
+
+const readQuantity = (values: FormData) => {
+  const quantity = String(values.get("quantity") ?? "").trim();
+  return quantity ? { quantity } : {};
+};
+
+function AddItemForm({ list, priced, space }: AddItemProps) {
   const [error, setError] = useState<string>();
   const nameInput = useRef<HTMLInputElement>(null);
-  const priced = PRICED_LISTS.includes(list);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,6 +76,7 @@ function AddItemForm({ list, space }: { list: ListKey; space: SharedSpace | null
       createdAt: new Date().toISOString(),
       ...(space ? { shared: true, to: space } : {}),
       ...(price.cents === undefined ? {} : { priceCents: price.cents }),
+      ...readQuantity(values),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
   }
@@ -71,6 +86,10 @@ function AddItemForm({ list, space }: { list: ListKey; space: SharedSpace | null
       <label className="flex min-w-0 flex-[3_1_12rem] flex-col gap-1 font-semibold">
         Novo item
         <input ref={nameInput} className="field font-normal" name="title" maxLength={200} required />
+      </label>
+      <label className="flex min-w-0 flex-[1_1_6rem] flex-col gap-1 font-semibold">
+        Quantidade (opcional)
+        <input className="field font-normal" name="quantity" maxLength={20} placeholder="2 kg" autoComplete="off" />
       </label>
       {priced && (
         <label className="flex min-w-0 flex-[1_1_7rem] flex-col gap-1 font-semibold">
@@ -151,15 +170,87 @@ function Price({ item }: { item: ListItem }) {
   );
 }
 
+interface RowProps {
+  item: ListItem;
+  priced: boolean;
+  waiting: boolean;
+  spaces: SharedSpace[];
+}
+
+function ItemRow({ item, priced, waiting, spaces }: RowProps) {
+  const [editing, setEditing] = useState(false);
+  const done = Boolean(item.doneAt);
+  const StateIcon = done ? CircleCheck : Circle;
+  // Um item de lista criada muda de quem vê junto com a lista.
+  const canShare = isFixedList(item.list) && spaces.length > 0 && !item.author;
+  const details = [item.quantity, item.author && `por ${item.author}`].filter(Boolean).join(" · ");
+
+  return (
+    <li className="py-2">
+      <div className="flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          aria-label={`${done ? "Desmarcar" : "Marcar"}: ${item.title}`}
+          onClick={() =>
+            void enqueue({
+              id: crypto.randomUUID(),
+              itemId: item.id,
+              type: "setDone",
+              doneAt: done ? null : new Date().toISOString(),
+            })
+          }
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full ${done ? "text-brand" : "text-line-strong"}`}
+        >
+          <StateIcon aria-hidden className="size-6" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
+            {item.title}
+          </p>
+          {details && <p className="text-[13px] text-ink-muted">{details}</p>}
+          {waiting && (
+            <p className="text-[13px]">
+              <WaitingChip />
+            </p>
+          )}
+        </div>
+        {priced && <Price item={item} />}
+        <EditButton label={`Editar: ${item.title}`} open={editing} onClick={() => setEditing(!editing)} />
+        {item.canDelete !== false && (
+          <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
+        )}
+      </div>
+      {editing && (
+        <EditPanel
+          itemId={item.id}
+          kind="list_item"
+          title={item.title}
+          read={readQuantity}
+          onClose={() => setEditing(false)}
+          extra={
+            canShare && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                <span className="text-[13px] text-ink-muted">Quem vê este item</span>
+                <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
+              </div>
+            )
+          }
+        >
+          <Field label="Quantidade (opcional)" name="quantity" maxLength={20} defaultValue={item.quantity ?? ""} />
+        </EditPanel>
+      )}
+    </li>
+  );
+}
+
 interface ItemsProps {
-  list: ListKey;
+  priced: boolean;
   items: ListItem[];
   waiting: Set<string>;
   spaces: SharedSpace[];
 }
 
-function Items({ list, items, waiting, spaces }: ItemsProps) {
-  const priced = PRICED_LISTS.includes(list);
+function Items({ priced, items, waiting, spaces }: ItemsProps) {
   const totals = listTotals(items);
   const checked = items.filter((item) => item.doneAt);
 
@@ -179,7 +270,9 @@ function Items({ list, items, waiting, spaces }: ItemsProps) {
       <p className="font-semibold">
         {totals.openCount === 0
           ? "Tudo marcado."
-          : `Faltam ${totals.openCount} ${totals.openCount === 1 ? "item" : "itens"}`}
+          : totals.openCount === 1
+            ? "Falta 1 item"
+            : `Faltam ${totals.openCount} itens`}
         {priced && totals.openCents > 0 && ` · ${formatBRL(totals.openCents)} estimado`}
       </p>
       {priced && (totals.doneCents > 0 || totals.openWithoutPrice > 0) && (
@@ -193,47 +286,15 @@ function Items({ list, items, waiting, spaces }: ItemsProps) {
         </p>
       )}
       <ul className="mt-2 divide-y divide-line">
-        {items.map((item) => {
-          const done = Boolean(item.doneAt);
-          const StateIcon = done ? CircleCheck : Circle;
-          return (
-            <li key={item.id} className="flex flex-wrap items-center gap-1 py-2">
-              <button
-                type="button"
-                aria-label={`${done ? "Desmarcar" : "Marcar"}: ${item.title}`}
-                onClick={() =>
-                  void enqueue({
-                    id: crypto.randomUUID(),
-                    itemId: item.id,
-                    type: "setDone",
-                    doneAt: done ? null : new Date().toISOString(),
-                  })
-                }
-                className={`flex size-11 items-center justify-center rounded-full ${done ? "text-brand" : "text-line-strong"}`}
-              >
-                <StateIcon aria-hidden className="size-6" />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
-                  {item.title}
-                </p>
-                {item.author && <p className="text-[13px] text-ink-muted">por {item.author}</p>}
-                {waiting.has(item.id) && (
-                  <p className="text-[13px]">
-                    <WaitingChip />
-                  </p>
-                )}
-              </div>
-              {priced && <Price item={item} />}
-              {spaces.length > 0 && !item.author && (
-                <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
-              )}
-              {item.canDelete !== false && (
-                <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
-              )}
-            </li>
-          );
-        })}
+        {items.map((item) => (
+          <ItemRow
+            key={item.id}
+            item={item}
+            priced={priced}
+            waiting={waiting.has(item.id)}
+            spaces={spaces}
+          />
+        ))}
       </ul>
       {checked.length > 0 && (
         <button type="button" onClick={() => void clearChecked()} className="button-ghost mt-3">
@@ -241,6 +302,143 @@ function Items({ list, items, waiting, spaces }: ItemsProps) {
         </button>
       )}
     </section>
+  );
+}
+
+function NewListForm({
+  space,
+  onDone,
+}: {
+  space: SharedSpace | null;
+  /** O id da lista criada, ou nada quando a pessoa desiste. */
+  onDone: (id?: string) => void;
+}) {
+  const [error, setError] = useState<string>();
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const name = String(values.get("name") ?? "").trim();
+    if (!name) return setError("Escreva o nome da lista.");
+    const itemId = crypto.randomUUID();
+    const saved = await enqueue({
+      id: crypto.randomUUID(),
+      itemId,
+      type: "createList",
+      name,
+      priced: Boolean(values.get("priced")),
+      createdAt: new Date().toISOString(),
+      ...(space ? { to: space } : {}),
+    });
+    if (!saved) return setError("Não consegui criar a lista. Tente de novo.");
+    onDone(itemId);
+  }
+
+  return (
+    <form onSubmit={submit} className="card flex flex-col gap-3">
+      <Field label="Nome da lista" name="name" maxLength={40} required autoFocus />
+      <CheckField label="Os itens podem ter preço" name="priced" />
+      <p className="text-[13px] text-ink-muted">
+        {space ? `A lista será do espaço ${SHARED_SPACES[space]}.` : "Só você verá esta lista."}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button className="button-primary">Criar lista</button>
+        <button type="button" className="button-ghost" onClick={() => onDone()}>
+          Cancelar
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="text-negative">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+interface ListOptionsProps {
+  list: UserList;
+  items: ListItem[];
+  spaces: SharedSpace[];
+  /** Depois de mudar quem vê, a tela acompanha a lista. */
+  onMoved: (to: SharedSpace | null) => void;
+}
+
+function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
+  const [message, setMessage] = useState<string>();
+  // O que outra pessoa anotou não pode virar "Só você" de quem criou a lista.
+  const onlyMine = items.every((item) => !item.author);
+
+  async function rename(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
+    if (!name) return setMessage("Escreva o nome da lista.");
+    const saved = await enqueue({ id: crypto.randomUUID(), itemId: list.id, type: "renameList", name });
+    setMessage(saved ? "Nome salvo." : "Não consegui salvar. Tente de novo.");
+  }
+
+  function remove() {
+    const count = items.length;
+    const extra = count > 0 ? ` Os itens dela (${count}) saem junto.` : "";
+    if (!window.confirm(`Excluir a lista "${list.name}"?${extra}`)) return;
+    void enqueue({
+      id: crypto.randomUUID(),
+      itemId: list.id,
+      type: "deleteList",
+      deletedAt: new Date().toISOString(),
+    });
+  }
+
+  return (
+    <details className="card">
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
+        Opções da lista
+      </summary>
+      <div className="mt-3 flex flex-col gap-4">
+        <form onSubmit={rename} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1 basis-48">
+            <Field label="Novo nome" name="name" defaultValue={list.name} key={list.name} maxLength={40} required />
+          </div>
+          <button className="button-ghost">Renomear</button>
+        </form>
+        {message && (
+          <p role="status" className="font-semibold">
+            {message}
+          </p>
+        )}
+        {spaces.length > 0 && !list.author && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold">Quem vê a lista</span>
+            {onlyMine ? (
+              <ShareControl
+                itemId={list.id}
+                title={list.name}
+                current={spaceOf(list)}
+                spaces={spaces}
+                onMove={(to) => {
+                  void enqueue({
+                    id: crypto.randomUUID(),
+                    itemId: list.id,
+                    type: "setListShared",
+                    ...(to ? { to } : {}),
+                  });
+                  onMoved(to);
+                }}
+              />
+            ) : (
+              <span className="w-full text-[13px] text-ink-muted">
+                Há itens anotados por outra pessoa: para mudar quem vê, eles precisam sair antes.
+              </span>
+            )}
+          </div>
+        )}
+        {list.canDelete !== false && (
+          <button type="button" className="button-ghost self-start" onClick={remove}>
+            Excluir lista
+          </button>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -292,8 +490,45 @@ function audience(view: TodayData, space: SharedSpace | null): string {
     : `Quem entrar no espaço ${SHARED_SPACES[space]} verá estas listas.`;
 }
 
+function ListPicker({
+  options,
+  selected,
+  onSelect,
+  onNew,
+}: {
+  options: { key: string; text: string }[];
+  selected: string;
+  onSelect: (key: string) => void;
+  onNew: () => void;
+}) {
+  return (
+    <div role="group" aria-label="Escolher lista" className="flex flex-wrap gap-2">
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          aria-pressed={option.key === selected}
+          onClick={() => onSelect(option.key)}
+          className={`min-h-11 max-w-full rounded-full px-4 font-semibold break-words ${option.key === selected ? "bg-brand text-on-brand" : "bg-surface-300 text-ink"}`}
+        >
+          {option.text}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={onNew}
+        className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line-strong px-4 font-semibold text-brand"
+      >
+        <Plus aria-hidden className="size-4" />
+        Nova lista
+      </button>
+    </div>
+  );
+}
+
 export function ListsScreen({ userId }: { userId: string }) {
-  const [list, setList] = useState<ListKey>("market");
+  const [list, setList] = useState<string>("market");
+  const [creating, setCreating] = useState(false);
   const fromLink = useSyncExternalStore(subscribeHash, spaceFromLink, () => null);
   const [chosen, setChosen] = useState<SharedSpace | "mine">();
   const { view, waiting, loading, banner } = useOfflineData(userId);
@@ -301,6 +536,15 @@ export function ListsScreen({ userId }: { userId: string }) {
   const wanted = chosen === "mine" ? null : (chosen ?? fromLink);
   const space = wanted && spaces.includes(wanted) ? wanted : null;
   const all = (view?.listItems ?? []).filter((item) => spaceOf(item) === space);
+  const created = (view?.lists ?? []).filter((entry) => spaceOf(entry) === space);
+  const custom = created.find((entry) => entry.id === list);
+  // Lista excluída ou de outro grupo: volta para o Mercado.
+  const current = custom || isFixedList(list) ? list : "market";
+  const priced = custom ? custom.priced : PRICED_LISTS.includes(current as ListKey);
+  const choices = [
+    ...KEYS.map((key) => ({ key: key as string, name: LISTS[key] as string })),
+    ...created.map((entry) => ({ key: entry.id, name: entry.name })),
+  ];
 
   return (
     <>
@@ -327,18 +571,43 @@ export function ListsScreen({ userId }: { userId: string }) {
               <p className="text-center text-[13px] text-ink-muted">{audience(view, space)}</p>
             </>
           )}
-          <Segmented
-            label="Escolher lista"
-            options={KEYS.map((key) => ({
+          <ListPicker
+            options={choices.map(({ key, name }) => ({
               key,
-              text: `${LISTS[key]} (${listTotals(itemsOfList(all, key)).openCount})`,
+              text: `${name} (${listTotals(itemsOfList(all, key)).openCount})`,
             }))}
-            selected={list}
-            onSelect={(key) => setList(key as ListKey)}
+            selected={current}
+            onSelect={(key) => {
+              setCreating(false);
+              setList(key);
+            }}
+            onNew={() => setCreating(true)}
           />
-          {/* A chave descarta o que foi digitado ao trocar de lista. */}
-          <AddItemForm key={`${list}-${space}`} list={list} space={space} />
-          <Items list={list} items={itemsOfList(all, list)} waiting={waiting} spaces={spaces} />
+          {creating ? (
+            <NewListForm
+              key={String(space)}
+              space={space}
+              onDone={(id) => {
+                setCreating(false);
+                if (id) setList(id);
+              }}
+            />
+          ) : (
+            <>
+              {/* A chave descarta o que foi digitado ao trocar de lista. */}
+              <AddItemForm key={`${current}-${space}`} list={current} priced={priced} space={space} />
+              <Items priced={priced} items={itemsOfList(all, current)} waiting={waiting} spaces={spaces} />
+              {custom && (
+                <ListOptions
+                  key={custom.id}
+                  list={custom}
+                  items={itemsOfList(all, custom.id)}
+                  spaces={spaces}
+                  onMoved={(to) => setChosen(to ?? "mine")}
+                />
+              )}
+            </>
+          )}
         </div>
       ) : (
         <EmptyState>
