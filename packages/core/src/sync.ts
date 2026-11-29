@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { dueAtFromDay, startOfDay, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
-import { nextTaskDay, type TaskRepeat } from "./recurrence";
+import type { HabitGoal } from "./habit";
+import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 
 /** RN-045. */
 export const LISTS = { market: "Mercado", house: "Casa", wishes: "Desejos" } as const;
 export type ListKey = keyof typeof LISTS;
+export const isFixedList = (list: string): list is ListKey => Object.hasOwn(LISTS, list);
 /** Listas em que cada item pode ter um preço estimado. */
 export const PRICED_LISTS: readonly ListKey[] = ["market", "wishes"];
 
@@ -14,8 +16,16 @@ export const SHARED_SPACES = { couple: "Casal", family: "Família" } as const;
 export type SharedSpace = keyof typeof SHARED_SPACES;
 
 const sharedSpace = z.enum(["couple", "family"]);
-const listKey = z.enum(["market", "house", "wishes"]);
+/** Uma das três fixas ou o id de uma lista criada pela pessoa. */
+const listRef = z.union([z.enum(["market", "house", "wishes"]), z.guid()]);
 const price = z.number().int().min(0).max(MAX_CENTS);
+const title = z.string().trim().min(1).max(200);
+const listName = z.string().trim().min(1).max(40);
+const weekdays = z
+  .array(z.number().int().min(0).max(6))
+  .min(1)
+  .max(7)
+  .refine((days) => new Set(days).size === days.length, "dia repetido");
 
 /**
  * Operações offline de Hoje e Listas (RN-101 e RN-104).
@@ -24,31 +34,88 @@ const price = z.number().int().min(0).max(MAX_CENTS);
 const base = { id: z.guid(), itemId: z.guid() };
 const instant = z.iso.datetime({ offset: true });
 
+/** Campos que podem ser escolhidos ao criar e ao editar um item. */
+const details = {
+  repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
+  every: z.number().int().min(2).max(99).optional(),
+  weekdays: weekdays.optional(),
+  until: z.iso.date().optional(),
+  /** RN-048: de quem é a vez, só em tarefa compartilhada. */
+  assignee: z.guid().optional(),
+  rotation: z
+    .array(z.guid())
+    .min(2)
+    .max(12)
+    .refine((ids) => new Set(ids).size === ids.length, "pessoa repetida")
+    .optional(),
+  quantity: z.string().trim().min(1).max(20).optional(),
+  /** RN-041: meta do hábito. Sem as duas, é todo dia. */
+  habitDays: weekdays.optional(),
+  timesPerWeek: z.number().int().min(1).max(6).optional(),
+};
+
+type Details = z.infer<z.ZodObject<typeof details>> & {
+  kind: "task" | "habit" | "list_item";
+  dueAt?: string | null;
+};
+
+function checkDetails(op: Details, context: z.RefinementCtx) {
+  const fail = (message: string) => context.addIssue({ code: "custom", message });
+  const hasRule = op.every !== undefined || op.weekdays || op.until;
+  if (op.repeat && !(op.kind === "task" && op.dueAt)) fail("repetição pede data");
+  if (hasRule && !op.repeat) fail("falta a repetição");
+  if (op.weekdays && op.repeat !== "weekly") fail("dias da semana só na repetição semanal");
+  if (op.until && op.dueAt && op.until < todayInSaoPaulo(new Date(op.dueAt))) {
+    fail("o fim vem antes do começo");
+  }
+  if ((op.assignee || op.rotation) && op.kind !== "task") fail("responsável só em tarefa");
+  if (op.rotation && !(op.assignee && op.rotation.includes(op.assignee))) {
+    fail("a vez precisa ser de alguém do rodízio");
+  }
+  if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
+  if ((op.habitDays || op.timesPerWeek) && op.kind !== "habit") fail("meta só em hábito");
+  if (op.habitDays && op.timesPerWeek) fail("escolha um tipo de meta");
+}
+
 export const operationSchema = z.discriminatedUnion("type", [
   z
     .object({
       ...base,
+      ...details,
       type: z.literal("create"),
       kind: z.enum(["task", "habit", "list_item"]),
-      title: z.string().trim().min(1).max(200),
+      title,
       dueAt: instant.nullable(),
       createdAt: instant,
       // Opcionais: filas salvas por versões anteriores não os têm.
-      repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
-      list: listKey.optional(),
+      list: listRef.optional(),
       priceCents: price.optional(),
       /** Criado já compartilhado. Sem isso, nasce "Só você" (RN-031). */
       shared: z.boolean().optional(),
       /** Em qual espaço; filas antigas só conheciam o Casal. */
       to: sharedSpace.optional(),
     })
+    .superRefine(checkDetails)
     .refine((op) => !(op.shared || op.to) || op.kind !== "habit", "hábito não é compartilhado")
+    .refine((op) => !op.assignee || op.shared || op.to, "responsável só em tarefa compartilhada")
     .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
-    .refine((op) => !op.repeat || (op.kind === "task" && op.dueAt !== null), "repetição pede data")
     .refine(
-      (op) => op.priceCents === undefined || (op.list && PRICED_LISTS.includes(op.list)),
+      (op) =>
+        op.priceCents === undefined ||
+        (op.list && (!isFixedList(op.list) || PRICED_LISTS.includes(op.list))),
       "esta lista não tem preço",
     ),
+  /** Substitui o que dá para editar: o que não vier fica vazio. */
+  z
+    .object({
+      ...base,
+      ...details,
+      type: z.literal("edit"),
+      kind: z.enum(["task", "habit", "list_item"]),
+      title,
+      dueAt: instant.nullable().optional(),
+    })
+    .superRefine(checkDetails),
   z.object({
     ...base,
     type: z.literal("setDone"),
@@ -61,6 +128,18 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("setShared"), shared: z.boolean(), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
   z.object({ ...base, type: z.literal("setCheck"), day: z.iso.date(), checked: z.boolean() }),
+  // Nas operações de lista, itemId é o id da lista.
+  z.object({
+    ...base,
+    type: z.literal("createList"),
+    name: listName,
+    priced: z.boolean(),
+    createdAt: instant,
+    to: sharedSpace.optional(),
+  }),
+  z.object({ ...base, type: z.literal("renameList"), name: listName }),
+  z.object({ ...base, type: z.literal("setListShared"), to: sharedSpace.optional() }),
+  z.object({ ...base, type: z.literal("deleteList"), deletedAt: instant }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
@@ -96,6 +175,12 @@ export interface Task extends Sharing {
   doneAt: string | null;
   createdAt: string;
   repeat?: TaskRepeat | null;
+  every?: number | null;
+  weekdays?: number[] | null;
+  until?: string | null;
+  /** Id de quem está com a vez. */
+  assignee?: string | null;
+  rotation?: string[] | null;
   /** Dia combinado de uma repetição mensal. */
   repeatDay?: number | null;
   /** A tarefa que gerou esta. */
@@ -104,14 +189,29 @@ export interface Task extends Sharing {
 
 export interface ListItem extends Sharing {
   id: string;
-  list: ListKey;
+  /** Chave de uma lista fixa ou id de uma lista criada. */
+  list: string;
   title: string;
+  quantity?: string | null;
   priceCents: number | null;
   doneAt: string | null;
   createdAt: string;
 }
 
-export interface Habit {
+export interface UserList extends Sharing {
+  id: string;
+  name: string;
+  /** Cada item pode ter um preço estimado. */
+  priced: boolean;
+  createdAt: string;
+}
+
+export interface Person {
+  id: string;
+  name: string;
+}
+
+export interface Habit extends HabitGoal {
   id: string;
   title: string;
   days: string[];
@@ -123,10 +223,11 @@ export interface TodayData {
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
   listItems?: ListItem[];
+  lists?: UserList[];
   /** null: a pessoa não tem espaço de Casal. partnerName null: ainda sem a outra pessoa. */
-  couple?: { partnerName: string | null } | null;
+  couple?: { partnerName: string | null; people?: Person[] } | null;
   /** null: a pessoa não está numa Família. */
-  family?: { otherNames: string[] } | null;
+  family?: { otherNames: string[]; people?: Person[] } | null;
 }
 
 /** Em qual espaço compartilhado o item está; null quando é só da pessoa. */
@@ -142,6 +243,33 @@ const sharingFor = (target: SharedSpace | null) =>
 
 const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
 
+export const ruleOf = (task: Task): RepeatRule | null =>
+  task.repeat
+    ? { repeat: task.repeat, every: task.every, weekdays: task.weekdays, until: task.until }
+    : null;
+
+/** De quem é a vez na próxima repetição. */
+function nextAssignee(task: Task): string | null {
+  const { rotation, assignee } = task;
+  if (!rotation?.length) return assignee ?? null;
+  return rotation[(rotation.indexOf(assignee ?? "") + 1) % rotation.length]!;
+}
+
+type DetailedOp = Extract<Operation, { type: "create" | "edit" }>;
+
+/** Os campos de repetição e responsável como ficam guardados numa tarefa. */
+function taskDetails(op: DetailedOp, dueAt: string | null, anchorDay: number | null) {
+  return {
+    repeat: op.repeat ?? null,
+    every: op.every ?? null,
+    weekdays: op.weekdays ?? null,
+    until: op.until ?? null,
+    repeatDay: op.repeat === "monthly" && dueAt ? (anchorDay ?? repeatDayOf(dueAt)) : null,
+    assignee: op.assignee ?? null,
+    rotation: op.rotation ?? null,
+  };
+}
+
 /** Concluir uma repetida cria a próxima; reabrir remove a que ninguém usou. */
 function repeatTask(tasks: Map<string, Task>, task: Task, doneAt: string | null, nextId?: string) {
   const successor = [...tasks.values()].find((other) => other.previousId === task.id);
@@ -153,14 +281,16 @@ function repeatTask(tasks: Map<string, Task>, task: Task, doneAt: string | null,
     if (!used) tasks.delete(successor.id);
     return;
   }
-  if (successor || !nextId || !task.repeat || !task.dueAt) return;
+  const rule = ruleOf(task);
+  if (successor || !nextId || !rule || !task.dueAt) return;
   const dueDay = todayInSaoPaulo(new Date(task.dueAt));
   const day = nextTaskDay(
     dueDay,
-    task.repeat,
+    rule,
     task.repeatDay ?? repeatDayOf(task.dueAt),
     todayInSaoPaulo(new Date(doneAt)),
   );
+  if (!day) return;
   tasks.set(nextId, {
     ...task,
     id: nextId,
@@ -168,6 +298,7 @@ function repeatTask(tasks: Map<string, Task>, task: Task, doneAt: string | null,
     doneAt: null,
     createdAt: doneAt,
     previousId: task.id,
+    assignee: nextAssignee(task),
   });
 }
 
@@ -176,6 +307,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   const tasks = new Map(data.tasks.map((task) => [task.id, task]));
   const habits = new Map(data.habits.map((habit) => [habit.id, habit]));
   const listItems = new Map((data.listItems ?? []).map((item) => [item.id, item]));
+  const lists = new Map((data.lists ?? []).map((list) => [list.id, list]));
 
   for (const op of operations) {
     switch (op.type) {
@@ -183,16 +315,14 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         const { itemId: id, title, createdAt } = op;
         if (op.kind === "task") {
           if (!tasks.has(id)) {
-            const repeat = op.repeat ?? null;
             tasks.set(id, {
               id,
               title,
               createdAt,
               dueAt: op.dueAt,
               doneAt: null,
-              repeat,
-              repeatDay: repeat === "monthly" && op.dueAt ? repeatDayOf(op.dueAt) : null,
               previousId: null,
+              ...taskDetails(op, op.dueAt, null),
               ...sharingFor(targetOf(op)),
             });
           }
@@ -204,16 +334,80 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               title,
               createdAt,
               list: op.list!,
+              quantity: op.quantity ?? null,
               priceCents,
               doneAt: null,
               ...sharingFor(targetOf(op)),
             });
           }
         } else if (!habits.has(id)) {
-          habits.set(id, { id, title, createdAt, days: [] });
+          habits.set(id, {
+            id,
+            title,
+            createdAt,
+            days: [],
+            weekdays: op.habitDays ?? null,
+            timesPerWeek: op.timesPerWeek ?? null,
+          });
         }
         break;
       }
+      case "edit": {
+        const { title } = op;
+        const task = tasks.get(op.itemId);
+        if (task) {
+          const dueAt = op.dueAt ?? null;
+          // Sem mudar a data, o dia combinado continua: 31 não vira 28 depois de fevereiro.
+          const sameDay = Boolean(
+            dueAt && task.dueAt && Date.parse(dueAt) === Date.parse(task.dueAt),
+          );
+          tasks.set(task.id, {
+            ...task,
+            title,
+            dueAt,
+            ...taskDetails(op, dueAt, sameDay ? (task.repeatDay ?? null) : null),
+          });
+        }
+        const item = listItems.get(op.itemId);
+        if (item) listItems.set(item.id, { ...item, title, quantity: op.quantity ?? null });
+        const habit = habits.get(op.itemId);
+        if (habit) {
+          habits.set(habit.id, {
+            ...habit,
+            title,
+            weekdays: op.habitDays ?? null,
+            timesPerWeek: op.timesPerWeek ?? null,
+          });
+        }
+        break;
+      }
+      case "createList": {
+        if (lists.has(op.itemId)) break;
+        const { itemId: id, name, priced, createdAt } = op;
+        lists.set(id, { id, name, priced, createdAt, ...sharingFor(op.to ?? null) });
+        break;
+      }
+      case "renameList": {
+        const list = lists.get(op.itemId);
+        if (list) lists.set(list.id, { ...list, name: op.name });
+        break;
+      }
+      case "setListShared": {
+        const list = lists.get(op.itemId);
+        if (!list) break;
+        const change = { shared: Boolean(op.to), space: op.to };
+        lists.set(list.id, { ...list, ...change });
+        for (const item of listItems.values()) {
+          if (item.list === list.id) listItems.set(item.id, { ...item, ...change });
+        }
+        break;
+      }
+      case "deleteList":
+        lists.delete(op.itemId);
+        for (const item of listItems.values()) {
+          if (item.list === op.itemId) listItems.delete(item.id);
+        }
+        break;
       case "setDone": {
         const task = tasks.get(op.itemId);
         if (task) {
@@ -233,7 +427,15 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         const target = targetOf(op);
         const change = { shared: Boolean(target), space: target ?? undefined };
         const task = tasks.get(op.itemId);
-        if (task) tasks.set(task.id, { ...task, ...change });
+        if (task) {
+          // Mudando quem vê, o responsável deixa de fazer sentido.
+          const moved = spaceOf(task) !== target;
+          tasks.set(task.id, {
+            ...task,
+            ...change,
+            ...(moved ? { assignee: null, rotation: null } : {}),
+          });
+        }
         const item = listItems.get(op.itemId);
         if (item) listItems.set(item.id, { ...item, ...change });
         break;
@@ -259,6 +461,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     tasks: [...tasks.values()],
     habits: [...habits.values()],
     listItems: [...listItems.values()],
+    ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
     ...(data.couple === undefined ? {} : { couple: data.couple }),
     ...(data.family === undefined ? {} : { family: data.family }),
   };
@@ -290,7 +493,7 @@ export function splitTasks(tasks: Task[], today: string): { now: Task[]; later: 
 }
 
 /** Itens de uma lista: o que falta primeiro, na ordem em que foi anotado. */
-export function itemsOfList(items: ListItem[], list: ListKey): ListItem[] {
+export function itemsOfList(items: ListItem[], list: string): ListItem[] {
   return items
     .filter((item) => item.list === list)
     .sort(

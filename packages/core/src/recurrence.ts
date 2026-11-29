@@ -19,29 +19,90 @@ export const TASK_REPEATS = {
 
 export type TaskRepeat = keyof typeof TASK_REPEATS;
 
+/** De domingo (0) a sábado (6), como no JavaScript e no Postgres. */
+export const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"] as const;
+
+export interface RepeatRule {
+  repeat: TaskRepeat;
+  /** A cada quantos dias, semanas ou meses. Ausente vale 1. */
+  every?: number | null;
+  /** Só na repetição semanal: em quais dias da semana. */
+  weekdays?: number[] | null;
+  /** Último dia em que ainda repete, inclusive. */
+  until?: string | null;
+}
+
 const DAY_MS = 86_400_000;
 const toTime = (day: string) => Date.parse(`${day}T00:00:00Z`);
+const fromTime = (time: number) => new Date(time).toISOString().slice(0, 10);
+export const weekdayOf = (day: string) => new Date(toTime(day)).getUTCDay();
+/** Segunda-feira da semana, em milissegundos. */
+const weekStart = (time: number) => time - ((new Date(time).getUTCDay() + 6) % 7) * DAY_MS;
+
+const weekdaysOf = (rule: RepeatRule) =>
+  rule.repeat === "weekly" && rule.weekdays?.length ? rule.weekdays : null;
+
+/** Com dias da semana escolhidos, a tarefa começa no primeiro deles a partir de `day`. */
+export function firstTaskDay(day: string, rule: RepeatRule | null): string {
+  const days = rule && weekdaysOf(rule);
+  if (!days) return day;
+  let time = toTime(day);
+  while (!days.includes(new Date(time).getUTCDay())) time += DAY_MS;
+  return fromTime(time);
+}
+
+function nextCandidate(dueDay: string, rule: RepeatRule, anchorDay: number, after: string): string {
+  const every = rule.every ?? 1;
+  if (rule.repeat === "monthly") {
+    let day = dueDay;
+    do {
+      for (let i = 0; i < every; i++) day = nextMonthlyDay(day, anchorDay);
+    } while (day <= after);
+    return day;
+  }
+  const days = weekdaysOf(rule);
+  if (days) {
+    const firstWeek = weekStart(toTime(dueDay));
+    let time = toTime(after);
+    for (;;) {
+      time += DAY_MS;
+      // Com "a cada N semanas", as semanas contam a partir da semana do prazo.
+      const week = (weekStart(time) - firstWeek) / (7 * DAY_MS);
+      if (days.includes(new Date(time).getUTCDay()) && week % every === 0) return fromTime(time);
+    }
+  }
+  const step = (rule.repeat === "weekly" ? 7 : 1) * every;
+  const steps = Math.floor((toTime(after) - toTime(dueDay)) / DAY_MS / step) + 1;
+  return fromTime(toTime(dueDay) + steps * step * DAY_MS);
+}
 
 /**
  * Próxima data de uma tarefa repetida: a primeira depois do prazo e também depois do dia em
- * que foi concluída. Diferente das contas, repetições perdidas não se acumulam.
- * O banco repete esta regra em set_item_done.
+ * que foi concluída. Diferente das contas, repetições perdidas não se acumulam. Devolve null
+ * quando a repetição terminou. O banco repete esta regra em next_task_due.
  */
 export function nextTaskDay(
   dueDay: string,
-  repeat: TaskRepeat,
+  rule: RepeatRule,
   anchorDay: number,
   doneDay: string,
-): string {
+): string | null {
   const after = doneDay > dueDay ? doneDay : dueDay;
-  if (repeat === "monthly") {
-    let day = nextMonthlyDay(dueDay, anchorDay);
-    while (day <= after) day = nextMonthlyDay(day, anchorDay);
-    return day;
-  }
-  const step = repeat === "weekly" ? 7 : 1;
-  const steps = Math.floor((toTime(after) - toTime(dueDay)) / DAY_MS / step) + 1;
-  return new Date(toTime(dueDay) + steps * step * DAY_MS).toISOString().slice(0, 10);
+  const day = nextCandidate(dueDay, rule, anchorDay, after);
+  return rule.until && day > rule.until ? null : day;
+}
+
+const UNITS: Record<TaskRepeat, string> = { daily: "dias", weekly: "semanas", monthly: "meses" };
+
+/** "Toda semana (seg, qui)", "A cada 2 meses até 10/12". */
+export function describeRepeat(rule: RepeatRule): string {
+  const every = rule.every ?? 1;
+  const base = every > 1 ? `A cada ${every} ${UNITS[rule.repeat]}` : TASK_REPEATS[rule.repeat];
+  const days = weekdaysOf(rule);
+  // A semana é lida de segunda a domingo.
+  const names = days && [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => WEEKDAYS[d]);
+  const until = rule.until && `${rule.until.slice(8)}/${rule.until.slice(5, 7)}/${rule.until.slice(0, 4)}`;
+  return `${base}${names ? ` (${names.join(", ")})` : ""}${until ? ` até ${until}` : ""}`;
 }
 
 /** Quantos vencimentos de uma conta mensal em aberto caem até `until`, inclusive. */

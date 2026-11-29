@@ -46,7 +46,7 @@ describe("nextTaskDay", () => {
     ["monthly", "2026-08-10", "2026-11-10", "2026-12-10"],
     ["daily", "1900-01-01", "2026-12-31", "2027-01-01"],
   ] as const)("%s: prazo %s concluída em %s vai para %s", (repeat, due, doneDay, next) => {
-    expect(nextTaskDay(due, repeat, Number(due.slice(8)), doneDay)).toBe(next);
+    expect(nextTaskDay(due, { repeat }, Number(due.slice(8)), doneDay)).toBe(next);
   });
 });
 
