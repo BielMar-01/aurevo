@@ -1,4 +1,6 @@
+import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -50,6 +52,13 @@ export default async function SpacesPage() {
             <FamilySection supabase={supabase} family={shared.family} awaiting={awaiting} />
           </>
         )}
+        <Link href="/avisos" className="card flex items-center justify-between gap-3">
+          <span>
+            <span className="block font-display text-2xl font-bold">Avisos</span>
+            <span className="text-ink-muted">Lembretes com o app fechado e horário de silêncio.</span>
+          </span>
+          <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+        </Link>
         <section className="card">
           <h2 className="font-display text-2xl font-bold">Seus dados</h2>
           <p className="mt-1 text-ink-muted">

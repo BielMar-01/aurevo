@@ -83,6 +83,39 @@ async function fromCache(request) {
   return response;
 }
 
+// Todo push mostra um aviso: o iPhone cancela a permissão de quem recebe sem mostrar.
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data?.json() ?? {};
+  } catch {
+    // Conteúdo ilegível: mostra o aviso genérico.
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || "Aurevo", {
+      body: message.body || "Você tem um aviso.",
+      tag: message.tag,
+      icon: "/apple-icon",
+      data: { url: message.url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/hoje", self.location.origin);
+  // Só telas da própria Aurevo.
+  const url = target.origin === self.location.origin ? target.href : self.location.origin;
+  event.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (!open) return self.clients.openWindow(url);
+      await open.focus();
+      return open.navigate(url).catch(() => self.clients.openWindow(url));
+    })(),
+  );
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);

@@ -1,5 +1,6 @@
 import { AppNav } from "@/components/app-nav";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
+import { PushResume } from "@/components/push-resume";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -8,6 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <KidsLockWatcher />
+      <PushResume publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />
       <AppNav />
       <div className="pb-24 sm:pb-0 sm:pl-24 lg:pl-[264px]">
         {demo && (

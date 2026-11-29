@@ -8,6 +8,8 @@ import { Field, MoneyField, SelectField } from "@/components/fields";
 import { announceKidsLock } from "@/components/kids-lock-watcher";
 import { clearKidsData } from "@/lib/offline/kids-store";
 import { forgetOfflineShell } from "@/lib/offline/service-worker";
+import { rememberToResume, unsubscribeDevice } from "@/lib/push/client";
+import { forgetDevice } from "../../../avisos/actions";
 import { createMission, enterKidsMode, updateMission } from "./actions";
 
 interface MissionFormProps {
@@ -61,6 +63,12 @@ export function EnterKidsButton({ memberId, name }: { memberId: string; name: st
   return (
     <ActionButton
       action={async () => {
+        // A criança não recebe avisos. Desliga antes de travar, que depois a ação não passa.
+        const endpoint = await unsubscribeDevice().catch(() => null);
+        if (endpoint) {
+          rememberToResume(true);
+          await forgetDevice(endpoint).catch(() => {});
+        }
         const result = await enterKidsMode(memberId);
         if (!result.error) {
           // Um perfil nunca herda o que ficou de outro, e as outras abas travam junto.

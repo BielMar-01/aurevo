@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { forgetDevice } from "@/app/(app)/avisos/actions";
 import { signOut } from "@/app/(auth)/actions";
 import { clearLocalData, pendingCount } from "@/lib/offline/store";
+import { rememberToResume, unsubscribeDevice } from "@/lib/push/client";
 
 /** RN-106: sair apaga os dados e a fila deste aparelho. */
 export function SignOutButton() {
@@ -21,6 +23,10 @@ export function SignOutButton() {
     ) {
       return;
     }
+    // Os avisos desta conta não podem continuar chegando neste aparelho.
+    rememberToResume(false);
+    const endpoint = await unsubscribeDevice().catch(() => null);
+    if (endpoint) await forgetDevice(endpoint).catch(() => {});
     await clearLocalData().catch(() => {});
     startTransition(() => signOut());
   }

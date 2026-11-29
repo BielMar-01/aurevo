@@ -1,0 +1,120 @@
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  NOTIFICATION_KINDS,
+  type NotificationKind,
+  type NotificationPrefs,
+} from "@aurevo/core";
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { ActionForm } from "@/components/action-form";
+import { CheckField, SelectField } from "@/components/fields";
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { vapidKeys } from "@/lib/server/push";
+import { createClient } from "@/lib/supabase/server";
+import { saveNotificationSettings } from "./actions";
+import { DevicePanel } from "./device-panel";
+
+export const metadata: Metadata = { title: "Avisos" };
+
+const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${h}h` }));
+
+export default async function NotificationsPage() {
+  await connection();
+  const supabase = await createClient();
+  if (!supabase) {
+    return (
+      <>
+        <PageHeader title="Avisos" />
+        <EmptyState>Entre com uma conta para configurar os avisos.</EmptyState>
+      </>
+    );
+  }
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/entrar");
+  const saved = await supabase
+    .from("notification_settings")
+    .select("enabled, types_off, quiet_start, quiet_end, reminder_hour, habit_hour, show_values")
+    .eq("user_id", data.claims.sub)
+    .maybeSingle();
+  if (saved.error) throw new Error("settings_unavailable");
+  const prefs: NotificationPrefs = saved.data
+    ? {
+        enabled: saved.data.enabled,
+        typesOff: saved.data.types_off,
+        quietStart: saved.data.quiet_start,
+        quietEnd: saved.data.quiet_end,
+        reminderHour: saved.data.reminder_hour,
+        habitHour: saved.data.habit_hour,
+        showValues: saved.data.show_values,
+      }
+    : DEFAULT_NOTIFICATION_PREFS;
+  const keys = vapidKeys();
+  const hour = (label: string, name: string, value: number) => (
+    <SelectField label={label} name={name} options={HOURS} defaultValue={String(value)} />
+  );
+
+  return (
+    <>
+      <PageHeader title="Avisos" />
+      <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
+        <ArrowLeft aria-hidden className="size-5" />
+        Voltar para Espaços
+      </Link>
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        {keys ? (
+          <DevicePanel publicKey={keys.publicKey} />
+        ) : (
+          <p className="card">
+            Os avisos com o app fechado ainda não estão configurados no servidor. As escolhas abaixo
+            já podem ser salvas.
+          </p>
+        )}
+        <section className="card">
+          <h2 className="font-display text-2xl font-bold">O que avisar</h2>
+          <p className="mt-1 mb-3 text-ink-muted">
+            Vale para todos os seus aparelhos. O que é “Só você” nunca avisa outra pessoa. O horário é
+            o de Brasília, e um aviso pode atrasar cerca de 15 minutos.
+          </p>
+          <ActionForm
+            // Depois de salvar, o formulário volta com o que ficou gravado.
+            key={JSON.stringify(prefs)}
+            action={saveNotificationSettings}
+            submitLabel="Salvar preferências"
+            successMessage="Preferências salvas."
+          >
+            <CheckField label="Receber avisos" name="enabled" defaultChecked={prefs.enabled} />
+            <fieldset className="flex flex-col gap-1 border-t border-line pt-2">
+              <legend className="sr-only">Tipos de aviso</legend>
+              {(Object.keys(NOTIFICATION_KINDS) as NotificationKind[]).map((kind) => (
+                <div key={kind}>
+                  <CheckField
+                    label={NOTIFICATION_KINDS[kind].label}
+                    name="kind"
+                    value={kind}
+                    defaultChecked={!prefs.typesOff.includes(kind)}
+                  />
+                  <p className="pl-8 text-[13px] text-ink-muted">{NOTIFICATION_KINDS[kind].hint}</p>
+                </div>
+              ))}
+            </fieldset>
+            {hour("Lembrar contas e tarefas às", "reminderHour", prefs.reminderHour)}
+            {hour("Lembrar hábitos às", "habitHour", prefs.habitHour)}
+            {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
+            {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
+            <p className="text-[13px] text-ink-muted">
+              No silêncio, nada é enviado. Para não ter silêncio, escolha o mesmo horário nos dois.
+            </p>
+            <CheckField label="Mostrar valores em reais nos avisos" name="showValues" defaultChecked={prefs.showValues} />
+            <p className="pl-8 text-[13px] text-ink-muted">
+              O aviso aparece na tela bloqueada: quem olhar o aparelho vê o texto, inclusive os nomes
+              das contas, tarefas e hábitos.
+            </p>
+          </ActionForm>
+        </section>
+      </div>
+    </>
+  );
+}

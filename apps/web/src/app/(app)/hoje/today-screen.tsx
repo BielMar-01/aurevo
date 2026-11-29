@@ -15,6 +15,7 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { HabitList } from "./habit-list";
 import { MoneyPanel } from "./money-panel";
+import { NotifyPrompt } from "./notify-prompt";
 import { SyncBanner } from "./sync-banner";
 import { sharedSpacesIn } from "./spaces";
 import { TaskList } from "./task-list";
@@ -50,6 +51,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       <PageHeader title="Hoje" aside={owned && formatToday()} />
       <SyncBanner {...banner} />
       <MoneyPanel userId={userId} />
+      <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">

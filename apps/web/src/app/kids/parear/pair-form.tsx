@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Field } from "@/components/fields";
 import { clearKidsData } from "@/lib/offline/kids-store";
 import { clearLocalData } from "@/lib/offline/store";
+import { rememberToResume, unsubscribeDevice } from "@/lib/push/client";
 import { pairDevice } from "./actions";
 
 export function PairForm() {
@@ -28,6 +29,8 @@ export function PairForm() {
         if (result.error) return setError(result.error);
         // Nada do que alguém usou antes neste aparelho continua nele.
         clearKidsData();
+        rememberToResume(false);
+        await unsubscribeDevice().catch(() => {});
         await clearLocalData().catch(() => {});
         window.history.replaceState(null, "", window.location.pathname);
         // Recarga completa de propósito: o aparelho passa a ser o da criança.

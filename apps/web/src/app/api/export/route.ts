@@ -18,6 +18,7 @@ const TABLES = [
   { name: "goal_contributions", owner: "owner_id", order: ["created_at", "id"] },
   { name: "goal_plans", owner: "user_id", order: ["goal_id"] },
   { name: "space_shares", owner: "user_id", order: ["space_id", "key"] },
+  { name: "notification_settings", owner: "user_id", order: ["user_id"] },
   { name: "money_settings", owner: "user_id", order: ["user_id"] },
   { name: "month_closings", owner: "owner_id", order: ["month"] },
   { name: "inbox", owner: "user_id", order: ["created_at", "id"] },
