@@ -28,6 +28,9 @@ export async function GET() {
   // Tarefas e listas vêm do Pessoal, do Casal e da Família; a RLS esconde o que é só de outros.
   const spaces = [personal.data.id, couple?.spaceId, family?.spaceId].filter(Boolean) as string[];
 
+  // Só um aviso (RN-110): se não der para contar, o resto da tela continua valendo.
+  const awaiting = family?.isGuardian ? await supabase.rpc("kids_awaiting") : null;
+
   const [tasks, habits, listItems, lists] = await Promise.all([
     supabase
       .from("items")
@@ -93,6 +96,7 @@ export async function GET() {
   ];
 
   const data: TodayData = {
+    awaitingMissions: Number(awaiting?.data ?? 0),
     couple: couple ? { partnerName: couple.partner?.name ?? null, people: people(couple) } : null,
     family: family ? { otherNames: family.others.map((m) => m.name), people: people(family) } : null,
     tasks: tasks.data.map((row) => ({

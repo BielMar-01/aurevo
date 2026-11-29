@@ -1,15 +1,11 @@
 import { operationSchema, syncRequestSchema, type SyncResult } from "@aurevo/core";
 import type { NextRequest } from "next/server";
-import { apiSession, json } from "@/lib/server/api";
+import { apiSession, json, sameOrigin } from "@/lib/server/api";
 import { applyOperation } from "@/lib/server/apply-operation";
 
 /** Recebe a fila do aparelho, em ordem. Reenviar o mesmo lote não duplica nada. */
 export async function POST(request: NextRequest) {
-  // Só a própria aplicação envia: outro site não manda esta origem.
-  const origin = request.headers.get("origin");
-  if (!origin || !URL.canParse(origin) || new URL(origin).host !== request.headers.get("host")) {
-    return json({ error: "forbidden" }, 403);
-  }
+  if (!sameOrigin(request)) return json({ error: "forbidden" }, 403);
 
   const parsed = syncRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: "invalid_request" }, 400);

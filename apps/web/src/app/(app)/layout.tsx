@@ -1,4 +1,5 @@
 import { AppNav } from "@/components/app-nav";
+import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -6,6 +7,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <KidsLockWatcher />
       <AppNav />
       <div className="pb-24 sm:pb-0 sm:pl-24 lg:pl-[264px]">
         {demo && (

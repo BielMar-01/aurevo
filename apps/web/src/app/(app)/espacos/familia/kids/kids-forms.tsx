@@ -1,27 +1,39 @@
 "use client";
 
-import { MISSION_RECURRENCES } from "@aurevo/core";
+import { MISSION_RECURRENCES, type Mission } from "@aurevo/core";
 import { useState } from "react";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { Field, MoneyField, SelectField } from "@/components/fields";
+import { announceKidsLock } from "@/components/kids-lock-watcher";
+import { clearKidsData } from "@/lib/offline/kids-store";
 import { forgetOfflineShell } from "@/lib/offline/service-worker";
-import { createMission, enterKidsMode } from "./actions";
+import { createMission, enterKidsMode, updateMission } from "./actions";
 
-export function MissionForm({ child, operationId }: { child: string; operationId: string }) {
-  const [type, setType] = useState("extra");
+interface MissionFormProps {
+  child: string;
+  /** Preenchida ao editar. */
+  mission?: Mission;
+  operationId?: string;
+}
+
+export function MissionForm({ child, mission, operationId }: MissionFormProps) {
+  const initial = mission && mission.points === 0 ? "duty" : "extra";
+  const [type, setType] = useState(initial);
   return (
     <ActionForm
       action={async (form) => {
-        const result = await createMission(form);
-        if (!result.error) setType("extra");
+        const result = await (mission ? updateMission(form) : createMission(form));
+        if (!result.error && !mission) setType("extra");
         return result;
       }}
-      submitLabel="Criar missão"
+      submitLabel={mission ? "Salvar missão" : "Criar missão"}
+      successMessage={mission ? "Missão atualizada." : undefined}
       initialOperationId={operationId}
     >
       <input type="hidden" name="child" value={child} />
-      <Field label="Missão" name="title" maxLength={80} required />
+      {mission && <input type="hidden" name="mission" value={mission.id} />}
+      <Field label="Missão" name="title" maxLength={80} defaultValue={mission?.title} required />
       <SelectField
         label="Tipo de missão"
         name="type"
@@ -33,11 +45,12 @@ export function MissionForm({ child, operationId }: { child: string; operationId
         ]}
       />
       {type === "extra" && (
-        <Field label="Pontos" name="points" type="number" min={1} max={100} defaultValue={5} required />
+        <Field label="Pontos" name="points" type="number" min={1} max={100} defaultValue={mission?.points || 5} required />
       )}
       <SelectField
         label="Quando"
         name="recurrence"
+        defaultValue={mission?.recurrence}
         options={Object.entries(MISSION_RECURRENCES).map(([value, label]) => ({ value, label }))}
       />
     </ActionForm>
@@ -50,6 +63,9 @@ export function EnterKidsButton({ memberId, name }: { memberId: string; name: st
       action={async () => {
         const result = await enterKidsMode(memberId);
         if (!result.error) {
+          // Um perfil nunca herda o que ficou de outro, e as outras abas travam junto.
+          clearKidsData();
+          announceKidsLock();
           // As telas guardadas para uso sem rede são do responsável: não podem abrir aqui.
           await forgetOfflineShell().catch(() => {});
           // Recarga completa de propósito: nada do responsável fica na memória.

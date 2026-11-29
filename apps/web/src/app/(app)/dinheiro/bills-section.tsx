@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
+import { HOME_LABEL, type Home } from "@/lib/server/couple";
 import { asInput } from "@/lib/money-input-value";
 import { activeAccounts, type Bill, type loadMoney } from "@/lib/server/money";
 import {
@@ -25,21 +26,21 @@ interface RowProps {
   bill: Bill;
   accounts: { id: string; name: string }[];
   today: string;
-  couple?: Money["couple"];
+  /** Ausente nas receitas esperadas, que não se compartilham. */
+  homes?: Home[];
+  myUserId?: string;
 }
 
-/** Os dois nomes que podem pagar uma conta da casa. */
-const payers = (couple: NonNullable<Money["couple"]>) => [
-  { value: couple.myUserId, label: "Você" },
-  ...(couple.partner ? [{ value: couple.partner.userId, label: couple.partner.name }] : []),
-];
+const HOUSE = { couple: "Da casa", family: "Da família" } as const;
 
-function Sharing({ bill, couple }: { bill: Bill; couple: NonNullable<Money["couple"]> }) {
-  const partner = couple.partner;
-  if (!partner) return null;
+function Sharing({ bill, homes }: { bill: Bill; homes: Home[] }) {
+  const current = homes.find((h) => h.kind === bill.space);
+  // Receitas não se compartilham, e só quem criou muda quem vê.
+  const targets = !bill.space && bill.mine && !bill.income ? homes.filter((h) => h.hasOthers) : [];
+  if (!current && targets.length === 0) return null;
   return (
     <div className="mt-3 flex flex-col gap-2 border-t border-line pt-2">
-      {bill.shared && (
+      {current && (
         <ActionForm action={setBillPayer} submitLabel="Salvar quem paga" className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="bill" value={bill.id} />
           <SelectField
@@ -47,30 +48,45 @@ function Sharing({ bill, couple }: { bill: Bill; couple: NonNullable<Money["coup
             name="payer"
             aria-label={`Quem paga ${bill.title}`}
             defaultValue={bill.payerId ?? undefined}
-            options={payers(couple)}
+            options={current.payers}
           />
         </ActionForm>
       )}
-      {bill.mine && !bill.income && (
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {current && bill.mine && (
           <ActionButton
-            action={setBillShared.bind(null, bill.id, !bill.shared)}
-            question={
-              bill.shared
-                ? `Deixar "${bill.title}" só sua? ${partner.name} deixa de ver.`
-                : `Compartilhar "${bill.title}" com o casal? ${partner.name} vê nome, valor e data. Quando alguém pagar, entra no acerto.`
-            }
+            action={setBillShared.bind(null, bill.id, false, current.kind)}
+            question={`Deixar "${bill.title}" só sua? Ninguém mais vai vê-la.`}
             className="button-ghost"
           >
-            {bill.shared ? "Deixar só minha" : "Compartilhar com o casal"}
+            Deixar só minha
           </ActionButton>
-        </div>
-      )}
+        )}
+        {targets.map((home) => (
+          <ActionButton
+            key={home.kind}
+            action={setBillShared.bind(null, bill.id, true, home.kind)}
+            question={`Compartilhar "${bill.title}" com ${HOME_LABEL[home.kind]}? Nome, valor e data ficam visíveis para ${home.seenBy}.${
+              home.kind === "couple" ? " Quando alguém pagar, entra no acerto." : ""
+            }`}
+            className="button-ghost"
+          >
+            Compartilhar com {HOME_LABEL[home.kind]}
+          </ActionButton>
+        ))}
+      </div>
     </div>
   );
 }
 
-function BillRow({ bill, accounts, today, couple }: RowProps) {
+/** Quem paga uma conta da casa, como aparece na tela. */
+function payerName(bill: Bill, homes: Home[], myUserId?: string) {
+  if (bill.payerId === myUserId) return "você";
+  const home = homes.find((h) => h.kind === bill.space);
+  return home?.payers.find((p) => p.value === bill.payerId)?.label ?? "ninguém";
+}
+
+function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
   const status = dueStatus(dueAtFromDay(bill.dueDay)!, new Date(`${today}T15:00:00Z`));
   const verb = bill.income ? "previsto para " : "vence ";
   const late = status === "overdue" && !bill.paused;
@@ -86,10 +102,9 @@ function BillRow({ bill, accounts, today, couple }: RowProps) {
             {status === "today" && !late ? "hoje" : shortDay(bill.dueDay)}
             {bill.rule && ` · ${describeBillRule(bill.rule).toLowerCase()}`}
           </p>
-          {bill.shared && (
+          {bill.space && (
             <p className="text-[13px] text-ink-muted">
-              Da casa · quem paga:{" "}
-              {bill.payerId === couple?.myUserId ? "você" : (couple?.partner?.name ?? "ninguém")}
+              {HOUSE[bill.space]} · quem paga: {payerName(bill, homes, myUserId)}
             </p>
           )}
           {bill.timesThisMonth > 1 && !bill.paused && !bill.income && (
@@ -150,7 +165,7 @@ function BillRow({ bill, accounts, today, couple }: RowProps) {
               : "Pausada, fica fora do cálculo e dos alertas."}
           </span>
         </div>
-        {couple && <Sharing bill={bill} couple={couple} />}
+        <Sharing bill={bill} homes={homes} />
       </Disclosure>
     </li>
   );
@@ -183,30 +198,43 @@ export function BillsSection({
   unpaidBills,
   pausedBills,
   paidByOthers,
-  couple,
+  homes,
+  myUserId,
   accounts,
   today,
   categories,
 }: Pick<
   Money,
-  "unpaidBills" | "pausedBills" | "paidByOthers" | "couple" | "accounts" | "today" | "categories"
+  | "unpaidBills"
+  | "pausedBills"
+  | "paidByOthers"
+  | "homes"
+  | "myUserId"
+  | "accounts"
+  | "today"
+  | "categories"
 >) {
   const options = activeAccounts(accounts);
   const bills = [...unpaidBills, ...pausedBills];
+  const others = [...new Set(paidByOthers.map((bill) => payerName(bill, homes, myUserId)))];
+  const paidBy = others.length === 1 && others[0] !== "ninguém" ? others[0] : "outras pessoas";
   return (
     <Section title="Contas a pagar">
       {bills.length === 0 && <p className="mt-3 text-ink-muted">Nenhuma conta em aberto.</p>}
       <ul className="divide-y divide-line">
         {bills.map((bill) => (
-          <BillRow key={bill.id} bill={bill} accounts={options} today={today} couple={couple} />
+          <BillRow key={bill.id} bill={bill} accounts={options} today={today} homes={homes} myUserId={myUserId} />
         ))}
       </ul>
       {paidByOthers.length > 0 && (
-        <Disclosure label={`Da casa, pagas por ${couple?.partner?.name ?? "outra pessoa"} (${paidByOthers.length})`}>
-          <p className="text-[13px] text-ink-muted">Não pesam no seu dinheiro livre. Se você pagar, entra no acerto.</p>
+        <Disclosure label={`Da casa, pagas por ${paidBy} (${paidByOthers.length})`}>
+          <p className="text-[13px] text-ink-muted">
+            Não pesam no seu dinheiro livre.
+            {paidByOthers.some((b) => b.space === "couple") && " Se você pagar uma do casal, entra no acerto."}
+          </p>
           <ul className="divide-y divide-line">
             {paidByOthers.map((bill) => (
-              <BillRow key={bill.id} bill={bill} accounts={options} today={today} couple={couple} />
+              <BillRow key={bill.id} bill={bill} accounts={options} today={today} homes={homes} myUserId={myUserId} />
             ))}
           </ul>
         </Disclosure>

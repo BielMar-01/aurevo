@@ -78,6 +78,37 @@ export async function loadSharedSpaces(
   };
 }
 
+/** Onde contas e metas podem ser compartilhadas. */
+export interface Home {
+  kind: SharedSpace;
+  isOwner: boolean;
+  /** Há com quem compartilhar. */
+  hasOthers: boolean;
+  /** Quem passa a ver, para a pergunta de confirmação. */
+  seenBy: string;
+  /** Quem pode pagar, a própria pessoa primeiro. */
+  payers: { value: string; label: string }[];
+}
+
+export function homesOf({ couple, family }: SharedSpaces, userId: string): Home[] {
+  const home = (kind: SharedSpace, space: SharedSpaceInfo, seenBy: string): Home => ({
+    kind,
+    isOwner: space.isOwner,
+    hasOthers: space.others.length > 0,
+    seenBy,
+    payers: [
+      { value: userId, label: "Você" },
+      ...space.others.map((m) => ({ value: m.userId, label: m.name })),
+    ],
+  });
+  return [
+    ...(couple ? [home("couple", couple, couple.partner?.name ?? "a outra pessoa")] : []),
+    ...(family ? [home("family", family, "cada adulto da Família")] : []),
+  ];
+}
+
+export const HOME_LABEL: Record<SharedSpace, string> = { couple: "o casal", family: "a família" };
+
 export async function loadCouple(supabase: SupabaseClient, userId: string): Promise<Couple | null> {
   return (await loadSharedSpaces(supabase, userId)).couple;
 }

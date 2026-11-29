@@ -27,6 +27,8 @@ const MESSAGES: Record<string, string> = {
   settlement_not_found: "Esse acerto não foi encontrado.",
   invalid_account: "Escolha uma conta que não seja cartão.",
   account_not_found: "Essa conta não foi encontrada.",
+  owner_only: "Só quem é dono da Família faz isso.",
+  member_not_found: "Essa pessoa não está mais na Família.",
 };
 
 /** Quem pode o quê é decidido no banco; aqui só garantimos que há sessão. */
@@ -74,6 +76,23 @@ export async function leaveFamily(spaceId: string): Promise<ActionResult> {
 export async function removeFamilyMember(memberId: string): Promise<ActionResult> {
   const { supabase } = await session();
   const { error } = await supabase.rpc("remove_family_member", { p_member: memberId });
+  return finish(error);
+}
+
+export async function setFamilyRole(
+  memberId: string,
+  role: "member" | "guardian",
+): Promise<ActionResult> {
+  if (!UUID.test(memberId)) return { error: GENERIC };
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("set_family_role", { p_member: memberId, p_role: role });
+  return finish(error);
+}
+
+export async function transferFamilyOwnership(memberId: string): Promise<ActionResult> {
+  if (!UUID.test(memberId)) return { error: GENERIC };
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("transfer_family_ownership", { p_member: memberId });
   return finish(error);
 }
 

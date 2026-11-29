@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
+import { HOME_LABEL, type Home } from "@/lib/server/couple";
 import { asInput } from "@/lib/money-input-value";
 import { jointGoal, type Account, type GoalRow } from "@/lib/server/money";
 import {
@@ -41,14 +42,14 @@ export function GoalsSection({
   goals,
   accounts,
   today,
-  partnerName,
+  homes,
 }: {
   goals: GoalRow[];
   accounts: Account[];
   today: string;
-  /** Preenchido quando há com quem compartilhar. */
-  partnerName?: string;
+  homes: Home[];
 }) {
+  const targets = homes.filter((h) => h.hasOthers);
   const active = accounts.filter((a) => !a.archived);
   const sources = active.filter((a) => a.kind === "checking" || a.kind === "wallet");
   const savings = active.filter((a) => a.kind === "savings");
@@ -95,7 +96,8 @@ export function GoalsSection({
               </p>
               {goal.shared && (
                 <p className="text-[13px] text-ink-muted">
-                  Meta do casal · você guardou {formatBRL(goal.shared.mySavedCents)} · plano dos dois:{" "}
+                  Meta {goal.shared.space === "couple" ? "do casal" : "da família"} · você guardou{" "}
+                  {formatBRL(goal.shared.mySavedCents)} · plano {goal.shared.space === "couple" ? "dos dois" : "de todos"}:{" "}
                   {formatBRL(goal.shared.plannedCents)} por mês, o seu {formatBRL(goal.monthlyCents)}.
                 </p>
               )}
@@ -155,19 +157,29 @@ export function GoalsSection({
                   {goal.shared && <input type="hidden" name="shared" value="1" />}
                   <GoalFields goal={goal} />
                 </ActionForm>
-                {partnerName && (!goal.shared || goal.shared.mine) && (
+                {goal.shared?.mine && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <ActionButton
-                      action={setGoalShared.bind(null, goal.id, !goal.shared)}
-                      question={
-                        goal.shared
-                          ? `Deixar a meta "${goal.name}" só sua? ${partnerName} deixa de ver.`
-                          : `Compartilhar a meta "${goal.name}" com o casal? ${partnerName} vê o valor, o total guardado e os aportes planejados.`
-                      }
+                      action={setGoalShared.bind(null, goal.id, false, goal.shared.space)}
+                      question={`Deixar a meta "${goal.name}" só sua? Ninguém mais vai vê-la.`}
                       className="button-ghost"
                     >
-                      {goal.shared ? "Deixar só minha" : "Compartilhar com o casal"}
+                      Deixar só minha
                     </ActionButton>
+                  </div>
+                )}
+                {!goal.shared && targets.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {targets.map((home) => (
+                      <ActionButton
+                        key={home.kind}
+                        action={setGoalShared.bind(null, goal.id, true, home.kind)}
+                        question={`Compartilhar a meta "${goal.name}" com ${HOME_LABEL[home.kind]}? O valor, o total guardado e os aportes planejados ficam visíveis para ${home.seenBy}.`}
+                        className="button-ghost"
+                      >
+                        Compartilhar com {HOME_LABEL[home.kind]}
+                      </ActionButton>
+                    ))}
                   </div>
                 )}
               </Disclosure>

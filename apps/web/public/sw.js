@@ -1,8 +1,10 @@
 /* Service worker da Aurevo: abre o app sem rede. Os dados ficam no IndexedDB, não aqui. */
 const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
 const STATIC = "aurevo-static-v1";
-// Telas que funcionam sem rede. A primeira é a de entrada.
-const SHELLS = ["/hoje", "/listas"];
+// Telas que funcionam sem rede. A primeira é a de entrada. Os dados não vão no HTML.
+const SHELLS = ["/hoje", "/listas", "/kids"];
+// O servidor só entrega esta no modo criança, então só existe guardada nele.
+const KIDS = "/kids";
 const OFFLINE = "/offline";
 const MAX_STATIC = 200;
 
@@ -62,6 +64,8 @@ async function navigate(request) {
   } catch (error) {
     const { pathname } = new URL(request.url);
     const pages = await caches.open(PAGES);
+    // Com o aparelho no modo criança, sem rede também só a tela das missões abre.
+    if (pathname !== KIDS && (await pages.match(KIDS))) return Response.redirect(KIDS);
     if (pathname === "/") return Response.redirect(SHELLS[0]);
     const shell = SHELLS.includes(pathname) ? await pages.match(pathname) : undefined;
     const fallback = shell ?? (await pages.match(OFFLINE));

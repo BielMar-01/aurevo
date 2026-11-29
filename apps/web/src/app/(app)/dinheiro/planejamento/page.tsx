@@ -155,7 +155,7 @@ export default async function PlanningPage() {
             goals={money.goals}
             accounts={money.accounts}
             today={money.today}
-            partnerName={money.couple?.partner?.name}
+            homes={money.homes}
           />
           <BudgetsSection {...money} />
         </div>

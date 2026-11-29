@@ -50,6 +50,20 @@ export function TodayScreen({ userId }: { userId: string }) {
       <PageHeader title="Hoje" aside={owned && formatToday()} />
       <SyncBanner {...banner} />
       <MoneyPanel userId={userId} />
+      {view?.awaitingMissions ? (
+        // Navegação completa: aprovar precisa de internet.
+        <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">
+          <span>
+            <span className="block font-display text-2xl font-bold">Modo Kids</span>
+            <span className="text-ink-muted">
+              {view.awaitingMissions === 1
+                ? "1 missão aguardando a sua aprovação"
+                : `${view.awaitingMissions} missões aguardando a sua aprovação`}
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+        </a>
+      ) : null}
       {/* Antes das tarefas: no mercado, a lista precisa estar à mão. */}
       {view && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
       {view && tasks ? (

@@ -20,9 +20,10 @@ import {
   type CardInvoices,
   type FutureInvoice,
   type Goal,
+  type SharedSpace,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadSharedSpaces } from "./couple";
+import { homesOf, loadSharedSpaces } from "./couple";
 import { fetchAll } from "./fetch-all";
 
 export interface Account {
@@ -65,8 +66,8 @@ export interface Bill {
   /** Preenchidos quando os vencimentos seguintes ainda não existem e precisam ser contados. */
   projected: BillRule | null;
   repeatDay: number | null;
-  /** Conta da casa: compartilhada no Casal. */
-  shared: boolean;
+  /** Conta da casa: onde está compartilhada; null quando é só minha. */
+  space: SharedSpace | null;
   /** Quem paga: é no dinheiro livre dessa pessoa que a conta pesa. */
   payerId: string | null;
   /** Criada por mim: só quem criou muda quem vê. */
@@ -81,6 +82,7 @@ export interface GoalRow extends Goal {
   name: string;
   /** Preenchido numa meta compartilhada. Nela, `monthlyCents` e `monthCents` são os meus. */
   shared: {
+    space: SharedSpace;
     mySavedCents: number;
     plannedCents: number;
     canDelete: boolean;
@@ -162,7 +164,7 @@ export async function loadCategories(supabase: SupabaseClient, userId: string) {
 }
 
 export async function loadGoals(supabase: SupabaseClient, userId: string): Promise<GoalRow[]> {
-  const [own, shared] = await Promise.all([
+  const [own, shared, homes] = await Promise.all([
     supabase
       .from("goal_progress")
       .select("id, name, target_cents, saved_cents, monthly_cents, month_cents, deadline")
@@ -170,8 +172,10 @@ export async function loadGoals(supabase: SupabaseClient, userId: string): Promi
       .is("space_id", null)
       .order("created_at"),
     supabase.rpc("shared_goals"),
+    supabase.from("spaces").select("id, kind").in("kind", ["couple", "family"]),
   ]);
-  if (own.error || shared.error) throw new Error("goals_unavailable");
+  if (own.error || shared.error || homes.error) throw new Error("goals_unavailable");
+  const kindOf = new Map(homes.data.map((row) => [row.id as string, row.kind as SharedSpace]));
   const personal = own.data.map(
     (row): GoalRow => ({
       id: row.id,
@@ -194,6 +198,7 @@ export async function loadGoals(supabase: SupabaseClient, userId: string): Promi
       monthCents: Number(row.my_month_cents),
       deadline: row.deadline as string | null,
       shared: {
+        space: kindOf.get(row.space_id as string) ?? "couple",
         mySavedCents: Number(row.my_saved_cents),
         plannedCents: Number(row.planned_cents),
         canDelete: Boolean(row.can_delete),
@@ -292,7 +297,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       loadCategories(supabase, userId),
       supabase
         .from("items")
-        .select("id, title, due_at, data, owner_id, visibility")
+        .select("id, title, due_at, data, owner_id, visibility, space_id")
         // As minhas e as da casa; a RLS já esconde o que é só de outras pessoas.
         .or(`owner_id.eq.${userId},visibility.eq.shared`)
         .eq("kind", "bill")
@@ -346,7 +351,11 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     for (const row of next.data) followed.add(row.previous_bill_id);
   }
 
+  const homes = homesOf(spaces, userId);
+  const kindOf = (spaceId: string): SharedSpace =>
+    spaceId === spaces.family?.spaceId ? "family" : "couple";
   const openBills: Bill[] = bills.data.map((row) => {
+    const space = row.visibility === "shared" ? kindOf(row.space_id) : null;
     const dueDay = todayInSaoPaulo(new Date(row.due_at));
     const rule: BillRule | null = row.data.repeat
       ? { repeat: row.data.repeat, every: row.data.every ?? null, until: row.data.until ?? null }
@@ -364,17 +373,17 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       paused: Boolean(row.data.paused),
       projected,
       repeatDay,
-      shared: row.visibility === "shared",
+      space,
       payerId: row.data.payer ?? null,
       mine: row.owner_id === userId,
-      canDelete: row.owner_id === userId || Boolean(spaces.couple?.isOwner),
+      canDelete: row.owner_id === userId || Boolean(homes.find((h) => h.kind === space)?.isOwner),
       timesThisMonth: billCount({ dueDay, rule: projected, repeatDay }, until),
     };
   });
   // Pausadas e receitas esperadas não pesam no cálculo (RN-067: o que não entrou não conta).
   // Uma conta da casa pesa só para quem paga; as outras aparecem à parte.
-  const forMe = openBills.filter((b) => !b.shared || b.payerId === userId);
-  const paidByOthers = openBills.filter((b) => b.shared && b.payerId !== userId);
+  const forMe = openBills.filter((b) => !b.space || b.payerId === userId);
+  const paidByOthers = openBills.filter((b) => b.space && b.payerId !== userId);
   const unpaidBills = forMe.filter((b) => !b.income && !b.paused);
   const pausedBills = forMe.filter((b) => !b.income && b.paused);
   const expectedIncome = forMe.filter((b) => b.income);
@@ -487,7 +496,8 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     unpaidBills,
     pausedBills,
     paidByOthers,
-    couple: spaces.couple,
+    homes,
+    myUserId: userId,
     expectedIncome,
     outlook,
     averageIncomeCents,

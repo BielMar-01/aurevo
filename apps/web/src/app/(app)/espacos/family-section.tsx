@@ -3,8 +3,16 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
 import type { SharedSpaceInfo } from "@/lib/server/couple";
-import { createFamilySpace, leaveFamily, removeFamilyMember } from "./actions";
+import {
+  createFamilySpace,
+  leaveFamily,
+  removeFamilyMember,
+  setFamilyRole,
+  transferFamilyOwnership,
+} from "./actions";
 import { InviteBox } from "./invite-box";
+
+const LINK = "min-h-11 px-2 text-[13px] font-semibold text-ink-muted underline";
 
 const ROLE_LABEL = {
   owner: "Dono",
@@ -16,9 +24,12 @@ const ROLE_LABEL = {
 export function FamilySection({
   supabase,
   family,
+  awaiting,
 }: {
   supabase: SupabaseClient;
   family: SharedSpaceInfo | null;
+  /** Missões esperando um Responsável. */
+  awaiting: number;
 }) {
   if (!family) {
     return (
@@ -41,8 +52,8 @@ export function FamilySection({
   const leaveQuestion = !mineIsOnlyAdult
     ? "Sair da Família? O que você compartilhou continua no espaço."
     : family.children.length > 0
-      ? "Você é o único adulto. Ao sair, a Família é apagada, inclusive os perfis das crianças, as missões e os pontos."
-      : "Sair da Família? Como não há mais ninguém, o espaço e o que está nele serão apagados.";
+      ? "Você é o único adulto. Ao sair, a Família é apagada, inclusive os perfis das crianças, as missões e os pontos. Suas contas e metas voltam a ser só suas."
+      : "Sair da Família? Como não há mais ninguém, o espaço e o que está nele serão apagados. Suas contas e metas voltam a ser só suas.";
 
   return (
     <section className="card flex flex-col gap-4">
@@ -58,13 +69,33 @@ export function FamilySection({
               </span>
             </p>
             {family.isOwner && (
-              <ActionButton
-                action={removeFamilyMember.bind(null, member.memberId)}
-                question={`Tirar ${member.name} da Família? O que a pessoa compartilhou continua no espaço.`}
-                className="min-h-11 px-2 text-[13px] font-semibold text-ink-muted underline"
-              >
-                Remover {member.name}
-              </ActionButton>
+              <div className="flex w-full flex-wrap gap-x-3">
+                <ActionButton
+                  action={setFamilyRole.bind(null, member.memberId, member.role === "guardian" ? "member" : "guardian")}
+                  question={
+                    member.role === "guardian"
+                      ? `Tornar ${member.name} Membro? A pessoa deixa de convidar e de cuidar do Modo Kids.`
+                      : `Tornar ${member.name} Responsável? A pessoa passa a convidar membros, ver os perfis das crianças e aprovar missões.`
+                  }
+                  className={LINK}
+                >
+                  Tornar {member.name} {member.role === "guardian" ? "Membro" : "Responsável"}
+                </ActionButton>
+                <ActionButton
+                  action={transferFamilyOwnership.bind(null, member.memberId)}
+                  question={`Passar a posse da Família para ${member.name}? Você continua como Responsável, e só essa pessoa poderá desfazer.`}
+                  className={LINK}
+                >
+                  Passar a posse para {member.name}
+                </ActionButton>
+                <ActionButton
+                  action={removeFamilyMember.bind(null, member.memberId)}
+                  question={`Tirar ${member.name} da Família? O que a pessoa compartilhou continua no espaço.`}
+                  className={LINK}
+                >
+                  Remover {member.name}
+                </ActionButton>
+              </div>
             )}
           </li>
         ))}
@@ -83,10 +114,17 @@ export function FamilySection({
           )}
           <p className="text-[13px] text-ink-muted">
             Responsável convida membros e cuida do Modo Kids. Membro usa e edita o que é
-            compartilhado.
+            compartilhado. Contas a pagar e metas se compartilham em Dinheiro, uma a uma.
           </p>
           <Link href="/espacos/familia/kids" className="flex min-h-11 items-center justify-between font-semibold text-brand">
-            Modo Kids
+            <span>
+              Modo Kids
+              {awaiting > 0 && (
+                <span className="ml-2 rounded-full bg-warning-soft px-3 py-1 text-[13px] text-warning">
+                  {awaiting} aguardando aprovação
+                </span>
+              )}
+            </span>
             <ChevronRight aria-hidden className="size-5" />
           </Link>
         </>

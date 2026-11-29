@@ -1,9 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { KIDS_COOKIE, KIDS_PATH } from "@/lib/kids-cookie";
+import { KIDS_COOKIE, KIDS_DEVICE_COOKIE } from "@/lib/kids-cookie";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
@@ -20,21 +19,17 @@ async function session() {
   return { supabase, claims: data.claims };
 }
 
-/** A criança só marca as próprias missões: a do perfil em que o aparelho está travado. */
-export async function toggleMission(missionId: string, done: boolean): Promise<ActionResult> {
-  const child = (await cookies()).get(KIDS_COOKIE)?.value;
-  if (!child) return { error: GENERIC };
-  const { supabase } = await session();
-  const mission = await supabase
-    .from("items")
-    .select("data")
-    .eq("id", missionId)
-    .eq("kind", "kid_mission")
-    .maybeSingle();
-  if (mission.error || mission.data?.data.member_id !== child) return { error: GENERIC };
-  const { error } = await supabase.rpc("submit_mission", { p_mission: missionId, p_done: done });
-  revalidatePath(KIDS_PATH);
-  return error ? { error: GENERIC } : {};
+/** Desliga o aparelho da criança. Não há conta nele, então nada mais fica aberto. */
+export async function disconnectDevice(): Promise<ActionResult> {
+  const jar = await cookies();
+  const token = jar.get(KIDS_DEVICE_COOKIE)?.value;
+  if (!token) return {};
+  const supabase = await createClient();
+  if (!supabase) return { error: GENERIC };
+  const { error } = await supabase.rpc("kids_device_disconnect", { p_token: token });
+  if (error) return { error: GENERIC };
+  jar.delete(KIDS_DEVICE_COOKIE);
+  return {};
 }
 
 export async function exitWithPin(pin: string): Promise<ActionResult> {

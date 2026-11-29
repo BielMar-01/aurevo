@@ -129,10 +129,14 @@ export async function updateGoal(form: FormData): Promise<ActionResult> {
   return finish(error);
 }
 
-export async function setGoalShared(id: string, shared: boolean): Promise<ActionResult> {
+export async function setGoalShared(
+  id: string,
+  shared: boolean,
+  kind: "couple" | "family",
+): Promise<ActionResult> {
   if (!isUuid(id)) return INVALID;
   const { supabase } = await session();
-  const { error } = await supabase.rpc("share_goal", { p_goal: id, p_shared: shared });
+  const { error } = await supabase.rpc("share_goal", { p_goal: id, p_shared: shared, p_kind: kind });
   return finish(error);
 }
 

@@ -4,6 +4,7 @@ import {
   missionPeriod,
   missionsToday,
   olderPending,
+  todayInSaoPaulo,
 } from "@aurevo/core";
 import { ArrowLeft, Star } from "lucide-react";
 import type { Metadata } from "next";
@@ -31,8 +32,11 @@ import {
   removeChild,
   removeReward,
   returnMission,
+  revokeDevice,
+  setDailyCap,
   setKidsPin,
 } from "./actions";
+import { PairingCode } from "./kids-devices";
 import { EnterKidsButton, MissionForm, RewardForm } from "./kids-forms";
 
 export const metadata: Metadata = { title: "Modo Kids" };
@@ -66,8 +70,14 @@ export default async function GuardianKidsPage() {
   const { family } = await loadSharedSpaces(supabase, data.claims.sub);
   if (!family?.isGuardian) redirect("/espacos");
 
-  const [kids, pin] = await Promise.all([loadKids(supabase, family), supabase.rpc("has_kids_pin")]);
-  if (pin.error) throw new Error("kids_unavailable");
+  const [kids, pin, devices] = await Promise.all([
+    loadKids(supabase, family),
+    supabase.rpc("has_kids_pin"),
+    supabase.rpc("kids_device_list", { p_space: family.spaceId }),
+  ]);
+  if (pin.error || devices.error) throw new Error("kids_unavailable");
+  const paired = devices.data as { id: string; member_id: string; paired_at: string; last_seen_at: string }[];
+  const dayOf = (at: string) => shortDay(todayInSaoPaulo(new Date(at)));
   const credits = kids.ledger.filter((e) => e.moneyCents > 0 && !e.paidAt);
   const childName = new Map(family.children.map((c) => [c.memberId, c.name]));
   const today = missionsToday(kids.missions, kids.checks, kids.today);
@@ -101,6 +111,7 @@ export default async function GuardianKidsPage() {
           const balance = balanceOf(kids.ledger, child.memberId);
           const earned = earnedOn(kids.ledger, child.memberId, kids.today);
           const affordable = kids.rewards.filter((r) => r.cost <= balance);
+          const own = paired.filter((d) => d.member_id === child.memberId);
           return (
             <Section key={child.memberId} title={child.name}>
               <p className="mt-1 flex flex-wrap items-center gap-2">
@@ -129,6 +140,16 @@ export default async function GuardianKidsPage() {
                       label={`Excluir missão: ${m.title}`}
                       question={`Excluir a missão "${m.title}"? Os pontos já dados continuam.`}
                     />
+                    <div className="w-full">
+                      <Disclosure label={`Editar missão ${m.title}`}>
+                        <MissionForm
+                          // Depois de salvar, o formulário volta com os valores novos.
+                          key={`${m.title}-${m.points}-${m.recurrence}`}
+                          child={child.memberId}
+                          mission={m}
+                        />
+                      </Disclosure>
+                    </div>
                     {m.state === "pending" && (
                       <Decide
                         id={m.id}
@@ -169,6 +190,33 @@ export default async function GuardianKidsPage() {
                   </ActionForm>
                 </Disclosure>
               )}
+              <Disclosure label={`Aparelho próprio de ${child.name}${own.length > 0 ? ` (${own.length})` : ""}`}>
+                <p className="text-[13px] text-ink-muted">
+                  Em teste: use só com crianças da sua família. O aparelho conectado mostra apenas o
+                  nome, as missões, os pontos e as recompensas de {child.name}, sem conta e sem nada
+                  dos adultos. Você pode desligar quando quiser.
+                </p>
+                <ul className="divide-y divide-line">
+                  {own.map((d, index) => (
+                    <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
+                      <p className="min-w-0 flex-1 font-semibold">
+                        Aparelho {index + 1}
+                        <span className="block text-[13px] font-normal text-ink-muted">
+                          Conectado em {dayOf(d.paired_at)} · usado pela última vez em {dayOf(d.last_seen_at)}
+                        </span>
+                      </p>
+                      <ActionButton
+                        action={revokeDevice.bind(null, d.id)}
+                        question={`Desligar este aparelho de ${child.name}? Ele deixa de ver as missões.`}
+                        className="button-ghost"
+                      >
+                        Desligar<span className="sr-only"> o aparelho {index + 1}</span>
+                      </ActionButton>
+                    </li>
+                  ))}
+                </ul>
+                <PairingCode memberId={child.memberId} name={child.name} />
+              </Disclosure>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <EnterKidsButton memberId={child.memberId} name={child.name} />
                 <ActionButton
@@ -182,6 +230,18 @@ export default async function GuardianKidsPage() {
             </Section>
           );
         })}
+
+        <Section title="Teto de pontos por dia">
+          <p className="mt-1 text-ink-muted">
+            Cada criança ganha no máximo {kids.dailyCap} pontos por dia, contando o dia da aprovação.
+          </p>
+          <Disclosure label="Mudar o teto">
+            <ActionForm key={kids.dailyCap} action={setDailyCap} submitLabel="Salvar teto" successMessage="Teto salvo.">
+              <input type="hidden" name="space" value={family.spaceId} />
+              <Field label="Pontos por dia" name="cap" type="number" min={1} max={500} defaultValue={kids.dailyCap} required />
+            </ActionForm>
+          </Disclosure>
+        </Section>
 
         <Section title="Loja de recompensas">
           {kids.rewards.length === 0 && <p className="mt-2 text-ink-muted">Nenhuma recompensa ainda.</p>}

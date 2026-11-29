@@ -353,10 +353,14 @@ export async function updateBill(form: FormData): Promise<ActionResult> {
 }
 
 /** RN-035: passa entre "só minha" e "da casa". Só quem criou. */
-export async function setBillShared(id: string, shared: boolean): Promise<ActionResult> {
+export async function setBillShared(
+  id: string,
+  shared: boolean,
+  kind: "couple" | "family",
+): Promise<ActionResult> {
   if (!isUuid(id)) return INVALID;
   const { supabase } = await session();
-  const { data, error } = await supabase.rpc("share_bill", { p_bill: id, p_shared: shared });
+  const { data, error } = await supabase.rpc("share_bill", { p_bill: id, p_shared: shared, p_kind: kind });
   if (!error && !data) return { error: GENERIC };
   return finish(error);
 }

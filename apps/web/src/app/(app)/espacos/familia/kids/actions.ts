@@ -4,7 +4,8 @@ import { parseBRL } from "@aurevo/core";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { KIDS_COOKIE, KIDS_COOKIE_MAX_AGE } from "@/lib/kids-cookie";
+import QRCode from "qrcode";
+import { KIDS_COOKIE, KIDS_COOKIE_MAX_AGE, KIDS_PAIR_PATH } from "@/lib/kids-cookie";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
@@ -26,6 +27,9 @@ const MESSAGES: Record<string, string> = {
   reward_not_found: "Essa recompensa não existe mais.",
   invalid_pin: "O PIN tem 4 números.",
   credit_not_found: "Esse crédito já foi marcado como pago.",
+  invalid_cap: "O teto vai de 1 a 500 pontos por dia.",
+  invalid_recurrence: "Escolha quando a missão vale.",
+  device_not_found: "Esse aparelho já estava desligado.",
 };
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -65,15 +69,20 @@ export async function removeChild(memberId: string): Promise<ActionResult> {
   return call("remove_child", { p_member: memberId });
 }
 
+/** Obrigação vale 0 pontos; extra, de 1 a 100. null quando o número não serve. */
+function missionPoints(form: FormData) {
+  if (text(form, "type") !== "extra") return 0;
+  const points = Number(text(form, "points"));
+  return Number.isInteger(points) && points >= 1 && points <= 100 ? points : null;
+}
+const BAD_POINTS: ActionResult = { error: "Numa missão extra, os pontos vão de 1 a 100." };
+
 export async function createMission(form: FormData): Promise<ActionResult> {
   const operation = uuid(form, "operationId");
   const child = uuid(form, "child");
-  const extra = text(form, "type") === "extra";
-  const points = extra ? Number(text(form, "points")) : 0;
+  const points = missionPoints(form);
   if (!operation || !child) return INVALID;
-  if (extra && (!Number.isInteger(points) || points < 1 || points > 100)) {
-    return { error: "Numa missão extra, os pontos vão de 1 a 100." };
-  }
+  if (points === null) return BAD_POINTS;
   return call("create_mission", {
     p_op: operation,
     p_member: child,
@@ -81,6 +90,57 @@ export async function createMission(form: FormData): Promise<ActionResult> {
     p_points: points,
     p_recurrence: text(form, "recurrence"),
   });
+}
+
+export async function updateMission(form: FormData): Promise<ActionResult> {
+  const mission = uuid(form, "mission");
+  const points = missionPoints(form);
+  if (!mission) return INVALID;
+  if (points === null) return BAD_POINTS;
+  return call("update_mission", {
+    p_mission: mission,
+    p_title: text(form, "title"),
+    p_points: points,
+    p_recurrence: text(form, "recurrence"),
+  });
+}
+
+export async function setDailyCap(form: FormData): Promise<ActionResult> {
+  const space = uuid(form, "space");
+  const cap = Number(text(form, "cap"));
+  if (!space) return INVALID;
+  if (!Number.isInteger(cap)) return { error: MESSAGES.invalid_cap };
+  return call("set_daily_point_cap", { p_space: space, p_cap: cap });
+}
+
+export interface Pairing {
+  code: string;
+  qr: string;
+  /** Endereço para digitar o código à mão. */
+  address: string;
+}
+
+export async function createPairing(memberId: string): Promise<{ pairing?: Pairing; error?: string }> {
+  if (!UUID.test(memberId)) return INVALID;
+  const supabase = await session();
+  const { data, error } = await supabase.rpc("create_kids_pairing", { p_member: memberId });
+  if (error) return { error: MESSAGES[error.message] ?? GENERIC };
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("host") ?? "localhost";
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
+  const code = String(data);
+  // O código vai depois do "#", que não chega aos registros do servidor. O QR é feito aqui.
+  const qr = await QRCode.toDataURL(`${protocol}://${host}${KIDS_PAIR_PATH}#${code}`, {
+    margin: 2,
+    width: 440,
+    errorCorrectionLevel: "M",
+  });
+  return { pairing: { code, qr, address: `${host}${KIDS_PAIR_PATH}` } };
+}
+
+export async function revokeDevice(deviceId: string): Promise<ActionResult> {
+  if (!UUID.test(deviceId)) return INVALID;
+  return call("revoke_kids_device", { p_device: deviceId });
 }
 
 export async function deleteMission(id: string): Promise<ActionResult> {

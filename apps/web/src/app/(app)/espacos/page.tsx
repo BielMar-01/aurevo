@@ -27,6 +27,10 @@ export default async function SpacesPage() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
   const shared = await loadSharedSpaces(supabase, data.claims.sub).catch(() => undefined);
+  // Só um aviso: se não der para contar, a tela segue sem ele.
+  const awaiting = shared?.family?.isGuardian
+    ? Number((await supabase.rpc("kids_awaiting")).data ?? 0)
+    : 0;
 
   return (
     <>
@@ -43,7 +47,7 @@ export default async function SpacesPage() {
         ) : (
           <>
             <CoupleSection supabase={supabase} couple={shared.couple} />
-            <FamilySection supabase={supabase} family={shared.family} />
+            <FamilySection supabase={supabase} family={shared.family} awaiting={awaiting} />
           </>
         )}
         <section className="card">

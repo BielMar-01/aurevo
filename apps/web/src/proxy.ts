@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { INVITE_COOKIE, inviteCodeFromPath } from "@/lib/invite";
-import { KIDS_COOKIE, KIDS_PATH } from "@/lib/kids-cookie";
+import { KIDS_COOKIE, KIDS_DEVICE_COOKIE, KIDS_PAIR_PATH, KIDS_PATH } from "@/lib/kids-cookie";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 const AUTH_PAGES = ["/entrar", "/cadastrar"];
@@ -29,12 +29,22 @@ export async function proxy(request: NextRequest) {
   const isAuthPage = AUTH_PAGES.includes(pathname);
   const signedIn = Boolean(data?.claims);
 
+  // O aparelho da criança só abre a tela das missões, com ou sem alguém conectado.
+  if (request.cookies.has(KIDS_DEVICE_COOKIE)) {
+    if (pathname === KIDS_PATH) return response;
+    const locked = NextResponse.redirect(new URL(KIDS_PATH, request.url));
+    for (const cookie of response.cookies.getAll()) locked.cookies.set(cookie);
+    return locked;
+  }
+
   // Modo criança: com a sessão do responsável aberta, só a tela das missões abre (RN-080).
   if (signedIn && request.cookies.has(KIDS_COOKIE) && pathname !== KIDS_PATH) {
     const locked = NextResponse.redirect(new URL(KIDS_PATH, request.url));
     for (const cookie of response.cookies.getAll()) locked.cookies.set(cookie);
     return locked;
   }
+  // Ligar o aparelho da criança não exige conta. Com alguém conectado, a tela pede para sair.
+  if (pathname === KIDS_PAIR_PATH) return response;
   const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
     const redirect = NextResponse.redirect(new URL(signedIn ? "/hoje" : "/entrar", request.url));

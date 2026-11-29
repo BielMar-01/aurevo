@@ -19,7 +19,7 @@ export const MESSAGES: Record<string, string> = {
   same_account: "Escolha duas contas diferentes.",
   account_not_found: "Essa conta não foi encontrada.",
   invalid_account: "Escolha uma conta que não seja cartão.",
-  no_partner: "A outra pessoa ainda não está no Casal.",
+  no_partner: "Ainda não há com quem compartilhar.",
   invalid_couple_expense: "Despesa dividida com alguém não entra no acerto do casal.",
   receivable_already_settled: "A parte dividida já foi recebida. Desfaça primeiro o recebimento.",
   card_required: "Parcelamento é só no cartão de crédito.",
@@ -37,8 +37,8 @@ export const MESSAGES: Record<string, string> = {
   invalid_anticipation: "Não há essa quantidade de parcelas por vir.",
   invalid_discount: "O desconto precisa ser menor que o valor antecipado.",
   withdraw_too_large: "Não há tanto guardado nesta meta.",
-  invalid_payer: "Quem paga precisa estar no Casal.",
-  goal_has_others: "A outra pessoa já guardou nesta meta: ela não pode voltar a ser só sua.",
+  invalid_payer: "Quem paga precisa ser um adulto do espaço.",
+  goal_has_others: "Outra pessoa já guardou nesta meta: ela não pode voltar a ser só sua.",
 };
 export const GENERIC = "Não consegui salvar. Tente de novo.";
 export const INVALID: ActionResult = { error: "Confira os campos e tente de novo." };

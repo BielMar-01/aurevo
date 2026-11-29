@@ -1,6 +1,7 @@
 import {
   DEFAULT_DAILY_POINT_CAP,
   todayInSaoPaulo,
+  type KidsSnapshot,
   type Mission,
   type MissionCheck,
 } from "@aurevo/core";
@@ -110,6 +111,26 @@ export async function loadKids(supabase: SupabaseClient, family: SharedSpaceInfo
       (r): Reward => ({ id: r.id, title: r.title, cost: r.cost, moneyCents: Number(r.money_cents) }),
     ),
     dailyCap: Number(space.data.settings?.daily_point_cap ?? DEFAULT_DAILY_POINT_CAP),
+  };
+}
+
+/** Só o que a tela da criança mostra, quando quem está logado é o responsável. */
+export function snapshotOf(
+  kids: Awaited<ReturnType<typeof loadKids>>,
+  child: { memberId: string; name: string },
+): KidsSnapshot {
+  const missions = kids.missions.filter((m) => m.memberId === child.memberId);
+  const ids = new Set(missions.map((m) => m.id));
+  return {
+    childId: child.memberId,
+    childName: child.name,
+    today: kids.today,
+    dailyCap: kids.dailyCap,
+    balance: balanceOf(kids.ledger, child.memberId),
+    earnedToday: earnedOn(kids.ledger, child.memberId, kids.today),
+    missions,
+    checks: kids.checks.filter((c) => ids.has(c.missionId)),
+    rewards: kids.rewards.map(({ id, title, cost }) => ({ id, title, cost })),
   };
 }
 

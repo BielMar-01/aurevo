@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -23,6 +24,9 @@ export default async function SignInPage({
         </p>
       )}
       <SignInForm />
+      <Link href="/kids/parear" className="flex min-h-11 items-center justify-center text-ink-muted underline">
+        É o aparelho de uma criança? Conectar com um código
+      </Link>
     </>
   );
 }
