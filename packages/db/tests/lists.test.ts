@@ -49,7 +49,7 @@ describe("tarefa repetida", () => {
     const id = await task(repeat, due);
     // 23h em São Paulo ainda é o mesmo dia, mesmo já sendo o dia seguinte em UTC.
     await setDone(id, `${doneDay}T23:00:00-03:00`);
-    const expected = nextTaskDay(due, repeat, Number(due.slice(8)), doneDay);
+    const expected = nextTaskDay(due, { repeat }, Number(due.slice(8)), doneDay);
     expect(await successors(id)).toMatchObject([{ due: `${expected} 12:00`, open: true }]);
   });
 
@@ -124,7 +124,7 @@ describe("tarefa repetida", () => {
 
   it("exige sessão e esconde a função de datas", async () => {
     await expect(rows(null, "select set_item_done($1,now())", [randomUUID()])).rejects.toThrow(/permission denied/);
-    await expect(rows(ANA, "select next_task_due(now(),'daily',1,now())")).rejects.toThrow(/permission denied/);
+    await expect(rows(ANA, `select next_task_due(now(),'{"repeat":"daily"}'::jsonb,now())`)).rejects.toThrow(/permission denied/);
   });
 });
 
