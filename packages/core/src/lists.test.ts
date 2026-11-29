@@ -161,8 +161,10 @@ describe("listas", () => {
     expect(targetOf({ shared: false, to: "family" })).toBeNull();
   });
 
-  it("hábito não é compartilhado", () => {
-    expect(operationSchema.safeParse(create(1, { kind: "habit", shared: true })).success).toBe(false);
+  it("hábito também pode nascer compartilhado", () => {
+    const op = create(1, { kind: "habit", shared: true, to: "couple" });
+    expect(operationSchema.safeParse(op).success).toBe(true);
+    expect(applyOperations(EMPTY, [op]).habits[0]).toMatchObject({ shared: true, space: "couple" });
   });
 
   it("aceita operações guardadas por versões anteriores", () => {

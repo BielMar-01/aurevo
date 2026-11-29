@@ -96,7 +96,6 @@ export const operationSchema = z.discriminatedUnion("type", [
       to: sharedSpace.optional(),
     })
     .superRefine(checkDetails)
-    .refine((op) => !(op.shared || op.to) || op.kind !== "habit", "hábito não é compartilhado")
     .refine((op) => !op.assignee || op.shared || op.to, "responsável só em tarefa compartilhada")
     .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
     .refine(
@@ -211,10 +210,13 @@ export interface Person {
   name: string;
 }
 
-export interface Habit extends HabitGoal {
+export interface Habit extends HabitGoal, Sharing {
   id: string;
   title: string;
+  /** Os dias que a própria pessoa marcou. */
   days: string[];
+  /** Nome de quem mais marcou hoje, num hábito compartilhado. */
+  doneToday?: string[];
   createdAt: string;
 }
 
@@ -348,6 +350,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             days: [],
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
+            ...sharingFor(targetOf(op)),
           });
         }
         break;
@@ -438,6 +441,8 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         }
         const item = listItems.get(op.itemId);
         if (item) listItems.set(item.id, { ...item, ...change });
+        const habit = habits.get(op.itemId);
+        if (habit) habits.set(habit.id, { ...habit, ...change });
         break;
       }
       case "delete":
