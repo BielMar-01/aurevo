@@ -19,7 +19,7 @@
 - Conta da casa: só contas a pagar (não receitas). Quem paga é quem tem a conta pesando no dinheiro livre.
 - Numa meta compartilhada, cada pessoa retira apenas o que guardou; quem sai deixa de contar no total.
 - Hábito compartilhado: cada pessoa tem a própria sequência.
-- Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos (Hoje e Listas).
+- Mudanças na lista compartilhada não geram aviso, e não há atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos (Hoje e Listas).
 - Quem entra num espaço vê o que já estava compartilhado nele (RN-024), inclusive o que veio de um par anterior.
 
 ## Em aberto (precisam de resposta do dono do produto)
@@ -35,7 +35,7 @@
 - Tarefa concluída não é editada (reabra antes). Editar vale para a vez atual e as seguintes; as anteriores ficam como estavam. Não dá para pular uma vez sem concluir.
 - Em edições ao mesmo tempo, vale a que chega por último ao servidor.
 - Quando alguém sai do espaço, sai das tarefas abertas em que era responsável e do rodízio.
-- Cuidados de casa e pet (RN-047) são, por enquanto, tarefas que se repetem; os lembretes entram com os Avisos.
+- Cuidados de casa e pet (RN-047) são tarefas que se repetem; o lembrete é o das tarefas do dia.
 - A lista da Casa é só marcável, sem data. O que tem data ou repete é tarefa.
 
 ## Pendências do Dinheiro
@@ -46,7 +46,7 @@
 - Histórico de alterações: guarda os valores anteriores de lançamentos editados; aparece na tela de Lançamentos (até 200 por mês) e na exportação. Contas a pagar e metas não têm histórico.
 - Em compra parcelada não mudam a data nem o cartão. Numa transferência de meta, só valor e data.
 - "Posso comprar?": os próximos meses são uma estimativa (renda média, ou as receitas esperadas quando não há histórico) e não mostram o dinheiro livre futuro.
-- Alertas aparecem só no app (notificações no bloco de Avisos). "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
+- Alertas aparecem só no app; com o app fechado, só o lembrete de conta a vencer. "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
 - Fechamento: não há fila "Confirmar" (RN-054), que depende do Assistente.
 - A margem de segurança usa a renda dos 3 meses completos anteriores.
 
@@ -56,10 +56,23 @@
 - No aparelho do responsável, o modo criança continua sendo uma trava de uso. Sair dele precisa de internet, porque o PIN é conferido no servidor.
 - Missão marcada sem internet vale até 7 dias; depois disso é descartada com um aviso. A troca de pontos continua só com o adulto.
 - Editar uma missão muda os pontos do que ainda está esperando aprovação.
-- O aviso de missão aguardando aprovação aparece em Hoje e em Espaços. Notificação com o app fechado entra nos Avisos.
+- O aviso de missão aguardando aprovação aparece em Hoje e em Espaços e, para quem ativou, chega como notificação.
 - Dinheiro da Família: só contas a pagar e metas, uma a uma. Não há acerto nem despesa dividida na Família. Todo adulto vê o que foi compartilhado, inclusive quem é Membro. Para mudar de Casal para Família, antes volte a "só sua".
 - A criança não é responsável por tarefa nem entra no rodízio (RN-048 vale para adultos).
 - Um adulto só participa de um Casal e de uma Família por vez.
+
+## Pendências dos Avisos
+- Um aviso pode atrasar cerca de 15 minutos. O horário é sempre o de Brasília.
+- Contas, tarefas e hábitos saem num resumo por dia e por tipo. O que for criado depois que o resumo do dia saiu não gera outro aviso naquele dia.
+- Tarefas não têm hora: o lembrete usa o horário escolhido em Avisos. Tarefa atrasada não avisa de novo.
+- Cuidados de casa e pet são tarefas que se repetem (RN-047).
+- "Convite recebido" (RN-110) não existe: o convite é um código sem destinatário. Quem convidou é avisado quando alguém aceita. "Valor recebido" vira o aviso de acerto do casal.
+- O aviso mostra nomes de contas, tarefas, hábitos e crianças na tela bloqueada. Valores em reais só aparecem para quem ativar.
+- No modo criança, os avisos daquele aparelho são desligados e voltam quando o adulto sai. O aparelho próprio da criança não recebe avisos.
+- Se a sessão vencer sem "Sair da conta", o aparelho continua inscrito até desativar ou até outra conta entrar nele.
+- No plano gratuito, o Supabase pode pausar um projeto pouco usado, e os avisos param junto.
+- Falta testar a entrega em celular real: Android e iPhone (iOS 16.4 ou mais novo, com o app na Tela de Início). O teste automático usou o Edge no computador.
+- Trocar o segredo de envio: atualizar a Vercel, o cofre do Supabase (`aurevo_dispatch_secret`) e o resumo em `app_secrets`. Trocar as chaves VAPID obriga todos os aparelhos a ativar de novo.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.

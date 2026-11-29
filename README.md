@@ -53,6 +53,14 @@ Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra 
 - **Modo criança no aparelho do responsável:** roda na sessão dele. Um cookie trava o aparelho: o proxy redireciona qualquer outra página e `apiSession` responde 403. Ao entrar, as telas offline são apagadas e as outras abas recarregam. Sai com o PIN (5 erros bloqueiam por 15 min) ou com a senha da conta, com internet. **É uma trava de uso para a criança, não uma barreira contra um adulto com acesso técnico ao aparelho.**
 - **Aparelho da criança (`/kids/parear`):** sem conta. O responsável gera um código de uso único (10 min); o aparelho recebe um segredo em cookie `httpOnly`, e o banco guarda só o resumo (SHA-256). As únicas funções abertas a `anon` para isso são `pair_kids_device`, `kids_device_state`, `kids_device_submit` e `kids_device_disconnect`, que só alcançam os dados daquela criança. O responsável desliga quando quiser.
 
+### Avisos (Web Push)
+- **Quem decide é o banco:** `enqueue_reminders` monta os resumos do dia e gatilhos criam os avisos de missão, convite aceito e acerto. Preferências, silêncio e privacidade são conferidos lá.
+- **Agendador:** `pg_cron` chama `dispatch_tick` a cada 15 minutos, que só aciona o app quando há o que enviar (`pg_net`).
+- **Entrega:** `POST /api/notifications/dispatch` exige o cabeçalho com o segredo de envio, pega a fila com `claim_notifications`, envia com `web-push` e confirma com `finish_notifications`. A chave de serviço do Supabase não é usada.
+- **Segredos:** `VAPID_PRIVATE_KEY` e `NOTIFICATIONS_DISPATCH_SECRET` ficam na Vercel. O Supabase guarda o segredo no cofre e, no banco, só o resumo (SHA-256). `NEXT_PUBLIC_VAPID_PUBLIC_KEY` é pública e entra no build.
+- **Endereços:** só os serviços de push dos navegadores são aceitos, no banco e no servidor.
+- Sem as três variáveis, o resto do app funciona e a tela de Avisos informa que falta configurar.
+
 ### Casal e exclusão de conta
 - **Convite:** código aleatório, vale 7 dias, uso único e um aberto por vez. Quem chega pelo link sem sessão tem o código guardado num cookie até entrar. Espaço e convite só são criados por função no banco.
 - **Compartilhamento:** o que é "Só você" fica no espaço Pessoal; o compartilhado fica no espaço do Casal. A troca é a função `move_item`. Os dois marcam e editam; item de lista qualquer um tira; tarefa só quem criou ou o Dono. Funciona offline pela mesma fila. Com a tela aberta, o app busca novidades a cada 30 segundos.
