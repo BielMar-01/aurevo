@@ -155,7 +155,7 @@ describe("despesas e acerto", () => {
     expect(await rows(BIA, "select 1 from transactions where owner_id = $1", [ANA])).toEqual([]);
     const list = await rows(BIA, "select * from couple_expenses($1)", [couple]);
     expect(list).toHaveLength(2);
-    expect(Object.keys(list[0]!).sort()).toEqual(["amount_cents", "category", "description", "id", "mine", "occurred_on"]);
+    expect(Object.keys(list[0]!).sort()).toEqual(["amount_cents", "category", "description", "id", "mine", "my_part_cents", "occurred_on"]);
   });
 
   it("quem é de fora não vê nada", async () => {

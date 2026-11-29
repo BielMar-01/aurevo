@@ -149,10 +149,15 @@ describe("hábitos", () => {
     expect(await count(INTRUSO, "habit_checks")).toBe(0);
   });
 
-  it("ninguém marca nem desmarca o hábito de outra pessoa", async () => {
-    await expect(check(MARIANA, SHARED_HABIT, "2026-11-26")).rejects.toThrow(/row-level security/);
-    const result = await h.as(MARIANA, "delete from habit_checks");
-    expect(result.affectedRows).toBe(0);
+  it("no compartilhado cada pessoa marca só o próprio dia", async () => {
+    // Em nome de outra pessoa, em hábito privado ou de fora do espaço: não.
+    await expect(h.as(MARIANA, "insert into habit_checks (item_id, day, user_id) values ($1,'2026-11-26',$2)", [SHARED_HABIT, GABRIEL])).rejects.toThrow(/row-level security/);
+    await expect(check(MARIANA, PRIVATE_HABIT, "2026-11-26")).rejects.toThrow(/row-level security/);
+    await expect(check(INTRUSO, SHARED_HABIT, "2026-11-26")).rejects.toThrow(/row-level security/);
+    expect((await h.as(MARIANA, "delete from habit_checks")).affectedRows).toBe(0);
+    // O mesmo dia do outro continua livre para ela, e sai só o dela.
+    await check(MARIANA, SHARED_HABIT);
+    expect((await h.as(MARIANA, "delete from habit_checks")).affectedRows).toBe(1);
   });
 
   it("não marca dia em item que não é hábito", async () => {
