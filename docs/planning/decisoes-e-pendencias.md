@@ -26,12 +26,15 @@
 4. Preço por espaço ou por usuário?
 5. Conexões exigem aprovação do dono?
 
-## Pendências de Listas e tarefas
-- São três listas fixas: não dá para criar, renomear ou compartilhar (o compartilhamento vem com o Casal). Itens não têm quantidade e o nome não pode ser editado: exclua e anote de novo.
+## Pendências de Listas, tarefas e hábitos
+- As três listas fixas (Mercado, Casa, Desejos) não podem ser renomeadas nem excluídas. Numa lista criada, os itens mudam de "quem vê" só junto com a lista, e só quando todos são de quem a criou. Itens não mudam de lista.
 - Um item anotado por texto com vários produtos não é separado (RN-046), o que fica com o Assistente.
-- Tarefas repetem só todo dia, semana ou mês: não há dias específicos da semana, intervalo personalizado, data final, responsável nem rodízio (RN-048). Não dá para editar a tarefa.
-- Cuidados de casa e pet (RN-047) são, por enquanto, tarefas que se repetem; não há lembrete.
+- Tarefa concluída não é editada (reabra antes). Editar vale para a vez atual e as seguintes; as anteriores ficam como estavam. Não dá para pular uma vez sem concluir.
+- Em edições ao mesmo tempo, vale a que chega por último ao servidor.
+- Quando alguém sai do espaço, sai das tarefas abertas em que era responsável e do rodízio.
+- Cuidados de casa e pet (RN-047) são, por enquanto, tarefas que se repetem; os lembretes entram com os Avisos.
 - A lista da Casa é só marcável, sem data. O que tem data ou repete é tarefa.
+- Hábitos continuam só pessoais; os compartilhados entram com o Casal.
 
 ## Pendências do Dinheiro
 - **RN-070 e RN-067 se contradizem.** Ao dividir um gasto, RN-070 diz que o dinheiro livre cai só pela minha parte; RN-067 diz que o valor a receber não entra no livre. Vale hoje a RN-067: o valor todo sai, e a parte do outro volta quando for recebida. Confirmar.
@@ -56,11 +59,10 @@
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
-- Excluir tarefa não tem confirmação nem desfazer na tela.
+- Excluir tarefa pede confirmação, mas não tem desfazer na tela.
 - Offline cobre Hoje e Listas. Dinheiro e os demais fluxos de RN-102 entram junto com as próprias telas.
 - Offline: no conflito vale a ação que chega por último ao servidor, mesmo que tenha sido feita antes. Rever antes de dados financeiros, que não podem sincronizar em silêncio.
 - Offline: se a sessão vencer e outra conta entrar no mesmo aparelho, a fila da conta anterior é descartada.
 - Offline: falta teste em celular real com o app instalado. Sem faixa de "Nova versão. Atualizar".
 - Transformar os roteiros de ponta a ponta em testes Playwright no repositório, com um Supabase de teste.
-- Hábitos têm só frequência diária (RN-041 prevê meta de frequência).
 - Validar o protótipo em dispositivos reais.
