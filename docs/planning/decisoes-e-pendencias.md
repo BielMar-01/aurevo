@@ -10,13 +10,16 @@
 - Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
 
 ## Pendências do Casal
-- Não há escolha de categorias compartilhadas no convite (RN-023): o compartilhamento é item a item. Sem QR code (RN-020) nem "Só o resumo" (RN-033) na tela.
-- Não são compartilhados: contas a pagar, metas e hábitos.
-- Acerto só em partes iguais (sem proporção à renda), com as 200 despesas mais recentes na lista, sem desfazer um "acertado" e sem registrar o pagamento nas contas de cada um.
+- O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
+- "Só o resumo" mostra só o mês atual, por categoria; não há histórico nem outros tipos de resumo.
+- Cada despesa guarda a divisão que valia quando foi marcada. Não há uma proporção diferente escolhida para uma despesa só. Na divisão pela renda, a média usada é a do momento em que a despesa é marcada.
+- Registrar o acerto na conta é opcional e não comprova o pagamento. Um acerto só é desfeito se a outra pessoa não tiver o registro dela.
 - Despesa já dividida em "Quem me deve" não entra no acerto.
-- Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos.
-- Se alguém sair e outra pessoa entrar, ela vê as tarefas e listas compartilhadas que ficaram no espaço.
-- O Dono não remove a outra pessoa; cada um só sai por conta própria.
+- Conta da casa: só contas a pagar (não receitas). Quem paga é quem tem a conta pesando no dinheiro livre.
+- Metas compartilhadas são só do Casal por enquanto (Família no bloco de Família). Cada pessoa retira apenas o que guardou; quem sai deixa de contar no total.
+- Hábito compartilhado: cada pessoa tem a própria sequência.
+- Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos (Hoje e Listas).
+- Quem entra num espaço vê o que já estava compartilhado nele (RN-024), inclusive o que veio de um par anterior.
 
 ## Em aberto (precisam de resposta do dono do produto)
 1. Usuário âncora: indivíduo, casal ou família?
@@ -33,7 +36,6 @@
 - Quando alguém sai do espaço, sai das tarefas abertas em que era responsável e do rodízio.
 - Cuidados de casa e pet (RN-047) são, por enquanto, tarefas que se repetem; os lembretes entram com os Avisos.
 - A lista da Casa é só marcável, sem data. O que tem data ou repete é tarefa.
-- Hábitos continuam só pessoais; os compartilhados entram com o Casal.
 
 ## Pendências do Dinheiro
 - **RN-070 e RN-067 se contradizem.** Ao dividir um gasto, RN-070 diz que o dinheiro livre cai só pela minha parte; RN-067 diz que o valor a receber não entra no livre. Vale hoje a RN-067: o valor todo sai, e a parte do outro volta quando for recebida. Confirmar.
