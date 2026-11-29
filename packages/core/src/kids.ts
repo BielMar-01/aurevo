@@ -1,4 +1,5 @@
 /** Modo Kids: períodos e estado das missões (RN-083 e RN-089). */
+import { z } from "zod";
 
 export const MISSION_RECURRENCES = {
   daily: "Todo dia",
@@ -87,4 +88,72 @@ export function olderPending(missions: Mission[], checks: MissionCheck[], today:
       ? [{ ...mission, period: check.period }]
       : [];
   });
+}
+
+/** O que a tela da criança mostra. Vem do servidor e fica guardado no aparelho. */
+export interface KidsSnapshot {
+  childId: string;
+  childName: string;
+  /** Dia (São Paulo) em que foi lido: os pontos de hoje só valem nele. */
+  today: string;
+  dailyCap: number;
+  balance: number;
+  earnedToday: number;
+  missions: Mission[];
+  checks: MissionCheck[];
+  rewards: { id: string; title: string; cost: number }[];
+}
+
+export const kidsOperationSchema = z.object({
+  id: z.uuid(),
+  missionId: z.uuid(),
+  done: z.boolean(),
+  /** Dia em que a criança tocou: a marcação vale para aquele período. */
+  day: z.iso.date(),
+  markedAt: z.iso.datetime(),
+});
+
+/** Uma marcação feita no aparelho, esperando ser enviada (RN-102). */
+export type KidsOperation = z.infer<typeof kidsOperationSchema>;
+
+export const kidsSyncSchema = z.object({
+  childId: z.uuid(),
+  operations: z.array(kidsOperationSchema).max(50),
+});
+
+/** Resposta de /api/kids. "device" é o aparelho da própria criança, sem conta. */
+export interface KidsResponse {
+  mode: "guardian" | "device";
+  snapshot: KidsSnapshot;
+  /** Marcações que o servidor já resolveu, aceitas ou recusadas. */
+  handled: string[];
+  rejected: number;
+}
+
+/** Quantos dias uma marcação pode esperar para ser enviada. O banco repete este limite. */
+export const KIDS_QUEUE_DAYS = 7;
+
+/** Como a tela fica com o que ainda não foi enviado. O banco repete esta regra em kid_submit. */
+export function applyKidsOperations(
+  checks: MissionCheck[],
+  missions: Mission[],
+  operations: KidsOperation[],
+): MissionCheck[] {
+  let result = checks;
+  for (const op of operations) {
+    const mission = missions.find((m) => m.id === op.missionId);
+    if (!mission) continue;
+    const period = missionPeriod(mission.recurrence, op.day);
+    const current = result.find((c) => c.missionId === op.missionId && c.period === period);
+    const others = result.filter((c) => c !== current);
+    if (op.done && (!current || current.status === "returned")) {
+      result = [
+        ...others,
+        { missionId: op.missionId, period, status: "pending", granted: 0, note: null, decidedDay: null },
+      ];
+    } else if (!op.done && current?.status === "pending") {
+      result = others;
+    }
+  }
+  return result;
 }

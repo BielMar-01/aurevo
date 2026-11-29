@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { missionPeriod, missionsToday, olderPending, type Mission, type MissionCheck } from "./kids";
+import {
+  applyKidsOperations,
+  missionPeriod,
+  missionsToday,
+  olderPending,
+  type KidsOperation,
+  type Mission,
+  type MissionCheck,
+} from "./kids";
 
 const mission = (id: string, recurrence: Mission["recurrence"]): Mission => ({
   id,
@@ -57,6 +65,41 @@ describe("missões de hoje", () => {
     const checks = [check("d", "2026-11-27"), check("w", "2026-11-23"), check("o", "2000-01-01")];
     expect(olderPending(missions, checks, "2026-11-28")).toMatchObject([
       { id: "d", period: "2026-11-27" },
+    ]);
+  });
+});
+
+describe("fila do Modo Kids sem internet", () => {
+  const missions: Mission[] = [
+    { id: "d", memberId: "c", title: "Diária", points: 5, recurrence: "daily" },
+    { id: "w", memberId: "c", title: "Semanal", points: 5, recurrence: "weekly" },
+  ];
+  const op = (missionId: string, done: boolean, day = "2026-12-02"): KidsOperation => ({
+    id: `${missionId}-${day}-${done}`, missionId, done, day, markedAt: `${day}T12:00:00Z`,
+  });
+  const entry = (missionId: string, period: string, status: MissionCheck["status"]): MissionCheck => ({
+    missionId, period, status, granted: 0, note: status === "returned" ? "de novo" : null, decidedDay: null,
+  });
+
+  it("marca no período do dia em que a criança tocou", () => {
+    expect(applyKidsOperations([], missions, [op("d", true), op("w", true)])).toEqual([
+      entry("d", "2026-12-02", "pending"),
+      entry("w", "2026-11-30", "pending"),
+    ]);
+    const nextDay = missionsToday(missions, applyKidsOperations([], missions, [op("d", true)]), "2026-12-03");
+    expect(nextDay[0]!.state).toBe("todo");
+  });
+
+  it("desmarcar só tira o que ainda espera resposta", () => {
+    expect(applyKidsOperations([], missions, [op("d", true), op("d", false)])).toEqual([]);
+    const approved = [entry("d", "2026-12-02", "approved")];
+    expect(applyKidsOperations(approved, missions, [op("d", false), op("d", true)])).toEqual(approved);
+  });
+
+  it("marcar de novo o que voltou limpa o recado; missão que sumiu é ignorada", () => {
+    const returned = [entry("d", "2026-12-02", "returned")];
+    expect(applyKidsOperations(returned, missions, [op("d", true), op("x", true)])).toEqual([
+      entry("d", "2026-12-02", "pending"),
     ]);
   });
 });

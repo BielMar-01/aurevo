@@ -230,6 +230,8 @@ export interface TodayData {
   couple?: { partnerName: string | null; people?: Person[] } | null;
   /** null: a pessoa não está numa Família. */
   family?: { otherNames: string[]; people?: Person[] } | null;
+  /** Missões do Modo Kids esperando a aprovação desta pessoa. */
+  awaitingMissions?: number;
 }
 
 /** Em qual espaço compartilhado o item está; null quando é só da pessoa. */
@@ -469,6 +471,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
     ...(data.couple === undefined ? {} : { couple: data.couple }),
     ...(data.family === undefined ? {} : { family: data.family }),
+    ...(data.awaitingMissions === undefined ? {} : { awaitingMissions: data.awaitingMissions }),
   };
 }
 
