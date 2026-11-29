@@ -151,7 +151,12 @@ export default async function PlanningPage() {
       <MoneyTabs />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <GoalsSection goals={money.goals} accounts={money.accounts} today={money.today} />
+          <GoalsSection
+            goals={money.goals}
+            accounts={money.accounts}
+            today={money.today}
+            partnerName={money.couple?.partner?.name}
+          />
           <BudgetsSection {...money} />
         </div>
         <div className="flex flex-col gap-4">

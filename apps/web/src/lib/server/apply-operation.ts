@@ -207,7 +207,12 @@ export async function applyOperation(
         ? await supabase
             .from("habit_checks")
             .insert({ item_id: op.itemId, day: op.day, user_id: userId })
-        : await supabase.from("habit_checks").delete().eq("item_id", op.itemId).eq("day", op.day);
+        : await supabase
+            .from("habit_checks")
+            .delete()
+            .eq("item_id", op.itemId)
+            .eq("day", op.day)
+            .eq("user_id", userId);
       return outcome(error);
     }
     case "createList": {

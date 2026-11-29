@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { normalizeInviteCode } from "@/lib/invite";
+import { loadCategories } from "@/lib/server/money";
 import { createClient } from "@/lib/supabase/server";
 import { AcceptInvite } from "./accept-invite";
 
@@ -89,7 +90,11 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           </li>
           <li>Ao sair, o que foi compartilhado continua no espaço.</li>
         </ul>
-        <AcceptInvite code={code} label="Entrar no Casal" />
+        <AcceptInvite
+          code={code}
+          label="Entrar no Casal"
+          categories={(await loadCategories(supabase, data.claims.sub)).expense}
+        />
       </div>
     </>
   );

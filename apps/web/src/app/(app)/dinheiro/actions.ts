@@ -291,12 +291,12 @@ export async function createBill(form: FormData): Promise<ActionResult> {
 
 /** Só a conta em aberto, desta pessoa. */
 async function openBill(id: string) {
-  const { supabase, userId } = await session();
+  const { supabase } = await session();
   const current = await supabase
     .from("items")
     .select("data, due_at")
+    // A RLS decide: a própria conta ou uma da casa (RN-034).
     .eq("id", id)
-    .eq("owner_id", userId)
     .eq("kind", "bill")
     .is("done_at", null)
     .is("deleted_at", null)
@@ -350,6 +350,24 @@ export async function updateBill(form: FormData): Promise<ActionResult> {
     due_at: dueAt,
     data: { ...keep, amount_cents: amount, ...repeat.values },
   });
+}
+
+/** RN-035: passa entre "só minha" e "da casa". Só quem criou. */
+export async function setBillShared(id: string, shared: boolean): Promise<ActionResult> {
+  if (!isUuid(id)) return INVALID;
+  const { supabase } = await session();
+  const { data, error } = await supabase.rpc("share_bill", { p_bill: id, p_shared: shared });
+  if (!error && !data) return { error: GENERIC };
+  return finish(error);
+}
+
+export async function setBillPayer(form: FormData): Promise<ActionResult> {
+  const bill = uuid(form, "bill");
+  const payer = uuid(form, "payer");
+  if (!bill || !payer) return INVALID;
+  const { supabase, current } = await openBill(bill);
+  if (current.error) return { error: GENERIC };
+  return saveBill(supabase, bill, { data: { ...current.data.data, payer } });
 }
 
 export async function setBillPaused(id: string, paused: boolean): Promise<ActionResult> {

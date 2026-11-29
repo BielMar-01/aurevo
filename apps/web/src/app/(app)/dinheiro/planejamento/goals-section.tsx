@@ -1,12 +1,20 @@
 import { formatBRL, goalPercent, goalReserveCents, isGoalLate, monthsToGoal } from "@aurevo/core";
+import { ActionButton } from "@/components/action-button";
 import { randomUUID } from "node:crypto";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { asInput } from "@/lib/money-input-value";
-import type { Account, GoalRow } from "@/lib/server/money";
-import { contributeGoal, createGoal, deleteGoal, updateGoal, withdrawGoal } from "../planning-actions";
+import { jointGoal, type Account, type GoalRow } from "@/lib/server/money";
+import {
+  contributeGoal,
+  createGoal,
+  deleteGoal,
+  setGoalShared,
+  updateGoal,
+  withdrawGoal,
+} from "../planning-actions";
 import { Disclosure, Section } from "../ui";
 
 function GoalFields({ goal }: { goal?: GoalRow }) {
@@ -20,7 +28,7 @@ function GoalFields({ goal }: { goal?: GoalRow }) {
         required
       />
       <MoneyField
-        label="Aporte por mês (R$)"
+        label={goal?.shared ? "Seu aporte por mês (R$)" : "Aporte por mês (R$)"}
         name="monthly"
         defaultValue={goal ? asInput(goal.monthlyCents) : ""}
       />
@@ -33,10 +41,13 @@ export function GoalsSection({
   goals,
   accounts,
   today,
+  partnerName,
 }: {
   goals: GoalRow[];
   accounts: Account[];
   today: string;
+  /** Preenchido quando há com quem compartilhar. */
+  partnerName?: string;
 }) {
   const active = accounts.filter((a) => !a.archived);
   const sources = active.filter((a) => a.kind === "checking" || a.kind === "wallet");
@@ -48,18 +59,22 @@ export function GoalsSection({
       {goals.length === 0 && <p className="mt-2 text-ink-muted">Nenhuma meta ainda.</p>}
       <ul className="divide-y divide-line">
         {goals.map((goal) => {
-          const months = monthsToGoal(goal);
+          const joint = jointGoal(goal);
+          const months = monthsToGoal(joint);
+          const available = goal.shared ? goal.shared.mySavedCents : goal.savedCents;
           const reserve = goalReserveCents(goal);
           const percent = goalPercent(goal);
           return (
             <li key={goal.id} className="py-3">
               <div className="flex items-center gap-2">
                 <p className="min-w-0 flex-1 font-semibold break-words">{goal.name}</p>
-                <ConfirmDeleteButton
-                  action={deleteGoal.bind(null, goal.id)}
-                  label={`Excluir meta: ${goal.name}`}
-                  question={`Excluir a meta "${goal.name}"? O dinheiro já guardado continua na poupança.`}
-                />
+                {(!goal.shared || goal.shared.canDelete) && (
+                  <ConfirmDeleteButton
+                    action={deleteGoal.bind(null, goal.id)}
+                    label={`Excluir meta: ${goal.name}`}
+                    question={`Excluir a meta "${goal.name}"? O dinheiro já guardado continua na poupança.`}
+                  />
+                )}
               </div>
               <div
                 role="progressbar"
@@ -78,12 +93,18 @@ export function GoalsSection({
                   : months !== null && ` · ${months} ${months === 1 ? "mês" : "meses"} no ritmo planejado`}
                 {goal.deadline && ` · prazo ${shortDay(goal.deadline)} de ${goal.deadline.slice(0, 4)}`}
               </p>
+              {goal.shared && (
+                <p className="text-[13px] text-ink-muted">
+                  Meta do casal · você guardou {formatBRL(goal.shared.mySavedCents)} · plano dos dois:{" "}
+                  {formatBRL(goal.shared.plannedCents)} por mês, o seu {formatBRL(goal.monthlyCents)}.
+                </p>
+              )}
               {reserve > 0 && (
                 <p className="text-[13px] text-ink-muted">
                   Reservado no dinheiro livre neste mês: {formatBRL(reserve)}.
                 </p>
               )}
-              {isGoalLate(goal, today) && (
+              {isGoalLate(joint, today) && (
                 <p className="mt-1 rounded-md bg-warning-soft px-3 py-1 text-warning">
                   No ritmo atual, não fecha no prazo.
                 </p>
@@ -110,7 +131,7 @@ export function GoalsSection({
                   </ActionForm>
                 )}
               </Disclosure>
-              {goal.savedCents > 0 && savings.length > 0 && sources.length > 0 && (
+              {available > 0 && savings.length > 0 && sources.length > 0 && (
                 <Disclosure label={`Retirar de ${goal.name}`}>
                   <ActionForm
                     action={withdrawGoal}
@@ -131,8 +152,24 @@ export function GoalsSection({
               <Disclosure label={`Editar meta ${goal.name}`}>
                 <ActionForm action={updateGoal} submitLabel="Salvar meta" successMessage="Meta atualizada.">
                   <input type="hidden" name="goal" value={goal.id} />
+                  {goal.shared && <input type="hidden" name="shared" value="1" />}
                   <GoalFields goal={goal} />
                 </ActionForm>
+                {partnerName && (!goal.shared || goal.shared.mine) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <ActionButton
+                      action={setGoalShared.bind(null, goal.id, !goal.shared)}
+                      question={
+                        goal.shared
+                          ? `Deixar a meta "${goal.name}" só sua? ${partnerName} deixa de ver.`
+                          : `Compartilhar a meta "${goal.name}" com o casal? ${partnerName} vê o valor, o total guardado e os aportes planejados.`
+                      }
+                      className="button-ghost"
+                    >
+                      {goal.shared ? "Deixar só minha" : "Compartilhar com o casal"}
+                    </ActionButton>
+                  </div>
+                )}
               </Disclosure>
             </li>
           );

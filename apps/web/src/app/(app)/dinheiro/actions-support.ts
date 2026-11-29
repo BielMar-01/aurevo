@@ -37,6 +37,8 @@ export const MESSAGES: Record<string, string> = {
   invalid_anticipation: "Não há essa quantidade de parcelas por vir.",
   invalid_discount: "O desconto precisa ser menor que o valor antecipado.",
   withdraw_too_large: "Não há tanto guardado nesta meta.",
+  invalid_payer: "Quem paga precisa estar no Casal.",
+  goal_has_others: "A outra pessoa já guardou nesta meta: ela não pode voltar a ser só sua.",
 };
 export const GENERIC = "Não consegui salvar. Tente de novo.";
 export const INVALID: ActionResult = { error: "Confira os campos e tente de novo." };

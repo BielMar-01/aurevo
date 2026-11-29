@@ -22,6 +22,7 @@ export interface SharedSpaceInfo {
 
 export type Couple = Omit<SharedSpaceInfo, "others"> & {
   others: SharedSpaceInfo["others"];
+  myUserId: string;
   /** null enquanto a outra pessoa não entrou. */
   partner: { userId: string; name: string } | null;
 };
@@ -70,6 +71,7 @@ export async function loadSharedSpaces(
   return {
     couple: couple && {
       ...couple,
+      myUserId: userId,
       partner: partner ? { userId: partner.userId, name: partner.name } : null,
     },
     family: info("family"),

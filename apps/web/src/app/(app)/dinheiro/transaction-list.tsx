@@ -14,7 +14,8 @@ const KIND_LABEL: Record<string, string> = {
   transfer: "Transferência",
   reimbursement: "Recebimento",
 };
-const kindLabel = (t: TransactionRow) => (t.refund_of ? "Estorno" : KIND_LABEL[t.kind]);
+const kindLabel = (t: TransactionRow) =>
+  t.refund_of ? "Estorno" : t.settlement_id ? "Acerto" : KIND_LABEL[t.kind];
 
 /** Como o lançamento era antes de cada alteração. */
 export type History = Record<

@@ -21,6 +21,12 @@ const MESSAGES: Record<string, string> = {
   cannot_remove: "Não consegui remover essa pessoa.",
   cannot_invite: "Só quem é dono do espaço pode convidar.",
   settlement_changed: "O valor mudou enquanto a tela estava aberta. Confira e tente de novo.",
+  income_consent_missing: "Para dividir pela renda, os dois precisam concordar antes.",
+  invalid_split_mode: "Escolha a regra e, na porcentagem, um número de 0 a 100.",
+  settlement_has_payment: "A outra pessoa já registrou na conta dela. Ela precisa desfazer esse registro primeiro.",
+  settlement_not_found: "Esse acerto não foi encontrado.",
+  invalid_account: "Escolha uma conta que não seja cartão.",
+  account_not_found: "Essa conta não foi encontrada.",
 };
 
 /** Quem pode o quê é decidido no banco; aqui só garantimos que há sessão. */
@@ -82,10 +88,89 @@ export async function cancelInvite(inviteId: string): Promise<ActionResult> {
   return finish(error);
 }
 
-export async function acceptInvite(code: string): Promise<ActionResult> {
+/** RN-023: o que não for marcado no convite fica desligado. */
+export async function acceptInvite(code: string, shareKeys: string[] = []): Promise<ActionResult> {
   const { supabase } = await session();
-  // Nada pessoal é compartilhado ao entrar (RN-023): cada item é escolhido depois.
-  const { error } = await supabase.rpc("accept_invite", { p_code: code });
+  const shares = Object.fromEntries(shareKeys.filter(isShareKey).slice(0, 60).map((key) => [key, true]));
+  const { error } = await supabase.rpc("accept_invite", { p_code: code, p_shares: shares });
+  return finish(error);
+}
+
+const isShareKey = (key: string) =>
+  key === "income_for_split" || (key.startsWith("summary:") && key.length <= 48);
+
+export async function removeCoupleMember(spaceId: string): Promise<ActionResult> {
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("remove_couple_member", { p_space: spaceId });
+  return finish(error);
+}
+
+export async function setSplit(form: FormData): Promise<ActionResult> {
+  const space = String(form.get("space") ?? "");
+  const mode = String(form.get("mode") ?? "");
+  const percent = mode === "percent" ? Number(form.get("percent")) : null;
+  if (!UUID.test(space) || (percent !== null && !Number.isInteger(percent))) {
+    return { error: MESSAGES.invalid_split_mode };
+  }
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("set_couple_split", {
+    p_space: space,
+    p_mode: mode,
+    p_my_percent: percent,
+    p_apply_open: form.get("applyOpen") === "on",
+  });
+  return finish(error);
+}
+
+export async function setIncomeConsent(spaceId: string, enabled: boolean): Promise<ActionResult> {
+  if (!UUID.test(spaceId)) return { error: GENERIC };
+  const { supabase, claims } = await session();
+  const { error } = await supabase
+    .from("space_shares")
+    .upsert({ space_id: spaceId, user_id: claims.sub, key: "income_for_split", enabled });
+  return finish(error);
+}
+
+export async function saveSummaries(form: FormData): Promise<ActionResult> {
+  const space = String(form.get("space") ?? "");
+  if (!UUID.test(space)) return { error: GENERIC };
+  const chosen = new Set(form.getAll("category").map((c) => `summary:${String(c)}`).filter(isShareKey));
+  const { supabase, claims } = await session();
+  const current = await supabase
+    .from("space_shares")
+    .select("key")
+    .eq("space_id", space)
+    .eq("user_id", claims.sub)
+    .like("key", "summary:%");
+  if (current.error) return { error: GENERIC };
+  const keys = new Set([...chosen, ...current.data.map((row) => row.key as string)]);
+  if (keys.size === 0) return finish(null);
+  const { error } = await supabase.from("space_shares").upsert(
+    [...keys].map((key) => ({ space_id: space, user_id: claims.sub, key, enabled: chosen.has(key) })),
+  );
+  return finish(error);
+}
+
+export async function recordSettlement(form: FormData): Promise<ActionResult> {
+  const operation = String(form.get("operationId") ?? "");
+  const settlement = String(form.get("settlement") ?? "");
+  const account = String(form.get("account") ?? "");
+  if (![operation, settlement, account].every((v) => UUID.test(v))) return { error: GENERIC };
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("record_settlement_payment", {
+    p_op: operation,
+    p_settlement: settlement,
+    p_account: account,
+  });
+  revalidatePath("/dinheiro", "layout");
+  return finish(error);
+}
+
+export async function undoSettlement(settlementId: string): Promise<ActionResult> {
+  if (!UUID.test(settlementId)) return { error: GENERIC };
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("undo_settlement", { p_settlement: settlementId });
+  revalidatePath("/dinheiro", "layout");
   return finish(error);
 }
 

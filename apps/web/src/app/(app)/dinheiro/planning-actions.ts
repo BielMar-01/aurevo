@@ -113,9 +113,26 @@ export async function updateGoal(form: FormData): Promise<ActionResult> {
   const fields = goalFields(form);
   if (!id) return INVALID;
   if (!("values" in fields)) return fields;
-  const { supabase } = await session();
-  const { data, error } = await supabase.from("goals").update(fields.values).eq("id", id).select("id");
+  const { supabase, userId } = await session();
+  let values: Record<string, unknown> = fields.values;
+  // Numa meta compartilhada, o aporte por mês é o de cada pessoa.
+  if (form.has("shared")) {
+    const { monthly_cents: monthly, ...rest } = fields.values;
+    values = rest;
+    const plan = await supabase
+      .from("goal_plans")
+      .upsert({ goal_id: id, user_id: userId, monthly_cents: monthly });
+    if (plan.error) return finish(plan.error);
+  }
+  const { data, error } = await supabase.from("goals").update(values).eq("id", id).select("id");
   if (!error && data.length === 0) return { error: GENERIC };
+  return finish(error);
+}
+
+export async function setGoalShared(id: string, shared: boolean): Promise<ActionResult> {
+  if (!isUuid(id)) return INVALID;
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("share_goal", { p_goal: id, p_shared: shared });
   return finish(error);
 }
 

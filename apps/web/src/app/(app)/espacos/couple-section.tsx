@@ -1,17 +1,11 @@
-import { formatBRL } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import { ActionButton } from "@/components/action-button";
-import { shortDay } from "@/lib/format-day";
 import type { Couple } from "@/lib/server/couple";
-import { createCoupleSpace, leaveCouple, settleCouple } from "./actions";
+import { createCoupleSpace, leaveCouple, removeCoupleMember } from "./actions";
+import { Settlement, Summaries } from "./couple-money";
 import { InviteBox } from "./invite-box";
 import { EnterCodeForm } from "./invite-parts";
-
-const monthName = (day: string) =>
-  new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${day}T12:00:00Z`),
-  );
 
 function NoCouple() {
   return (
@@ -28,101 +22,6 @@ function NoCouple() {
       </div>
       <p className="font-semibold">Recebeu um convite?</p>
       <EnterCodeForm />
-    </section>
-  );
-}
-
-async function Settlement({ supabase, couple }: { supabase: SupabaseClient; couple: Couple }) {
-  const partner = couple.partner!.name;
-  const [balances, expenses] = await Promise.all([
-    supabase.rpc("couple_balances", { p_space: couple.spaceId }),
-    supabase.rpc("couple_expenses", { p_space: couple.spaceId }),
-  ]);
-  // Um acerto pela metade enganaria: melhor mostrar erro.
-  if (balances.error || expenses.error) throw new Error("settlement_unavailable");
-
-  const months = balances.data as {
-    month: string;
-    my_cents: number;
-    partner_cents: number;
-    pending_cents: number;
-  }[];
-  const list = expenses.data as {
-    id: string;
-    mine: boolean;
-    amount_cents: number;
-    occurred_on: string;
-    category: string | null;
-    description: string | null;
-  }[];
-
-  return (
-    <section className="card">
-      <h2 className="font-display text-2xl font-bold">Acerto do casal</h2>
-      {months.length === 0 && (
-        <p className="mt-2 text-ink-muted">
-          Nenhuma despesa do casal ainda. Em Lançar, marque “Despesa do casal”.
-        </p>
-      )}
-      <ul className="divide-y divide-line">
-        {months.map((m) => {
-          const pending = Number(m.pending_cents);
-          const amount = formatBRL(Math.abs(pending));
-          // Em minúscula para continuar a frase; sozinha, ganha a maiúscula.
-          const sentence =
-            pending > 0
-              ? `${partner} transfere ${amount} para você.`
-              : `você transfere ${amount} para ${partner}.`;
-          const alone = sentence.charAt(0).toUpperCase() + sentence.slice(1);
-          return (
-            <li key={m.month} className="flex flex-wrap items-center gap-2 py-3">
-              <div className="min-w-0 flex-1 basis-full">
-                <p className="font-semibold first-letter:uppercase">{monthName(m.month)}</p>
-                <p className="text-ink-muted">
-                  Você pagou {formatBRL(Number(m.my_cents))} e {partner} pagou{" "}
-                  {formatBRL(Number(m.partner_cents))}.
-                </p>
-                <p className="mt-1 font-semibold">
-                  {pending === 0 ? "Nada a acertar." : `Para dividir igualmente, ${sentence}`}
-                </p>
-              </div>
-              {pending !== 0 && (
-                <ActionButton
-                  action={settleCouple.bind(null, couple.spaceId, m.month, pending)}
-                  question={`Marcar como acertado? ${alone} A Aurevo só registra: o pagamento é feito por fora.`}
-                >
-                  Marcar como acertado
-                </ActionButton>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {list.length > 0 && (
-        <details className="mt-2">
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
-            Ver despesas do casal ({list.length})
-          </summary>
-          <ul className="divide-y divide-line">
-            {list.map((e) => (
-              <li key={e.id} className="flex items-center gap-2 py-2">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold break-words">{e.description || e.category}</p>
-                  <p className="text-[13px] text-ink-muted">
-                    {shortDay(e.occurred_on)} · {e.category} · pago por {e.mine ? "você" : partner}
-                  </p>
-                </div>
-                <p className="shrink-0 font-display font-bold tabular-nums">
-                  {formatBRL(Number(e.amount_cents))}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <p className="mt-2 text-[13px] text-ink-muted">
-        Metade para cada um. Conta só o que foi lançado depois que vocês dois entraram.
-      </p>
     </section>
   );
 }
@@ -158,11 +57,13 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
           <ChevronRight aria-hidden className="size-5" />
         </a>
         <p className="text-[13px] text-ink-muted">
-          Para compartilhar uma tarefa, escolha “Casal” ao criar ou use o botão de pessoas ao lado
-          dela. Contas, saldos e lançamentos continuam privados.
+          Para compartilhar uma tarefa ou um hábito, escolha “Casal” ao criar ou em Editar. Contas a
+          pagar e metas se compartilham em Dinheiro, uma a uma. Saldos e lançamentos continuam
+          privados.
         </p>
       </section>
       {partner && <Settlement supabase={supabase} couple={couple} />}
+      {partner && <Summaries supabase={supabase} couple={couple} />}
       <div className="flex flex-wrap gap-2">
         <ActionButton
           action={leaveCouple.bind(null, couple.spaceId)}
@@ -175,6 +76,15 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
         >
           Sair do Casal
         </ActionButton>
+        {partner && couple.isOwner && (
+          <ActionButton
+            action={removeCoupleMember.bind(null, couple.spaceId)}
+            question={`Remover ${partner} do Casal? O que foi compartilhado continua no espaço, e o acerto deixa de aparecer.`}
+            className="button-ghost"
+          >
+            Remover {partner}
+          </ActionButton>
+        )}
       </div>
     </>
   );

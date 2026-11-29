@@ -62,7 +62,12 @@ export function TodayScreen({ userId }: { userId: string }) {
             people={{ couple: view.couple?.people, family: view.family?.people }}
             userId={userId}
           />
-          <HabitList habits={sortHabits(view.habits)} today={today} waiting={waiting} />
+          <HabitList
+            habits={sortHabits(view.habits)}
+            today={today}
+            waiting={waiting}
+            spaces={sharedSpacesIn(view)}
+          />
         </div>
       ) : (
         <EmptyState>

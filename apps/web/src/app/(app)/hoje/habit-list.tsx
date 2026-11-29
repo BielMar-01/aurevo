@@ -1,18 +1,27 @@
 "use client";
 
-import { checksInWeek, habitStreak, isHabitDay, WEEKDAYS, type Habit } from "@aurevo/core";
+import {
+  checksInWeek,
+  habitStreak,
+  isHabitDay,
+  spaceOf,
+  WEEKDAYS,
+  type Habit,
+  type SharedSpace,
+} from "@aurevo/core";
 import { Circle, CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { enqueue } from "@/lib/offline/store";
 import { EditButton, EditPanel } from "./edit-panel";
 import { HabitFields, readHabit } from "./item-fields";
-import { DeleteButton, WaitingChip } from "./item-parts";
+import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
 import { NewItemForm } from "./new-item-form";
 
 interface RowProps {
   habit: Habit;
   today: string;
   waiting: boolean;
+  spaces: SharedSpace[];
 }
 
 function status(habit: Habit, today: string): string {
@@ -39,7 +48,7 @@ function status(habit: Habit, today: string): string {
   return parts.join(" · ");
 }
 
-function HabitRow({ habit, today, waiting }: RowProps) {
+function HabitRow({ habit, today, waiting, spaces }: RowProps) {
   const [editing, setEditing] = useState(false);
   const checked = habit.days.includes(today);
   const StateIcon = checked ? CircleCheck : Circle;
@@ -68,15 +77,27 @@ function HabitRow({ habit, today, waiting }: RowProps) {
           <p className="font-semibold break-words">{habit.title}</p>
           <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
             <span>{status(habit, today)}</span>
+            {habit.shared && (
+              <VisibilityLabel shared space={habit.space} author={habit.author} />
+            )}
             {waiting && <WaitingChip />}
           </p>
+          {habit.doneToday && habit.doneToday.length > 0 && (
+            <p className="text-[13px] text-ink-muted">Hoje também: {habit.doneToday.join(", ")}</p>
+          )}
         </div>
         <EditButton label={`Editar hábito: ${habit.title}`} open={editing} onClick={() => setEditing(!editing)} />
-        <DeleteButton
-          itemId={habit.id}
-          label={`Excluir hábito: ${habit.title}`}
-          question={`Excluir o hábito "${habit.title}"? A sequência dele vai junto.`}
-        />
+        {habit.canDelete !== false && (
+          <DeleteButton
+            itemId={habit.id}
+            label={`Excluir hábito: ${habit.title}`}
+            question={
+              habit.shared
+                ? `Excluir o hábito "${habit.title}"? Ele sai para todos, com as sequências.`
+                : `Excluir o hábito "${habit.title}"? A sequência dele vai junto.`
+            }
+          />
+        )}
       </div>
       {editing && (
         <EditPanel
@@ -85,6 +106,15 @@ function HabitRow({ habit, today, waiting }: RowProps) {
           title={habit.title}
           read={readHabit}
           onClose={() => setEditing(false)}
+          extra={
+            spaces.length > 0 &&
+            !habit.author && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                <span className="text-[13px] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>
+                <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
+              </div>
+            )
+          }
         >
           <HabitFields habit={habit} />
         </EditPanel>
@@ -97,9 +127,10 @@ interface Props {
   habits: Habit[];
   today: string;
   waiting: Set<string>;
+  spaces: SharedSpace[];
 }
 
-export function HabitList({ habits, today, waiting }: Props) {
+export function HabitList({ habits, today, waiting, spaces }: Props) {
   return (
     <section className="card">
       <h2 className="font-display text-2xl font-bold">Hábitos de hoje</h2>
@@ -108,12 +139,18 @@ export function HabitList({ habits, today, waiting }: Props) {
       ) : (
         <ul className="mt-2 divide-y divide-line">
           {habits.map((habit) => (
-            <HabitRow key={habit.id} habit={habit} today={today} waiting={waiting.has(habit.id)} />
+            <HabitRow
+              key={habit.id}
+              habit={habit}
+              today={today}
+              waiting={waiting.has(habit.id)}
+              spaces={spaces}
+            />
           ))}
         </ul>
       )}
       <div className="mt-4">
-        <NewItemForm kind="habit" label="Novo hábito" />
+        <NewItemForm kind="habit" label="Novo hábito" spaces={spaces} />
       </div>
     </section>
   );

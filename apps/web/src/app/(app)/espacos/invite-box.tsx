@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
+import QRCode from "qrcode";
 import { ActionButton } from "@/components/action-button";
 import { cancelInvite, createInvite } from "./actions";
 import { CopyButton } from "./invite-parts";
@@ -45,6 +46,10 @@ export async function InviteBox({ supabase, spaceId, role, label, spaceName }: P
     timeZone: "America/Sao_Paulo",
   }).format(new Date(data.expires_at));
 
+  const link = `${protocol}://${host}/convite/${data.code}`;
+  // Gerado aqui no servidor: o endereço não é enviado a nenhum serviço de fora.
+  const qr = await QRCode.toDataURL(link, { margin: 2, width: 440, errorCorrectionLevel: "M" });
+
   return (
     <div className="flex flex-col gap-3">
       <p className="text-ink-muted">
@@ -58,9 +63,17 @@ export async function InviteBox({ supabase, spaceId, role, label, spaceName }: P
       >
         {data.code}
       </p>
+      <details>
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
+          Mostrar QR code
+        </summary>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qr} alt="QR code do convite" width={220} height={220} className="mt-2 rounded-md bg-white" />
+        <p className="mt-1 text-[13px] text-ink-muted">Quem apontar a câmera abre o convite.</p>
+      </details>
       <div className="flex flex-wrap items-center gap-2">
         <CopyButton text={data.code} label="Copiar código" />
-        <CopyButton text={`${protocol}://${host}/convite/${data.code}`} label="Copiar link" />
+        <CopyButton text={link} label="Copiar link" />
         <ActionButton
           action={cancelInvite.bind(null, data.id)}
           question="Cancelar este convite?"

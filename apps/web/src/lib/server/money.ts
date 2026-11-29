@@ -22,6 +22,7 @@ import {
   type Goal,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadSharedSpaces } from "./couple";
 import { fetchAll } from "./fetch-all";
 
 export interface Account {
@@ -64,6 +65,13 @@ export interface Bill {
   /** Preenchidos quando os vencimentos seguintes ainda não existem e precisam ser contados. */
   projected: BillRule | null;
   repeatDay: number | null;
+  /** Conta da casa: compartilhada no Casal. */
+  shared: boolean;
+  /** Quem paga: é no dinheiro livre dessa pessoa que a conta pesa. */
+  payerId: string | null;
+  /** Criada por mim: só quem criou muda quem vê. */
+  mine: boolean;
+  canDelete: boolean;
   /** Quantos vencimentos entram no dinheiro livre deste mês. */
   timesThisMonth: number;
 }
@@ -71,6 +79,13 @@ export interface Bill {
 export interface GoalRow extends Goal {
   id: string;
   name: string;
+  /** Preenchido numa meta compartilhada. Nela, `monthlyCents` e `monthCents` são os meus. */
+  shared: {
+    mySavedCents: number;
+    plannedCents: number;
+    canDelete: boolean;
+    mine: boolean;
+  } | null;
 }
 
 export interface TransactionRow {
@@ -90,10 +105,11 @@ export interface TransactionRow {
   installment_count: number | null;
   refund_of: string | null;
   receivable_id: string | null;
+  settlement_id: string | null;
 }
 
 export const TRANSACTION_COLUMNS =
-  "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, bill_id, couple_space_id, installment_group, installment_no, installment_count, refund_of, receivable_id";
+  "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, bill_id, couple_space_id, installment_group, installment_no, installment_count, refund_of, receivable_id, settlement_id";
 
 /** Faturas fechadas só dependem do que veio depois do último fechamento. */
 const CARD_HISTORY_DAYS = 62;
@@ -146,22 +162,51 @@ export async function loadCategories(supabase: SupabaseClient, userId: string) {
 }
 
 export async function loadGoals(supabase: SupabaseClient, userId: string): Promise<GoalRow[]> {
-  const { data, error } = await supabase
-    .from("goal_progress")
-    .select("id, name, target_cents, saved_cents, monthly_cents, month_cents, deadline")
-    .eq("owner_id", userId)
-    .order("created_at");
-  if (error) throw new Error("goals_unavailable");
-  return data.map((row) => ({
-    id: row.id,
-    name: row.name,
-    targetCents: Number(row.target_cents),
-    savedCents: Number(row.saved_cents),
-    monthlyCents: Number(row.monthly_cents),
-    monthCents: Number(row.month_cents),
-    deadline: row.deadline,
-  }));
+  const [own, shared] = await Promise.all([
+    supabase
+      .from("goal_progress")
+      .select("id, name, target_cents, saved_cents, monthly_cents, month_cents, deadline")
+      .eq("owner_id", userId)
+      .is("space_id", null)
+      .order("created_at"),
+    supabase.rpc("shared_goals"),
+  ]);
+  if (own.error || shared.error) throw new Error("goals_unavailable");
+  const personal = own.data.map(
+    (row): GoalRow => ({
+      id: row.id,
+      name: row.name,
+      targetCents: Number(row.target_cents),
+      savedCents: Number(row.saved_cents),
+      monthlyCents: Number(row.monthly_cents),
+      monthCents: Number(row.month_cents),
+      deadline: row.deadline,
+      shared: null,
+    }),
+  );
+  const together = (shared.data as Record<string, string | number | boolean | null>[]).map(
+    (row): GoalRow => ({
+      id: row.id as string,
+      name: row.name as string,
+      targetCents: Number(row.target_cents),
+      savedCents: Number(row.saved_cents),
+      monthlyCents: Number(row.my_monthly_cents),
+      monthCents: Number(row.my_month_cents),
+      deadline: row.deadline as string | null,
+      shared: {
+        mySavedCents: Number(row.my_saved_cents),
+        plannedCents: Number(row.planned_cents),
+        canDelete: Boolean(row.can_delete),
+        mine: Boolean(row.mine),
+      },
+    }),
+  );
+  return [...personal, ...together];
 }
+
+/** Para prazo e atraso, numa meta compartilhada vale o que os dois planejam juntos. */
+export const jointGoal = (goal: GoalRow): Goal =>
+  goal.shared ? { ...goal, monthlyCents: goal.shared.plannedCents, monthCents: 0 } : goal;
 
 export async function loadBudgets(supabase: SupabaseClient, userId: string) {
   const { data, error } = await supabase
@@ -239,7 +284,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
   const mine = () =>
     supabase.from("transactions").select(TRANSACTION_COLUMNS).eq("owner_id", userId).is("deleted_at", null);
 
-  const [allAccounts, goals, budgets, categories, bills, receivables, recent, history, settings] =
+  const [allAccounts, goals, budgets, categories, bills, receivables, recent, history, settings, spaces] =
     await Promise.all([
       loadAccounts(supabase, userId),
       loadGoals(supabase, userId),
@@ -247,8 +292,9 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       loadCategories(supabase, userId),
       supabase
         .from("items")
-        .select("id, title, due_at, data")
-        .eq("owner_id", userId)
+        .select("id, title, due_at, data, owner_id, visibility")
+        // As minhas e as da casa; a RLS já esconde o que é só de outras pessoas.
+        .or(`owner_id.eq.${userId},visibility.eq.shared`)
         .eq("kind", "bill")
         .is("done_at", null)
         .is("deleted_at", null)
@@ -277,6 +323,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
         .select("safety_margin_cents, muted_alerts")
         .eq("user_id", userId)
         .maybeSingle(),
+      loadSharedSpaces(supabase, userId),
     ]);
   // Um pedaço faltando daria um valor livre errado: melhor não mostrar nada.
   if (bills.error || receivables.error || recent.error || settings.error) {
@@ -294,7 +341,6 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     const next = await supabase
       .from("items")
       .select("previous_bill_id")
-      .eq("owner_id", userId)
       .in("previous_bill_id", repeating);
     if (next.error) throw new Error("money_unavailable");
     for (const row of next.data) followed.add(row.previous_bill_id);
@@ -318,13 +364,20 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       paused: Boolean(row.data.paused),
       projected,
       repeatDay,
+      shared: row.visibility === "shared",
+      payerId: row.data.payer ?? null,
+      mine: row.owner_id === userId,
+      canDelete: row.owner_id === userId || Boolean(spaces.couple?.isOwner),
       timesThisMonth: billCount({ dueDay, rule: projected, repeatDay }, until),
     };
   });
   // Pausadas e receitas esperadas não pesam no cálculo (RN-067: o que não entrou não conta).
-  const unpaidBills = openBills.filter((b) => !b.income && !b.paused);
-  const pausedBills = openBills.filter((b) => !b.income && b.paused);
-  const expectedIncome = openBills.filter((b) => b.income);
+  // Uma conta da casa pesa só para quem paga; as outras aparecem à parte.
+  const forMe = openBills.filter((b) => !b.shared || b.payerId === userId);
+  const paidByOthers = openBills.filter((b) => b.shared && b.payerId !== userId);
+  const unpaidBills = forMe.filter((b) => !b.income && !b.paused);
+  const pausedBills = forMe.filter((b) => !b.income && b.paused);
+  const expectedIncome = forMe.filter((b) => b.income);
 
   const cards: CardAccount[] = accounts
     .filter((a) => a.kind === "credit_card" && !a.parentId)
@@ -389,7 +442,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     incomes,
   });
 
-  const outlook = monthsAhead(today, { openBills, history, budgets, goals, cards });
+  const outlook = monthsAhead(today, { openBills: forMe, history, budgets, goals, cards });
   const averageIncomeCents = averageMonthlyIncome(incomes, today);
 
   const alerts = buildAlerts({
@@ -409,7 +462,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     freeCents: overview.freeCents,
     safetyMarginCents: -(overview.lines.find((l) => l.key === "safetyMargin")?.amountCents ?? 0),
     lateGoals: goals
-      .filter((goal) => isGoalLate(goal, today))
+      .filter((goal) => isGoalLate(jointGoal(goal), today))
       .map((goal) => ({ id: goal.id, name: goal.name, deadline: goal.deadline! })),
     expenses: history
       .filter((t) => t.kind === "expense" && !t.bill_id && t.category)
@@ -433,6 +486,8 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     spent,
     unpaidBills,
     pausedBills,
+    paidByOthers,
+    couple: spaces.couple,
     expectedIncome,
     outlook,
     averageIncomeCents,

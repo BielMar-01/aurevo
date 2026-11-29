@@ -40,10 +40,9 @@ export async function GET() {
       .limit(500),
     supabase
       .from("items")
-      .select("id, title, created_at, data, habit_checks(day)")
+      .select("id, title, created_at, data, space_id, owner_id, habit_checks(day, user_id)")
       .eq("kind", "habit")
-      .eq("owner_id", userId)
-      .eq("space_id", personal.data.id)
+      .in("space_id", spaces)
       .is("deleted_at", null)
       .gte("habit_checks.day", todayInSaoPaulo(start))
       .order("created_at")
@@ -69,7 +68,7 @@ export async function GET() {
 
   const sharing = (
     row: { space_id: string; owner_id: string | null },
-    kind: "task" | "list_item" | "list",
+    kind: "task" | "list_item" | "list" | "habit",
   ): Sharing => {
     const key: SharedSpace | null =
       row.space_id === couple?.spaceId ? "couple" : row.space_id === family?.spaceId ? "family" : null;
@@ -82,7 +81,7 @@ export async function GET() {
       author: mine
         ? null
         : (space.others.find((m) => m.userId === row.owner_id)?.name ?? "ex-membro"),
-      // RN-034: tarefa e lista só saem por quem criou ou pelo Dono; item de lista, por qualquer um.
+      // RN-034: tarefa, hábito e lista só saem por quem criou ou pelo Dono; item de lista, por qualquer um.
       canDelete: mine || space.isOwner || kind === "list_item",
     };
   };
@@ -129,14 +128,26 @@ export async function GET() {
       createdAt: row.created_at,
       ...sharing(row, "list"),
     })),
-    habits: habits.data.map((row) => ({
-      id: row.id,
-      title: row.title,
-      createdAt: row.created_at,
-      days: (row.habit_checks as { day: string }[]).map((check) => check.day),
-      weekdays: row.data.weekdays ?? null,
-      timesPerWeek: row.data.times_per_week ?? null,
-    })),
+    habits: habits.data.map((row) => {
+      const checks = row.habit_checks as { day: string; user_id: string }[];
+      const space =
+        row.space_id === couple?.spaceId ? couple : row.space_id === family?.spaceId ? family : null;
+      return {
+        id: row.id,
+        title: row.title,
+        createdAt: row.created_at,
+        // A sequência é de cada pessoa: só os dias dela.
+        days: checks.filter((check) => check.user_id === userId).map((check) => check.day),
+        doneToday: space
+          ? space.others
+              .filter((m) => checks.some((c) => c.user_id === m.userId && c.day === todayInSaoPaulo()))
+              .map((m) => m.name)
+          : [],
+        weekdays: row.data.weekdays ?? null,
+        timesPerWeek: row.data.times_per_week ?? null,
+        ...sharing(row, "habit"),
+      };
+    }),
   };
 
   return json({ userId, data });
