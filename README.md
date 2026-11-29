@@ -47,9 +47,11 @@ Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra 
 - **Exportação:** `/api/export` (JSON de tudo o que é da pessoa) e `?formato=csv` (lançamentos).
 
 ### Família e Modo Kids
-- **Família:** sem limite de adultos; papéis Dono, Responsável e Membro. Só o Dono convida Responsável e remove adultos.
+- **Família:** sem limite de adultos; papéis Dono, Responsável e Membro. Só o Dono convida Responsável, troca papéis, passa a posse e remove adultos. Contas a pagar e metas podem ser compartilhadas com a Família, sem acerto.
 - **Modo Kids:** missões, pontos e trocas só são gravados por funções do banco. A criança é um perfil sem conta, criado com consentimento, e só o nome é guardado.
-- **Modo criança (`/kids`):** roda na sessão do responsável. Um cookie trava o aparelho: o proxy redireciona qualquer outra página e `apiSession` responde 403. Ao entrar, as telas offline são apagadas. Sai com o PIN (5 erros bloqueiam por 15 min) ou com a senha da conta. **É uma trava de uso para a criança, não uma barreira contra um adulto com acesso técnico ao aparelho.**
+- **Tela da criança (`/kids`):** o HTML não leva dados. Eles vêm de `/api/kids` e ficam no aparelho (`localStorage`, `lib/offline/kids-store.ts`), com uma fila para o que for marcado sem internet (até 7 dias).
+- **Modo criança no aparelho do responsável:** roda na sessão dele. Um cookie trava o aparelho: o proxy redireciona qualquer outra página e `apiSession` responde 403. Ao entrar, as telas offline são apagadas e as outras abas recarregam. Sai com o PIN (5 erros bloqueiam por 15 min) ou com a senha da conta, com internet. **É uma trava de uso para a criança, não uma barreira contra um adulto com acesso técnico ao aparelho.**
+- **Aparelho da criança (`/kids/parear`):** sem conta. O responsável gera um código de uso único (10 min); o aparelho recebe um segredo em cookie `httpOnly`, e o banco guarda só o resumo (SHA-256). As únicas funções abertas a `anon` para isso são `pair_kids_device`, `kids_device_state`, `kids_device_submit` e `kids_device_disconnect`, que só alcançam os dados daquela criança. O responsável desliga quando quiser.
 
 ### Casal e exclusão de conta
 - **Convite:** código aleatório, vale 7 dias, uso único e um aberto por vez. Quem chega pelo link sem sessão tem o código guardado num cookie até entrar. Espaço e convite só são criados por função no banco.

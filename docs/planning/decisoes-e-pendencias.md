@@ -8,6 +8,7 @@
 - Modo offline com fila própria sobre IndexedDB.
 - Casal tem 2 pessoas; quem entra vê o que está compartilhado no espaço; excluir a conta mantém o compartilhado como "ex-membro" (2026-11-28).
 - Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
+- A criança pode usar um aparelho próprio, ligado por um código que o responsável gera e pode cancelar (2026-11-29).
 
 ## Pendências do Casal
 - O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
@@ -16,7 +17,7 @@
 - Registrar o acerto na conta é opcional e não comprova o pagamento. Um acerto só é desfeito se a outra pessoa não tiver o registro dela.
 - Despesa já dividida em "Quem me deve" não entra no acerto.
 - Conta da casa: só contas a pagar (não receitas). Quem paga é quem tem a conta pesando no dinheiro livre.
-- Metas compartilhadas são só do Casal por enquanto (Família no bloco de Família). Cada pessoa retira apenas o que guardou; quem sai deixa de contar no total.
+- Numa meta compartilhada, cada pessoa retira apenas o que guardou; quem sai deixa de contar no total.
 - Hábito compartilhado: cada pessoa tem a própria sequência.
 - Não há notificações nem atualização em tempo real; com a tela aberta, a atualização leva até 30 segundos (Hoje e Listas).
 - Quem entra num espaço vê o que já estava compartilhado nele (RN-024), inclusive o que veio de um par anterior.
@@ -45,24 +46,25 @@
 - Histórico de alterações: guarda os valores anteriores de lançamentos editados; aparece na tela de Lançamentos (até 200 por mês) e na exportação. Contas a pagar e metas não têm histórico.
 - Em compra parcelada não mudam a data nem o cartão. Numa transferência de meta, só valor e data.
 - "Posso comprar?": os próximos meses são uma estimativa (renda média, ou as receitas esperadas quando não há histórico) e não mostram o dinheiro livre futuro.
-- Metas do casal ou da família entram nos blocos de Casal e Família.
 - Alertas aparecem só no app (notificações no bloco de Avisos). "Gasto fora do comum" precisa de pelo menos 3 gastos anteriores na categoria.
 - Fechamento: não há fila "Confirmar" (RN-054), que depende do Assistente.
 - A margem de segurança usa a renda dos 3 meses completos anteriores.
 
 ## Pendências da Família e do Modo Kids
-- **Faixa etária e revisão jurídica (LGPD):** o texto de consentimento foi escrito pela equipe de desenvolvimento e precisa de revisão antes de uso com crianças de outras famílias.
-- O modo criança é uma trava de uso: outras abas já abertas antes de travar continuam com o conteúdo na tela. Feche-as antes de entregar o aparelho.
-- Modo Kids só funciona com internet (RN-102 prevê marcar missão offline). Não há acesso da criança em outro aparelho, nem QR.
-- Teto diário fixo em 30 pontos na tela (o banco aceita outro em `spaces.settings`). Missões não podem ser editadas.
-- Sem aviso de missão aguardando aprovação fora da tela do Modo Kids.
-- Família: sem trocar o papel de quem já entrou, sem transferir a posse manualmente, sem responsável por tarefa nem rodízio (RN-048), sem dinheiro da família.
+- **Faixa etária e revisão jurídica (LGPD):** o texto de consentimento e o aviso do aparelho próprio foram escritos pela equipe de desenvolvimento e precisam de revisão antes de uso com crianças de outras famílias. **Até lá, o aparelho próprio é só para a família do dono do produto.** A tela avisa, mas o sistema não impede outras contas de usar.
+- Aparelho próprio: quem tiver o aparelho vê e marca as missões daquela criança. Não há PIN nele. Um aparelho perdido é desligado pelo responsável no Modo Kids; sem internet, ele continua mostrando o que já tinha guardado. Até 5 aparelhos por criança; a lista não tem nome para cada um.
+- No aparelho do responsável, o modo criança continua sendo uma trava de uso. Sair dele precisa de internet, porque o PIN é conferido no servidor.
+- Missão marcada sem internet vale até 7 dias; depois disso é descartada com um aviso. A troca de pontos continua só com o adulto.
+- Editar uma missão muda os pontos do que ainda está esperando aprovação.
+- O aviso de missão aguardando aprovação aparece em Hoje e em Espaços. Notificação com o app fechado entra nos Avisos.
+- Dinheiro da Família: só contas a pagar e metas, uma a uma. Não há acerto nem despesa dividida na Família. Todo adulto vê o que foi compartilhado, inclusive quem é Membro. Para mudar de Casal para Família, antes volte a "só sua".
+- A criança não é responsável por tarefa nem entra no rodízio (RN-048 vale para adultos).
 - Um adulto só participa de um Casal e de uma Família por vez.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
 - Excluir tarefa pede confirmação, mas não tem desfazer na tela.
-- Offline cobre Hoje e Listas. Dinheiro e os demais fluxos de RN-102 entram junto com as próprias telas.
+- Offline cobre Hoje, Listas e as missões do Modo Kids. Dinheiro e os demais fluxos de RN-102 continuam só com internet.
 - Offline: no conflito vale a ação que chega por último ao servidor, mesmo que tenha sido feita antes. Rever antes de dados financeiros, que não podem sincronizar em silêncio.
 - Offline: se a sessão vencer e outra conta entrar no mesmo aparelho, a fila da conta anterior é descartada.
 - Offline: falta teste em celular real com o app instalado. Sem faixa de "Nova versão. Atualizar".
