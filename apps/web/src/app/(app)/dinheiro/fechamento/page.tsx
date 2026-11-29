@@ -95,6 +95,8 @@ export default async function ClosingPage({
     supabase.from("month_closings").select("*").eq("owner_id", userId).eq("month", month).maybeSingle(),
   ]);
   if (bills.error || receivables.error || closing.error) throw new Error("closing_unavailable");
+  // Receita esperada e conta pausada não são pendências.
+  const pending = bills.data.filter((b) => !b.data.income && !b.data.paused);
 
   // Os aportes do mês são as transferências dele ligadas a uma meta.
   const transfers = entries.filter((t) => t.transfer_id && Number(t.amount_cents) > 0);
@@ -129,13 +131,13 @@ export default async function ClosingPage({
           </p>
         )}
         <Section title="1. Pendências">
-          {bills.data.length === 0 ? (
+          {pending.length === 0 ? (
             <p className="mt-2">Nenhuma conta deste mês ficou sem pagar.</p>
           ) : (
             <>
               <p className="mt-2">Contas ainda sem pagar:</p>
               <ul className="list-disc pl-5">
-                {bills.data.map((b) => (
+                {pending.map((b) => (
                   <li key={b.id}>
                     {b.title}: {formatBRL(Number(b.data.amount_cents))}
                   </li>

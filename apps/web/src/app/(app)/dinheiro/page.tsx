@@ -7,10 +7,12 @@ import { shortDay } from "@/lib/format-day";
 import { loadCouple } from "@/lib/server/couple";
 import { loadMoney } from "@/lib/server/money";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
+import { AccountsSection } from "./accounts-section";
+import { BillsSection, ExpectedIncomeSection } from "./bills-section";
 import { pageSession } from "./money-session";
 import { MoneyTabs } from "./money-tabs";
 import { PurchaseSimulator } from "./purchase-simulator";
-import { AccountsSection, BillsSection, ReceivablesSection, RecentSection } from "./sections";
+import { ReceivablesSection, RecentSection } from "./sections";
 
 export const metadata: Metadata = { title: "Dinheiro" };
 
@@ -51,13 +53,18 @@ export default async function MoneyPage() {
               open
             />
             <AlertList alerts={money.alerts} />
-            <PurchaseSimulator freeCents={money.overview.freeCents} />
+            <PurchaseSimulator
+              freeCents={money.overview.freeCents}
+              months={money.outlook}
+              averageIncomeCents={money.averageIncomeCents}
+            />
           </>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <div className="flex flex-col gap-4">
             <AccountsSection {...money} />
             <BillsSection {...money} />
+            <ExpectedIncomeSection {...money} />
             <ReceivablesSection {...money} />
           </div>
           <RecentSection {...money} hasPartner={Boolean(couple?.partner)} />

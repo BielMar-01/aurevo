@@ -8,7 +8,7 @@ import { loadMonthEntries, monthParam, toSummaryEntry } from "@/lib/server/month
 import { pageSession } from "../money-session";
 import { MoneyTabs } from "../money-tabs";
 import { MonthNav } from "../month-nav";
-import { TransactionList } from "../transaction-list";
+import { TransactionList, type History } from "../transaction-list";
 
 export const metadata: Metadata = { title: "Lançamentos" };
 
@@ -31,6 +31,22 @@ export default async function EntriesPage({
   ]);
   const summary = monthSummary(entries.map(toSummaryEntry));
 
+  // RN-056: como cada lançamento era antes de ser alterado.
+  const history: History = {};
+  if (entries.length > 0) {
+    const changes = await supabase
+      .from("transaction_history")
+      .select("transaction_id, changed_at, before")
+      .eq("owner_id", userId)
+      .in("transaction_id", entries.slice(0, 200).map((t) => t.id))
+      .order("id", { ascending: false })
+      .limit(500);
+    if (changes.error) throw new Error("history_unavailable");
+    for (const row of changes.data) {
+      (history[row.transaction_id] ??= []).push({ changedAt: row.changed_at, before: row.before });
+    }
+  }
+
   return (
     <>
       <PageHeader title="Dinheiro" />
@@ -51,6 +67,7 @@ export default async function EntriesPage({
               categories={categories}
               hasPartner={Boolean(couple?.partner)}
               today={today}
+              history={history}
             />
           )}
         </section>

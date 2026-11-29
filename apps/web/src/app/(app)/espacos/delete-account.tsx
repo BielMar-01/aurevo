@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Field } from "@/components/fields";
+import { CheckField, Field } from "@/components/fields";
 import { clearLocalData } from "@/lib/offline/store";
 import { deleteAccount } from "./actions";
 
@@ -13,6 +13,9 @@ export function DeleteAccount() {
     event.preventDefault();
     const password = String(new FormData(event.currentTarget).get("password") ?? "");
     if (!password) return setError("Digite a sua senha.");
+    if (!new FormData(event.currentTarget).get("exported")) {
+      return setError("Marque que já guardou uma cópia ou que não precisa dela.");
+    }
     if (!window.confirm("Excluir a conta agora? Não dá para desfazer.")) return;
     setError(undefined);
     startTransition(async () => {
@@ -44,6 +47,11 @@ export function DeleteAccount() {
         <p>
           Tarefas e listas que você compartilhou continuam no espaço, como de um “ex-membro”.
         </p>
+        {/* RN-004: antes de apagar, a pessoa pode levar tudo. */}
+        <a href="/api/export" download className="button-ghost self-start">
+          Baixar meus dados
+        </a>
+        <CheckField label="Já guardei uma cópia dos meus dados, ou não preciso dela" name="exported" />
         <Field
           label="Sua senha, para confirmar"
           type="password"

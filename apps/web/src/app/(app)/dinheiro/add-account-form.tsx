@@ -7,14 +7,25 @@ import { Field, MoneyField, SelectField } from "@/components/fields";
 import { createAccount } from "./actions";
 import { CardFields } from "./card-fields";
 
-export function AddAccountForm({ operationId }: { operationId: string }) {
+interface Props {
+  operationId: string;
+  /** Cartões que podem ter um adicional. */
+  mainCards: { id: string; name: string }[];
+}
+
+export function AddAccountForm({ operationId, mainCards }: Props) {
   const [kind, setKind] = useState("checking");
+  const [parent, setParent] = useState("");
+  const additional = kind === "credit_card" && Boolean(parent);
   return (
     <ActionForm
       action={async (form) => {
         const result = await createAccount(form);
         // O formulário volta ao primeiro tipo depois de salvar.
-        if (!result.error) setKind("checking");
+        if (!result.error) {
+          setKind("checking");
+          setParent("");
+        }
         return result;
       }}
       submitLabel="Adicionar conta"
@@ -28,8 +39,25 @@ export function AddAccountForm({ operationId }: { operationId: string }) {
         onChange={(e) => setKind(e.target.value)}
         options={Object.entries(ACCOUNT_KINDS).map(([value, label]) => ({ value, label }))}
       />
+      {kind === "credit_card" && mainCards.length > 0 && (
+        <SelectField
+          label="É adicional de outro cartão?"
+          name="parent"
+          value={parent}
+          onChange={(e) => setParent(e.target.value)}
+          options={[
+            { value: "", label: "Não, tem fatura própria" },
+            ...mainCards.map((c) => ({ value: c.id, label: `Adicional de ${c.name}` })),
+          ]}
+        />
+      )}
       <MoneyField label="Saldo de hoje (no cartão, quanto você deve)" name="balance" />
-      {kind === "credit_card" && <CardFields />}
+      {additional && (
+        <p className="text-[13px] text-ink-muted">
+          Os gastos dele entram na fatura e no limite do cartão principal.
+        </p>
+      )}
+      {kind === "credit_card" && !additional && <CardFields />}
     </ActionForm>
   );
 }

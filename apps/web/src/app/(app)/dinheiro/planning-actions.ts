@@ -179,3 +179,18 @@ export async function reopenMonth(month: string): Promise<ActionResult> {
     .eq("month", month);
   return finish(error);
 }
+
+export async function withdrawGoal(form: FormData): Promise<ActionResult> {
+  const operationId = uuid(form, "operationId");
+  const goal = uuid(form, "goal");
+  const from = uuid(form, "from");
+  const to = uuid(form, "to");
+  const amount = parseBRL(text(form, "amount"));
+  if (!operationId || !goal || !from || !to) return INVALID;
+  if (amount === null) return BAD_AMOUNT;
+  const { supabase } = await session();
+  const { error } = await supabase.rpc("withdraw_goal", {
+    p_op: operationId, p_goal: goal, p_from: from, p_to: to, p_amount: amount, p_day: todayInSaoPaulo(),
+  });
+  return finish(error);
+}

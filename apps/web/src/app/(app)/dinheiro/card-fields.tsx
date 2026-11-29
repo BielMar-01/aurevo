@@ -17,7 +17,7 @@ export function CardFields({ closingDay, dueDay, limitCents }: Props) {
           name="closingDay"
           type="number"
           min={1}
-          max={28}
+          max={31}
           defaultValue={closingDay ?? ""}
         />
         <Field

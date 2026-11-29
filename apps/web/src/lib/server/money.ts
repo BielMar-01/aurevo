@@ -1,5 +1,7 @@
 import {
+  averageMonthlyIncome,
   billCount,
+  billDaysUntil,
   buildAlerts,
   cardInvoices,
   effectiveCategories,
@@ -8,12 +10,15 @@ import {
   freeMoneyOverview,
   goalReserveCents,
   INCOME_CATEGORIES,
+  invoiceForecast,
   isGoalLate,
   plannedRemainingCents,
   startOfMonth,
   todayInSaoPaulo,
   type AccountKind,
+  type BillRule,
   type CardInvoices,
+  type FutureInvoice,
   type Goal,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -28,6 +33,9 @@ export interface Account {
   closingDay: number | null;
   dueDay: number | null;
   limitCents: number | null;
+  archived: boolean;
+  /** Cartão adicional: a fatura e o limite são do principal. */
+  parentId: string | null;
 }
 
 export interface CardAccount extends Account {
@@ -35,6 +43,11 @@ export interface CardAccount extends Account {
   invoices: CardInvoices | null;
   /** O que pesa no dinheiro livre: o devido sem as parcelas dos meses seguintes. */
   dueThisMonthCents: number;
+  /** Tudo o que se deve, somando os adicionais (negativo). */
+  totalCents: number;
+  additional: Account[];
+  /** O que já está comprometido nas faturas depois da aberta. */
+  forecast: FutureInvoice[];
 }
 
 export interface Bill {
@@ -42,9 +55,14 @@ export interface Bill {
   title: string;
   amountCents: number;
   dueDay: string;
-  /** Repete todo mês. */
-  repeats: boolean;
-  /** Preenchido quando os meses seguintes ainda não existem e precisam ser contados. */
+  category: string;
+  /** Como se repete; null quando é de uma vez só. */
+  rule: BillRule | null;
+  /** Dinheiro que vai entrar, não conta a pagar. */
+  income: boolean;
+  paused: boolean;
+  /** Preenchidos quando os vencimentos seguintes ainda não existem e precisam ser contados. */
+  projected: BillRule | null;
   repeatDay: number | null;
   /** Quantos vencimentos entram no dinheiro livre deste mês. */
   timesThisMonth: number;
@@ -70,10 +88,12 @@ export interface TransactionRow {
   installment_group: string | null;
   installment_no: number | null;
   installment_count: number | null;
+  refund_of: string | null;
+  receivable_id: string | null;
 }
 
 export const TRANSACTION_COLUMNS =
-  "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, bill_id, couple_space_id, installment_group, installment_no, installment_count";
+  "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, bill_id, couple_space_id, installment_group, installment_no, installment_count, refund_of, receivable_id";
 
 /** Faturas fechadas só dependem do que veio depois do último fechamento. */
 const CARD_HISTORY_DAYS = 62;
@@ -82,7 +102,7 @@ export async function loadAccounts(supabase: SupabaseClient, userId: string) {
   const [balances, settings] = await Promise.all([
     supabase
       .from("account_balances")
-      .select("id, name, kind, balance_cents")
+      .select("id, name, kind, balance_cents, archived_at, parent_id")
       .eq("owner_id", userId)
       .order("created_at"),
     supabase.from("accounts").select("id, closing_day, due_day, limit_cents").eq("owner_id", userId),
@@ -99,9 +119,17 @@ export async function loadAccounts(supabase: SupabaseClient, userId: string) {
       closingDay: card?.closing_day ?? null,
       dueDay: card?.due_day ?? null,
       limitCents: card?.limit_cents ? Number(card.limit_cents) : null,
+      archived: Boolean(row.archived_at),
+      parentId: row.parent_id,
     };
   });
 }
+
+/** As contas que ainda aceitam lançamentos. */
+export const activeAccounts = (accounts: Account[]) => accounts.filter((a) => !a.archived);
+
+/** Quantos meses à frente o "Posso comprar?" estima. */
+const OUTLOOK_MONTHS = 12;
 
 export async function loadCategories(supabase: SupabaseClient, userId: string) {
   const { data, error } = await supabase
@@ -145,6 +173,61 @@ export async function loadBudgets(supabase: SupabaseClient, userId: string) {
   return data.map((row) => ({ category: row.category, monthlyCents: Number(row.monthly_cents) }));
 }
 
+interface AheadInput {
+  openBills: Bill[];
+  history: TransactionRow[];
+  budgets: { category: string; monthlyCents: number }[];
+  goals: GoalRow[];
+  cards: CardAccount[];
+}
+
+/**
+ * O que já está assumido em cada um dos próximos meses: contas, compras de cartão com data
+ * futura, orçamentos (que as parcelas da mesma categoria consomem) e aportes planejados.
+ * Também soma as receitas esperadas.
+ */
+function monthsAhead(today: string, input: AheadInput) {
+  const months = Array.from({ length: OUTLOOK_MONTHS }, (_, i) => startOfMonth(today, -(i + 1)));
+  const last = endOfMonth(months.at(-1)!);
+  const dated = input.openBills
+    .filter((b) => !b.paused)
+    .flatMap((bill) =>
+      billDaysUntil(
+        bill.dueDay,
+        bill.projected,
+        bill.repeatDay ?? Number(bill.dueDay.slice(8)),
+        last,
+      ).map((day) => ({ month: day.slice(0, 7), cents: bill.amountCents, income: bill.income })),
+    );
+  const cardIds = new Set(input.cards.flatMap((c) => [c.id, ...c.additional.map((a) => a.id)]));
+
+  return months.map((month) => {
+    const key = month.slice(0, 7);
+    const sum = (income: boolean) =>
+      dated.filter((d) => d.month === key && d.income === income).reduce((s, d) => s + d.cents, 0);
+    const onCards = new Map<string, number>();
+    for (const t of input.history) {
+      if (t.kind !== "expense" || !cardIds.has(t.account_id) || !t.occurred_on.startsWith(key)) continue;
+      const category = t.category ?? "Outros";
+      onCards.set(category, (onCards.get(category) ?? 0) - Number(t.amount_cents));
+    }
+    let planned = 0;
+    for (const budget of input.budgets) {
+      planned += Math.max(budget.monthlyCents, onCards.get(budget.category) ?? 0);
+      onCards.delete(budget.category);
+    }
+    const saving = input.goals.reduce(
+      (total, g) => total + Math.max(0, Math.min(g.monthlyCents, g.targetCents - g.savedCents)),
+      0,
+    );
+    return {
+      month,
+      committedCents: sum(false) + planned + saving + [...onCards.values()].reduce((a, b) => a + b, 0),
+      expectedIncomeCents: sum(true),
+    };
+  });
+}
+
 /** Tudo da tela Dinheiro. Filtra pelo dono: o que é compartilhado por outros não é meu dinheiro. */
 export async function loadMoney(supabase: SupabaseClient, userId: string) {
   const today = todayInSaoPaulo();
@@ -156,7 +239,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
   const mine = () =>
     supabase.from("transactions").select(TRANSACTION_COLUMNS).eq("owner_id", userId).is("deleted_at", null);
 
-  const [accounts, goals, budgets, categories, bills, receivables, recent, history, settings] =
+  const [allAccounts, goals, budgets, categories, bills, receivables, recent, history, settings] =
     await Promise.all([
       loadAccounts(supabase, userId),
       loadGoals(supabase, userId),
@@ -200,8 +283,12 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     throw new Error("money_unavailable");
   }
 
+  // Arquivada com saldo (um lançamento desfeito depois) continua aparecendo e contando.
+  const accounts = allAccounts.filter((a) => !a.archived || a.balanceCents !== 0);
+  const archived = allAccounts.filter((a) => a.archived && a.balanceCents === 0);
+
   // Quem já tem a conta seguinte criada (mesmo excluída) não projeta os próximos meses.
-  const repeating = bills.data.filter((row) => row.data.repeat === "monthly").map((row) => row.id);
+  const repeating = bills.data.filter((row) => row.data.repeat).map((row) => row.id);
   const followed = new Set<string>();
   if (repeating.length > 0) {
     const next = await supabase
@@ -213,40 +300,60 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     for (const row of next.data) followed.add(row.previous_bill_id);
   }
 
-  const unpaidBills: Bill[] = bills.data.map((row) => {
+  const openBills: Bill[] = bills.data.map((row) => {
     const dueDay = todayInSaoPaulo(new Date(row.due_at));
-    const repeats = row.data.repeat === "monthly";
-    const repeatDay = repeats && !followed.has(row.id) ? Number(row.data.repeat_day) : null;
+    const rule: BillRule | null = row.data.repeat
+      ? { repeat: row.data.repeat, every: row.data.every ?? null, until: row.data.until ?? null }
+      : null;
+    const projected = rule && !followed.has(row.id) ? rule : null;
+    const repeatDay = projected ? Number(row.data.repeat_day ?? dueDay.slice(8)) : null;
     return {
       id: row.id,
       title: row.title,
       amountCents: Number(row.data.amount_cents),
+      category: row.data.category ?? "Outros",
       dueDay,
-      repeats,
+      rule,
+      income: Boolean(row.data.income),
+      paused: Boolean(row.data.paused),
+      projected,
       repeatDay,
-      timesThisMonth: billCount({ dueDay, repeatDay }, until),
+      timesThisMonth: billCount({ dueDay, rule: projected, repeatDay }, until),
     };
   });
+  // Pausadas e receitas esperadas não pesam no cálculo (RN-067: o que não entrou não conta).
+  const unpaidBills = openBills.filter((b) => !b.income && !b.paused);
+  const pausedBills = openBills.filter((b) => !b.income && b.paused);
+  const expectedIncome = openBills.filter((b) => b.income);
 
   const cards: CardAccount[] = accounts
-    .filter((a) => a.kind === "credit_card")
+    .filter((a) => a.kind === "credit_card" && !a.parentId)
     .map((account) => {
-      const entries = history.filter((t) => t.account_id === account.id);
+      const additional = accounts.filter((a) => a.parentId === account.id);
+      const members = new Set([account.id, ...additional.map((a) => a.id)]);
+      const total = account.balanceCents + additional.reduce((sum, a) => sum + a.balanceCents, 0);
+      const entries = history.filter((t) => members.has(t.account_id));
+      const charges = entries
+        .filter((t) => Number(t.amount_cents) < 0)
+        .map((t) => ({ day: t.occurred_on, cents: -Number(t.amount_cents) }));
       const nextMonths = entries
         .filter((t) => t.occurred_on > until)
         .reduce((sum, t) => sum + Number(t.amount_cents), 0);
       return {
         ...account,
-        dueThisMonthCents: Math.max(0, -(account.balanceCents - nextMonths)),
+        additional,
+        totalCents: total,
+        forecast: account.closingDay
+          ? invoiceForecast({ today, closingDay: account.closingDay, dueDay: account.dueDay, charges })
+          : [],
+        dueThisMonthCents: Math.max(0, -(total - nextMonths)),
         invoices: account.closingDay
           ? cardInvoices({
               today,
               closingDay: account.closingDay,
               dueDay: account.dueDay,
-              owedCents: -account.balanceCents,
-              charges: entries
-                .filter((t) => Number(t.amount_cents) < 0)
-                .map((t) => ({ day: t.occurred_on, cents: -Number(t.amount_cents) })),
+              owedCents: -total,
+              charges,
             })
           : null,
       };
@@ -255,27 +362,35 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
   // RN-065: pagamento de conta já pesa como conta pendente, então não consome o orçamento.
   const spent = new Map<string, number>();
   for (const t of history) {
-    if (t.kind !== "expense" || t.bill_id || !t.category) continue;
+    // O estorno vem positivo: devolve ao orçamento o que a compra tinha consumido.
+    if ((t.kind !== "expense" && !t.refund_of) || t.bill_id || !t.category) continue;
     if (t.occurred_on < startOfMonth(today) || t.occurred_on > until) continue;
     spent.set(t.category, (spent.get(t.category) ?? 0) - Number(t.amount_cents));
   }
 
   const fixedSafetyMarginCents = Number(settings.data?.safety_margin_cents ?? 0);
   const muted: string[] = settings.data?.muted_alerts ?? [];
+  const incomes = history
+    .filter((t) => t.kind === "income")
+    .map((t) => ({ day: t.occurred_on, amountCents: Number(t.amount_cents) }));
   const overview = freeMoneyOverview({
     today,
-    accounts: accounts.map((a) => {
-      const card = cards.find((c) => c.id === a.id);
-      return { kind: a.kind, balanceCents: card ? -card.dueThisMonthCents : a.balanceCents };
-    }),
+    accounts: accounts
+      // O adicional já está somado no cartão principal.
+      .filter((a) => !a.parentId)
+      .map((a) => {
+        const card = cards.find((c) => c.id === a.id);
+        return { kind: a.kind, balanceCents: card ? -card.dueThisMonthCents : a.balanceCents };
+      }),
     unpaidBills,
     reservedForGoalsCents: goals.reduce((sum, goal) => sum + goalReserveCents(goal), 0),
     plannedExpensesCents: plannedRemainingCents(budgets, spent),
     fixedSafetyMarginCents,
-    incomes: history
-      .filter((t) => t.kind === "income")
-      .map((t) => ({ day: t.occurred_on, amountCents: Number(t.amount_cents) })),
+    incomes,
   });
+
+  const outlook = monthsAhead(today, { openBills, history, budgets, goals, cards });
+  const averageIncomeCents = averageMonthlyIncome(incomes, today);
 
   const alerts = buildAlerts({
     today,
@@ -310,12 +425,17 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
   return {
     today,
     accounts,
+    archived,
     cards,
     goals,
     budgets,
     categories,
     spent,
     unpaidBills,
+    pausedBills,
+    expectedIncome,
+    outlook,
+    averageIncomeCents,
     fixedSafetyMarginCents,
     muted,
     alerts,

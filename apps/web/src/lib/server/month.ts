@@ -26,6 +26,7 @@ export const toSummaryEntry = (t: TransactionRow): SummaryEntry => ({
   amountCents: Number(t.amount_cents),
   category: t.category,
   otherCents: t.split?.other_cents,
+  isRefund: Boolean(t.refund_of),
 });
 
 /** `?mes=AAAA-MM` vira AAAA-MM-01; qualquer outra coisa cai no mês informado. */

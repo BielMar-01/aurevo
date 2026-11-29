@@ -11,6 +11,7 @@ const TABLES = [
   { name: "accounts", owner: "owner_id", order: ["created_at", "id"] },
   { name: "transactions", owner: "owner_id", order: ["occurred_on", "id"] },
   { name: "receivables", owner: "owner_id", order: ["created_at", "id"] },
+  { name: "transaction_history", owner: "owner_id", order: ["changed_at", "id"] },
   { name: "categories", owner: "owner_id", order: ["kind", "name"] },
   { name: "budgets", owner: "owner_id", order: ["category"] },
   { name: "goals", owner: "owner_id", order: ["created_at", "id"] },

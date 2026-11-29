@@ -28,6 +28,15 @@ export const MESSAGES: Record<string, string> = {
   protected_category: "A categoria Outros não pode ser alterada.",
   savings_required: "O aporte precisa ir para uma conta do tipo Poupança.",
   goal_not_found: "Essa meta não foi encontrada.",
+  invalid_main_card: "Escolha um cartão principal ativo.",
+  account_not_empty: "Só dá para arquivar uma conta com saldo zero.",
+  has_additional_cards: "Arquive antes os cartões adicionais deste cartão.",
+  refund_of_shared: "Gasto dividido ou do casal não tem estorno. Desfaça a divisão antes.",
+  refund_too_large: "O estorno não pode passar do valor da compra.",
+  has_refunds: "Esta compra tem estorno. Desfaça o estorno primeiro.",
+  invalid_anticipation: "Não há essa quantidade de parcelas por vir.",
+  invalid_discount: "O desconto precisa ser menor que o valor antecipado.",
+  withdraw_too_large: "Não há tanto guardado nesta meta.",
 };
 export const GENERIC = "Não consegui salvar. Tente de novo.";
 export const INVALID: ActionResult = { error: "Confira os campos e tente de novo." };

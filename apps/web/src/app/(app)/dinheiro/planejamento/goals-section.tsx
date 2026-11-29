@@ -6,7 +6,7 @@ import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { asInput } from "@/lib/money-input-value";
 import type { Account, GoalRow } from "@/lib/server/money";
-import { contributeGoal, createGoal, deleteGoal, updateGoal } from "../planning-actions";
+import { contributeGoal, createGoal, deleteGoal, updateGoal, withdrawGoal } from "../planning-actions";
 import { Disclosure, Section } from "../ui";
 
 function GoalFields({ goal }: { goal?: GoalRow }) {
@@ -38,8 +38,9 @@ export function GoalsSection({
   accounts: Account[];
   today: string;
 }) {
-  const sources = accounts.filter((a) => a.kind === "checking" || a.kind === "wallet");
-  const savings = accounts.filter((a) => a.kind === "savings");
+  const active = accounts.filter((a) => !a.archived);
+  const sources = active.filter((a) => a.kind === "checking" || a.kind === "wallet");
+  const savings = active.filter((a) => a.kind === "savings");
   const options = (list: Account[]) => list.map((a) => ({ value: a.id, label: a.name }));
 
   return (
@@ -109,6 +110,24 @@ export function GoalsSection({
                   </ActionForm>
                 )}
               </Disclosure>
+              {goal.savedCents > 0 && savings.length > 0 && sources.length > 0 && (
+                <Disclosure label={`Retirar de ${goal.name}`}>
+                  <ActionForm
+                    action={withdrawGoal}
+                    submitLabel="Retirar"
+                    successMessage="Retirada registrada."
+                    initialOperationId={randomUUID()}
+                  >
+                    <input type="hidden" name="goal" value={goal.id} />
+                    <MoneyField label="Quanto retirar (R$)" name="amount" required />
+                    <SelectField label="Sai da poupança" name="from" options={options(savings)} />
+                    <SelectField label="Volta para" name="to" options={options(sources)} />
+                    <p className="text-[13px] text-ink-muted">
+                      É uma transferência de volta; o guardado nesta meta diminui.
+                    </p>
+                  </ActionForm>
+                </Disclosure>
+              )}
               <Disclosure label={`Editar meta ${goal.name}`}>
                 <ActionForm action={updateGoal} submitLabel="Salvar meta" successMessage="Meta atualizada.">
                   <input type="hidden" name="goal" value={goal.id} />
