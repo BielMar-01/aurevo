@@ -308,8 +308,9 @@ export default async function CardsPage() {
                   ))}
                 </ul>
                 <p className="mt-2 text-[13px] text-ink-muted">
-                  Cada parcela conta no mês em que vence a fatura dela. Compras à vista não entram
-                  aqui.
+                  Cada parcela conta no mês em que vence a fatura dela, inclusive a que já entrou numa
+                  fatura que ainda não venceu: por isso pode haver um mês a mais que as parcelas a
+                  entrar. Compras à vista não aparecem aqui.
                 </p>
               </Section>
             )}
