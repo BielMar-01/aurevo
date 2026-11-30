@@ -1,6 +1,6 @@
 "use server";
 
-import { ACCOUNT_KINDS, BILL_REPEATS, dueAtFromDay, parseBRL, todayInSaoPaulo } from "@aurevo/core";
+import { ACCOUNT_KINDS, BILL_REPEATS, dueAtFromDay, HORIZONS, parseBRL, todayInSaoPaulo } from "@aurevo/core";
 import { loadCategories } from "@/lib/server/money";
 import {
   BAD_AMOUNT,
@@ -448,11 +448,14 @@ export async function settleReceivable(form: FormData): Promise<ActionResult> {
 export async function saveSafetyMargin(form: FormData): Promise<ActionResult> {
   const margin = parseBRL(text(form, "margin") || "0");
   if (margin === null || margin < 0) return BAD_AMOUNT;
+  const horizon = text(form, "horizon");
+  if (!Object.hasOwn(HORIZONS, horizon)) return INVALID;
 
   const { supabase, userId } = await session();
   const { error } = await supabase.from("money_settings").upsert({
     user_id: userId,
     safety_margin_cents: margin,
+    free_horizon: horizon,
     updated_at: new Date().toISOString(),
   });
   return finish(error);

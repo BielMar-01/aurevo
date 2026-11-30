@@ -10,6 +10,7 @@ import { AlertList } from "@/components/alert-list";
 import { SelectField } from "@/components/fields";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { shortDay } from "@/lib/format-day";
+import { horizonText } from "@/lib/horizon-text";
 import type { MoneySummary } from "@/lib/money-summary";
 import { payBill } from "../dinheiro/actions";
 
@@ -105,7 +106,7 @@ export function MoneyPanel({ userId }: { userId: string }) {
         </div>
       )}
       {hasAccounts ? (
-        <FreeMoneyCard result={overview} note={`${receivable}Até ${shortDay(overview.until)}`} />
+        <FreeMoneyCard result={overview} note={`${receivable}${horizonText(overview.horizon)}`} />
       ) : (
         <p className="card">
           <Link href="/dinheiro" className="font-semibold text-brand underline">

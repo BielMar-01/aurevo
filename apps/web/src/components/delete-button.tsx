@@ -8,9 +8,11 @@ interface Props {
   label: string;
   /** Pergunta antes de apagar. */
   question: string;
+  /** Nos detalhes, o botão diz o que faz em vez de mostrar só a lixeira. */
+  text?: string;
 }
 
-export function ConfirmDeleteButton({ action, label, question }: Props) {
+export function ConfirmDeleteButton({ action, label, question, text }: Props) {
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -34,9 +36,14 @@ export function ConfirmDeleteButton({ action, label, question }: Props) {
         aria-label={label}
         onClick={remove}
         disabled={pending}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted disabled:opacity-50"
+        className={
+          text
+            ? "button-ghost gap-2 self-start disabled:opacity-50"
+            : "flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted disabled:opacity-50"
+        }
       >
         <Trash2 aria-hidden className="size-5" strokeWidth={1.75} />
+        {text}
       </button>
       {error && (
         <p role="alert" className="w-full text-[13px] text-negative">

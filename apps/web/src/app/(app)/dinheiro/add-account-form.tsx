@@ -11,10 +11,12 @@ interface Props {
   operationId: string;
   /** Cartões que podem ter um adicional. */
   mainCards: { id: string; name: string }[];
+  /** O tipo já escolhido, como na tela de Cartões. */
+  initialKind?: string;
 }
 
-export function AddAccountForm({ operationId, mainCards }: Props) {
-  const [kind, setKind] = useState("checking");
+export function AddAccountForm({ operationId, mainCards, initialKind = "checking" }: Props) {
+  const [kind, setKind] = useState(initialKind);
   const [parent, setParent] = useState("");
   const additional = kind === "credit_card" && Boolean(parent);
   return (
@@ -23,7 +25,7 @@ export function AddAccountForm({ operationId, mainCards }: Props) {
         const result = await createAccount(form);
         // O formulário volta ao primeiro tipo depois de salvar.
         if (!result.error) {
-          setKind("checking");
+          setKind(initialKind);
           setParent("");
         }
         return result;

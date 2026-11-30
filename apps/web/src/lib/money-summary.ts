@@ -1,4 +1,4 @@
-import type { Alert, FreeMoneyResult } from "@aurevo/core";
+import type { Alert, FreeMoneyResult, Horizon } from "@aurevo/core";
 import type { Bill } from "@/lib/server/money";
 
 /** Resposta de /api/money/entry. */
@@ -15,7 +15,7 @@ export interface EntryOptions {
 export interface MoneySummary {
   userId: string;
   today: string;
-  overview: FreeMoneyResult & { until: string };
+  overview: FreeMoneyResult & { until: string; horizon: Horizon };
   receivableCents: number;
   /** Atrasadas e as que vencem nos próximos dias. */
   bills: Bill[];

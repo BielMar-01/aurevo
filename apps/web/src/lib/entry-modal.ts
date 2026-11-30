@@ -6,16 +6,22 @@ export type EntryType = "expense" | "income" | "transfer";
 /** Avisa as telas que buscam o dinheiro por conta própria. */
 export const MONEY_CHANGED = "aurevo:money-changed";
 
-let current: EntryType | null = null;
+export interface EntryRequest {
+  type: EntryType;
+  /** A conta ou o cartão já escolhido. */
+  account?: string;
+}
+
+let current: EntryRequest | null = null;
 const listeners = new Set<() => void>();
 
-function set(next: EntryType | null) {
+function set(next: EntryRequest | null) {
   current = next;
   for (const listener of listeners) listener();
 }
 
 export const getEntry = () => current;
-export const openEntry = (type: EntryType = "expense") => set(type);
+export const openEntry = (type: EntryType = "expense", account?: string) => set({ type, account });
 export const closeEntry = () => set(null);
 
 export function watchEntry(listener: () => void) {

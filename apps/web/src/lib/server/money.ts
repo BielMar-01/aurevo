@@ -20,6 +20,7 @@ import {
   type CardInvoices,
   type FutureInvoice,
   type Goal,
+  type HorizonChoice,
   type SharedSpace,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -73,8 +74,8 @@ export interface Bill {
   /** Criada por mim: só quem criou muda quem vê. */
   mine: boolean;
   canDelete: boolean;
-  /** Quantos vencimentos entram no dinheiro livre deste mês. */
-  timesThisMonth: number;
+  /** Quantos vencimentos entram no dinheiro livre, dentro do período. */
+  timesInPeriod: number;
 }
 
 export interface GoalRow extends Goal {
@@ -325,7 +326,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       ),
       supabase
         .from("money_settings")
-        .select("safety_margin_cents, muted_alerts")
+        .select("safety_margin_cents, muted_alerts, free_horizon")
         .eq("user_id", userId)
         .maybeSingle(),
       loadSharedSpaces(supabase, userId),
@@ -377,7 +378,8 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
       payerId: row.data.payer ?? null,
       mine: row.owner_id === userId,
       canDelete: row.owner_id === userId || Boolean(homes.find((h) => h.kind === space)?.isOwner),
-      timesThisMonth: billCount({ dueDay, rule: projected, repeatDay }, until),
+      // Preenchido depois: o período depende das receitas desta mesma lista.
+      timesInPeriod: 1,
     };
   });
   // Pausadas e receitas esperadas não pesam no cálculo (RN-067: o que não entrou não conta).
@@ -435,8 +437,13 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
   const incomes = history
     .filter((t) => t.kind === "income")
     .map((t) => ({ day: t.occurred_on, amountCents: Number(t.amount_cents) }));
+  const horizonChoice = (settings.data?.free_horizon ?? "next_income") as HorizonChoice;
   const overview = freeMoneyOverview({
     today,
+    horizon: horizonChoice,
+    expectedIncome: expectedIncome
+      .filter((b) => !b.paused)
+      .map((b) => ({ title: b.title, dueDay: b.dueDay, rule: b.projected, repeatDay: b.repeatDay })),
     accounts: accounts
       // O adicional já está somado no cartão principal.
       .filter((a) => !a.parentId)
@@ -450,6 +457,13 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     fixedSafetyMarginCents,
     incomes,
   });
+
+  for (const bill of openBills) {
+    bill.timesInPeriod = billCount(
+      { dueDay: bill.dueDay, rule: bill.projected, repeatDay: bill.repeatDay },
+      overview.until,
+    );
+  }
 
   const outlook = monthsAhead(today, { openBills: forMe, history, budgets, goals, cards });
   const averageIncomeCents = averageMonthlyIncome(incomes, today);
@@ -502,6 +516,7 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     outlook,
     averageIncomeCents,
     fixedSafetyMarginCents,
+    horizonChoice,
     muted,
     alerts,
     receivables: receivables.data,

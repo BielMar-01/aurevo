@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow, Facts } from "@/components/detail-row";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { HOME_LABEL, type Home } from "@/lib/server/couple";
@@ -97,28 +98,71 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
   const late = status === "overdue" && !bill.paused;
   const lateLabel = bill.income ? "ainda não chegou, previsto para " : "atrasada, venceu ";
   return (
-    <li className="py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold break-words">{bill.title}</p>
-          <p className={`text-[13px] ${late && !bill.income ? "font-semibold text-negative" : "text-ink-muted"}`}>
-            {bill.paused && "pausada · "}
-            {late ? lateLabel : verb}
-            {status === "today" && !late ? "hoje" : shortDay(bill.dueDay)}
-            {bill.rule && ` · ${describeBillRule(bill.rule).toLowerCase()}`}
-          </p>
-          {bill.space && (
-            <p className="text-[13px] text-ink-muted">
-              {HOUSE[bill.space]} · quem paga: {payerName(bill, homes, myUserId)}
-            </p>
-          )}
-          {bill.timesThisMonth > 1 && !bill.paused && !bill.income && (
-            <p className="text-[13px] text-ink-muted">
-              {bill.timesThisMonth} vencimentos até o fim do mês entram no cálculo.
-            </p>
-          )}
+    <li className="py-2">
+      <DetailRow
+        title={bill.title}
+        summary={
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold break-words">{bill.title}</span>
+              <span
+                className={`block text-[13px] ${late && !bill.income ? "font-semibold text-negative" : "text-ink-muted"}`}
+              >
+                {bill.paused && "pausada · "}
+                {late ? lateLabel : verb}
+                {status === "today" && !late ? "hoje" : shortDay(bill.dueDay)}
+                {bill.rule && ` · ${describeBillRule(bill.rule).toLowerCase()}`}
+              </span>
+              {bill.space && (
+                <span className="block text-[13px] text-ink-muted">
+                  {HOUSE[bill.space]} · quem paga: {payerName(bill, homes, myUserId)}
+                </span>
+              )}
+              {bill.timesInPeriod > 1 && !bill.paused && !bill.income && (
+                <span className="block text-[13px] text-ink-muted">
+                  {bill.timesInPeriod} vencimentos no período entram no cálculo.
+                </span>
+              )}
+            </span>
+            <span className={amountClass}>{formatBRL(bill.amountCents)}</span>
+          </>
+        }
+      >
+        <Facts
+          items={[
+            ["Valor", formatBRL(bill.amountCents)],
+            [bill.income ? "Previsto para" : "Vencimento", shortDay(bill.dueDay)],
+            ["Repetição", bill.rule ? describeBillRule(bill.rule) : "Uma vez só"],
+            ["Categoria", bill.category],
+            ["Quem paga", bill.space && payerName(bill, homes, myUserId)],
+          ]}
+        />
+        <ModalButton label={`Editar ${bill.title}`} variant="ghost">
+          <ActionForm action={updateBill} submitLabel="Salvar alterações" successMessage="Alterações salvas.">
+            <input type="hidden" name="bill" value={bill.id} />
+            <Field label="O que é" name="title" maxLength={200} defaultValue={bill.title} required />
+            <MoneyField
+              key={`bill-${bill.id}-${bill.amountCents}`}
+              label="Valor (R$)"
+              name="amount"
+              defaultValue={asInput(bill.amountCents)}
+              required
+            />
+            <Field label="Próxima data" name="day" type="date" defaultValue={bill.dueDay} required />
+            <BillRepeatFields rule={bill.rule} />
+          </ActionForm>
+        </ModalButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButton action={setBillPaused.bind(null, bill.id, !bill.paused)} className="button-ghost">
+            {bill.paused ? "Retomar" : "Pausar"}
+          </ActionButton>
+          <span className="text-[13px] text-ink-muted">
+            {bill.paused
+              ? "Volta a entrar no cálculo e nos alertas."
+              : "Pausada, fica fora do cálculo e dos alertas."}
+          </span>
         </div>
-        <p className={amountClass}>{formatBRL(bill.amountCents)}</p>
+        <Sharing bill={bill} homes={homes} />
         {bill.canDelete && (
           <ConfirmDeleteButton
             action={deleteBill.bind(null, bill.id)}
@@ -128,9 +172,10 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
                 ? `Excluir "${bill.title}"? A repetição também acaba.`
                 : `Excluir "${bill.title}"?`
             }
+            text="Excluir"
           />
         )}
-      </div>
+      </DetailRow>
       {accounts.length > 0 && !bill.paused && (
         <ModalButton
           label={bill.income ? "Recebi" : "Pagar"}
@@ -153,32 +198,6 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
           </ActionForm>
         </ModalButton>
       )}
-      <ModalButton label={`Editar ${bill.title}`}>
-        <ActionForm action={updateBill} submitLabel="Salvar alterações" successMessage="Alterações salvas.">
-          <input type="hidden" name="bill" value={bill.id} />
-          <Field label="O que é" name="title" maxLength={200} defaultValue={bill.title} required />
-          <MoneyField
-            key={`bill-${bill.id}-${bill.amountCents}`}
-            label="Valor (R$)"
-            name="amount"
-            defaultValue={asInput(bill.amountCents)}
-            required
-          />
-          <Field label="Próxima data" name="day" type="date" defaultValue={bill.dueDay} required />
-          <BillRepeatFields rule={bill.rule} />
-        </ActionForm>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <ActionButton action={setBillPaused.bind(null, bill.id, !bill.paused)} className="button-ghost">
-            {bill.paused ? "Retomar" : "Pausar"}
-          </ActionButton>
-          <span className="text-[13px] text-ink-muted">
-            {bill.paused
-              ? "Volta a entrar no cálculo e nos alertas."
-              : "Pausada, fica fora do cálculo e dos alertas."}
-          </span>
-        </div>
-        <Sharing bill={bill} homes={homes} />
-      </ModalButton>
     </li>
   );
 }

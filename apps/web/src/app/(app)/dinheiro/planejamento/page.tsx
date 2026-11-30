@@ -1,4 +1,4 @@
-import { ALERT_TYPES, formatBRL } from "@aurevo/core";
+import { ALERT_TYPES, HORIZONS, formatBRL } from "@aurevo/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ActionButton } from "@/components/action-button";
@@ -105,11 +105,22 @@ function CategoriesSection({ categories }: Money) {
   );
 }
 
-function SettingsSection({ fixedSafetyMarginCents, muted }: Money) {
+function SettingsSection({ fixedSafetyMarginCents, horizonChoice, muted }: Money) {
   return (
     <>
-      <Section title="Margem de segurança">
-        <ActionForm action={saveSafetyMargin} submitLabel="Salvar margem" successMessage="Margem salva." className="mt-2 flex flex-col gap-3">
+      <Section title="Cálculo do dinheiro livre">
+        <ActionForm action={saveSafetyMargin} submitLabel="Salvar cálculo" successMessage="Cálculo salvo." className="mt-2 flex flex-col gap-3">
+          <SelectField
+            key={`horizon-${horizonChoice}`}
+            label="Dinheiro livre: contar as contas"
+            name="horizon"
+            defaultValue={horizonChoice}
+            options={Object.entries(HORIZONS).map(([value, label]) => ({ value, label }))}
+          />
+          <p className="text-[13px] text-ink-muted">
+            “Até a próxima receita” usa as receitas esperadas que você anota no Resumo. Sem nenhuma,
+            vale os próximos 30 dias.
+          </p>
           <MoneyField
             key={`margin-${fixedSafetyMarginCents}`}
             label="Margem de segurança mínima (R$)"

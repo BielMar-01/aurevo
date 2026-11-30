@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { EntryForm } from "@/app/(app)/lancar/entry-form";
-import { closeEntry, getEntry, MONEY_CHANGED, watchEntry, type EntryType } from "@/lib/entry-modal";
+import {
+  closeEntry,
+  getEntry,
+  MONEY_CHANGED,
+  watchEntry,
+  type EntryRequest,
+  type EntryType,
+} from "@/lib/entry-modal";
 import type { EntryOptions } from "@/lib/money-summary";
 import { Modal } from "./modal";
 
@@ -17,7 +24,7 @@ const TITLES: Record<EntryType, string> = {
 type State = EntryOptions | "loading" | "offline" | "unavailable";
 
 /** Busca as contas a cada abertura: elas podem ter mudado desde a última. */
-function EntryContent({ type }: { type: EntryType }) {
+function EntryContent({ type, account }: EntryRequest) {
   const [state, setState] = useState<State>("loading");
   const router = useRouter();
 
@@ -56,6 +63,7 @@ function EntryContent({ type }: { type: EntryType }) {
   return (
     <EntryForm
       initialType={type}
+      initialAccount={account}
       accounts={state.accounts}
       categories={state.categories}
       today={state.today}
@@ -70,11 +78,11 @@ function EntryContent({ type }: { type: EntryType }) {
 
 /** O modal de lançamento, disponível em qualquer tela. */
 export function EntryModal() {
-  const type = useSyncExternalStore(watchEntry, getEntry, () => null);
-  if (!type) return null;
+  const request = useSyncExternalStore(watchEntry, getEntry, () => null);
+  if (!request) return null;
   return (
-    <Modal title={TITLES[type]} onClose={closeEntry}>
-      <EntryContent type={type} />
+    <Modal title={TITLES[request.type]} onClose={closeEntry}>
+      <EntryContent {...request} />
     </Modal>
   );
 }

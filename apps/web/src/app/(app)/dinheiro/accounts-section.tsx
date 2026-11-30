@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow } from "@/components/detail-row";
+import Link from "next/link";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { asInput } from "@/lib/money-input-value";
@@ -17,7 +19,7 @@ type Money = Awaited<ReturnType<typeof loadMoney>>;
 const withYear = (day: string) => `${shortDay(day)} de ${day.slice(0, 4)}`;
 
 /** RN-063: fatura fechada, aberta e o que ainda vem de parcelas. */
-function CardDetails({ card }: { card: CardAccount }) {
+export function CardDetails({ card }: { card: CardAccount }) {
   const { invoices, limitCents } = card;
   const later = invoices?.laterCents ?? -card.totalCents - card.dueThisMonthCents;
   return (
@@ -45,7 +47,7 @@ function CardDetails({ card }: { card: CardAccount }) {
   );
 }
 
-function Forecast({ card }: { card: CardAccount }) {
+export function Forecast({ card }: { card: CardAccount }) {
   if (card.forecast.length === 0) return null;
   return (
     <Disclosure label={`Próximas faturas de ${card.name}`}>
@@ -67,7 +69,7 @@ function Forecast({ card }: { card: CardAccount }) {
   );
 }
 
-function PayInvoice({ card, sources }: { card: CardAccount; sources: Account[] }) {
+export function PayInvoice({ card, sources }: { card: CardAccount; sources: Account[] }) {
   const owed = card.invoices?.closedCents || card.dueThisMonthCents;
   if (owed <= 0 || sources.length === 0) return null;
   return (
@@ -102,48 +104,52 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
   const parent = account.parentId && money.accounts.find((a) => a.id === account.parentId);
   const sources = activeAccounts(money.accounts).filter((a) => a.kind !== "credit_card");
 
+  const amount = card
+    ? card.totalCents > 0
+      ? formatBRL(card.totalCents)
+      : // O que pesa neste mês; as parcelas seguintes aparecem nos detalhes e em Cartões.
+        `Fatura ${formatBRL(card.dueThisMonthCents)}`
+    : parent
+      ? `Gastos ${formatBRL(Math.max(0, -account.balanceCents))}`
+      : formatBRL(account.balanceCents);
+
   return (
-    <li className="flex flex-wrap items-center gap-2 py-2">
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold break-words">{account.name}</p>
-        <p className="text-[13px] text-ink-muted">
-          {parent ? `Cartão adicional de ${parent.name}` : ACCOUNT_KINDS[account.kind]}
-          {account.kind === "savings" && " · não entra no dinheiro livre"}
-          {account.archived && " · arquivada, mas voltou a ter saldo"}
-        </p>
-      </div>
-      <p className={amountClass}>
-        {card
-          ? card.totalCents > 0
-            ? formatBRL(card.totalCents)
-            : // O que pesa neste mês; as parcelas seguintes aparecem abaixo.
-              `Fatura ${formatBRL(card.dueThisMonthCents)}`
-          : parent
-            ? `Gastos ${formatBRL(Math.max(0, -account.balanceCents))}`
-            : formatBRL(account.balanceCents)}
-      </p>
-      <ConfirmDeleteButton
-        action={deleteAccount.bind(null, account.id)}
-        label={`Excluir conta: ${account.name}`}
-        question={`Excluir a conta "${account.name}"?`}
-      />
-      {card && (
-        <>
-          <CardDetails card={card} />
-          <PayInvoice card={card} sources={sources} />
-          <Forecast card={card} />
-        </>
-      )}
-      <ModalButton label={`Editar ${account.name}`}>
-        <ActionForm action={updateAccount} submitLabel="Salvar conta" successMessage="Conta atualizada.">
-          <input type="hidden" name="account" value={account.id} />
-          <input type="hidden" name="kind" value={account.kind} />
-          {parent && <input type="hidden" name="additional" value="1" />}
-          <Field label="Nome" name="name" maxLength={60} defaultValue={account.name} required />
-          {card && <CardFields {...card} />}
-        </ActionForm>
+    <li className="py-2">
+      <DetailRow
+        title={account.name}
+        summary={
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold break-words">{account.name}</span>
+              <span className="block text-[13px] text-ink-muted">
+                {parent ? `Cartão adicional de ${parent.name}` : ACCOUNT_KINDS[account.kind]}
+                {account.kind === "savings" && " · não entra no dinheiro livre"}
+                {account.archived && " · arquivada, mas voltou a ter saldo"}
+              </span>
+            </span>
+            <span className={amountClass}>{amount}</span>
+          </>
+        }
+      >
+        <p className={`text-2xl ${amountClass}`}>{amount}</p>
+        {card && (
+          <>
+            <CardDetails card={card} />
+            <PayInvoice card={card} sources={sources} />
+            <Forecast card={card} />
+          </>
+        )}
+        <ModalButton label={`Editar ${account.name}`} variant="ghost">
+          <ActionForm action={updateAccount} submitLabel="Salvar conta" successMessage="Conta atualizada.">
+            <input type="hidden" name="account" value={account.id} />
+            <input type="hidden" name="kind" value={account.kind} />
+            {parent && <input type="hidden" name="additional" value="1" />}
+            <Field label="Nome" name="name" maxLength={60} defaultValue={account.name} required />
+            {card && <CardFields {...card} />}
+          </ActionForm>
+        </ModalButton>
         {!account.archived && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ActionButton
               action={setAccountArchived.bind(null, account.id, true)}
               question={`Arquivar "${account.name}"? O histórico continua, mas ela deixa de aceitar lançamentos.`}
@@ -154,7 +160,21 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
             <span className="text-[13px] text-ink-muted">Para contas encerradas, com saldo zero.</span>
           </div>
         )}
-      </ModalButton>
+        <ConfirmDeleteButton
+          action={deleteAccount.bind(null, account.id)}
+          label={`Excluir conta: ${account.name}`}
+          question={`Excluir a conta "${account.name}"?`}
+          text="Excluir conta"
+        />
+      </DetailRow>
+      {/* O essencial da fatura continua à vista. */}
+      {card?.invoices && card.invoices.closedCents > 0 && (
+        <p className={`text-[13px] ${card.invoices.overdue ? "font-semibold text-negative" : "text-ink-muted"}`}>
+          Fatura fechada: {formatBRL(card.invoices.closedCents)}
+          {card.invoices.closedDueDay &&
+            ` · ${card.invoices.overdue ? "atrasada, venceu" : "vence"} ${shortDay(card.invoices.closedDueDay)}`}
+        </p>
+      )}
     </li>
   );
 }
@@ -168,6 +188,11 @@ export function AccountsSection(money: Pick<Money, "accounts" | "cards" | "archi
           <AccountRow key={account.id} account={account} money={money} />
         ))}
       </ul>
+      {mainCards.length > 0 && (
+        <Link href="/dinheiro/cartoes" className="mt-2 flex min-h-11 items-center font-semibold text-brand">
+          Ver cartões e parcelas
+        </Link>
+      )}
       <ModalButton label="Adicionar conta ou cartão" variant="primary">
         <AddAccountForm
           operationId={randomUUID()}

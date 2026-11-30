@@ -2,6 +2,7 @@ import { formatBRL } from "@aurevo/core";
 import { randomUUID } from "node:crypto";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow, Facts } from "@/components/detail-row";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { asInput } from "@/lib/money-input-value";
@@ -67,7 +68,7 @@ function EditForm({ t, title, other, accounts, categories, today }: EditProps) {
   const incoming = transfer && Number(t.amount_cents) > 0 ? t : other;
 
   return (
-    <ModalButton label={`Editar ${title}`}>
+    <ModalButton label={`Editar ${title}`} variant="ghost">
       <ActionForm action={editTransaction} submitLabel="Salvar" successMessage="Lançamento atualizado.">
         <input type="hidden" name="transaction" value={t.id} />
         {installment && (
@@ -120,7 +121,7 @@ function EditForm({ t, title, other, accounts, categories, today }: EditProps) {
 
 function Refund({ t, title, today }: { t: TransactionRow; title: string; today: string }) {
   return (
-    <ModalButton label={`Estornar ${title}`}>
+    <ModalButton label={`Estornar ${title}`} variant="ghost">
       <ActionForm action={addRefund} submitLabel="Registrar estorno" successMessage="Estorno registrado." initialOperationId={randomUUID()}>
         <input type="hidden" name="transaction" value={t.id} />
         <MoneyField label="Valor que voltou (R$)" name="amount" required />
@@ -133,9 +134,9 @@ function Refund({ t, title, today }: { t: TransactionRow; title: string; today: 
   );
 }
 
-function Anticipate({ t, title }: { t: TransactionRow; title: string }) {
+export function Anticipate({ t, title }: { t: Pick<TransactionRow, "installment_group">; title: string }) {
   return (
-    <ModalButton label={`Antecipar parcelas de ${title}`}>
+    <ModalButton label={`Antecipar parcelas de ${title}`} variant="ghost">
       <ActionForm action={anticipateInstallments} submitLabel="Antecipar" successMessage="Parcelas antecipadas." initialOperationId={randomUUID()}>
         <input type="hidden" name="group" value={t.installment_group!} />
         <Field label="Quantas parcelas (as últimas)" name="count" type="number" min={1} max={23} inputMode="numeric" defaultValue={1} required />
@@ -191,38 +192,64 @@ export function TransactionList({
           ? transactions.find((o) => o.transfer_id === t.transfer_id && o.id !== t.id)
           : undefined;
         const shared = Boolean(t.split || t.couple_space_id);
+        const value = cents > 0 ? `+${formatBRL(cents)}` : formatBRL(cents);
+        const meta = [
+          shortDay(t.occurred_on),
+          names.get(t.account_id),
+          kindLabel(t) ?? t.category,
+          t.couple_space_id && "do casal",
+          t.split && `${formatBRL(t.split.other_cents)} de ${t.split.with}`,
+          t.occurred_on > today && "parcela futura",
+        ]
+          .filter(Boolean)
+          .join(" · ");
         return (
-          <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold break-words">{label}</p>
-              <p className="text-[13px] break-words text-ink-muted">
-                {shortDay(t.occurred_on)} · {names.get(t.account_id)} · {kindLabel(t) ?? t.category}
-                {t.split && ` · ${formatBRL(t.split.other_cents)} de ${t.split.with}`}
-                {t.occurred_on > today && " · parcela futura"}
-              </p>
+          <li key={t.id} className="py-2">
+            <DetailRow
+              title={label}
+              summary={
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold break-words">{label}</span>
+                    <span className="block text-[13px] break-words text-ink-muted">{meta}</span>
+                  </span>
+                  {/* Gasto comum nunca é vermelho. */}
+                  <span className={amountClass}>{value}</span>
+                </>
+              }
+            >
+              <p className={`text-2xl ${amountClass}`}>{value}</p>
+              <Facts
+                items={[
+                  ["Data", shortDay(t.occurred_on)],
+                  ["Conta ou cartão", names.get(t.account_id)],
+                  ["Categoria", kindLabel(t) ?? t.category],
+                  ["Parcela", t.installment_group && `${t.installment_no} de ${t.installment_count}`],
+                  ["Dividido", t.split && `${formatBRL(t.split.other_cents)} de ${t.split.with}`],
+                ]}
+              />
               {hasPartner && t.kind === "expense" && !t.split && (
                 <CoupleExpenseButton id={t.id} title={title} couple={Boolean(t.couple_space_id)} />
               )}
-            </div>
-            {/* Gasto comum nunca é vermelho. */}
-            <p className={amountClass}>{cents > 0 ? `+${formatBRL(cents)}` : formatBRL(cents)}</p>
-            <ConfirmDeleteButton
-              action={deleteTransaction.bind(null, t.id)}
-              label={`Desfazer lançamento: ${title}, ${formatBRL(cents)}`}
-              question={
-                t.transfer_id
-                  ? "Desfazer esta transferência? As duas pontas serão desfeitas."
-                  : t.installment_group
-                    ? `Desfazer a compra "${title}"? As ${t.installment_count} parcelas serão desfeitas.`
-                    : `Desfazer "${title}"?`
-              }
-            />
-            <EditForm t={t} title={label} other={other} accounts={accounts} categories={categories} today={today} />
-            {t.kind === "expense" && !shared && <Refund t={t} title={label} today={today} />}
-            {t.installment_group && t.installment_no! < t.installment_count! && (
-              <Anticipate t={t} title={label} />
-            )}
-            {history[t.id] && <Changes entries={history[t.id]!} accounts={accounts} />}
+              <EditForm t={t} title={label} other={other} accounts={accounts} categories={categories} today={today} />
+              {t.kind === "expense" && !shared && <Refund t={t} title={label} today={today} />}
+              {t.installment_group && t.installment_no! < t.installment_count! && (
+                <Anticipate t={t} title={label} />
+              )}
+              {history[t.id] && <Changes entries={history[t.id]!} accounts={accounts} />}
+              <ConfirmDeleteButton
+                action={deleteTransaction.bind(null, t.id)}
+                label={`Desfazer lançamento: ${title}, ${formatBRL(cents)}`}
+                question={
+                  t.transfer_id
+                    ? "Desfazer esta transferência? As duas pontas serão desfeitas."
+                    : t.installment_group
+                      ? `Desfazer a compra "${title}"? As ${t.installment_count} parcelas serão desfeitas.`
+                      : `Desfazer "${title}"?`
+                }
+                text="Desfazer lançamento"
+              />
+            </DetailRow>
           </li>
         );
       })}

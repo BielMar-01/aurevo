@@ -2,9 +2,10 @@ import { calculateFreeMoney } from "@aurevo/core";
 import type { Metadata } from "next";
 import { AlertList } from "@/components/alert-list";
 import { EntryButtons } from "@/components/entry-buttons";
+import { ModalButton } from "@/components/modal";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
-import { shortDay } from "@/lib/format-day";
+import { horizonText } from "@/lib/horizon-text";
 import { loadCouple } from "@/lib/server/couple";
 import { activeAccounts, loadMoney } from "@/lib/server/money";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
@@ -54,15 +55,17 @@ export default async function MoneyPage() {
             <FreeMoneyCard
               result={money.overview}
               // RN-068: de onde vem o número.
-              note={`Até ${shortDay(money.overview.until)} · Baseado em ${sources} ${sources === 1 ? "conta cadastrada" : "contas cadastradas"}.`}
+              note={`${horizonText(money.overview.horizon)} · Baseado em ${sources} ${sources === 1 ? "conta cadastrada" : "contas cadastradas"}.`}
               open
             />
             <AlertList alerts={money.alerts} />
-            <PurchaseSimulator
-              freeCents={money.overview.freeCents}
-              months={money.outlook}
-              averageIncomeCents={money.averageIncomeCents}
-            />
+            <ModalButton label="Posso comprar?" variant="ghost" className="w-full">
+              <PurchaseSimulator
+                freeCents={money.overview.freeCents}
+                months={money.outlook}
+                averageIncomeCents={money.averageIncomeCents}
+              />
+            </ModalButton>
           </>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2">

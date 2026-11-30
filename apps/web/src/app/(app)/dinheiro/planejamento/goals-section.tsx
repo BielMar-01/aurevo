@@ -3,6 +3,7 @@ import { ActionButton } from "@/components/action-button";
 import { randomUUID } from "node:crypto";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow, Facts } from "@/components/detail-row";
 import { Field, MoneyField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import { HOME_LABEL, type Home } from "@/lib/server/couple";
@@ -67,50 +68,116 @@ export function GoalsSection({
           const percent = goalPercent(goal);
           return (
             <li key={goal.id} className="py-3">
-              <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 font-semibold break-words">{goal.name}</p>
+              <DetailRow
+                title={goal.name}
+                summary={
+                  <span className="block w-full">
+                    <span className="block font-semibold break-words">{goal.name}</span>
+                    <span
+                      role="progressbar"
+                      aria-label={`Progresso de ${goal.name}`}
+                      aria-valuenow={percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-300"
+                    >
+                      <span className="block h-full bg-brand" style={{ width: `${percent}%` }} />
+                    </span>
+                    <span className="mt-1 block text-ink-muted">
+                      {formatBRL(goal.savedCents)} de {formatBRL(goal.targetCents)} ({percent}%)
+                      {months === 0
+                        ? " · meta alcançada"
+                        : months !== null && ` · ${months} ${months === 1 ? "mês" : "meses"} no ritmo planejado`}
+                      {goal.deadline && ` · prazo ${shortDay(goal.deadline)} de ${goal.deadline.slice(0, 4)}`}
+                    </span>
+                    {goal.shared && (
+                      <span className="block text-[13px] text-ink-muted">
+                        Meta {goal.shared.space === "couple" ? "do casal" : "da família"} · você guardou{" "}
+                        {formatBRL(goal.shared.mySavedCents)} · plano {goal.shared.space === "couple" ? "dos dois" : "de todos"}:{" "}
+                        {formatBRL(goal.shared.plannedCents)} por mês, o seu {formatBRL(goal.monthlyCents)}.
+                      </span>
+                    )}
+                    {reserve > 0 && (
+                      <span className="block text-[13px] text-ink-muted">
+                        Reservado no dinheiro livre neste mês: {formatBRL(reserve)}.
+                      </span>
+                    )}
+                    {isGoalLate(joint, today) && (
+                      <span className="mt-1 block rounded-md bg-warning-soft px-3 py-1 text-warning">
+                        No ritmo atual, não fecha no prazo.
+                      </span>
+                    )}
+                  </span>
+                }
+              >
+                <Facts
+                  items={[
+                    ["Guardado", formatBRL(goal.savedCents)],
+                    ["Objetivo", formatBRL(goal.targetCents)],
+                    ["Falta", formatBRL(Math.max(0, goal.targetCents - goal.savedCents))],
+                    ["Seu aporte por mês", formatBRL(goal.monthlyCents)],
+                    ["Prazo", goal.deadline && `${shortDay(goal.deadline)} de ${goal.deadline.slice(0, 4)}`],
+                  ]}
+                />
+                {available > 0 && savings.length > 0 && sources.length > 0 && (
+                  <ModalButton label={`Retirar de ${goal.name}`} variant="ghost">
+                  <ActionForm
+                    action={withdrawGoal}
+                    submitLabel="Retirar"
+                    successMessage="Retirada registrada."
+                    initialOperationId={randomUUID()}
+                  >
+                    <input type="hidden" name="goal" value={goal.id} />
+                    <MoneyField label="Quanto retirar (R$)" name="amount" required />
+                    <SelectField label="Sai da poupança" name="from" options={options(savings)} />
+                    <SelectField label="Volta para" name="to" options={options(sources)} />
+                    <p className="text-[13px] text-ink-muted">
+                      É uma transferência de volta; o guardado nesta meta diminui.
+                    </p>
+                  </ActionForm>
+                </ModalButton>
+                )}
+                <ModalButton label={`Editar meta ${goal.name}`} variant="ghost">
+                  <ActionForm action={updateGoal} submitLabel="Salvar meta" successMessage="Meta atualizada.">
+                    <input type="hidden" name="goal" value={goal.id} />
+                    {goal.shared && <input type="hidden" name="shared" value="1" />}
+                    <GoalFields goal={goal} />
+                  </ActionForm>
+                </ModalButton>
+                {goal.shared?.mine && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ActionButton
+                      action={setGoalShared.bind(null, goal.id, false, goal.shared.space)}
+                      question={`Deixar a meta "${goal.name}" só sua? Ninguém mais vai vê-la.`}
+                      className="button-ghost"
+                    >
+                      Deixar só minha
+                    </ActionButton>
+                  </div>
+                )}
+                {!goal.shared && targets.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {targets.map((home) => (
+                      <ActionButton
+                        key={home.kind}
+                        action={setGoalShared.bind(null, goal.id, true, home.kind)}
+                        question={`Compartilhar a meta "${goal.name}" com ${HOME_LABEL[home.kind]}? O valor, o total guardado e os aportes planejados ficam visíveis para ${home.seenBy}.`}
+                        className="button-ghost"
+                      >
+                        Compartilhar com {HOME_LABEL[home.kind]}
+                      </ActionButton>
+                    ))}
+                  </div>
+                )}
                 {(!goal.shared || goal.shared.canDelete) && (
                   <ConfirmDeleteButton
                     action={deleteGoal.bind(null, goal.id)}
                     label={`Excluir meta: ${goal.name}`}
                     question={`Excluir a meta "${goal.name}"? O dinheiro já guardado continua na poupança.`}
+                    text="Excluir meta"
                   />
                 )}
-              </div>
-              <div
-                role="progressbar"
-                aria-label={`Progresso de ${goal.name}`}
-                aria-valuenow={percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="h-2 overflow-hidden rounded-full bg-surface-300"
-              >
-                <div className="h-full bg-brand" style={{ width: `${percent}%` }} />
-              </div>
-              <p className="mt-1 text-ink-muted">
-                {formatBRL(goal.savedCents)} de {formatBRL(goal.targetCents)} ({percent}%)
-                {months === 0
-                  ? " · meta alcançada"
-                  : months !== null && ` · ${months} ${months === 1 ? "mês" : "meses"} no ritmo planejado`}
-                {goal.deadline && ` · prazo ${shortDay(goal.deadline)} de ${goal.deadline.slice(0, 4)}`}
-              </p>
-              {goal.shared && (
-                <p className="text-[13px] text-ink-muted">
-                  Meta {goal.shared.space === "couple" ? "do casal" : "da família"} · você guardou{" "}
-                  {formatBRL(goal.shared.mySavedCents)} · plano {goal.shared.space === "couple" ? "dos dois" : "de todos"}:{" "}
-                  {formatBRL(goal.shared.plannedCents)} por mês, o seu {formatBRL(goal.monthlyCents)}.
-                </p>
-              )}
-              {reserve > 0 && (
-                <p className="text-[13px] text-ink-muted">
-                  Reservado no dinheiro livre neste mês: {formatBRL(reserve)}.
-                </p>
-              )}
-              {isGoalLate(joint, today) && (
-                <p className="mt-1 rounded-md bg-warning-soft px-3 py-1 text-warning">
-                  No ritmo atual, não fecha no prazo.
-                </p>
-              )}
+              </DetailRow>
               <ModalButton label={`Guardar em ${goal.name}`} variant="ghost">
                 {savings.length === 0 || sources.length === 0 ? (
                   <p className="text-ink-muted">
@@ -131,56 +198,6 @@ export function GoalsSection({
                       É registrado como transferência. Para desfazer, desfaça a transferência.
                     </p>
                   </ActionForm>
-                )}
-              </ModalButton>
-              {available > 0 && savings.length > 0 && sources.length > 0 && (
-                <ModalButton label={`Retirar de ${goal.name}`} variant="ghost">
-                  <ActionForm
-                    action={withdrawGoal}
-                    submitLabel="Retirar"
-                    successMessage="Retirada registrada."
-                    initialOperationId={randomUUID()}
-                  >
-                    <input type="hidden" name="goal" value={goal.id} />
-                    <MoneyField label="Quanto retirar (R$)" name="amount" required />
-                    <SelectField label="Sai da poupança" name="from" options={options(savings)} />
-                    <SelectField label="Volta para" name="to" options={options(sources)} />
-                    <p className="text-[13px] text-ink-muted">
-                      É uma transferência de volta; o guardado nesta meta diminui.
-                    </p>
-                  </ActionForm>
-                </ModalButton>
-              )}
-              <ModalButton label={`Editar meta ${goal.name}`}>
-                <ActionForm action={updateGoal} submitLabel="Salvar meta" successMessage="Meta atualizada.">
-                  <input type="hidden" name="goal" value={goal.id} />
-                  {goal.shared && <input type="hidden" name="shared" value="1" />}
-                  <GoalFields goal={goal} />
-                </ActionForm>
-                {goal.shared?.mine && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <ActionButton
-                      action={setGoalShared.bind(null, goal.id, false, goal.shared.space)}
-                      question={`Deixar a meta "${goal.name}" só sua? Ninguém mais vai vê-la.`}
-                      className="button-ghost"
-                    >
-                      Deixar só minha
-                    </ActionButton>
-                  </div>
-                )}
-                {!goal.shared && targets.length > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {targets.map((home) => (
-                      <ActionButton
-                        key={home.kind}
-                        action={setGoalShared.bind(null, goal.id, true, home.kind)}
-                        question={`Compartilhar a meta "${goal.name}" com ${HOME_LABEL[home.kind]}? O valor, o total guardado e os aportes planejados ficam visíveis para ${home.seenBy}.`}
-                        className="button-ghost"
-                      >
-                        Compartilhar com {HOME_LABEL[home.kind]}
-                      </ActionButton>
-                    ))}
-                  </div>
                 )}
               </ModalButton>
             </li>

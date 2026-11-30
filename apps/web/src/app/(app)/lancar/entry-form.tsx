@@ -18,6 +18,7 @@ interface Props {
   categories: { expense: string[]; income: string[] };
   today: string;
   initialType?: Type;
+  initialAccount?: string;
   /** Preenchido quando há com quem fazer o acerto do casal. */
   partnerName?: string;
   onSaved?: () => void;
@@ -33,12 +34,15 @@ export function EntryForm({
   categories: all,
   today,
   initialType = "expense",
+  initialAccount,
   partnerName,
   onSaved,
 }: Props) {
   const [type, setType] = useState<Type>(initialType);
   const [operationId] = useState(() => crypto.randomUUID());
-  const [account, setAccount] = useState(accounts[0]?.id ?? "");
+  const [account, setAccount] = useState(
+    accounts.find((a) => a.id === initialAccount)?.id ?? accounts[0]?.id ?? "",
+  );
   const [installments, setInstallments] = useState("1");
   const onCard = type === "expense" && Boolean(accounts.find((a) => a.id === account)?.card);
   const split = onCard && installments !== "1";
