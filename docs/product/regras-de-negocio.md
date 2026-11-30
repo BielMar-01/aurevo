@@ -120,6 +120,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 
 ## 10. Notificações
 - RN-110 Tipos: contas a vencer, tarefas do dia, hábitos, cuidados da casa/pet, missão aguardando aprovação, convite recebido, valor recebido, tarefa deixada com a pessoa, novidades no que é compartilhado (agrupadas) e resumo da semana. Cada tipo pode ser desligado.
+- RN-117 **Inclusão em modal:** tudo o que se inclui ou edita (lançamentos, contas, metas, tarefas, hábitos, itens, listas e Modo Kids) abre numa janela sobre a tela atual. Ela fecha ao salvar e confirma; com erro, continua aberta com o que foi digitado. Tocar fora não fecha. Telas de preferências continuam na própria página. *(Decidido em 2026-11-30.)*
 - RN-115 **Histórico de atividades:** no que é compartilhado, o Casal e a Família veem quem criou, concluiu, marcou ou excluiu, por 90 dias. O que é "Só você" nunca é registrado, e um item que volta a ser "Só você" sai do histórico. Entradas e saídas da conta não são registradas. *(Decidido em 2026-11-30.)*
 - RN-116 **Resumo da semana:** o que foi feito nos últimos 7 dias, as metas em andamento e o que vem nos próximos 7, com texto sempre positivo. A pessoa escolhe o dia e a hora do aviso (início: domingo, 18h). *(Decidido em 2026-11-30.)*
 - RN-111 Horário de silêncio configurável; notificação sempre diz o motivo.

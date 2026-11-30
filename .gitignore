@@ -13,3 +13,6 @@ next-env.d.ts
 Thumbs.db
 *.log
 .claude/settings.local.json
+
+# Acessos de teste e outras anotações que não vão para o repositório
+docs/local/

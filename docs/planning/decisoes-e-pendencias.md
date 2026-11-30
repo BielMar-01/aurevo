@@ -107,6 +107,8 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
+- Fechar um modal (no X ou com Esc) descarta o que não foi salvo, sem perguntar. No celular, o botão "voltar" não fecha o modal em todos os navegadores.
+- Se a conexão cair depois de o banco gravar um lançamento e antes da resposta, tentar de novo no mesmo modal não duplica; fechar o modal e lançar outra vez pode duplicar.
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
 - "Desfazer" fica na tela por 10 segundos e vale só para a última ação. Não há lixeira: depois disso, o app não traz o item de volta. Excluir uma lista inteira continua só com confirmação.
 - Sugestões de compra olham as 1000 últimas compras que a pessoa enxerga e guardam até 300 nomes. Não dá para apagar uma sugestão. A lista de desejos não sugere.
