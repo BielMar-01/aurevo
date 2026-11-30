@@ -86,6 +86,14 @@ export function TodayScreen({ userId }: { userId: string }) {
             userId={userId}
           />
           <TodayHabits habits={sortHabits(view.habits)} today={today} waiting={waiting} />
+          {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
+          <a href="/resumo" className="card flex items-center justify-between gap-3 lg:col-span-2">
+            <span>
+              <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
+              <span className="text-ink-muted">O que foi feito, as metas e o que vem pela frente.</span>
+            </span>
+            <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+          </a>
         </div>
       ) : (
         <EmptyState>

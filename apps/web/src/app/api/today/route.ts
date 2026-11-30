@@ -1,4 +1,5 @@
 import {
+  addDaysTo,
   firstNameOf,
   startOfDay,
   summarizeBought,
@@ -45,9 +46,10 @@ export async function GET() {
       .eq("kind", "task")
       .in("space_id", spaces)
       .is("deleted_at", null)
-      .or(`done_at.is.null,done_at.gte.${startOfDay(todayInSaoPaulo())}`)
+      // As concluídas nos últimos 7 dias servem ao resumo; as telas do dia mostram só as de hoje.
+      .or(`done_at.is.null,done_at.gte.${startOfDay(addDaysTo(todayInSaoPaulo(), -6))}`)
       .order("created_at")
-      .limit(500),
+      .limit(1000),
     supabase
       .from("items")
       .select("id, title, created_at, data, space_id, owner_id")

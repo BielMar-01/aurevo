@@ -21,6 +21,15 @@ import { DevicePanel } from "./device-panel";
 export const metadata: Metadata = { title: "Avisos" };
 
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${h}h` }));
+const WEEKDAY_OPTIONS = [
+  "Domingo",
+  "Segunda-feira",
+  "Terça-feira",
+  "Quarta-feira",
+  "Quinta-feira",
+  "Sexta-feira",
+  "Sábado",
+].map((label, day) => ({ value: String(day), label }));
 
 export default async function NotificationsPage() {
   await connection();
@@ -37,7 +46,9 @@ export default async function NotificationsPage() {
   if (!data?.claims) redirect("/entrar");
   const saved = await supabase
     .from("notification_settings")
-    .select("enabled, types_off, quiet_start, quiet_end, reminder_hour, habit_hour, show_values")
+    .select(
+      "enabled, types_off, quiet_start, quiet_end, reminder_hour, habit_hour, show_values, weekly_day, weekly_hour",
+    )
     .eq("user_id", data.claims.sub)
     .maybeSingle();
   if (saved.error) throw new Error("settings_unavailable");
@@ -50,6 +61,8 @@ export default async function NotificationsPage() {
         reminderHour: saved.data.reminder_hour,
         habitHour: saved.data.habit_hour,
         showValues: saved.data.show_values,
+        weeklyDay: saved.data.weekly_day,
+        weeklyHour: saved.data.weekly_hour,
       }
     : DEFAULT_NOTIFICATION_PREFS;
   const keys = vapidKeys();
@@ -104,6 +117,13 @@ export default async function NotificationsPage() {
               </fieldset>
               {hour("Lembrar contas e tarefas às", "reminderHour", prefs.reminderHour)}
               {hour("Lembrar hábitos às", "habitHour", prefs.habitHour)}
+              <SelectField
+                label="Resumo da semana no dia"
+                name="weeklyDay"
+                options={WEEKDAY_OPTIONS}
+                defaultValue={String(prefs.weeklyDay)}
+              />
+              {hour("Resumo da semana às", "weeklyHour", prefs.weeklyHour)}
               {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
               {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
               <p className="text-[13px] text-ink-muted">

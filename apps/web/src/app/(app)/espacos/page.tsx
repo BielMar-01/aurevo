@@ -74,6 +74,23 @@ export default async function SpacesPage() {
             {newItemsGo && <DefaultShare current={newItemsGo} spaces={spaces} />}
           </>
         )}
+        {spaces.length > 0 && (
+          <Link href="/espacos/atividade" className="card flex items-center justify-between gap-3">
+            <span>
+              <span className="block font-display text-2xl font-semibold">Atividade</span>
+              <span className="text-ink-muted">Quem fez o quê no que é compartilhado.</span>
+            </span>
+            <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+          </Link>
+        )}
+        {/* Navegação completa: o resumo abre também sem rede. */}
+        <a href="/resumo" className="card flex items-center justify-between gap-3">
+          <span>
+            <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
+            <span className="text-ink-muted">Os últimos e os próximos 7 dias.</span>
+          </span>
+          <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+        </a>
         <Link href="/avisos" className="card flex items-center justify-between gap-3">
           <span>
             <span className="block font-display text-2xl font-semibold">Avisos</span>

@@ -78,14 +78,19 @@ export async function saveNotificationSettings(form: FormData): Promise<ActionRe
     quiet_end: hour("quietEnd"),
     reminder_hour: hour("reminderHour"),
     habit_hour: hour("habitHour"),
+    weekly_hour: hour("weeklyHour"),
   };
-  if (Object.values(hours).includes(null)) return { error: "Confira os horários." };
+  const weeklyDay = Number(form.get("weeklyDay"));
+  if (Object.values(hours).includes(null) || !Number.isInteger(weeklyDay) || weeklyDay < 0 || weeklyDay > 6) {
+    return { error: "Confira os horários." };
+  }
   const wanted = new Set(form.getAll("kind").map(String));
   const { supabase, userId } = await session();
   const { error } = await supabase.from("notification_settings").upsert({
     user_id: userId,
     enabled: form.get("enabled") === "on",
     show_values: form.get("showValues") === "on",
+    weekly_day: weeklyDay,
     types_off: (Object.keys(NOTIFICATION_KINDS) as NotificationKind[]).filter((k) => !wanted.has(k)),
     ...hours,
   });

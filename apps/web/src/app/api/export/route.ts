@@ -25,6 +25,8 @@ const TABLES = [
   { name: "activity_days", owner: "user_id", order: ["day"] },
   { name: "habit_notes", owner: "user_id", order: ["item_id", "day"] },
   { name: "app_errors", owner: "user_id", order: ["at", "id"] },
+  // O que a própria pessoa fez no que é compartilhado.
+  { name: "activity_log", owner: "actor_id", order: ["id"] },
 ] as const;
 
 const table = (name: (typeof TABLES)[number]["name"]) => TABLES.find((t) => t.name === name)!;
