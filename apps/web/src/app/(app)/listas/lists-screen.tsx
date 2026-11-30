@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  defaultSpace,
   formatBRL,
   isFixedList,
   itemsOfList,
@@ -16,7 +17,7 @@ import {
   type TodayData,
   type UserList,
 } from "@aurevo/core";
-import { ArrowLeft, Circle, CircleCheck, Plus } from "lucide-react";
+import { Circle, CircleCheck, Plus } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -26,6 +27,7 @@ import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { DeleteButton, ShareControl, WaitingChip } from "../hoje/item-parts";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
+import { TaskTabs } from "../tarefas/task-tabs";
 
 const KEYS = Object.keys(LISTS) as ListKey[];
 const BAD_PRICE = "Escreva o preço assim: 12,50";
@@ -533,7 +535,7 @@ export function ListsScreen({ userId }: { userId: string }) {
   const [chosen, setChosen] = useState<SharedSpace | "mine">();
   const { view, waiting, loading, banner } = useOfflineData(userId);
   const spaces = view ? sharedSpacesIn(view) : [];
-  const wanted = chosen === "mine" ? null : (chosen ?? fromLink);
+  const wanted = chosen === "mine" ? null : (chosen ?? fromLink ?? (view && defaultSpace(view)));
   const space = wanted && spaces.includes(wanted) ? wanted : null;
   const all = (view?.listItems ?? []).filter((item) => spaceOf(item) === space);
   const created = (view?.lists ?? []).filter((entry) => spaceOf(entry) === space);
@@ -548,12 +550,8 @@ export function ListsScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Listas" />
-      {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
-      <a href="/hoje" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
-        <ArrowLeft aria-hidden className="size-5" />
-        Voltar para Hoje
-      </a>
+      <PageHeader title="Tarefas" />
+      <TaskTabs current="/listas" />
       <SyncBanner {...banner} />
       {view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">

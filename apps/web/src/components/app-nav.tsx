@@ -1,17 +1,18 @@
 "use client";
 
-import { House, Plus, Sparkles, Users, Wallet } from "lucide-react";
+import { House, ListTodo, Plus, Target, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 
-// Ordem da barra inferior: o lançamento fica no centro.
+// Ordem da barra inferior: o lançamento fica no centro. Espaços, no celular, fica no topo.
 const ITEMS = [
   { href: "/hoje", label: "Hoje", icon: House },
-  { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
+  { href: "/tarefas", label: "Tarefas", icon: ListTodo },
   { href: "/lancar", label: "Lançar", icon: Plus, launch: true },
-  { href: "/espacos", label: "Espaços", icon: Users },
-  { href: "/assistente", label: "Assistente", icon: Sparkles },
+  { href: "/habitos", label: "Hábitos", icon: Target },
+  { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
+  { href: "/espacos", label: "Espaços", icon: Users, wide: true },
 ];
 
 /** Barra inferior no celular, trilho no tablet e barra lateral no desktop. */
@@ -32,15 +33,15 @@ export function AppNav() {
         </span>
       </div>
       <ul className="grid h-16 grid-cols-5 items-center px-2 sm:flex sm:h-auto sm:flex-col sm:items-stretch sm:gap-2">
-        {ITEMS.map(({ href, label, icon: Icon, launch }) => {
-          // As listas fazem parte de Hoje, e as abas de Dinheiro, de Dinheiro.
+        {ITEMS.map(({ href, label, icon: Icon, launch, wide }) => {
+          // As listas fazem parte de Tarefas, e as abas de Dinheiro, de Dinheiro.
           const active =
             pathname === href ||
             pathname.startsWith(`${href}/`) ||
-            (href === "/hoje" && pathname === "/listas");
+            (href === "/tarefas" && pathname === "/listas");
           return (
             // No trilho e na barra lateral, o lançamento vai para o fim da lista.
-            <li key={href} className={launch ? "sm:order-last" : undefined}>
+            <li key={href} className={launch ? "sm:order-last" : wide ? "hidden sm:block" : undefined}>
               <Link
                 href={href}
                 aria-current={active ? (pathname === href ? "page" : "true") : undefined}

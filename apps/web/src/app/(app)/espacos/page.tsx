@@ -1,3 +1,4 @@
+import { defaultSpace, type SharedSpace } from "@aurevo/core";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { createClient } from "@/lib/supabase/server";
 import { CoupleSection } from "./couple-section";
+import { DefaultShare } from "./default-share";
 import { DeleteAccount } from "./delete-account";
 import { FamilySection } from "./family-section";
 
@@ -34,6 +36,25 @@ export default async function SpacesPage() {
     ? Number((await supabase.rpc("kids_awaiting")).data ?? 0)
     : 0;
 
+  // A escolha de onde nasce o que é novo só faz sentido para quem tem Casal ou Família.
+  const spaces: SharedSpace[] = [
+    ...(shared?.couple ? (["couple"] as const) : []),
+    ...(shared?.family ? (["family"] as const) : []),
+  ];
+  const profile = spaces.length
+    ? await supabase.from("profiles").select("default_share").eq("id", data.claims.sub).single()
+    : null;
+  const newItemsGo =
+    shared && profile && !profile.error
+      ? (defaultSpace({
+          tasks: [],
+          habits: [],
+          couple: shared.couple && { partnerName: null },
+          family: shared.family && { otherNames: [] },
+          defaultShare: profile.data.default_share,
+        }) ?? "personal")
+      : null;
+
   return (
     <>
       <PageHeader title="Espaços" />
@@ -50,6 +71,7 @@ export default async function SpacesPage() {
           <>
             <CoupleSection supabase={supabase} couple={shared.couple} />
             <FamilySection supabase={supabase} family={shared.family} awaiting={awaiting} />
+            {newItemsGo && <DefaultShare current={newItemsGo} spaces={spaces} />}
           </>
         )}
         <Link href="/avisos" className="card flex items-center justify-between gap-3">

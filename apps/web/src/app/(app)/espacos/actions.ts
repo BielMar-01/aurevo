@@ -46,6 +46,15 @@ function finish(error: { message: string } | null): ActionResult {
   return error ? { error: MESSAGES[error.message] ?? GENERIC } : {};
 }
 
+/** Onde nasce o que a pessoa criar em Tarefas, Hábitos e Listas. */
+export async function setDefaultShare(form: FormData): Promise<ActionResult> {
+  const value = String(form.get("defaultShare"));
+  if (!["personal", "couple", "family"].includes(value)) return { error: GENERIC };
+  const { supabase, claims } = await session();
+  const { error } = await supabase.from("profiles").update({ default_share: value }).eq("id", claims.sub);
+  return finish(error);
+}
+
 export async function createCoupleSpace(): Promise<ActionResult> {
   const { supabase } = await session();
   const { error } = await supabase.rpc("create_couple_space");

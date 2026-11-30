@@ -11,11 +11,16 @@ import {
 } from "@aurevo/core";
 import { Circle, CircleCheck } from "lucide-react";
 import { useState } from "react";
-import { enqueue } from "@/lib/offline/store";
-import { EditButton, EditPanel } from "./edit-panel";
-import { HabitFields, readHabit } from "./item-fields";
-import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
-import { NewItemForm } from "./new-item-form";
+import { EditButton, EditPanel } from "../hoje/edit-panel";
+import { HabitFields, readHabit } from "../hoje/item-fields";
+import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "../hoje/item-parts";
+import { setDay } from "./check";
+import { MonthCalendar } from "./month-calendar";
+
+/** O servidor manda pouco mais que um ano de histórico. */
+const HISTORY_DAYS = 365;
+const daysBefore = (day: string, amount: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) - amount * 86_400_000).toISOString().slice(0, 10);
 
 interface RowProps {
   habit: Habit;
@@ -59,16 +64,8 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
         <button
           type="button"
           aria-label={`${checked ? "Desmarcar" : "Marcar"} hoje: ${habit.title}`}
-          onClick={() =>
-            void enqueue({
-              id: crypto.randomUUID(),
-              itemId: habit.id,
-              type: "setCheck",
-              // O dia é o do toque, mesmo que o envio aconteça depois.
-              day: today,
-              checked: !checked,
-            })
-          }
+          // O dia é o do toque, mesmo que o envio aconteça depois.
+          onClick={() => void setDay(habit.id, today, checked ? 0 : "mark")}
           className={`flex size-11 shrink-0 items-center justify-center rounded-full ${checked ? "text-positive" : "text-line-strong"}`}
         >
           <StateIcon aria-hidden className="size-6" />
@@ -99,6 +96,20 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           />
         )}
       </div>
+      <details className="ml-12">
+        <summary
+          aria-label={`Histórico de ${habit.title}`}
+          className="flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-brand"
+        >
+          Histórico
+        </summary>
+        <MonthCalendar
+          amounts={Object.fromEntries(habit.days.map((day) => [day, 1]))}
+          min={daysBefore(today, HISTORY_DAYS)}
+          max={today}
+          onPick={(day) => void setDay(habit.id, day, habit.days.includes(day) ? 0 : "mark")}
+        />
+      </details>
       {editing && (
         <EditPanel
           itemId={habit.id}
@@ -116,7 +127,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
             )
           }
         >
-          <HabitFields habit={habit} />
+          <HabitFields habit={habit} shared={Boolean(habit.shared)} />
         </EditPanel>
       )}
     </li>
@@ -133,25 +144,18 @@ interface Props {
 export function HabitList({ habits, today, waiting, spaces }: Props) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Hábitos de hoje</h2>
-      {habits.length === 0 ? (
-        <p className="mt-3 text-ink-muted">Nenhum hábito ainda. Comece com um bem pequeno.</p>
-      ) : (
-        <ul className="mt-2 divide-y divide-line">
-          {habits.map((habit) => (
-            <HabitRow
-              key={habit.id}
-              habit={habit}
-              today={today}
-              waiting={waiting.has(habit.id)}
-              spaces={spaces}
-            />
-          ))}
-        </ul>
-      )}
-      <div className="mt-4">
-        <NewItemForm kind="habit" label="Novo hábito" spaces={spaces} />
-      </div>
+      <h2 className="font-display text-2xl font-bold">Rotina</h2>
+      <ul className="mt-2 divide-y divide-line">
+        {habits.map((habit) => (
+          <HabitRow
+            key={habit.id}
+            habit={habit}
+            today={today}
+            waiting={waiting.has(habit.id)}
+            spaces={spaces}
+          />
+        ))}
+      </ul>
     </section>
   );
 }

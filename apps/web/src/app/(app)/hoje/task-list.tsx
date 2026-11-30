@@ -151,13 +151,15 @@ interface Props {
   spaces: SharedSpace[];
   people: People;
   userId: string;
+  initial: SharedSpace | null;
 }
 
-export function TaskList({ tasks, later, waiting, spaces, people, userId }: Props) {
-  const done = tasks.filter((task) => task.doneAt).length;
-  const rows = (list: Task[]) => (
+type RowsProps = Pick<Props, "tasks" | "waiting" | "spaces" | "people" | "userId">;
+
+export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) {
+  return (
     <ul className="mt-2 divide-y divide-line">
-      {list.map((task) => (
+      {tasks.map((task) => (
         <TaskRow
           key={task.id}
           task={task}
@@ -169,11 +171,24 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId }: Prop
       ))}
     </ul>
   );
+}
+
+export function TaskList({ tasks, later, waiting, spaces, people, userId, initial }: Props) {
+  const done = tasks.filter((task) => task.doneAt).length;
+  const rows = (list: Task[]) => (
+    <TaskRows tasks={list} waiting={waiting} spaces={spaces} people={people} userId={userId} />
+  );
 
   return (
     <div className="flex flex-col gap-4">
       <div className="card">
-        <NewItemForm kind="task" label="Nova tarefa" spaces={spaces} people={people} />
+        <NewItemForm
+          kind="task"
+          label="Nova tarefa"
+          spaces={spaces}
+          people={people}
+          initial={initial}
+        />
       </div>
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">

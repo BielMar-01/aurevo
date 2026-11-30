@@ -1,3 +1,5 @@
+import { Users } from "lucide-react";
+import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { PushResume } from "@/components/push-resume";
@@ -17,7 +19,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             Modo demonstração: os dados são de exemplo e nada é salvo.
           </p>
         )}
-        <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6 lg:px-10">{children}</main>
+        {/* No celular, a barra de baixo não tem lugar para Espaços. */}
+        <div className="flex justify-end px-4 pt-3 sm:hidden">
+          <Link
+            href="/espacos"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-300 px-4 font-semibold"
+          >
+            <Users aria-hidden className="size-5" strokeWidth={1.75} />
+            Espaços
+          </Link>
+        </div>
+        <main className="mx-auto w-full max-w-[1120px] px-4 pt-3 pb-6 sm:px-6 sm:pt-6 lg:px-10">
+          {children}
+        </main>
       </div>
     </>
   );

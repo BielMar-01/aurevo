@@ -4,9 +4,11 @@ import {
   type SharedSpace,
   type Sharing,
   type TodayData,
+  type Tracker,
 } from "@aurevo/core";
 import { apiSession, json } from "@/lib/server/api";
 import { loadSharedSpaces } from "@/lib/server/couple";
+import { fetchAll } from "@/lib/server/fetch-all";
 
 /** Janela de histórico lida para calcular a sequência dos hábitos. */
 const HISTORY_DAYS = 400;
@@ -19,11 +21,14 @@ export async function GET() {
   const start = new Date();
   start.setUTCDate(start.getUTCDate() - HISTORY_DAYS);
 
-  const [personal, shared] = await Promise.all([
+  const [personal, shared, profile] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
     loadSharedSpaces(supabase, userId).catch(() => undefined),
+    supabase.from("profiles").select("default_share").eq("id", userId).single(),
   ]);
-  if (personal.error || shared === undefined) return json({ error: "temporary" }, 503);
+  if (personal.error || profile.error || shared === undefined) {
+    return json({ error: "temporary" }, 503);
+  }
   const { couple, family } = shared;
   // Tarefas e listas vêm do Pessoal, do Casal e da Família; a RLS esconde o que é só de outros.
   const spaces = [personal.data.id, couple?.spaceId, family?.spaceId].filter(Boolean) as string[];
@@ -43,11 +48,10 @@ export async function GET() {
       .limit(500),
     supabase
       .from("items")
-      .select("id, title, created_at, data, space_id, owner_id, habit_checks(day, user_id)")
+      .select("id, title, created_at, data, space_id, owner_id")
       .eq("kind", "habit")
       .in("space_id", spaces)
       .is("deleted_at", null)
-      .gte("habit_checks.day", todayInSaoPaulo(start))
       .order("created_at")
       .limit(100),
     // Marcados continuam na lista até a pessoa limpar.
@@ -68,6 +72,36 @@ export async function GET() {
       .limit(100),
   ]);
   if (tasks.error || habits.error || listItems.error || lists.error) return json({ error: "temporary" }, 503);
+
+  // Os dias marcados vêm à parte e por inteiro: um pedaço faltando daria um total errado.
+  // Volta até o começo da meta mais antiga.
+  const since = habits.data
+    .map((row) => (row.data.tracker as Tracker | undefined)?.start)
+    .reduce<string>((first, day) => (day && day < first ? day : first), todayInSaoPaulo(start));
+  type Check = { item_id: string; day: string; user_id: string; amount: number };
+  const checks = habits.data.length
+    ? await fetchAll<Check>((from, to) =>
+        supabase
+          .from("habit_checks")
+          .select("item_id, day, user_id, amount")
+          .in(
+            "item_id",
+            habits.data.map((row) => row.id),
+          )
+          .gte("day", since)
+          .order("day")
+          .order("item_id")
+          .order("user_id")
+          .range(from, to),
+      ).catch(() => null)
+    : [];
+  if (!checks) return json({ error: "temporary" }, 503);
+  const checksOf = new Map<string, Check[]>();
+  for (const check of checks) {
+    const known = checksOf.get(check.item_id);
+    if (known) known.push(check);
+    else checksOf.set(check.item_id, [check]);
+  }
 
   const sharing = (
     row: { space_id: string; owner_id: string | null },
@@ -133,18 +167,23 @@ export async function GET() {
       ...sharing(row, "list"),
     })),
     habits: habits.data.map((row) => {
-      const checks = row.habit_checks as { day: string; user_id: string }[];
+      const all = checksOf.get(row.id) ?? [];
+      // A sequência é de cada pessoa: só os dias dela.
+      const mine = all.filter((check) => check.user_id === userId);
       const space =
         row.space_id === couple?.spaceId ? couple : row.space_id === family?.spaceId ? family : null;
+      const tracker = (row.data.tracker as Tracker | undefined) ?? null;
       return {
         id: row.id,
         title: row.title,
         createdAt: row.created_at,
-        // A sequência é de cada pessoa: só os dias dela.
-        days: checks.filter((check) => check.user_id === userId).map((check) => check.day),
+        days: mine.map((check) => check.day),
+        amounts: Object.fromEntries(mine.map((check) => [check.day, check.amount])),
+        tracker,
+        others: tracker && space ? otherTotals(all, tracker, space.others) : [],
         doneToday: space
           ? space.others
-              .filter((m) => checks.some((c) => c.user_id === m.userId && c.day === todayInSaoPaulo()))
+              .filter((m) => all.some((c) => c.user_id === m.userId && c.day === todayInSaoPaulo()))
               .map((m) => m.name)
           : [],
         weekdays: row.data.weekdays ?? null,
@@ -152,7 +191,25 @@ export async function GET() {
         ...sharing(row, "habit"),
       };
     }),
+    defaultShare: profile.data.default_share,
   };
+
+  /** Quanto cada outra pessoa fez no período. Quem saiu do espaço continua contando no total. */
+  function otherTotals(
+    all: Check[],
+    tracker: Tracker,
+    members: { userId: string; name: string }[],
+  ) {
+    const totals = new Map<string, number>(members.map((m) => [m.userId, 0]));
+    for (const check of all) {
+      if (check.user_id === userId || check.day < tracker.start || check.day > tracker.end) continue;
+      totals.set(check.user_id, (totals.get(check.user_id) ?? 0) + check.amount);
+    }
+    return [...totals].map(([id, total]) => ({
+      name: members.find((m) => m.userId === id)?.name ?? "ex-membro",
+      total,
+    }));
+  }
 
   return json({ userId, data });
 }

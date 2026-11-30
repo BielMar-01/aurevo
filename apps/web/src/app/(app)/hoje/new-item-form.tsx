@@ -12,12 +12,16 @@ interface Props {
   /** Quem tem Casal ou Família escolhe quem vê. */
   spaces?: SharedSpace[];
   people?: Partial<Record<SharedSpace, Person[]>>;
+  /** Onde o item nasce se a pessoa não mudar. null: "Só você". */
+  initial?: SharedSpace | null;
 }
 
 /** Salva primeiro no aparelho, então funciona com ou sem rede. */
-export function NewItemForm({ kind, label, spaces = [], people = {} }: Props) {
+export function NewItemForm({ kind, label, spaces = [], people = {}, initial = null }: Props) {
   const [error, setError] = useState<string>();
-  const [to, setTo] = useState<SharedSpace | "">("");
+  // Enquanto a pessoa não mexe, acompanha o padrão, que pode chegar depois com a sincronização.
+  const [picked, setTo] = useState<SharedSpace | "" | null>(null);
+  const to = picked ?? initial ?? "";
   // Trocar a chave devolve as opções ao padrão depois de salvar.
   const [round, setRound] = useState(0);
   const nameInput = useRef<HTMLInputElement>(null);
@@ -33,7 +37,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {} }: Props) {
 
     // Limpa na hora, para um segundo toque não criar o item de novo.
     form.reset();
-    setTo("");
+    setTo(null);
     setRound((n) => n + 1);
     nameInput.current?.focus();
     setError(undefined);
@@ -57,7 +61,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {} }: Props) {
         <input ref={nameInput} className="field font-normal" name="title" maxLength={200} required />
       </label>
       {spaces.length > 0 && (
-        // RN-031: o padrão é sempre "Só você".
+        // RN-031: quem vê aparece sempre, já com o padrão que a pessoa escolheu.
         <SelectField
           label="Quem vê"
           name="visibility"
@@ -72,7 +76,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {} }: Props) {
       {kind === "task" ? (
         <TaskFields key={round} people={to ? (people[to] ?? []) : []} />
       ) : (
-        <HabitFields key={round} />
+        <HabitFields key={round} shared={Boolean(to)} />
       )}
       <button className="button-primary self-start">Adicionar</button>
       {error && (

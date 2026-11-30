@@ -13,12 +13,12 @@ import {
 import { ChevronRight } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
-import { HabitList } from "./habit-list";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
 import { SyncBanner } from "./sync-banner";
 import { sharedSpacesIn } from "./spaces";
-import { TaskList } from "./task-list";
+import { TodayHabits } from "./today-habits";
+import { TodayTasks } from "./today-tasks";
 import { formatToday } from "./format";
 
 function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
@@ -43,6 +43,7 @@ function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
 /** Lê sempre do aparelho; a rede só atualiza o que está guardado. */
 export function TodayScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
+  // As repetidas que só vencem depois ficam em Tarefas.
   const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
 
   return (
@@ -70,20 +71,15 @@ export function TodayScreen({ userId }: { userId: string }) {
       {view && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
       {view && tasks ? (
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-          <TaskList
+          <TodayTasks
             tasks={tasks.now}
-            later={tasks.later}
+            today={today}
             waiting={waiting}
             spaces={sharedSpacesIn(view)}
             people={{ couple: view.couple?.people, family: view.family?.people }}
             userId={userId}
           />
-          <HabitList
-            habits={sortHabits(view.habits)}
-            today={today}
-            waiting={waiting}
-            spaces={sharedSpacesIn(view)}
-          />
+          <TodayHabits habits={sortHabits(view.habits)} today={today} waiting={waiting} />
         </div>
       ) : (
         <EmptyState>

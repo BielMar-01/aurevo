@@ -43,7 +43,7 @@ type Edit = Extract<Operation, { type: "edit" }>;
 /** Campos de `data` que a pessoa escolhe, por tipo de item. */
 const EDITABLE = {
   task: ["repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation"],
-  habit: ["weekdays", "times_per_week"],
+  habit: ["weekdays", "times_per_week", "tracker"],
   list_item: ["quantity"],
 } as const;
 
@@ -54,7 +54,11 @@ const dayOfMonth = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).sl
 
 function chosenData(op: Create | Edit, anchorDay?: number) {
   if (op.kind === "habit") {
-    return withoutEmpty({ weekdays: op.habitDays, times_per_week: op.timesPerWeek });
+    return withoutEmpty({
+      weekdays: op.habitDays,
+      times_per_week: op.timesPerWeek,
+      tracker: op.tracker && withoutEmpty(op.tracker),
+    });
   }
   if (op.kind === "list_item") return withoutEmpty({ quantity: op.quantity });
   const monthly = op.repeat === "monthly" && op.dueAt;
@@ -203,6 +207,16 @@ export async function applyOperation(
       );
     case "setCheck": {
       if (op.day > todayInSaoPaulo()) return "rejected";
+      // Com quantidade, o banco troca a do dia; reenviar dá o mesmo resultado.
+      if (op.checked && op.amount !== undefined) {
+        return answered(
+          await supabase.rpc("set_habit_amount", {
+            p_item: op.itemId,
+            p_day: op.day,
+            p_amount: op.amount,
+          }),
+        );
+      }
       const { error } = op.checked
         ? await supabase
             .from("habit_checks")
