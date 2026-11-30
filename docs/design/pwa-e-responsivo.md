@@ -10,7 +10,7 @@ A Aurevo é web primeiro e PWA instalável no celular. O mesmo design serve aos 
 | `bp-tablet` a `bp-desktop` | Trilho lateral só com ícones e rótulos curtos | Uma ou duas colunas, margem `space-6` |
 | a partir de `bp-desktop` (1024px) | Barra lateral de `sidebar-w` com seletor de espaço no topo | Até `content-max`, painel de detalhe à direita |
 
-- Itens da barra inferior: **Hoje**, **Dinheiro**, **lançar** (`aura`), **Espaços**, **Assistente**. O resto (metas, listas, casa, pets, crianças) vive dentro de Hoje e de cada espaço.
+- Itens da barra inferior: **Hoje**, **Tarefas** (com a aba Listas), **lançar** (`aura`), **Hábitos**, **Dinheiro**. **Espaços** fica no topo no celular e no menu lateral nas telas maiores. O **Assistente** sai do menu até existir. Hoje é o resumo do dia. *(Mudado em 2026-11-30.)*
 - O botão de lançamento rápido abre uma folha com: escrever ou falar, foto de comprovante, nova tarefa, novo item de lista.
 - Em telas largas o assistente abre como painel lateral; no mobile, como tela cheia.
 

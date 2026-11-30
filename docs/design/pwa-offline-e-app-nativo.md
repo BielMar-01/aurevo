@@ -1,7 +1,7 @@
 # PWA instalado: modo offline e padrão de app nativo
 
 ## Navegação nativa (celular)
-- Barra inferior fixa com 5 posições: Hoje, Dinheiro, **Lançar** (botão dourado central), Espaços, Assistente.
+- Barra inferior fixa com 5 posições: Hoje, Tarefas, **Lançar** (botão dourado central), Hábitos, Dinheiro. Espaços fica no topo.
 - Alvos de toque de 44px (56px no Modo Kids), respeitando a área segura (`env(safe-area-inset-*)`).
 - Folhas de baixo para cima (bottom sheets) para ações como Lançar e Convidar; sem menu hambúrguer.
 - `display: standalone` no manifest, sem barra de navegador, cor do tema violeta.

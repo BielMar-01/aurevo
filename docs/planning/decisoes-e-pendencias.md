@@ -9,6 +9,9 @@
 - Casal tem 2 pessoas; quem entra vê o que está compartilhado no espaço; excluir a conta mantém o compartilhado como "ex-membro" (2026-11-28).
 - Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
 - A criança pode usar um aparelho próprio, ligado por um código que o responsável gera e pode cancelar (2026-11-29).
+- Tarefas e Hábitos têm telas próprias; Listas é uma aba de Tarefas; Espaços vai para o topo e o Assistente sai do menu até existir (2026-11-30).
+- Tarefas, hábitos e itens de lista novos nascem no espaço que a pessoa escolher, com a opção "Só você" (RN-031, 2026-11-30).
+- Numa meta de hábito compartilhada, escolhe-se em cada uma: cada pessoa a sua ou em conjunto (RN-049, 2026-11-30).
 
 ## Pendências do Casal
 - O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
@@ -73,6 +76,15 @@
 - No plano gratuito, o Supabase pode pausar um projeto pouco usado, e os avisos param junto.
 - Falta testar a entrega em celular real: Android e iPhone (iOS 16.4 ou mais novo, com o app na Tela de Início). O teste automático usou o Edge no computador.
 - Trocar o segredo de envio: atualizar a Vercel, o cofre do Supabase (`aurevo_dispatch_secret`) e o resumo em `app_secrets`. Trocar as chaves VAPID obriga todos os aparelhos a ativar de novo.
+
+## Pendências do rastreador de hábitos
+- A meta é por quantidade num período. Não há meta por semana ou mês dentro dela, nem várias etapas.
+- Se a mesma pessoa registrar o mesmo dia em dois aparelhos sem rede, vale o último envio; não soma os dois.
+- Mudar o começo ou o fim recalcula o total; o que ficou fora do período continua guardado. Os totais das outras pessoas se ajustam na sincronização seguinte.
+- Numa meta em conjunto, o que alguém fez antes de sair do espaço continua no total, como "ex-membro". Excluir a conta apaga as marcações da pessoa.
+- Marcar uma meta como "Só você" tira dela o que as outras pessoas fizeram.
+- O lembrete de uma meta só sai quando ela está atrás do ritmo e a pessoa ainda não registrou nada no dia.
+- Hábito simples mostra até um ano de histórico.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.

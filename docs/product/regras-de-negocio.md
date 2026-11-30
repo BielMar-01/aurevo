@@ -26,7 +26,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 
 ## 4. Visibilidade e privacidade
 - RN-030 Todo item (tarefa, transação, meta, etc.) pertence a um espaço, tem dono e visibilidade: **Só você** ou **Compartilhado**.
-- RN-031 Nada é compartilhado sem ação explícita. O padrão de qualquer item novo no espaço Pessoal é "Só você".
+- RN-031 Quem vê aparece sempre na hora de criar. Quem tem Casal ou Família escolhe, em Espaços, onde nascem tarefas, hábitos e itens de lista novos; sem escolha, vale o Casal ou, sem ele, a Família, e cada item pode ser marcado "Só você". Quem sai do espaço escolhido volta para "Só você". Dinheiro e tudo o que não for desses três tipos continua nascendo "Só você", e nada do que já existe muda sozinho. *(Mudado em 2026-11-30 a pedido do dono do produto; antes, todo item nascia "Só você".)*
 - RN-032 Itens "Só você" nunca aparecem para outros membros, nem como lacuna ou contagem.
 - RN-033 **Só o resumo:** o dono publica um item de resumo (ex.: "Lazer pessoal do mês: R$ 412") derivado do dado privado; os detalhes continuam privados.
 - RN-034 Itens compartilhados podem ser editados por qualquer membro do espaço, exceto exclusão definitiva (só quem criou ou o Dono).
@@ -35,6 +35,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 ## 5. Tarefas, rotina, hábitos, leitura e estudo
 - RN-040 **Tarefa:** título, espaço, data/hora opcional, repetição opcional, conclusão com data. Concluir é reversível.
 - RN-041 **Hábito:** meta de frequência; marcar o dia soma à sequência. A sequência é mostrada de forma positiva; falhar reinicia sem punição visual **[padrão]**.
+- RN-049 **Hábito com meta (rastreador):** quantidade, unidade opcional, começo e fim (até uns três anos), como "156 capítulos de 01/01/2027 a 31/12/2027". Cada dia guarda quanto foi feito e pode ser corrigido; dia futuro não. Num hábito compartilhado, cada um escolhe na meta: cada pessoa a sua, ou em conjunto, somando o que todas fazem. O ritmo esperado é linear no período, e o texto é sempre positivo. *(Decidido em 2026-11-30.)*
 - RN-042 **Meta de vida:** título, prazo opcional, progresso manual ou por marcos.
 - RN-043 **Leitura:** livro com total de páginas e página atual; progresso em %.
 - RN-044 **Estudo:** matéria com meta semanal em minutos; registrar tempo soma ao progresso da semana.

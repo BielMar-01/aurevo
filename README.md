@@ -35,7 +35,7 @@ Os testes do banco simulam o schema `auth` do Supabase.
 Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db-url "$DATABASE_URL" --workdir packages/db` (porta 5432 do pooler). Não edite uma migração já aplicada; crie outra.
 
 ### Modo offline
-Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
+Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
 ### Dinheiro completo
 - **Telas:** Resumo, Lançamentos (por mês, com parcelas futuras), Planejamento e Fechamento.
@@ -68,7 +68,10 @@ Hoje e Listas leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra 
 - **Exclusão de conta:** `delete_my_account` apaga o que é pessoal, inclusive lançamentos marcados como do casal, e mantém tarefas e listas compartilhadas sem autor ("ex-membro").
 
 ### Listas e tarefas
-- **Listas** (`/listas`): Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline de Hoje, e as duas telas são guardadas no aparelho.
+- **Telas:** `/tarefas`, com a aba Listas (`/listas`), e `/habitos`. Hoje é o resumo do dia. As quatro são guardadas no aparelho.
+- **Onde nasce o que é novo:** `profiles.default_share` guarda a escolha, e `defaultSpace` (`packages/core/src/sync.ts`) decide. Quem saiu do espaço escolhido volta para "Só você".
+- **Rastreador de hábitos:** a meta fica em `items.data.tracker` e a quantidade de cada dia em `habit_checks.amount`, gravada por `set_habit_amount` (define o valor, então reenviar não soma de novo; entre dois aparelhos, vale o último envio). O ritmo está em `trackerProgress` e em `habit_tracker_behind`, com teste que compara os dois.
+- **Listas:** Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline.
 - **Tarefas que se repetem:** todo dia, semana ou mês. Concluir e reabrir passam pela função `set_item_done`, que cria ou remove a próxima na mesma transação. O id da próxima nasce no aparelho, para dar para concluir várias seguidas sem rede. Repetições perdidas não se acumulam. A regra de datas está em `nextTaskDay` e em `next_task_due`, com teste que compara as duas.
 
 ### Dinheiro
