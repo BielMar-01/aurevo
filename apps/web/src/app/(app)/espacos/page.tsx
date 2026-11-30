@@ -60,7 +60,7 @@ export default async function SpacesPage() {
       <PageHeader title="Espaços" />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <section className="card">
-          <h2 className="font-display text-2xl font-bold">Pessoal</h2>
+          <h2 className="font-display text-2xl font-semibold">Pessoal</h2>
           <p className="text-ink-muted">Só você vê.</p>
         </section>
         {shared === undefined ? (
@@ -76,13 +76,13 @@ export default async function SpacesPage() {
         )}
         <Link href="/avisos" className="card flex items-center justify-between gap-3">
           <span>
-            <span className="block font-display text-2xl font-bold">Avisos</span>
+            <span className="block font-display text-2xl font-semibold">Avisos</span>
             <span className="text-ink-muted">Lembretes com o app fechado e horário de silêncio.</span>
           </span>
           <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
         </Link>
         <section className="card">
-          <h2 className="font-display text-2xl font-bold">Seus dados</h2>
+          <h2 className="font-display text-2xl font-semibold">Seus dados</h2>
           <p className="mt-1 text-ink-muted">
             Baixe uma cópia do que é seu. O arquivo tem informações pessoais: guarde com cuidado.
           </p>

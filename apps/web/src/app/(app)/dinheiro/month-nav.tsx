@@ -22,7 +22,7 @@ export function MonthNav({ month, path }: { month: string; path: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
       {link(-1, "Mês anterior", ChevronLeft)}
-      <h2 className="font-display text-2xl font-bold first-letter:uppercase">{monthName(month)}</h2>
+      <h2 className="font-display text-2xl font-semibold first-letter:uppercase">{monthName(month)}</h2>
       {link(1, "Mês seguinte", ChevronRight)}
     </div>
   );

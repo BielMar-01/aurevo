@@ -100,7 +100,7 @@ export function PurchaseSimulator({ freeCents, months, averageIncomeCents }: Pro
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Posso comprar?</h2>
+      <h2 className="font-display text-2xl font-semibold">Posso comprar?</h2>
       <p className="mt-1 text-ink-muted">Simulação: nada é salvo.</p>
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-3">
         <MoneyField label="Valor (R$)" value={amount} onChange={(e) => setAmount(e.target.value)} />

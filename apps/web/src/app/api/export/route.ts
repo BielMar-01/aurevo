@@ -22,6 +22,8 @@ const TABLES = [
   { name: "money_settings", owner: "user_id", order: ["user_id"] },
   { name: "month_closings", owner: "owner_id", order: ["month"] },
   { name: "inbox", owner: "user_id", order: ["created_at", "id"] },
+  { name: "activity_days", owner: "user_id", order: ["day"] },
+  { name: "app_errors", owner: "user_id", order: ["at", "id"] },
 ] as const;
 
 const table = (name: (typeof TABLES)[number]["name"]) => TABLES.find((t) => t.name === name)!;
@@ -80,7 +82,7 @@ export async function GET(request: NextRequest) {
 
     const results = await Promise.all(TABLES.map(read));
     const [profile, spaces, settlements] = await Promise.all([
-      supabase.from("profiles").select("display_name, default_share, created_at").eq("id", userId).single(),
+      supabase.from("profiles").select("display_name, default_share, avatar_path, created_at").eq("id", userId).single(),
       supabase.from("space_members").select("space_id, display_name, role, joined_at, left_at").eq("user_id", userId),
       supabase.rpc("my_settlements"),
     ]);

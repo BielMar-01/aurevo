@@ -70,10 +70,10 @@ export function KidsScreen() {
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-[32px] leading-[38px] font-extrabold break-words">
+        <h1 className="font-display text-[32px] leading-[38px] font-semibold break-words">
           {snapshot.childName}
         </h1>
-        <p className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-full bg-aura px-5 font-display text-2xl font-extrabold text-on-aura">
+        <p className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-full bg-aura px-5 font-display text-2xl font-semibold text-on-aura">
           <Star aria-hidden className="size-6" />
           {snapshot.balance}
           <span className="sr-only">pontos</span>
@@ -93,7 +93,7 @@ export function KidsScreen() {
       )}
 
       <section className="mt-4">
-        <h2 className="font-display text-2xl font-bold">Missões de hoje</h2>
+        <h2 className="font-display text-2xl font-semibold">Missões de hoje</h2>
         {missions.length === 0 ? (
           <p className="card mt-3">Nenhuma missão por aqui hoje.</p>
         ) : (
@@ -114,7 +114,7 @@ export function KidsScreen() {
 
       {snapshot.rewards.length > 0 && (
         <section className="card mt-6">
-          <h2 className="font-display text-2xl font-bold">Recompensas</h2>
+          <h2 className="font-display text-2xl font-semibold">Recompensas</h2>
           <ul className="mt-2 divide-y divide-line">
             {snapshot.rewards.map((r) => (
               <li key={r.id} className="flex min-h-14 items-center justify-between gap-3 py-2">

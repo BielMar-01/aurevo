@@ -1,11 +1,24 @@
 "use client";
 
-import { House, ListTodo, Plus, Target, Users, Wallet } from "lucide-react";
+import {
+  House,
+  ListTodo,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Target,
+  UserRound,
+  Users,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { menuClosed, setMenuClosed, subscribeAppearance } from "@/lib/appearance";
 import { Logo } from "./logo";
+import { SignOutButton } from "./sign-out-button";
 
-// Ordem da barra inferior: o lançamento fica no centro. Espaços, no celular, fica no topo.
+// Ordem da barra inferior: o lançamento fica no centro. Espaços e Perfil, no celular, no topo.
 const ITEMS = [
   { href: "/hoje", label: "Hoje", icon: House },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
@@ -13,53 +26,87 @@ const ITEMS = [
   { href: "/habitos", label: "Hábitos", icon: Target },
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
   { href: "/espacos", label: "Espaços", icon: Users, wide: true },
+  { href: "/perfil", label: "Perfil", icon: UserRound, wide: true },
 ];
 
-/** Barra inferior no celular, trilho no tablet e barra lateral no desktop. */
+/** Barra inferior no celular; menu lateral, que pode ser recolhido, nas telas maiores. */
 export function AppNav() {
   const pathname = usePathname();
+  const closed = useSyncExternalStore(subscribeAppearance, menuClosed, () => false);
+  /** Com o menu recolhido, o nome continua lá para quem usa leitor de tela. */
+  const label = closed ? "lg:sr-only" : "";
 
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface-200 pb-[env(safe-area-inset-bottom)] sm:inset-y-0 sm:right-auto sm:w-24 sm:border-t-0 sm:border-r sm:pb-0 lg:w-[264px]"
+      className="fixed inset-x-0 bottom-0 z-10 bg-brand-deep pb-[env(safe-area-inset-bottom)] text-on-brand-deep sm:inset-y-0 sm:right-auto sm:flex sm:w-(--menu-width) sm:flex-col sm:overflow-y-auto sm:pb-0"
     >
-      <div className="hidden px-6 py-6 sm:block">
-        <span className="hidden lg:inline">
-          <Logo />
+      <div className="hidden px-4 py-5 sm:flex sm:justify-center">
+        <span className={closed ? "hidden" : "hidden lg:inline"}>
+          <Logo onDark />
         </span>
-        <span className="flex justify-center lg:hidden">
-          <Logo showName={false} />
+        <span className={closed ? "flex" : "flex lg:hidden"}>
+          <Logo onDark showName={false} />
         </span>
       </div>
-      <ul className="grid h-16 grid-cols-5 items-center px-2 sm:flex sm:h-auto sm:flex-col sm:items-stretch sm:gap-2">
-        {ITEMS.map(({ href, label, icon: Icon, launch, wide }) => {
+      <ul className="grid h-18 grid-cols-5 items-center px-2 sm:flex sm:h-auto sm:flex-col sm:items-stretch sm:gap-1">
+        {ITEMS.map(({ href, label: name, icon: Icon, launch, wide }) => {
           // As listas fazem parte de Tarefas, e as abas de Dinheiro, de Dinheiro.
           const active =
             pathname === href ||
             pathname.startsWith(`${href}/`) ||
             (href === "/tarefas" && pathname === "/listas");
           return (
-            // No trilho e na barra lateral, o lançamento vai para o fim da lista.
+            // No menu lateral, o lançamento vai para o fim da lista.
             <li key={href} className={launch ? "sm:order-last" : wide ? "hidden sm:block" : undefined}>
               <Link
                 href={href}
+                title={closed ? name : undefined}
                 aria-current={active ? (pathname === href ? "page" : "true") : undefined}
                 className={
                   launch
-                    ? "mx-auto flex size-13 items-center justify-center rounded-full bg-aura font-semibold text-on-aura shadow-md sm:size-14 lg:w-full lg:gap-2"
-                    : `flex min-h-13 flex-col items-center justify-center gap-1 rounded-md text-[11px] font-semibold lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] ${
-                        active ? "bg-brand-soft text-brand-soft-ink" : "text-ink-muted"
+                    ? `mx-auto flex size-13 items-center justify-center gap-2 rounded-full bg-aura font-semibold text-on-aura shadow-md sm:mt-3 ${closed ? "" : "lg:w-full lg:rounded-md"}`
+                    : `flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[17px] sm:text-[13px] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
+                        active ? "font-semibold text-aura" : "text-on-brand-deep-muted"
                       }`
                 }
               >
-                <Icon aria-hidden className="size-6" strokeWidth={1.75} />
-                <span className={launch ? "sr-only lg:not-sr-only" : undefined}>{label}</span>
+                <Icon
+                  aria-hidden
+                  className={launch ? "size-7" : "hidden size-5 sm:block"}
+                  strokeWidth={1.75}
+                />
+                <span className={launch ? `sr-only ${closed ? "" : "lg:not-sr-only"}` : label}>
+                  {name}
+                </span>
+                {/* No celular, o item atual ganha um traço de marca-texto. */}
+                {!launch && (
+                  <span
+                    aria-hidden
+                    className={`h-0.5 w-6 rounded-full sm:hidden ${active ? "bg-aura" : "bg-transparent"}`}
+                  />
+                )}
               </Link>
             </li>
           );
         })}
       </ul>
+      <div className="mt-auto hidden flex-col gap-1 p-2 sm:flex">
+        <SignOutButton variant="menu" compact={closed} />
+        <button
+          type="button"
+          aria-expanded={!closed}
+          onClick={() => setMenuClosed(!closed)}
+          className={`hidden min-h-11 items-center justify-center gap-3 rounded-md text-on-brand-deep-muted lg:flex ${closed ? "" : "lg:justify-start lg:px-4"}`}
+        >
+          {closed ? (
+            <PanelLeftOpen aria-hidden className="size-5" />
+          ) : (
+            <PanelLeftClose aria-hidden className="size-5" />
+          )}
+          <span className={label}>{closed ? "Abrir menu" : "Fechar menu"}</span>
+        </button>
+      </div>
     </nav>
   );
 }

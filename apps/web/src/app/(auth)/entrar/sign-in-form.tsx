@@ -10,7 +10,7 @@ export function SignInForm() {
 
   return (
     <form action={action} className="card flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-bold">Entrar</h1>
+      <h1 className="font-display text-2xl font-semibold">Entrar</h1>
       <label className="flex flex-col gap-1 font-semibold">
         E-mail
         <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />

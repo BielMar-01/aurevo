@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { removePhotos } from "@/lib/server/photos";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
@@ -232,6 +233,10 @@ export async function deleteAccount(password: string): Promise<ActionResult> {
   const check = await supabase.auth.signInWithPassword({ email: claims.email, password });
   if (check.error || check.data.user.id !== claims.sub) {
     return { error: "Não consegui confirmar a senha. Nada foi apagado." };
+  }
+  // A foto sai antes: depois de apagada a conta, ninguém mais teria acesso a ela.
+  if (!(await removePhotos(supabase, claims.sub))) {
+    return { error: "Não consegui apagar a sua foto. Nada foi excluído. Tente de novo." };
   }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return { error: "Não consegui excluir a conta. Nada foi apagado." };

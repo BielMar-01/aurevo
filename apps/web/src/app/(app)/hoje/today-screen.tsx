@@ -11,15 +11,15 @@ import {
   type ListKey,
 } from "@aurevo/core";
 import { ChevronRight } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
 import { SyncBanner } from "./sync-banner";
 import { sharedSpacesIn } from "./spaces";
-import { TodayHabits } from "./today-habits";
-import { TodayTasks } from "./today-tasks";
-import { formatToday } from "./format";
+import { habitsForToday, TodayHabits } from "./today-habits";
+import { tasksForToday, TodayTasks } from "./today-tasks";
+import { HojeHeader } from "./hoje-header";
 
 function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
   const summary = [
@@ -30,12 +30,12 @@ function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
   ].join(" · ");
   return (
     // Navegação completa: sem rede, o service worker entrega a tela guardada.
-    <a href="/listas" className="card mb-4 flex items-center justify-between gap-3">
+    <a href="/listas" className="sticky-note mb-4 flex items-center justify-between gap-3">
       <span>
-        <span className="block font-display text-2xl font-bold">Listas</span>
-        <span className="text-ink-muted">{summary}</span>
+        <span className="block font-display text-2xl font-semibold">Listas</span>
+        <span className="font-display text-lg">{summary}</span>
       </span>
-      <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+      <ChevronRight aria-hidden className="size-6 shrink-0" />
     </a>
   );
 }
@@ -45,11 +45,17 @@ export function TodayScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
   // As repetidas que só vencem depois ficam em Tarefas.
   const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
+  // O que falta hoje: tarefas do dia e hábitos ainda sem marcação.
+  const pending =
+    view && tasks
+      ? tasksForToday(tasks.now, today).filter((task) => !task.doneAt).length +
+        habitsForToday(view.habits, today).filter((habit) => !habit.days.includes(today)).length
+      : null;
 
   return (
     <>
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
-      <PageHeader title="Hoje" aside={owned && formatToday()} />
+      <HojeHeader shown={Boolean(owned)} name={view?.firstName} pending={pending} />
       <SyncBanner {...banner} />
       <MoneyPanel userId={userId} />
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
@@ -57,7 +63,7 @@ export function TodayScreen({ userId }: { userId: string }) {
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">
           <span>
-            <span className="block font-display text-2xl font-bold">Modo Kids</span>
+            <span className="block font-display text-2xl font-semibold">Modo Kids</span>
             <span className="text-ink-muted">
               {view.awaitingMissions === 1
                 ? "1 missão aguardando a sua aprovação"

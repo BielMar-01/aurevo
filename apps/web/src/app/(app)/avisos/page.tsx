@@ -74,7 +74,7 @@ export default async function NotificationsPage() {
           </p>
         )}
         <section className="card">
-          <h2 className="font-display text-2xl font-bold">O que avisar</h2>
+          <h2 className="font-display text-2xl font-semibold">O que avisar</h2>
           <p className="mt-1 mb-3 text-ink-muted">
             Vale para todos os seus aparelhos. O que é “Só você” nunca avisa outra pessoa. O horário é
             o de Brasília, e um aviso pode atrasar cerca de 15 minutos.

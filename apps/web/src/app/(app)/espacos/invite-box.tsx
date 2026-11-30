@@ -59,7 +59,7 @@ export async function InviteBox({ supabase, spaceId, role, label, spaceName }: P
       </p>
       <p
         data-invite={role}
-        className="self-start rounded-md bg-surface-300 px-4 py-3 font-display text-2xl font-extrabold tracking-wider break-all select-all"
+        className="self-start rounded-md bg-surface-300 px-4 py-3 font-display text-2xl font-semibold tracking-wider break-all select-all"
       >
         {data.code}
       </p>

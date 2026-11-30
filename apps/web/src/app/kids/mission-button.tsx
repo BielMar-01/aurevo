@@ -43,7 +43,7 @@ export function MissionButton({ id, title, state, points, granted, note, queued 
           strokeWidth={1.75}
         />
         <span className="min-w-0">
-          <span className="block font-display text-xl font-bold break-words">{title}</span>
+          <span className="block font-display text-xl font-semibold break-words">{title}</span>
           <span className="block text-ink-muted break-words">{status}</span>
         </span>
       </button>

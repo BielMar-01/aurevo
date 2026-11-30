@@ -1,4 +1,5 @@
 import {
+  firstNameOf,
   startOfDay,
   todayInSaoPaulo,
   type SharedSpace,
@@ -24,7 +25,7 @@ export async function GET() {
   const [personal, shared, profile] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
     loadSharedSpaces(supabase, userId).catch(() => undefined),
-    supabase.from("profiles").select("default_share").eq("id", userId).single(),
+    supabase.from("profiles").select("default_share, display_name").eq("id", userId).single(),
   ]);
   if (personal.error || profile.error || shared === undefined) {
     return json({ error: "temporary" }, 503);
@@ -192,6 +193,7 @@ export async function GET() {
       };
     }),
     defaultShare: profile.data.default_share,
+    firstName: firstNameOf(String(profile.data.display_name)),
   };
 
   /** Quanto cada outra pessoa fez no período. Quem saiu do espaço continua contando no total. */

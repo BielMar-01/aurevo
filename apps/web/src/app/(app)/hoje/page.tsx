@@ -35,7 +35,7 @@ export default async function TodayPage() {
       <div className="flex flex-col gap-4">
         <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} />
         <section className="card">
-          <h2 className="font-display text-2xl font-bold">Agenda e tarefas</h2>
+          <h2 className="font-display text-2xl font-semibold">Agenda e tarefas</h2>
           <ul className="mt-2 divide-y divide-line">
             {DEMO_TASKS.map((task) => {
               const personal = task.space === "Pessoal";

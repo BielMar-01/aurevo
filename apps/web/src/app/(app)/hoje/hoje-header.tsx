@@ -1,0 +1,50 @@
+const part = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "America/Sao_Paulo" });
+const weekday = part({ weekday: "long" });
+const day = part({ day: "numeric" });
+const month = part({ month: "long" });
+
+function greeting(now: Date) {
+  const hour = Number(part({ hour: "numeric", hourCycle: "h23" }).format(now).slice(0, 2));
+  return hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+}
+
+function summary(pending: number) {
+  if (pending === 0) return "Tudo em dia por hoje.";
+  return pending === 1 ? "Uma coisa para hoje." : `${pending} coisas para hoje.`;
+}
+
+interface Props {
+  /** A data só aparece no aparelho: a tela guardada para uso sem rede pode ser de outro dia. */
+  shown: boolean;
+  name?: string;
+  pending: number | null;
+}
+
+/** A página do dia, como numa agenda. */
+export function HojeHeader({ shown, name, pending }: Props) {
+  const now = new Date();
+  return (
+    <header className="mb-5">
+      <h1 className="font-display text-[44px] leading-[48px] font-semibold">
+        <span className="sr-only">Hoje{shown && ", "}</span>
+        {shown ? (
+          <>
+            <span aria-hidden className="block font-sans text-[13px] leading-5 font-normal text-ink-muted">
+              {weekday.format(now)}
+            </span>
+            {day.format(now)} de <em className="font-normal">{month.format(now)}</em>
+          </>
+        ) : (
+          <span aria-hidden>Hoje</span>
+        )}
+      </h1>
+      {shown && pending !== null && (
+        <p className="mt-1 font-display text-lg text-ink-muted italic">
+          {greeting(now)}
+          {name ? `, ${name}` : ""}. {summary(pending)}
+        </p>
+      )}
+    </header>
+  );
+}

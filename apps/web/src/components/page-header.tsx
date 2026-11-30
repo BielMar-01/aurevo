@@ -1,10 +1,8 @@
 export function PageHeader({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
-    <header className="mb-6 flex items-center justify-between gap-4">
-      <h1 className="font-display text-[32px] leading-[38px] font-bold lg:text-[40px] lg:leading-[44px] lg:font-extrabold">
-        {title}
-      </h1>
-      {aside && <div className="text-[13px] text-ink-muted">{aside}</div>}
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4">
+      <h1 className="font-display text-[42px] leading-[46px] font-semibold lg:text-5xl">{title}</h1>
+      {aside && <div className="pb-1 text-[13px] text-ink-muted">{aside}</div>}
     </header>
   );
 }

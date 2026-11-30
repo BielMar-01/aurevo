@@ -115,7 +115,7 @@ export default async function GuardianKidsPage() {
           return (
             <Section key={child.memberId} title={child.name}>
               <p className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-aura px-4 py-1 font-display text-lg font-bold text-on-aura">
+                <span className="inline-flex items-center gap-1 rounded-full bg-aura px-4 py-1 font-display text-lg font-semibold text-on-aura">
                   <Star aria-hidden className="size-5" />
                   {balance} pontos
                 </span>

@@ -79,7 +79,7 @@ export function DevicePanel({ publicKey }: { publicKey: string }) {
 
   return (
     <section className="card flex flex-col items-start gap-3">
-      <h2 className="font-display text-2xl font-bold">Neste aparelho</h2>
+      <h2 className="font-display text-2xl font-semibold">Neste aparelho</h2>
       {status === "checking" && <p className="text-ink-muted">Verificando…</p>}
       {status === "unsupported" && <p>Este navegador não recebe avisos com o app fechado.</p>}
       {status === "apple" && (

@@ -54,7 +54,7 @@ export function TodayHabits({ habits, today, waiting }: Props) {
   const due = habitsForToday(habits, today);
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Hábitos de hoje</h2>
+      <h2 className="font-display text-2xl font-semibold">Hábitos de hoje</h2>
       {due.length === 0 ? (
         <p className="mt-2 text-ink-muted">
           {habits.length === 0 ? "Nenhum hábito ainda." : "Nada para marcar hoje."}

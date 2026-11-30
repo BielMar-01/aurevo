@@ -35,7 +35,7 @@ export function PairingCode({ memberId, name }: { memberId: string; name: string
       )}
       {pairing && (
         <div role="status" className="flex flex-col gap-2">
-          <p data-pairing className="font-display text-3xl font-extrabold tracking-widest">
+          <p data-pairing className="font-display text-3xl font-semibold tracking-widest">
             {pairing.code.slice(0, 4)}-{pairing.code.slice(4)}
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -112,7 +112,7 @@ export function MoneyPanel({ userId }: { userId: string }) {
         </p>
       )}
       <section className="card">
-        <h2 className="font-display text-2xl font-bold">Contas a vencer</h2>
+        <h2 className="font-display text-2xl font-semibold">Contas a vencer</h2>
         <p role="status" className="font-semibold text-positive empty:hidden">
           {paid && `Pagamento registrado: ${paid}.`}
         </p>
@@ -134,7 +134,7 @@ export function MoneyPanel({ userId }: { userId: string }) {
                       {status === "today" ? "hoje" : shortDay(bill.dueDay)}
                     </p>
                   </div>
-                  <p className="shrink-0 font-display text-[17px] font-bold tabular-nums">
+                  <p className="shrink-0 font-display text-[17px] font-semibold tabular-nums">
                     {formatBRL(bill.amountCents)}
                   </p>
                 </div>

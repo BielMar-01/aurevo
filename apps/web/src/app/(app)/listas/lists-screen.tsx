@@ -17,7 +17,7 @@ import {
   type TodayData,
   type UserList,
 } from "@aurevo/core";
-import { Circle, CircleCheck, Plus } from "lucide-react";
+import { Plus, Square, SquareCheck } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -182,7 +182,7 @@ interface RowProps {
 function ItemRow({ item, priced, waiting, spaces }: RowProps) {
   const [editing, setEditing] = useState(false);
   const done = Boolean(item.doneAt);
-  const StateIcon = done ? CircleCheck : Circle;
+  const StateIcon = done ? SquareCheck : Square;
   // Um item de lista criada muda de quem vê junto com a lista.
   const canShare = isFixedList(item.list) && spaces.length > 0 && !item.author;
   const details = [item.quantity, item.author && `por ${item.author}`].filter(Boolean).join(" · ");
@@ -201,9 +201,9 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
               doneAt: done ? null : new Date().toISOString(),
             })
           }
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full ${done ? "text-brand" : "text-line-strong"}`}
+          className="flex size-11 shrink-0 items-center justify-center rounded-md text-brand"
         >
-          <StateIcon aria-hidden className="size-6" />
+          <StateIcon aria-hidden className={`size-6 ${done ? "animate-pop" : ""}`} />
         </button>
         <div className="min-w-0 flex-1">
           <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
@@ -287,7 +287,7 @@ function Items({ priced, items, waiting, spaces }: ItemsProps) {
             .join(" · ")}
         </p>
       )}
-      <ul className="mt-2 divide-y divide-line">
+      <ul className="ruled mt-2">
         {items.map((item) => (
           <ItemRow
             key={item.id}

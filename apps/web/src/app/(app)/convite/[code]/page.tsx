@@ -44,7 +44,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       <>
         <PageHeader title="Convite" />
         <div className="card mx-auto flex max-w-xl flex-col gap-3">
-          <h2 className="font-display text-2xl font-bold break-words">
+          <h2 className="font-display text-2xl font-semibold break-words">
             {invite.inviter_name} convidou você para uma Família
           </h2>
           <p>
@@ -74,7 +74,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
     <>
       <PageHeader title="Convite" />
       <div className="card mx-auto flex max-w-xl flex-col gap-3">
-        <h2 className="font-display text-2xl font-bold break-words">
+        <h2 className="font-display text-2xl font-semibold break-words">
           {invite.inviter_name} convidou você para um Casal
         </h2>
         <ul className="list-disc space-y-1 pl-5">

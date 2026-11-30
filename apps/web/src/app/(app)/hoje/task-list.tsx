@@ -9,7 +9,7 @@ import {
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { Circle, CircleCheck, Repeat, UserCheck } from "lucide-react";
+import { Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { enqueue } from "@/lib/offline/store";
 import { EditButton, EditPanel } from "./edit-panel";
@@ -53,7 +53,7 @@ interface RowProps {
 function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
   const [editing, setEditing] = useState(false);
   const isDone = Boolean(task.doneAt);
-  const StateIcon = isDone ? CircleCheck : Circle;
+  const StateIcon = isDone ? SquareCheck : Square;
   const space = spaceOf(task);
   const members = space ? (people[space] ?? []) : [];
   const rule = ruleOf(task);
@@ -77,9 +77,9 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
               ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
             });
           }}
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full ${isDone ? "text-brand" : "text-line-strong"}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-md text-brand`}
         >
-          <StateIcon aria-hidden className="size-6" />
+          <StateIcon aria-hidden className={`size-6 ${isDone ? "animate-pop" : ""}`} />
         </button>
         <div className="min-w-0 flex-1">
           <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
@@ -158,7 +158,7 @@ type RowsProps = Pick<Props, "tasks" | "waiting" | "spaces" | "people" | "userId
 
 export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) {
   return (
-    <ul className="mt-2 divide-y divide-line">
+    <ul className="ruled mt-2">
       {tasks.map((task) => (
         <TaskRow
           key={task.id}
@@ -199,7 +199,7 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
       ) : (
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-2xl font-bold">Tarefas</h2>
+            <h2 className="font-display text-2xl font-semibold">Tarefas</h2>
             <p className="rounded-full bg-info-soft px-3 py-1 text-[13px] font-semibold text-info">
               {done} de {tasks.length} feitas
             </p>

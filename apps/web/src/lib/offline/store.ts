@@ -8,6 +8,7 @@ import {
   type TodayData,
 } from "@aurevo/core";
 import { transact, type LocalState } from "./db";
+import { reportError } from "../report-error";
 import { forgetOfflineShell } from "./service-worker";
 
 /**
@@ -166,6 +167,10 @@ async function runOnce(owner: string) {
     }
     stalled ||= Boolean(state.local?.queue.length);
     publish({ status, delivered: 0 });
+    // Sem rede e sessão vencida são esperados; o resto é falha.
+    if (status === "error" || status === "storage") {
+      reportError("sync", status === "error" ? "o servidor falhou ao sincronizar" : "o aparelho não guardou os dados");
+    }
   }
 }
 

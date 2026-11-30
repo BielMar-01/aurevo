@@ -18,7 +18,7 @@ export function FreeMoneyCard({
       <h2 className="text-[11px] font-semibold tracking-[0.08em] text-on-brand-deep-muted uppercase">
         Dinheiro realmente livre
       </h2>
-      <p className="mt-1 font-display text-[44px] leading-[48px] font-extrabold tracking-tight tabular-nums">
+      <p className="mt-1 font-display text-[44px] leading-[48px] font-semibold tracking-tight tabular-nums">
         {short ? `Faltam ${formatBRL(result.shortfallCents)}` : formatBRL(result.freeCents)}
       </p>
       {note && <p className="mt-1 text-on-brand-deep-muted">{note}</p>}
@@ -30,7 +30,7 @@ export function FreeMoneyCard({
           {result.lines.map((line) => (
             <div key={line.key} className="flex justify-between gap-4">
               <dt className="text-on-brand-deep-muted">{line.label}</dt>
-              <dd className="font-display font-bold tabular-nums">
+              <dd className="font-display font-semibold tabular-nums">
                 {formatBRL(line.amountCents)}
               </dd>
             </div>

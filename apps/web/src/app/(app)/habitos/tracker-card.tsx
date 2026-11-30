@@ -114,7 +114,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
     <article className="card" aria-label={habit.title}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-xl font-bold break-words">{habit.title}</h3>
+          <h3 className="font-display text-xl font-semibold break-words">{habit.title}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
             <VisibilityLabel shared={habit.shared} space={habit.space} author={habit.author} />
             {habit.shared && <span>{together ? "Meta em conjunto" : "Cada pessoa tem a sua meta"}</span>}
@@ -140,7 +140,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
       </div>
 
       <p className="mt-3">
-        <span className="font-display text-3xl font-bold tabular-nums">{progress.done}</span>{" "}
+        <span className="font-display text-3xl font-semibold tabular-nums">{progress.done}</span>{" "}
         <span className="text-ink-muted">
           de {tracker.target} {unit}
         </span>

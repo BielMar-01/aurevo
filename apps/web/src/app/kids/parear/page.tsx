@@ -15,7 +15,7 @@ export default async function PairPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-8">
       <Logo />
-      <h1 className="font-display text-2xl font-bold">Aparelho da criança</h1>
+      <h1 className="font-display text-2xl font-semibold">Aparelho da criança</h1>
       {signedIn ? (
         <div className="card">
           <p>

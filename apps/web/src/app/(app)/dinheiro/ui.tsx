@@ -2,7 +2,7 @@
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      <h2 className="font-display text-2xl font-semibold">{title}</h2>
       {children}
     </section>
   );

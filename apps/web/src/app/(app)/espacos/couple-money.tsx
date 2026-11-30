@@ -75,7 +75,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Acerto do casal</h2>
+      <h2 className="font-display text-2xl font-semibold">Acerto do casal</h2>
       {months.length === 0 && (
         <p className="mt-2 text-ink-muted">
           Nenhuma despesa do casal ainda. Em Lançar, marque “Despesa do casal”.
@@ -127,7 +127,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
                             sua parte {formatBRL(Number(e.my_part_cents))}
                           </p>
                         </div>
-                        <p className="shrink-0 font-display font-bold tabular-nums">
+                        <p className="shrink-0 font-display font-semibold tabular-nums">
                           {formatBRL(Number(e.amount_cents))}
                         </p>
                       </li>
@@ -220,7 +220,7 @@ export async function Summaries({ supabase, couple }: { supabase: SupabaseClient
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Só o resumo</h2>
+      <h2 className="font-display text-2xl font-semibold">Só o resumo</h2>
       <p className="mt-1 text-ink-muted">
         O total do mês de uma categoria dos gastos pessoais, sem os lançamentos. Nada aparece sem a
         pessoa escolher.
@@ -236,7 +236,7 @@ export async function Summaries({ supabase, couple }: { supabase: SupabaseClient
               {group(mine).map((t) => (
                 <li key={t.category} className="flex justify-between gap-3 py-2">
                   <span className="min-w-0 break-words">{t.category}</span>
-                  <span className="shrink-0 font-display font-bold tabular-nums">
+                  <span className="shrink-0 font-display font-semibold tabular-nums">
                     {formatBRL(Number(t.cents))}
                   </span>
                 </li>

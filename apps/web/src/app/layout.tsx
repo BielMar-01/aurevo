@@ -1,9 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { APPEARANCE_SCRIPT } from "@/lib/appearance";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
+});
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+});
 
 export const metadata: Metadata = {
   title: { default: "Aurevo", template: "%s · Aurevo" },
@@ -11,17 +20,16 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Aurevo" },
 };
 
-export const viewport: Viewport = {
-  viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#12101f" },
-  ],
-};
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f3eee2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${manrope.variable}`}>
+    // O tema é aplicado pelo script antes do React: a diferença no <html> é esperada.
+    <html lang="pt-BR" className={`${plex.variable} ${newsreader.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Antes de desenhar, para a tela não piscar no tema errado. Vale também sem rede. */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -144,7 +144,7 @@ interface Props {
 export function HabitList({ habits, today, waiting, spaces }: Props) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-bold">Rotina</h2>
+      <h2 className="font-display text-2xl font-semibold">Rotina</h2>
       <ul className="mt-2 divide-y divide-line">
         {habits.map((habit) => (
           <HabitRow

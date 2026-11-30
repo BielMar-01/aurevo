@@ -1,35 +1,50 @@
 @import "tailwindcss";
 
-/* Tokens de docs/design/tokens.json. Use sempre os tokens, nunca valores fixos. */
+/*
+ * Aurevo "Caderno": papel pontilhado, tinta azul e marca-texto.
+ * Tokens de docs/design/tokens.json. Use sempre os tokens, nunca valores fixos.
+ */
 :root {
+  /* Claro é o padrão; a pessoa pode escolher Escuro ou Automático em Perfil. */
+  color-scheme: light;
+  --surface-100: light-dark(#f3eee2, #151a23);
+  --surface-200: light-dark(#fffdf7, #1e2532);
+  --surface-300: light-dark(#ebe4d3, #2a3243);
+  --line: light-dark(#d8cdb4, #394357);
+  --line-strong: light-dark(#8a7e62, #7c8aa6);
+  --ink: light-dark(#1b2430, #efe8d8);
+  --ink-muted: light-dark(#4a5265, #bdb7a8);
+  --ink-subtle: light-dark(#5a6173, #a8a394);
+  --brand: light-dark(#2747a8, #a3b8ff);
+  --on-brand: light-dark(#fffdf7, #151a23);
+  --brand-soft: light-dark(#e4e9f6, #2a3558);
+  --brand-soft-ink: light-dark(#1d3787, #d3ddff);
+  --brand-deep: light-dark(#1b2430, #0f131b);
+  --on-brand-deep: #f3eee2;
+  --on-brand-deep-muted: #cfc8b6;
+  --aura: light-dark(#f2d45c, #f2d45c);
+  --on-aura: #1b2430;
+  --positive: light-dark(#1f6b45, #6fd3a2);
+  --negative: light-dark(#a3302b, #ff9a8f);
+  --warning: light-dark(#6d4a00, #f2d45c);
+  --warning-soft: light-dark(#f8e9a6, #453a12);
+  --info: light-dark(#1d4a94, #9cc2ff);
+  --info-soft: light-dark(#e4e9f6, #1f3052);
+  --space-couple: light-dark(#942a59, #ffa3c8);
+  --space-couple-soft: light-dark(#f7e1ea, #43203a);
+  --space-family: light-dark(#1a5d61, #7fd8dc);
+  --space-family-soft: light-dark(#ddece9, #143a3d);
+  /* Pautas das listas e pontos do papel. */
+  --rule: light-dark(#c9d3ea, #35405a);
+  --dot: light-dark(#cbbfa4, #2e3749);
+  --note: light-dark(#f8e9a6, #453a12);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="system"] {
   color-scheme: light dark;
-  --surface-100: light-dark(#f7f6fb, #12101f);
-  --surface-200: light-dark(#ffffff, #1b1830);
-  --surface-300: light-dark(#eeecf7, #26223f);
-  --line: light-dark(#d9d6ea, #3a355c);
-  --line-strong: light-dark(#8a84a8, #7a74a6);
-  --ink: light-dark(#1b1633, #f2f0fa);
-  --ink-muted: light-dark(#5a5575, #b2adcc);
-  --ink-subtle: light-dark(#6b6688, #9893b8);
-  --brand: light-dark(#4a2fbd, #a996ff);
-  --on-brand: light-dark(#ffffff, #12101f);
-  --brand-soft: light-dark(#e8e3fb, #2c2552);
-  --brand-soft-ink: light-dark(#3a2399, #d3c9ff);
-  --brand-deep: light-dark(#2b1c78, #5b43c9);
-  --on-brand-deep: #ffffff;
-  --on-brand-deep-muted: light-dark(#d9d2ff, #ece8ff);
-  --aura: light-dark(#f2b53d, #f5c45e);
-  --on-aura: #1b1633;
-  --positive: light-dark(#0b7a52, #4fd6a0);
-  --negative: light-dark(#b5303f, #ff8a98);
-  --warning: light-dark(#8a5a00, #f5c45e);
-  --warning-soft: light-dark(#fff0cc, #3a2d0e);
-  --info: light-dark(#1e5fbf, #7db2ff);
-  --info-soft: light-dark(#e0ecfb, #172b4a);
-  --space-couple: light-dark(#b3306a, #ff8fbe);
-  --space-couple-soft: light-dark(#fbe4ee, #3d1a2d);
-  --space-family: light-dark(#0b7285, #5cd3e6);
-  --space-family-soft: light-dark(#dcf1f4, #10343a);
 }
 
 @theme inline {
@@ -60,20 +75,42 @@
   --color-space-couple-soft: var(--space-couple-soft);
   --color-space-family: var(--space-family);
   --color-space-family-soft: var(--space-family-soft);
+  --color-rule: var(--rule);
+  --color-note: var(--note);
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
 
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Cantos de papel: quase retos. */
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
 
-  --shadow-sm: 0 1px 2px rgb(27 22 51 / 0.08);
-  --shadow-md: 0 6px 20px rgb(43 28 120 / 0.1);
+  --shadow-sm: 0 2px 0 var(--line);
+  --shadow-md: 0 8px 18px rgb(27 36 48 / 0.16);
+
+  --animate-pop: pop 220ms ease-out;
+  --animate-rise: rise 220ms ease-out both;
+
+  @keyframes pop {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }
 
 body {
-  background: var(--surface-100);
+  background-color: var(--surface-100);
+  /* O pontilhado do caderno. */
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 18px 18px;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -87,16 +124,50 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line bg-surface-200 p-6 shadow-sm;
+    @apply rounded-xl border border-line bg-surface-200 p-5 shadow-sm;
+  }
+  /* Um bilhete colado na página. */
+  .sticky-note {
+    @apply rounded-md bg-note p-5 text-ink shadow-md;
+    transform: rotate(-0.8deg);
   }
   .field {
     @apply min-h-11 w-full rounded-md border border-line-strong bg-surface-200 px-4 text-base text-ink;
   }
   .button-primary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 font-semibold text-on-brand disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-brand-deep px-5 font-display text-lg font-semibold text-on-brand-deep shadow-sm transition-transform duration-150 ease-out active:translate-y-px disabled:opacity-60;
   }
   .button-ghost {
-    @apply inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-5 font-semibold text-ink;
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-surface-200 px-5 font-semibold text-ink transition-transform duration-150 ease-out active:translate-y-px;
+  }
+  /* Linhas pautadas das listas do dia a dia. */
+  .ruled > li {
+    @apply border-t border-rule;
+  }
+}
+
+/* No escuro, o botão principal vira marca-texto, para não sumir no fundo. */
+:root[data-theme="dark"] .button-primary {
+  background: var(--aura);
+  color: var(--on-aura);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .button-primary {
+    background: var(--aura);
+    color: var(--on-aura);
+  }
+}
+
+/* ---------- Menu lateral (tablet e computador) ---------- */
+:root {
+  --menu-width: 96px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --menu-width: 248px;
+  }
+  :root[data-menu="closed"] {
+    --menu-width: 76px;
   }
 }
 
