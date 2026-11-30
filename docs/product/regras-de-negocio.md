@@ -39,10 +39,11 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 - RN-042 **Meta de vida:** título, prazo opcional, progresso manual ou por marcos.
 - RN-043 **Leitura:** livro com total de páginas e página atual; progresso em %.
 - RN-044 **Estudo:** matéria com meta semanal em minutos; registrar tempo soma ao progresso da semana.
-- RN-045 **Listas** (mercado, tarefas da casa, desejos): itens marcáveis; lista de mercado tem preço estimado por item e total estimado.
+- RN-045 **Listas** (mercado, tarefas da casa, desejos): itens marcáveis; lista de mercado tem preço estimado por item e total estimado. O que já foi comprado numa lista é sugerido de novo, só para quem vê aquela lista. Ao marcar itens, a pessoa pode registrar o total da compra em Dinheiro; nada é lançado sem confirmação. Cada item tem uma ilustração, sugerida pelo nome, ou uma foto de quem o criou. *(Decidido em 2026-11-30.)*
 - RN-046 Item adicionado por voz/texto ("comprar leite e café") cria um item por produto na lista indicada; sem lista indicada, vai para a lista de mercado do espaço de uso mais provável e a Aurevo informa onde colocou.
 - RN-047 **Casa e pet:** cuidados com data e recorrência (vermífugo, vacina, troca de filtro). Aparecem em Hoje conforme a proximidade e geram lembrete.
 - RN-048 Tarefa da casa pode ter responsável (um membro) e rodízio opcional.
+- RN-114 Tarefa pode ter horário; com os avisos ativados, o lembrete sai nesse horário, para quem a tarefa é. Tarefa vencida ou do dia pode ser adiada para amanhã ou para a semana seguinte, mantendo o horário. *(Decidido em 2026-11-30.)*
 
 ## 6. Dinheiro
 ### 6.1 Cadastros
@@ -54,7 +55,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 - RN-053 Um lançamento tem valor, data, categoria, conta/cartão, descrição, origem (texto, áudio, foto, web, WhatsApp) e visibilidade.
 - RN-054 Lançamento sem categoria clara fica **"Confirmar"** e nunca é gravado como definitivo sem confirmação (RN-090).
 - RN-055 Compra **parcelada** cria N parcelas futuras; o impacto no mês é só a parcela do mês, e o total assumido é mostrado.
-- RN-056 Desfazer um lançamento é permitido; a exclusão é lógica (mantém histórico de auditoria).
+- RN-056 Desfazer um lançamento é permitido; a exclusão é lógica (mantém histórico de auditoria). Em tarefas, hábitos e itens de lista, a tela oferece "Desfazer" logo depois de excluir.
 - RN-057 Gasto no cartão entra na fatura aberta do cartão, não reduz o saldo até o pagamento da fatura.
 
 ### 6.3 Dinheiro realmente livre

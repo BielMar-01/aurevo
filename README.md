@@ -61,7 +61,8 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 
 ### Avisos (Web Push)
 - **Quem decide é o banco:** `enqueue_reminders` monta os resumos do dia e gatilhos criam os avisos de missão, convite aceito e acerto. Preferências, silêncio e privacidade são conferidos lá.
-- **Agendador:** `pg_cron` chama `dispatch_tick` a cada 15 minutos, que só aciona o app quando há o que enviar (`pg_net`).
+- **Horário da tarefa:** `items.data.time` (`HH:MM`), com `due_at` nesse horário. `enqueue_task_times` cria um aviso por tarefa e instante; adiada, concluída ou excluída antes da entrega, ele não sai.
+- **Agendador:** `pg_cron` chama `dispatch_tick` a cada 5 minutos, que só aciona o app quando há o que enviar (`pg_net`).
 - **Entrega:** `POST /api/notifications/dispatch` exige o cabeçalho com o segredo de envio, pega a fila com `claim_notifications`, envia com `web-push` e confirma com `finish_notifications`. A chave de serviço do Supabase não é usada.
 - **Segredos:** `VAPID_PRIVATE_KEY` e `NOTIFICATIONS_DISPATCH_SECRET` ficam na Vercel. O Supabase guarda o segredo no cofre e, no banco, só o resumo (SHA-256). `NEXT_PUBLIC_VAPID_PUBLIC_KEY` é pública e entra no build.
 - **Endereços:** só os serviços de push dos navegadores são aceitos, no banco e no servidor.
@@ -80,6 +81,8 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Visão do ano:** `/habitos#meta-<id>`, calculada no aparelho (`packages/core/src/tracker-year.ts`), então abre sem internet. A previsão só aparece depois de uma semana com algo feito.
 - **Anotações:** `habit_notes`, à parte das marcações para a RLS entregar só a quem escreveu.
 - **Imagens:** `items.data.image` guarda `art:nome` (galeria em `apps/web/src/components/art.tsx`) ou `photo:caminho`. Sem escolha, o app sugere pelo nome (`suggestArt`). Fotos ficam no bucket privado `habit-photos`, na pasta `dono/item/`; a regra do armazenamento só entrega a quem enxerga um item do dono que usa aquele arquivo. Só quem criou põe ou tira a foto.
+- **Adiar e desfazer:** operações `setDue` e `restore` na fila offline. Uma exclusão desfeita antes de subir se anula no aparelho.
+- **Compras:** `/api/today` manda o que já foi marcado, inclusive o que saiu da lista, resumido por nome (`packages/core/src/shopping.ts`). O total vai para Dinheiro pela mesma ação de um lançamento comum, só com internet. Itens de lista usam a galeria de compras ou uma foto, no mesmo bucket `habit-photos`.
 - **Listas:** Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline.
 - **Tarefas que se repetem:** todo dia, semana ou mês. Concluir e reabrir passam pela função `set_item_done`, que cria ou remove a próxima na mesma transação. O id da próxima nasce no aparelho, para dar para concluir várias seguidas sem rede. Repetições perdidas não se acumulam. A regra de datas está em `nextTaskDay` e em `next_task_due`, com teste que compara as duas.
 

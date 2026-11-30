@@ -67,9 +67,10 @@
 - Um adulto só participa de um Casal e de uma Família por vez.
 
 ## Pendências dos Avisos
-- Um aviso pode atrasar cerca de 15 minutos. O horário é sempre o de Brasília.
+- Um aviso pode atrasar cerca de 5 minutos. O horário é sempre o de Brasília.
 - Contas, tarefas e hábitos saem num resumo por dia e por tipo. O que for criado depois que o resumo do dia saiu não gera outro aviso naquele dia.
-- Tarefas não têm hora: o lembrete usa o horário escolhido em Avisos. Tarefa atrasada não avisa de novo.
+- O resumo das tarefas usa o horário escolhido em Avisos; uma tarefa com horário ganha também um lembrete nele. Não há aviso antecipado ("15 minutos antes"). Criada ou remarcada para um horário que passou há mais de uma hora, não avisa. Tarefa atrasada não avisa de novo.
+- No silêncio, o lembrete com horário espera o silêncio terminar (até 12 horas).
 - Cuidados de casa e pet são tarefas que se repetem (RN-047).
 - "Convite recebido" (RN-110) não existe: o convite é um código sem destinatário. Quem convidou é avisado quando alguém aceita. "Valor recebido" vira o aviso de acerto do casal.
 - O aviso mostra nomes de contas, tarefas, hábitos e crianças na tela bloqueada. Valores em reais só aparecem para quem ativar.
@@ -102,7 +103,10 @@
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
-- Excluir tarefa pede confirmação, mas não tem desfazer na tela.
+- "Desfazer" fica na tela por 10 segundos e vale só para a última ação. Não há lixeira: depois disso, o app não traz o item de volta. Excluir uma lista inteira continua só com confirmação.
+- Sugestões de compra olham as 1000 últimas compras que a pessoa enxerga e guardam até 300 nomes. Não dá para apagar uma sugestão. A lista de desejos não sugere.
+- Registrar a compra não liga o lançamento aos itens: desfazer "tirar da lista" não desfaz o gasto, que se desfaz em Dinheiro.
+- A foto de um item que saiu da lista continua guardada até a pessoa excluir a conta, e não passa para a sugestão.
 - Offline cobre Hoje, Listas e as missões do Modo Kids. Dinheiro e os demais fluxos de RN-102 continuam só com internet.
 - Offline: no conflito vale a ação que chega por último ao servidor, mesmo que tenha sido feita antes. Rever antes de dados financeiros, que não podem sincronizar em silêncio.
 - Offline: se a sessão vencer e outra conta entrar no mesmo aparelho, a fila da conta anterior é descartada.
