@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { notify } from "@/lib/undo";
+import { useModal } from "./modal";
 
 type Result = { error?: string };
 
@@ -9,7 +11,8 @@ interface Props {
   submitLabel: string;
   /** Id da operação, para um reenvio não gravar duas vezes. */
   initialOperationId?: string;
-  successMessage?: string;
+  /** null: quem chamou já avisa por conta própria. */
+  successMessage?: string | null;
   className?: string;
   children: React.ReactNode;
 }
@@ -25,7 +28,12 @@ export function ActionForm({
   className = "flex flex-col gap-3",
   children,
 }: Props) {
-  const [operationId, setOperationId] = useState(initialOperationId);
+  const modal = useModal();
+  // Cada abertura do modal é uma operação nova: reaproveitar o id faria o banco ignorar a segunda.
+  // Dentro da mesma abertura, um reenvio mantém o id e não grava duas vezes.
+  const [operationId, setOperationId] = useState(() =>
+    modal && initialOperationId ? crypto.randomUUID() : initialOperationId,
+  );
   const [feedback, setFeedback] = useState<{ error?: string; success?: string }>({});
   const [pending, startTransition] = useTransition();
 
@@ -39,9 +47,14 @@ export function ActionForm({
       try {
         const result = await action(values);
         if (result.error) return setFeedback({ error: result.error });
+        if (modal) {
+          if (successMessage !== null) notify(successMessage ?? "Salvo.");
+          modal.close();
+          return;
+        }
         form.reset();
         if (initialOperationId) setOperationId(crypto.randomUUID());
-        setFeedback({ success: successMessage });
+        setFeedback({ success: successMessage ?? undefined });
       } catch (error) {
         // Redirecionamentos do servidor precisam seguir adiante.
         if (error && typeof error === "object" && "digest" in error) throw error;

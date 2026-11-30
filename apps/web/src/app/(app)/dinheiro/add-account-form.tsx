@@ -29,6 +29,7 @@ export function AddAccountForm({ operationId, mainCards }: Props) {
         return result;
       }}
       submitLabel="Adicionar conta"
+      successMessage="Conta adicionada."
       initialOperationId={operationId}
     >
       <Field label="Nome" name="name" maxLength={60} required />

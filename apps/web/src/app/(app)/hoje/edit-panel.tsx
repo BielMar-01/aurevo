@@ -3,6 +3,7 @@
 import type { Operation } from "@aurevo/core";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
+import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 
 export function EditButton({
@@ -43,7 +44,7 @@ interface Props {
   extra?: React.ReactNode;
 }
 
-/** Formulário de edição aberto embaixo da linha. Também funciona sem rede. */
+/** Edição num modal. Também funciona sem rede. */
 export function EditPanel({ itemId, kind, title, children, read, onClose, extra }: Props) {
   const [error, setError] = useState<string>();
 
@@ -67,7 +68,8 @@ export function EditPanel({ itemId, kind, title, children, read, onClose, extra 
   }
 
   return (
-    <div className="mt-2 flex w-full flex-col gap-3 rounded-2xl bg-surface-100 p-3">
+    <Modal title={`Editar ${title}`} onClose={onClose}>
+    <div className="flex flex-col gap-3">
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 font-semibold">
           Nome
@@ -88,5 +90,6 @@ export function EditPanel({ itemId, kind, title, children, read, onClose, extra 
       </form>
       {extra}
     </div>
+    </Modal>
   );
 }

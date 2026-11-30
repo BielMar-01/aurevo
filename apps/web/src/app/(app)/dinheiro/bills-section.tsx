@@ -18,7 +18,7 @@ import {
   updateBill,
 } from "./actions";
 import { BillRepeatFields } from "./bill-fields";
-import { amountClass, Disclosure, Section, toOptions } from "./ui";
+import { amountClass, Disclosure, ModalButton, Section, toOptions } from "./ui";
 
 type Money = Awaited<ReturnType<typeof loadMoney>>;
 
@@ -41,7 +41,12 @@ function Sharing({ bill, homes }: { bill: Bill; homes: Home[] }) {
   return (
     <div className="mt-3 flex flex-col gap-2 border-t border-line pt-2">
       {current && (
-        <ActionForm action={setBillPayer} submitLabel="Salvar quem paga" className="flex flex-wrap items-end gap-2">
+        <ActionForm
+          action={setBillPayer}
+          submitLabel="Salvar quem paga"
+          successMessage="Quem paga foi salvo."
+          className="flex flex-wrap items-end gap-2"
+        >
           <input type="hidden" name="bill" value={bill.id} />
           <SelectField
             label="Quem paga"
@@ -127,21 +132,28 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
         )}
       </div>
       {accounts.length > 0 && !bill.paused && (
-        <ActionForm
-          action={payBill}
-          submitLabel={bill.income ? "Recebi" : "Pagar"}
-          className="mt-2 flex flex-wrap items-end gap-2"
+        <ModalButton
+          label={bill.income ? "Recebi" : "Pagar"}
+          ariaLabel={`${bill.income ? "Recebi" : "Pagar"}: ${bill.title}`}
+          title={`${bill.income ? "Receber" : "Pagar"} ${bill.title}`}
+          variant="ghost"
         >
-          <input type="hidden" name="bill" value={bill.id} />
-          <SelectField
-            label={bill.income ? "Entrou em" : "Pagar com"}
-            name="account"
-            aria-label={bill.income ? `${bill.title} entrou em` : `Pagar ${bill.title} com`}
-            options={accounts.map((a) => ({ value: a.id, label: a.name }))}
-          />
-        </ActionForm>
+          <ActionForm
+            action={payBill}
+            submitLabel={bill.income ? "Confirmar recebimento" : "Confirmar pagamento"}
+            successMessage={`${bill.income ? "Recebimento" : "Pagamento"} registrado: ${bill.title}.`}
+          >
+            <input type="hidden" name="bill" value={bill.id} />
+            <p className={`text-2xl ${amountClass}`}>{formatBRL(bill.amountCents)}</p>
+            <SelectField
+              label={bill.income ? "Entrou em" : "Pagar com"}
+              name="account"
+              options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+            />
+          </ActionForm>
+        </ModalButton>
       )}
-      <Disclosure label={`Editar ${bill.title}`}>
+      <ModalButton label={`Editar ${bill.title}`}>
         <ActionForm action={updateBill} submitLabel="Salvar alterações" successMessage="Alterações salvas.">
           <input type="hidden" name="bill" value={bill.id} />
           <Field label="O que é" name="title" maxLength={200} defaultValue={bill.title} required />
@@ -166,7 +178,7 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
           </span>
         </div>
         <Sharing bill={bill} homes={homes} />
-      </Disclosure>
+      </ModalButton>
     </li>
   );
 }
@@ -176,8 +188,13 @@ function AddBill({ income, categories }: { income: boolean; categories: Money["c
   const preferred = income ? "Salário" : "Moradia";
   const label = income ? "Adicionar receita esperada" : "Adicionar conta a pagar";
   return (
-    <Disclosure label={label}>
-      <ActionForm action={createBill} submitLabel={label} initialOperationId={randomUUID()}>
+    <ModalButton label={label} title={income ? "Nova receita prevista" : "Nova conta a pagar"} variant="primary">
+      <ActionForm
+        action={createBill}
+        submitLabel={label}
+        successMessage={income ? "Receita prevista adicionada." : "Conta a pagar adicionada."}
+        initialOperationId={randomUUID()}
+      >
         {income && <input type="hidden" name="income" value="1" />}
         <Field label="O que é" name="title" maxLength={200} required />
         <MoneyField label="Valor (R$)" name="amount" required />
@@ -190,7 +207,7 @@ function AddBill({ income, categories }: { income: boolean; categories: Money["c
         />
         <BillRepeatFields />
       </ActionForm>
-    </Disclosure>
+    </ModalButton>
   );
 }
 

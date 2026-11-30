@@ -16,7 +16,7 @@ import {
   updateGoal,
   withdrawGoal,
 } from "../planning-actions";
-import { Disclosure, Section } from "../ui";
+import { ModalButton, Section } from "../ui";
 
 function GoalFields({ goal }: { goal?: GoalRow }) {
   return (
@@ -111,7 +111,7 @@ export function GoalsSection({
                   No ritmo atual, não fecha no prazo.
                 </p>
               )}
-              <Disclosure label={`Guardar em ${goal.name}`}>
+              <ModalButton label={`Guardar em ${goal.name}`} variant="ghost">
                 {savings.length === 0 || sources.length === 0 ? (
                   <p className="text-ink-muted">
                     Para guardar, cadastre em Resumo uma conta corrente ou carteira e uma Poupança.
@@ -132,9 +132,9 @@ export function GoalsSection({
                     </p>
                   </ActionForm>
                 )}
-              </Disclosure>
+              </ModalButton>
               {available > 0 && savings.length > 0 && sources.length > 0 && (
-                <Disclosure label={`Retirar de ${goal.name}`}>
+                <ModalButton label={`Retirar de ${goal.name}`} variant="ghost">
                   <ActionForm
                     action={withdrawGoal}
                     submitLabel="Retirar"
@@ -149,9 +149,9 @@ export function GoalsSection({
                       É uma transferência de volta; o guardado nesta meta diminui.
                     </p>
                   </ActionForm>
-                </Disclosure>
+                </ModalButton>
               )}
-              <Disclosure label={`Editar meta ${goal.name}`}>
+              <ModalButton label={`Editar meta ${goal.name}`}>
                 <ActionForm action={updateGoal} submitLabel="Salvar meta" successMessage="Meta atualizada.">
                   <input type="hidden" name="goal" value={goal.id} />
                   {goal.shared && <input type="hidden" name="shared" value="1" />}
@@ -182,17 +182,22 @@ export function GoalsSection({
                     ))}
                   </div>
                 )}
-              </Disclosure>
+              </ModalButton>
             </li>
           );
         })}
       </ul>
-      <Disclosure label="Criar meta">
-        <ActionForm action={createGoal} submitLabel="Criar meta" initialOperationId={randomUUID()}>
+      <ModalButton label="Criar meta" title="Nova meta de dinheiro" variant="primary">
+        <ActionForm
+          action={createGoal}
+          submitLabel="Criar meta"
+          successMessage="Meta criada."
+          initialOperationId={randomUUID()}
+        >
           <GoalFields />
           <MoneyField label="Quanto já tem guardado (opcional)" name="initial" />
         </ActionForm>
-      </Disclosure>
+      </ModalButton>
     </Section>
   );
 }

@@ -158,19 +158,20 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
         </div>
       )}
 
-      {inPeriod &&
-        (picked === today ? (
-          <DayEditor habit={habit} day={today} onDone={() => setPicked(undefined)} />
-        ) : (
-          <button
-            type="button"
-            aria-label={`Anotar hoje: ${habit.title}`}
-            className="mt-1 min-h-11 font-semibold text-brand"
-            onClick={() => setPicked(today)}
-          >
-            {habit.notes?.[today] ? `Anotação de hoje: ${habit.notes[today]}` : "Anotar o que fiz hoje"}
-          </button>
-        ))}
+      {inPeriod && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`Anotar hoje: ${habit.title}`}
+          className="mt-1 min-h-11 font-semibold text-brand"
+          onClick={() => setPicked(today)}
+        >
+          {habit.notes?.[today] ? `Anotação de hoje: ${habit.notes[today]}` : "Anotar o que fiz hoje"}
+        </button>
+      )}
+      {inPeriod && picked === today && (
+        <DayEditor habit={habit} day={today} onDone={() => setPicked(undefined)} />
+      )}
 
       <a
         href={`#meta-${habit.id}`}

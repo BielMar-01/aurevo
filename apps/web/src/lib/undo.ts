@@ -5,11 +5,14 @@ import { enqueue } from "./offline/store";
 export interface Undo {
   key: number;
   message: string;
-  run: () => void;
+  /** Ausente quando é só uma confirmação. */
+  run?: () => void;
 }
 
 /** Tempo para a pessoa se arrepender. */
 const VISIBLE_MS = 10_000;
+/** Uma confirmação some antes. */
+const NOTICE_MS = 5_000;
 
 let current: Undo | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -19,7 +22,7 @@ const listeners = new Set<() => void>();
 function show(next: Undo | null) {
   clearTimeout(timer);
   current = next;
-  if (next) timer = setTimeout(() => show(null), VISIBLE_MS);
+  if (next) timer = setTimeout(() => show(null), next.run ? VISIBLE_MS : NOTICE_MS);
   for (const listener of listeners) listener();
 }
 
@@ -29,6 +32,11 @@ export const dismissUndo = () => show(null);
 export function watchUndo(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
+}
+
+/** Confirma que algo foi salvo, depois que o modal fecha. */
+export function notify(message: string) {
+  show({ key: ++count, message });
 }
 
 /** Só o último aviso fica: um novo substitui o anterior. */

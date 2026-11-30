@@ -7,7 +7,7 @@ import { Field, MoneyField, SelectField } from "@/components/fields";
 import { activeAccounts, type loadMoney } from "@/lib/server/money";
 import { createReceivable, deleteReceivable, settleReceivable } from "./actions";
 import { TransactionList } from "./transaction-list";
-import { amountClass, Disclosure, Section } from "./ui";
+import { amountClass, ModalButton, Section } from "./ui";
 
 type Money = Awaited<ReturnType<typeof loadMoney>>;
 
@@ -41,26 +41,42 @@ export function ReceivablesSection({ receivables, accounts }: Pick<Money, "recei
               )}
             </div>
             {destinations.length > 0 && (
-              <ActionForm action={settleReceivable} submitLabel="Recebi" className="mt-2 flex flex-wrap items-end gap-2">
-                <input type="hidden" name="receivable" value={r.id} />
-                <SelectField
-                  label="Entrou em"
-                  name="account"
-                  aria-label={`Valor de ${r.debtor_name} entrou em`}
-                  options={destinations.map((a) => ({ value: a.id, label: a.name }))}
-                />
-              </ActionForm>
+              <ModalButton
+                label="Recebi"
+                ariaLabel={`Recebi de ${r.debtor_name}`}
+                title={`Receber de ${r.debtor_name}`}
+                variant="ghost"
+              >
+                <ActionForm
+                  action={settleReceivable}
+                  submitLabel="Confirmar recebimento"
+                  successMessage={`Recebimento registrado: ${r.debtor_name}.`}
+                >
+                  <input type="hidden" name="receivable" value={r.id} />
+                  <p className={`text-2xl text-positive ${amountClass}`}>{formatBRL(Number(r.amount_cents))}</p>
+                  <SelectField
+                    label="Entrou em"
+                    name="account"
+                    options={destinations.map((a) => ({ value: a.id, label: a.name }))}
+                  />
+                </ActionForm>
+              </ModalButton>
             )}
           </li>
         ))}
       </ul>
-      <Disclosure label="Anotar quem me deve">
-        <ActionForm action={createReceivable} submitLabel="Anotar" initialOperationId={randomUUID()}>
+      <ModalButton label="Anotar quem me deve" variant="primary">
+        <ActionForm
+          action={createReceivable}
+          submitLabel="Anotar"
+          successMessage="Anotado em Quem me deve."
+          initialOperationId={randomUUID()}
+        >
           <Field label="Quem" name="debtor" maxLength={80} required />
           <MoneyField label="Quanto (R$)" name="amount" required />
           <Field label="Motivo (opcional)" name="reason" maxLength={200} />
         </ActionForm>
-      </Disclosure>
+      </ModalButton>
     </Section>
   );
 }

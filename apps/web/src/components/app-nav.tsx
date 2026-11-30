@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { menuClosed, setMenuClosed, subscribeAppearance } from "@/lib/appearance";
+import { openEntry } from "@/lib/entry-modal";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
@@ -22,6 +23,7 @@ import { SignOutButton } from "./sign-out-button";
 const ITEMS = [
   { href: "/hoje", label: "Hoje", icon: House },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
+  // Não troca de tela: abre o modal por cima de onde a pessoa está.
   { href: "/lancar", label: "Lançar", icon: Plus, launch: true },
   { href: "/habitos", label: "Hábitos", icon: Target },
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
@@ -56,36 +58,40 @@ export function AppNav() {
             pathname === href ||
             pathname.startsWith(`${href}/`) ||
             (href === "/tarefas" && pathname === "/listas");
+          if (launch) {
+            return (
+              // No menu lateral, o lançamento vai para o fim da lista.
+              <li key={href} className="sm:order-last">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  title={closed ? name : undefined}
+                  onClick={() => openEntry()}
+                  className={`mx-auto flex size-13 items-center justify-center gap-2 rounded-full bg-aura font-semibold text-on-aura shadow-md sm:mt-3 ${closed ? "" : "lg:w-full lg:rounded-md"}`}
+                >
+                  <Icon aria-hidden className="size-7" strokeWidth={1.75} />
+                  <span className={`sr-only ${closed ? "" : "lg:not-sr-only"}`}>{name}</span>
+                </button>
+              </li>
+            );
+          }
           return (
-            // No menu lateral, o lançamento vai para o fim da lista.
-            <li key={href} className={launch ? "sm:order-last" : wide ? "hidden sm:block" : undefined}>
+            <li key={href} className={wide ? "hidden sm:block" : undefined}>
               <Link
                 href={href}
                 title={closed ? name : undefined}
                 aria-current={active ? (pathname === href ? "page" : "true") : undefined}
-                className={
-                  launch
-                    ? `mx-auto flex size-13 items-center justify-center gap-2 rounded-full bg-aura font-semibold text-on-aura shadow-md sm:mt-3 ${closed ? "" : "lg:w-full lg:rounded-md"}`
-                    : `flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[17px] sm:text-[13px] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
-                        active ? "font-semibold text-aura" : "text-on-brand-deep-muted"
-                      }`
-                }
+                className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[17px] sm:text-[13px] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
+                  active ? "font-semibold text-aura" : "text-on-brand-deep-muted"
+                }`}
               >
-                <Icon
-                  aria-hidden
-                  className={launch ? "size-7" : "hidden size-5 sm:block"}
-                  strokeWidth={1.75}
-                />
-                <span className={launch ? `sr-only ${closed ? "" : "lg:not-sr-only"}` : label}>
-                  {name}
-                </span>
+                <Icon aria-hidden className="hidden size-5 sm:block" strokeWidth={1.75} />
+                <span className={label}>{name}</span>
                 {/* No celular, o item atual ganha um traço de marca-texto. */}
-                {!launch && (
-                  <span
-                    aria-hidden
-                    className={`h-0.5 w-6 rounded-full sm:hidden ${active ? "bg-aura" : "bg-transparent"}`}
-                  />
-                )}
+                <span
+                  aria-hidden
+                  className={`h-0.5 w-6 rounded-full sm:hidden ${active ? "bg-aura" : "bg-transparent"}`}
+                />
               </Link>
             </li>
           );

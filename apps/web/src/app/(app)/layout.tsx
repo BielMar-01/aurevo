@@ -2,6 +2,7 @@ import { Users } from "lucide-react";
 import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
+import { EntryModal } from "@/components/entry-modal";
 import { ErrorReporter } from "@/components/error-reporter";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { PushResume } from "@/components/push-resume";
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {!demo && <ErrorReporter />}
       <AppNav />
       <UndoToast />
+      <EntryModal />
       <div className="pb-26 sm:pb-0 sm:pl-(--menu-width)">
         {demo && (
           <p role="status" className="bg-info-soft px-4 py-2 text-center text-[13px] text-info">

@@ -8,7 +8,7 @@ import { asInput } from "@/lib/money-input-value";
 import type { Account, TransactionRow } from "@/lib/server/money";
 import { addRefund, anticipateInstallments, deleteTransaction, editTransaction } from "./actions";
 import { CoupleExpenseButton } from "./couple-expense-button";
-import { amountClass, Disclosure, toOptions } from "./ui";
+import { amountClass, Disclosure, ModalButton, toOptions } from "./ui";
 
 const KIND_LABEL: Record<string, string> = {
   transfer: "Transferência",
@@ -67,7 +67,7 @@ function EditForm({ t, title, other, accounts, categories, today }: EditProps) {
   const incoming = transfer && Number(t.amount_cents) > 0 ? t : other;
 
   return (
-    <Disclosure label={`Editar ${title}`}>
+    <ModalButton label={`Editar ${title}`}>
       <ActionForm action={editTransaction} submitLabel="Salvar" successMessage="Lançamento atualizado.">
         <input type="hidden" name="transaction" value={t.id} />
         {installment && (
@@ -114,13 +114,13 @@ function EditForm({ t, title, other, accounts, categories, today }: EditProps) {
           <Field label="Descrição (opcional)" name="description" maxLength={200} defaultValue={t.description ?? ""} />
         )}
       </ActionForm>
-    </Disclosure>
+    </ModalButton>
   );
 }
 
 function Refund({ t, title, today }: { t: TransactionRow; title: string; today: string }) {
   return (
-    <Disclosure label={`Estornar ${title}`}>
+    <ModalButton label={`Estornar ${title}`}>
       <ActionForm action={addRefund} submitLabel="Registrar estorno" successMessage="Estorno registrado." initialOperationId={randomUUID()}>
         <input type="hidden" name="transaction" value={t.id} />
         <MoneyField label="Valor que voltou (R$)" name="amount" required />
@@ -129,20 +129,20 @@ function Refund({ t, title, today }: { t: TransactionRow; title: string; today: 
           Volta para a mesma conta e abate o gasto da categoria. Não conta como receita.
         </p>
       </ActionForm>
-    </Disclosure>
+    </ModalButton>
   );
 }
 
 function Anticipate({ t, title }: { t: TransactionRow; title: string }) {
   return (
-    <Disclosure label={`Antecipar parcelas de ${title}`}>
+    <ModalButton label={`Antecipar parcelas de ${title}`}>
       <ActionForm action={anticipateInstallments} submitLabel="Antecipar" successMessage="Parcelas antecipadas." initialOperationId={randomUUID()}>
         <input type="hidden" name="group" value={t.installment_group!} />
         <Field label="Quantas parcelas (as últimas)" name="count" type="number" min={1} max={23} inputMode="numeric" defaultValue={1} required />
         <MoneyField label="Desconto recebido (opcional)" name="discount" />
         <p className="text-[13px] text-ink-muted">Elas passam a pesar hoje, na fatura aberta.</p>
       </ActionForm>
-    </Disclosure>
+    </ModalButton>
   );
 }
 

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
+import { ModalButton } from "@/components/modal";
 import { CheckField, SelectField } from "@/components/fields";
 import { shortDay } from "@/lib/format-day";
 import type { Couple } from "@/lib/server/couple";
@@ -157,15 +158,17 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
                   {s.partner_payment && ` ${partner} já registrou na conta dessa pessoa.`}
                 </p>
                 {!s.my_payment && wallets.length > 0 && (
-                  <ActionForm
-                    action={recordSettlement}
-                    submitLabel="Registrar na minha conta"
-                    initialOperationId={randomUUID()}
-                    className="mt-2 flex flex-wrap items-end gap-2"
-                  >
-                    <input type="hidden" name="settlement" value={s.id} />
-                    <SelectField label={s.i_receive ? "Entrou em" : "Saiu de"} name="account" options={wallets} />
-                  </ActionForm>
+                  <ModalButton label="Registrar na minha conta" variant="ghost">
+                    <ActionForm
+                      action={recordSettlement}
+                      submitLabel="Registrar"
+                      successMessage="Acerto registrado na sua conta."
+                      initialOperationId={randomUUID()}
+                    >
+                      <input type="hidden" name="settlement" value={s.id} />
+                      <SelectField label={s.i_receive ? "Entrou em" : "Saiu de"} name="account" options={wallets} />
+                    </ActionForm>
+                  </ModalButton>
                 )}
                 <ActionButton
                   action={undoSettlement.bind(null, s.id)}

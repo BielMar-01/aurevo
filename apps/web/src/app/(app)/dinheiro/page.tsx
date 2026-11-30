@@ -1,11 +1,12 @@
 import { calculateFreeMoney } from "@aurevo/core";
 import type { Metadata } from "next";
 import { AlertList } from "@/components/alert-list";
+import { EntryButtons } from "@/components/entry-buttons";
 import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import { loadCouple } from "@/lib/server/couple";
-import { loadMoney } from "@/lib/server/money";
+import { activeAccounts, loadMoney } from "@/lib/server/money";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
 import { AccountsSection } from "./accounts-section";
 import { BillsSection, ExpectedIncomeSection } from "./bills-section";
@@ -39,10 +40,14 @@ export default async function MoneyPage() {
       <PageHeader title="Dinheiro" />
       <MoneyTabs />
       <div className="flex flex-col gap-4">
+        {activeAccounts(money.accounts).length > 0 && (
+          <EntryButtons canTransfer={activeAccounts(money.accounts).length > 1} />
+        )}
         {sources === 0 ? (
           // Sem contas não há saldo: melhor não mostrar um número enganoso.
           <p className="card">
-            Cadastre sua primeira conta abaixo para a Aurevo calcular o seu dinheiro livre.
+            Cadastre sua primeira conta em “Contas e cartões” para a Aurevo calcular o seu dinheiro
+            livre.
           </p>
         ) : (
           <>

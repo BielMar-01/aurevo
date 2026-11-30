@@ -3,7 +3,9 @@
 import { SHARED_SPACES, type ArtKey, type Person, type SharedSpace } from "@aurevo/core";
 import { useRef, useState } from "react";
 import { SelectField } from "@/components/fields";
+import { useModal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
+import { notify } from "@/lib/undo";
 import { ArtField } from "../habitos/art-picker";
 import { HabitFields, readHabit, readTask, TaskFields } from "./item-fields";
 
@@ -26,6 +28,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
   // Trocar a chave devolve as opções ao padrão depois de salvar.
   const [round, setRound] = useState(0);
   const nameInput = useRef<HTMLInputElement>(null);
+  const modal = useModal();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +57,11 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
       ...(to ? { shared: true, to } : {}),
       ...(art ? { art } : {}),
     });
-    if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
+    if (!saved) return setError(`Não consegui salvar "${title}". Tente de novo.`);
+    if (modal) {
+      notify(`${kind === "task" ? "Tarefa criada" : "Hábito criado"}: ${title}`);
+      modal.close();
+    }
   }
 
   return (

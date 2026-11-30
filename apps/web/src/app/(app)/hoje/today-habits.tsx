@@ -1,11 +1,12 @@
 "use client";
 
-import { checksInWeek, isHabitDay, type Habit, type Tracker } from "@aurevo/core";
+import { checksInWeek, isHabitDay, type Habit, type SharedSpace, type Tracker } from "@aurevo/core";
 import { Circle, CircleCheck, Plus } from "lucide-react";
 import { setDay } from "../habitos/check";
 import { HabitImage } from "../habitos/habit-image";
 import { progressOf, unitOf } from "../habitos/tracker-card";
 import { WaitingChip } from "./item-parts";
+import { NewItemButton } from "./new-item-button";
 
 /** O que ainda faz sentido hoje, mais o que já foi marcado hoje. */
 export function habitsForToday(habits: Habit[], today: string): Habit[] {
@@ -50,9 +51,11 @@ interface Props {
   habits: Habit[];
   today: string;
   waiting: Set<string>;
+  spaces: SharedSpace[];
+  initial: SharedSpace | null;
 }
 
-export function TodayHabits({ habits, today, waiting }: Props) {
+export function TodayHabits({ habits, today, waiting, spaces, initial }: Props) {
   const due = habitsForToday(habits, today);
   return (
     <section className="card">
@@ -97,6 +100,7 @@ export function TodayHabits({ habits, today, waiting }: Props) {
           })}
         </ul>
       )}
+      <NewItemButton kind="habit" spaces={spaces} initial={initial} />
       {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
       <a href="/habitos" className="mt-2 flex min-h-11 items-center font-semibold text-brand">
         Ver hábitos e metas

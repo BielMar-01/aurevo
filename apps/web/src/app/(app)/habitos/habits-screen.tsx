@@ -1,10 +1,10 @@
 "use client";
 
 import { defaultSpace, sortHabits, type Habit, type Tracker } from "@aurevo/core";
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
-import { NewItemForm } from "../hoje/new-item-form";
+import { NewItemButton } from "../hoje/new-item-button";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
 import { ClosedGoals, isClosed } from "./closed-goals";
@@ -22,19 +22,6 @@ const openGoal = () =>
   window.location.hash.startsWith("#meta-") ? window.location.hash.slice(6) : "";
 
 const hasTracker = (habit: Habit): habit is Habit & { tracker: Tracker } => Boolean(habit.tracker);
-
-/** Começa aberto quando ainda não há nada, e não fecha sozinho depois do primeiro cadastro. */
-function Creator({ startOpen, children }: { startOpen: boolean; children: React.ReactNode }) {
-  const [open] = useState(startOpen);
-  return (
-    <details className="card" open={open || undefined}>
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
-        Criar hábito ou meta
-      </summary>
-      <div className="mt-2">{children}</div>
-    </details>
-  );
-}
 
 /** O rastreador: metas com quantidade em cima, hábitos de marcar o dia embaixo. */
 export function HabitsScreen({ userId }: { userId: string }) {
@@ -58,14 +45,7 @@ export function HabitsScreen({ userId }: { userId: string }) {
         </div>
       ) : view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
-          <Creator startOpen={habits.length === 0}>
-            <NewItemForm
-              kind="habit"
-              label="Nome do hábito"
-              spaces={spaces}
-              initial={defaultSpace(view)}
-            />
-          </Creator>
+          <NewItemButton kind="habit" spaces={spaces} initial={defaultSpace(view)} />
           {habits.length === 0 && (
             <p className="card text-ink-muted">Nenhum hábito ainda. Comece com um bem pequeno.</p>
           )}

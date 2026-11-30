@@ -1,6 +1,16 @@
 import type { Alert, FreeMoneyResult } from "@aurevo/core";
 import type { Bill } from "@/lib/server/money";
 
+/** Resposta de /api/money/entry. */
+export interface EntryOptions {
+  userId: string;
+  today: string;
+  accounts: { id: string; name: string; card: boolean }[];
+  categories: { expense: string[]; income: string[] };
+  /** Preenchido quando há com quem fazer o acerto do casal. */
+  partnerName: string | null;
+}
+
 /** Resposta de /api/money. */
 export interface MoneySummary {
   userId: string;

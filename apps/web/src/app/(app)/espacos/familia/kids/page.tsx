@@ -21,7 +21,7 @@ import { shortDay } from "@/lib/format-day";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { balanceOf, earnedOn, loadKids } from "@/lib/server/kids";
 import { createClient } from "@/lib/supabase/server";
-import { Disclosure, Section } from "../../../dinheiro/ui";
+import { Disclosure, ModalButton, Section } from "../../../dinheiro/ui";
 import {
   addChild,
   addReward,
@@ -97,12 +97,12 @@ export default async function GuardianKidsPage() {
               ? "É pedido para sair do modo criança. 5 erros bloqueiam por 15 minutos."
               : "Crie um PIN de 4 números para poder usar o modo criança."}
           </p>
-          <Disclosure label={pin.data ? "Trocar o PIN" : "Criar PIN"} open={!pin.data}>
+          <ModalButton label={pin.data ? "Trocar o PIN" : "Criar PIN"} variant={pin.data ? "link" : "primary"}>
             <ActionForm action={setKidsPin} submitLabel="Salvar PIN" successMessage="PIN salvo.">
               <Field label="Novo PIN (4 números)" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required />
               <Field label="Repita o PIN" name="confirmation" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required />
             </ActionForm>
-          </Disclosure>
+          </ModalButton>
         </Section>
 
         {family.children.map((child) => {
@@ -141,14 +141,14 @@ export default async function GuardianKidsPage() {
                       question={`Excluir a missão "${m.title}"? Os pontos já dados continuam.`}
                     />
                     <div className="w-full">
-                      <Disclosure label={`Editar missão ${m.title}`}>
+                      <ModalButton label={`Editar missão ${m.title}`}>
                         <MissionForm
                           // Depois de salvar, o formulário volta com os valores novos.
                           key={`${m.title}-${m.points}-${m.recurrence}`}
                           child={child.memberId}
                           mission={m}
                         />
-                      </Disclosure>
+                      </ModalButton>
                     </div>
                     {m.state === "pending" && (
                       <Decide
@@ -175,11 +175,11 @@ export default async function GuardianKidsPage() {
               {missions.length === 0 && waiting.length === 0 && (
                 <p className="text-ink-muted">Nenhuma missão ainda.</p>
               )}
-              <Disclosure label={`Nova missão para ${child.name}`}>
+              <ModalButton label={`Nova missão para ${child.name}`} variant="primary">
                 <MissionForm child={child.memberId} operationId={randomUUID()} />
-              </Disclosure>
+              </ModalButton>
               {affordable.length > 0 && (
-                <Disclosure label={`Trocar pontos de ${child.name}`}>
+                <ModalButton label={`Trocar pontos de ${child.name}`} variant="ghost">
                   <ActionForm action={redeemReward} submitLabel="Confirmar troca" successMessage="Troca registrada." initialOperationId={randomUUID()}>
                     <input type="hidden" name="child" value={child.memberId} />
                     <SelectField
@@ -188,7 +188,7 @@ export default async function GuardianKidsPage() {
                       options={affordable.map((r) => ({ value: r.id, label: `${r.title} (${r.cost})` }))}
                     />
                   </ActionForm>
-                </Disclosure>
+                </ModalButton>
               )}
               <Disclosure label={`Aparelho próprio de ${child.name}${own.length > 0 ? ` (${own.length})` : ""}`}>
                 <p className="text-[13px] text-ink-muted">
@@ -235,12 +235,12 @@ export default async function GuardianKidsPage() {
           <p className="mt-1 text-ink-muted">
             Cada criança ganha no máximo {kids.dailyCap} pontos por dia, contando o dia da aprovação.
           </p>
-          <Disclosure label="Mudar o teto">
+          <ModalButton label="Mudar o teto">
             <ActionForm key={kids.dailyCap} action={setDailyCap} submitLabel="Salvar teto" successMessage="Teto salvo.">
               <input type="hidden" name="space" value={family.spaceId} />
               <Field label="Pontos por dia" name="cap" type="number" min={1} max={500} defaultValue={kids.dailyCap} required />
             </ActionForm>
-          </Disclosure>
+          </ModalButton>
         </Section>
 
         <Section title="Loja de recompensas">
@@ -263,11 +263,11 @@ export default async function GuardianKidsPage() {
               </li>
             ))}
           </ul>
-          <Disclosure label="Nova recompensa">
-            <ActionForm action={addReward} submitLabel="Criar recompensa">
+          <ModalButton label="Nova recompensa" variant="primary">
+            <ActionForm action={addReward} submitLabel="Criar recompensa" successMessage="Recompensa criada.">
               <RewardForm space={family.spaceId} />
             </ActionForm>
-          </Disclosure>
+          </ModalButton>
         </Section>
 
         {credits.length > 0 && (
@@ -292,8 +292,8 @@ export default async function GuardianKidsPage() {
         )}
 
         <Section title="Perfis de criança">
-          <Disclosure label="Adicionar criança" open={family.children.length === 0}>
-            <ActionForm action={addChild} submitLabel="Criar perfil">
+          <ModalButton label="Adicionar criança" variant="primary">
+            <ActionForm action={addChild} submitLabel="Criar perfil" successMessage="Perfil criado.">
               <input type="hidden" name="space" value={family.spaceId} />
               <Field label="Nome ou apelido" name="name" maxLength={40} required />
               <p className="text-[13px] text-ink-muted">
@@ -307,7 +307,7 @@ export default async function GuardianKidsPage() {
                 required
               />
             </ActionForm>
-          </Disclosure>
+          </ModalButton>
         </Section>
       </div>
     </>

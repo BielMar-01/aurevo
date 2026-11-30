@@ -27,6 +27,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { Art } from "@/components/art";
+import { Modal, ModalButton, useModal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { deleteItems } from "@/lib/undo";
@@ -69,7 +70,10 @@ const readQuantity = (values: FormData) => {
 function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
   const [error, setError] = useState<string>();
   const [typed, setTyped] = useState("");
+  /** O último que entrou: o modal fica aberto para anotar vários seguidos. */
+  const [added, setAdded] = useState<string>();
   const nameInput = useRef<HTMLInputElement>(null);
+  const modal = useModal();
   const suggestions = suggest(typed);
 
   const add = (title: string, extra: { quantity?: string; priceCents?: number; art?: ArtKey }) =>
@@ -99,7 +103,8 @@ function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
       ...(priced && bought.priceCents !== null ? { priceCents: bought.priceCents } : {}),
       ...(bought.image ? { art: bought.image.slice(4) as ArtKey } : {}),
     });
-    if (!saved) setError(`Não consegui salvar "${bought.title}". Tente de novo.`);
+    if (!saved) return setError(`Não consegui salvar "${bought.title}". Tente de novo.`);
+    setAdded(bought.title);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -120,11 +125,12 @@ function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
       ...(price.cents === undefined ? {} : { priceCents: price.cents }),
       ...readQuantity(values),
     });
-    if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
+    if (!saved) return setError(`Não consegui salvar "${title}". Tente de novo.`);
+    setAdded(title);
   }
 
   return (
-    <form onSubmit={submit} className="card flex flex-wrap items-end gap-3">
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
       <label className="flex min-w-0 flex-[3_1_12rem] flex-col gap-1 font-semibold">
         Novo item
         <input
@@ -154,6 +160,9 @@ function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
         </label>
       )}
       <button className="button-primary">Adicionar</button>
+      <p role="status" className="w-full font-semibold text-positive empty:hidden">
+        {added && `Entrou na lista: ${added}`}
+      </p>
       {error && (
         <p role="alert" className="w-full text-negative">
           {error}
@@ -177,6 +186,11 @@ function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
             ))}
           </div>
         </div>
+      )}
+      {modal && (
+        <button type="button" className="button-ghost w-full" onClick={modal.close}>
+          Concluir
+        </button>
       )}
     </form>
   );
@@ -205,37 +219,42 @@ function Price({ item }: { item: ListItem }) {
     }
   }
 
-  if (!editing) {
-    return (
+  return (
+    <>
       <button
         type="button"
+        aria-haspopup="dialog"
         onClick={() => setEditing(true)}
         aria-label={`Preço de ${item.title}: ${item.priceCents === null ? "sem preço" : formatBRL(item.priceCents)}. Alterar`}
         className="min-h-11 max-w-full text-left text-[15px] font-semibold text-brand tabular-nums"
       >
         {item.priceCents === null ? "Pôr preço" : formatBRL(item.priceCents)}
       </button>
-    );
-  }
-  return (
-    <form onSubmit={submit} className="mt-1 flex flex-wrap items-center gap-2">
-      <input
-        autoFocus
-        className="field w-28!"
-        name="price"
-        aria-label={`Novo preço de ${item.title}`}
-        defaultValue={current}
-        inputMode="decimal"
-        placeholder="0,00"
-        autoComplete="off"
-      />
-      <button className="button-ghost">Salvar</button>
-      {error && (
-        <p role="alert" className="w-full text-negative">
-          {error}
-        </p>
+      {editing && (
+        <Modal title={`Preço de ${item.title}`} onClose={() => setEditing(false)}>
+          <form onSubmit={submit} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1 font-semibold">
+              Preço (R$)
+              <input
+                className="field font-normal"
+                name="price"
+                aria-label={`Novo preço de ${item.title}`}
+                defaultValue={current}
+                inputMode="decimal"
+                placeholder="0,00"
+                autoComplete="off"
+              />
+            </label>
+            <button className="button-primary">Salvar preço</button>
+            {error && (
+              <p role="alert" className="text-negative">
+                {error}
+              </p>
+            )}
+          </form>
+        </Modal>
       )}
-    </form>
+    </>
   );
 }
 
@@ -415,7 +434,7 @@ function NewListForm({
   }
 
   return (
-    <form onSubmit={submit} className="card flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-3">
       <Field label="Nome da lista" name="name" maxLength={40} required autoFocus />
       <CheckField label="Os itens podem ter preço" name="priced" />
       <p className="text-[13px] text-ink-muted">
@@ -470,11 +489,8 @@ function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
   }
 
   return (
-    <details className="card">
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
-        Opções da lista
-      </summary>
-      <div className="mt-3 flex flex-col gap-4">
+    <ModalButton label="Opções da lista" title={`Opções: ${list.name}`}>
+      <div className="flex flex-col gap-4">
         <form onSubmit={rename} className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1 basis-48">
             <Field label="Novo nome" name="name" defaultValue={list.name} key={list.name} maxLength={40} required />
@@ -518,7 +534,7 @@ function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
           </button>
         )}
       </div>
-    </details>
+    </ModalButton>
   );
 }
 
@@ -659,36 +675,45 @@ export function ListsScreen({ userId }: { userId: string }) {
             }}
             onNew={() => setCreating(true)}
           />
-          {creating ? (
-            <NewListForm
-              key={String(space)}
-              space={space}
-              onDone={(id) => {
-                setCreating(false);
-                if (id) setList(id);
-              }}
-            />
-          ) : (
-            <>
-              {/* A chave descarta o que foi digitado ao trocar de lista. */}
-              <AddItemForm
-                key={`${current}-${space}`}
-                list={current}
-                priced={priced}
+          {creating && (
+            <Modal title="Nova lista" onClose={() => setCreating(false)}>
+              <NewListForm
+                key={String(space)}
                 space={space}
-                suggest={(typed) =>
-                  // Desejos não se compram de novo.
-                  current === "wishes"
-                    ? []
-                    : suggestPurchases({
-                        history: view.bought ?? [],
-                        items: view.listItems ?? [],
-                        list: current,
-                        space,
-                        typed,
-                      })
-                }
+                onDone={(id) => {
+                  setCreating(false);
+                  if (id) setList(id);
+                }}
               />
+            </Modal>
+          )}
+          <>
+              {/* A chave fecha o modal ao trocar de lista. */}
+              <ModalButton
+                key={`${current}-${space}`}
+                label="Adicionar item"
+                title={`Novo item: ${choices.find((choice) => choice.key === current)!.name}`}
+                variant="primary"
+                className="w-full"
+              >
+                <AddItemForm
+                  list={current}
+                  priced={priced}
+                  space={space}
+                  suggest={(typed) =>
+                    // Desejos não se compram de novo.
+                    current === "wishes"
+                      ? []
+                      : suggestPurchases({
+                          history: view.bought ?? [],
+                          items: view.listItems ?? [],
+                          list: current,
+                          space,
+                          typed,
+                        })
+                  }
+                />
+              </ModalButton>
               <Items
                 key={`items-${current}-${space}`}
                 priced={priced}
@@ -715,8 +740,7 @@ export function ListsScreen({ userId }: { userId: string }) {
                   onMoved={(to) => setChosen(to ?? "mine")}
                 />
               )}
-            </>
-          )}
+          </>
         </div>
       ) : (
         <EmptyState>

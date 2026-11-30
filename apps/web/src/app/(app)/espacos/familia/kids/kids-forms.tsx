@@ -30,7 +30,7 @@ export function MissionForm({ child, mission, operationId }: MissionFormProps) {
         return result;
       }}
       submitLabel={mission ? "Salvar missão" : "Criar missão"}
-      successMessage={mission ? "Missão atualizada." : undefined}
+      successMessage={mission ? "Missão atualizada." : "Missão criada."}
       initialOperationId={operationId}
     >
       <input type="hidden" name="child" value={child} />

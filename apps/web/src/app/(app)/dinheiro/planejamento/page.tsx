@@ -17,7 +17,7 @@ import {
   saveAlertSettings,
   saveBudget,
 } from "../planning-actions";
-import { Disclosure, Section, toOptions } from "../ui";
+import { Disclosure, ModalButton, Section, toOptions } from "../ui";
 import { GoalsSection } from "./goals-section";
 
 export const metadata: Metadata = { title: "Planejamento" };
@@ -46,12 +46,12 @@ function BudgetsSection({ budgets, spent, categories }: Money) {
           );
         })}
       </ul>
-      <Disclosure label="Definir orçamento" open={budgets.length === 0}>
+      <ModalButton label="Definir orçamento" variant="primary">
         <ActionForm action={saveBudget} submitLabel="Salvar orçamento" successMessage="Orçamento salvo.">
           <SelectField label="Categoria do orçamento" name="category" options={toOptions(categories.expense)} />
           <MoneyField label="Valor por mês (vazio para tirar)" name="amount" />
         </ActionForm>
-      </Disclosure>
+      </ModalButton>
     </Section>
   );
 }
@@ -78,22 +78,24 @@ function CategoriesSection({ categories }: Money) {
                     >
                       Tirar
                     </ActionButton>
-                    <Disclosure label={`Renomear ${name}`}>
-                      <ActionForm action={renameCategory} submitLabel="Renomear" className="flex flex-wrap items-end gap-2">
+                    <ModalButton label={`Renomear ${name}`}>
+                      <ActionForm action={renameCategory} submitLabel="Renomear" successMessage="Categoria renomeada.">
                         <input type="hidden" name="kind" value={kind} />
                         <input type="hidden" name="from" value={name} />
                         <Field label="Novo nome" name="to" maxLength={40} defaultValue={name} required />
                       </ActionForm>
-                    </Disclosure>
+                    </ModalButton>
                   </>
                 )}
               </li>
             ))}
           </ul>
-          <ActionForm action={addCategory} submitLabel="Criar categoria" className="mt-2 flex flex-wrap items-end gap-2">
-            <input type="hidden" name="kind" value={kind} />
-            <Field label={`Nova categoria ${title.toLowerCase()}`} name="name" maxLength={40} required />
-          </ActionForm>
+          <ModalButton label={`Nova categoria ${title.toLowerCase()}`} variant="primary">
+            <ActionForm action={addCategory} submitLabel="Criar categoria" successMessage="Categoria criada.">
+              <input type="hidden" name="kind" value={kind} />
+              <Field label="Nome da categoria" name="name" maxLength={40} required />
+            </ActionForm>
+          </ModalButton>
         </Disclosure>
       ))}
       <p className="mt-2 text-[13px] text-ink-muted">

@@ -140,6 +140,34 @@ body {
   .button-ghost {
     @apply inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-surface-200 px-5 font-semibold text-ink transition-transform duration-150 ease-out active:translate-y-px;
   }
+  /* Inclusão e edição: folha que sobe de baixo no celular, janela no meio no computador. */
+  .modal {
+    @apply m-0 mt-auto flex w-full max-w-none flex-col rounded-t-2xl border border-line bg-surface-200 p-0 text-ink shadow-lg;
+    max-height: 92dvh;
+  }
+  .modal:not([open]) {
+    display: none;
+  }
+  .modal[open] {
+    animation: rise 0.18s ease-out;
+  }
+  .modal::backdrop {
+    background: rgb(15 20 30 / 0.55);
+  }
+  .modal-body {
+    @apply min-h-0 overflow-y-auto px-5 py-4;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  /* Dentro do modal, o formulário não precisa de outra moldura. */
+  .modal-body .button-primary {
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    .modal {
+      @apply m-auto w-[34rem] rounded-2xl;
+    }
+  }
   /* Linhas pautadas das listas do dia a dia. */
   .ruled > li {
     @apply border-t border-rule;
@@ -156,6 +184,11 @@ body {
     background: var(--aura);
     color: var(--on-aura);
   }
+}
+
+/* Com um modal aberto, a página atrás não rola. */
+html:has(dialog.modal[open]) {
+  overflow: hidden;
 }
 
 /* ---------- Menu lateral (tablet e computador) ---------- */

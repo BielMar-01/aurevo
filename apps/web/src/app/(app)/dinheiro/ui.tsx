@@ -8,6 +8,7 @@ export function Section({ title, children }: { title: string; children: React.Re
   );
 }
 
+export { ModalButton } from "@/components/modal";
 export { Disclosure } from "./disclosure";
 
 export const amountClass = "shrink-0 font-display text-[17px] font-bold tabular-nums";

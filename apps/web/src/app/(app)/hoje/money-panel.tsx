@@ -4,6 +4,8 @@ import { dueAtFromDay, dueStatus, formatBRL } from "@aurevo/core";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
+import { ModalButton } from "@/components/modal";
+import { MONEY_CHANGED } from "@/lib/entry-modal";
 import { AlertList } from "@/components/alert-list";
 import { SelectField } from "@/components/fields";
 import { FreeMoneyCard } from "@/components/free-money-card";
@@ -58,11 +60,13 @@ function useMoneySummary(userId: string) {
     const first = setTimeout(online, 0);
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
+    window.addEventListener(MONEY_CHANGED, online);
     document.addEventListener("visibilitychange", visible);
     return () => {
       clearTimeout(first);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
+      window.removeEventListener(MONEY_CHANGED, online);
       document.removeEventListener("visibilitychange", visible);
     };
   }, [refresh]);
@@ -72,7 +76,6 @@ function useMoneySummary(userId: string) {
 
 export function MoneyPanel({ userId }: { userId: string }) {
   const { state, refresh } = useMoneySummary(userId);
-  const [paid, setPaid] = useState<string>();
 
   if (state.kind === "loading" || state.kind === "hidden") return null;
   if (state.kind === "offline") {
@@ -113,9 +116,6 @@ export function MoneyPanel({ userId }: { userId: string }) {
       )}
       <section className="card">
         <h2 className="font-display text-2xl font-semibold">Contas a vencer</h2>
-        <p role="status" className="font-semibold text-positive empty:hidden">
-          {paid && `Pagamento registrado: ${paid}.`}
-        </p>
         {bills.length === 0 && (
           <p className="mt-3 text-ink-muted">Nada atrasado nem vencendo nos próximos 7 dias.</p>
         )}
@@ -139,27 +139,32 @@ export function MoneyPanel({ userId }: { userId: string }) {
                   </p>
                 </div>
                 {hasAccounts && (
-                  <ActionForm
-                    action={async (form) => {
-                      setPaid(undefined);
-                      const result = await payBill(form);
-                      if (!result.error) {
-                        setPaid(bill.title);
-                        await refresh();
-                      }
-                      return result;
-                    }}
-                    submitLabel="Pagar"
-                    className="mt-2 flex flex-wrap items-end gap-2"
+                  <ModalButton
+                    label="Pagar"
+                    ariaLabel={`Pagar: ${bill.title}`}
+                    title={`Pagar ${bill.title}`}
+                    variant="ghost"
                   >
-                    <input type="hidden" name="bill" value={bill.id} />
-                    <SelectField
-                      label="Pagar com"
-                      name="account"
-                      aria-label={`Pagar ${bill.title} com`}
-                      options={accounts.map((a) => ({ value: a.id, label: a.name }))}
-                    />
-                  </ActionForm>
+                    <ActionForm
+                      action={async (form) => {
+                        const result = await payBill(form);
+                        if (!result.error) await refresh();
+                        return result;
+                      }}
+                      submitLabel="Confirmar pagamento"
+                      successMessage={`Pagamento registrado: ${bill.title}.`}
+                    >
+                      <input type="hidden" name="bill" value={bill.id} />
+                      <p className="font-display text-2xl font-semibold tabular-nums">
+                        {formatBRL(bill.amountCents)}
+                      </p>
+                      <SelectField
+                        label="Pagar com"
+                        name="account"
+                        options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+                      />
+                    </ActionForm>
+                  </ModalButton>
                 )}
               </li>
             );

@@ -1,6 +1,7 @@
 "use client";
 
 import { todayInSaoPaulo, type Person, type SharedSpace, type Task } from "@aurevo/core";
+import { NewItemButton } from "./new-item-button";
 import { TaskRows } from "./task-list";
 
 /** Para hoje: o atrasado, o do dia e o que não tem data. O resto fica em Tarefas. */
@@ -18,9 +19,11 @@ interface Props {
   spaces: SharedSpace[];
   people: Partial<Record<SharedSpace, Person[]>>;
   userId: string;
+  /** Onde nasce uma tarefa nova. */
+  initial: SharedSpace | null;
 }
 
-export function TodayTasks({ tasks, today, ...rows }: Props) {
+export function TodayTasks({ tasks, today, initial, ...rows }: Props) {
   const due = tasksForToday(tasks, today);
   const done = due.filter((task) => task.doneAt).length;
   const later = tasks.length - due.length;
@@ -39,9 +42,10 @@ export function TodayTasks({ tasks, today, ...rows }: Props) {
       ) : (
         <TaskRows tasks={due} {...rows} />
       )}
+      <NewItemButton kind="task" spaces={rows.spaces} people={rows.people} initial={initial} />
       {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
       <a href="/tarefas" className="mt-2 flex min-h-11 items-center font-semibold text-brand">
-        {later > 0 ? `Ver todas as tarefas (mais ${later} para depois)` : "Adicionar ou ver tarefas"}
+        {later > 0 ? `Ver todas as tarefas (mais ${later} para depois)` : "Ver todas as tarefas"}
       </a>
     </section>
   );

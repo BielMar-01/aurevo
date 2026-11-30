@@ -17,9 +17,10 @@ interface Props {
   accounts: { id: string; name: string; card: boolean }[];
   categories: { expense: string[]; income: string[] };
   today: string;
-  operationId: string;
+  initialType?: Type;
   /** Preenchido quando há com quem fazer o acerto do casal. */
   partnerName?: string;
+  onSaved?: () => void;
 }
 
 const INSTALLMENTS = Array.from({ length: 24 }, (_, i) => ({
@@ -27,8 +28,16 @@ const INSTALLMENTS = Array.from({ length: 24 }, (_, i) => ({
   label: i === 0 ? "À vista" : `${i + 1}x`,
 }));
 
-export function EntryForm({ accounts, categories: all, today, operationId, partnerName }: Props) {
-  const [type, setType] = useState<Type>("expense");
+export function EntryForm({
+  accounts,
+  categories: all,
+  today,
+  initialType = "expense",
+  partnerName,
+  onSaved,
+}: Props) {
+  const [type, setType] = useState<Type>(initialType);
+  const [operationId] = useState(() => crypto.randomUUID());
   const [account, setAccount] = useState(accounts[0]?.id ?? "");
   const [installments, setInstallments] = useState("1");
   const onCard = type === "expense" && Boolean(accounts.find((a) => a.id === account)?.card);
@@ -38,7 +47,7 @@ export function EntryForm({ accounts, categories: all, today, operationId, partn
   const categories = type === "income" ? all.income : all.expense;
 
   return (
-    <div className="card mx-auto max-w-xl">
+    <div>
       <fieldset className="mb-4 flex gap-1 rounded-full bg-surface-300 p-1">
         <legend className="sr-only">Tipo de lançamento</legend>
         {available.map((t) => (
@@ -63,6 +72,7 @@ export function EntryForm({ accounts, categories: all, today, operationId, partn
           if (!result.error) {
             setAccount(accounts[0]?.id ?? "");
             setInstallments("1");
+            onSaved?.();
           }
           return result;
         }}
@@ -71,7 +81,8 @@ export function EntryForm({ accounts, categories: all, today, operationId, partn
         initialOperationId={operationId}
       >
         <input type="hidden" name="type" value={type} />
-        <MoneyField label="Valor (R$)" name="amount" required />
+        {/* As contas chegam um instante depois de o modal abrir: o cursor vem para o valor aqui. */}
+        <MoneyField label="Valor (R$)" name="amount" required autoFocus />
         <SelectField
           label={type === "transfer" ? "De" : "Conta ou cartão"}
           name="account"

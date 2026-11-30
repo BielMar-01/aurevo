@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
+import { Modal } from "@/components/modal";
 import type { MoneySummary } from "@/lib/money-summary";
 import { deleteItems } from "@/lib/undo";
 import { createEntry } from "../dinheiro/actions";
@@ -55,8 +56,10 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
     }
   }
 
-  if (state.kind !== "open") {
-    return (
+  /** Fechar depois de registrar mantém a confirmação. */
+  const close = () => setState((now) => (now.kind === "closed" ? now : { kind: "closed" }));
+
+  const trigger = (
       <div className="mt-3 flex flex-col items-start gap-2">
         <button
           type="button"
@@ -76,24 +79,23 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
           </p>
         )}
       </div>
-    );
-  }
+  );
+  if (state.kind !== "open") return trigger;
 
   const { accounts, categories, today } = state.summary;
-  if (accounts.length === 0) {
-    return (
-      <p className="mt-3">
+  return (
+    <>
+    {trigger}
+    <Modal title="Registrar a compra" onClose={close}>
+    {accounts.length === 0 ? (
+      <p>
         <Link href="/dinheiro" className="font-semibold text-brand underline">
           Cadastre uma conta
         </Link>{" "}
         para registrar compras no Dinheiro.
       </p>
-    );
-  }
-
-  return (
-    <section aria-label="Registrar a compra" className="mt-3 rounded-md border border-line-strong p-3">
-      <h3 className="font-display text-xl font-semibold">Registrar a compra</h3>
+    ) : (
+    <>
       {priced && estimate > 0 && (
         <p className="mb-2 text-[13px] text-ink-muted">
           O valor é a soma dos preços estimados dos marcados
@@ -102,6 +104,7 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
       )}
       <ActionForm
         submitLabel="Registrar gasto"
+        successMessage={null}
         initialOperationId={state.operationId}
         action={async (form) => {
           const remove = form.get("remove") === "on";
@@ -154,9 +157,12 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
         )}
         <CheckField label="Tirar os marcados da lista" name="remove" defaultChecked />
       </ActionForm>
-      <button type="button" className="button-ghost mt-2" onClick={() => setState({ kind: "closed" })}>
+      <button type="button" className="button-ghost mt-2 w-full" onClick={close}>
         Cancelar
       </button>
-    </section>
+    </>
+    )}
+    </Modal>
+    </>
   );
 }

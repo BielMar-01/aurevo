@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  defaultSpace,
   itemsOfList,
   listTotals,
   LISTS,
@@ -84,8 +85,15 @@ export function TodayScreen({ userId }: { userId: string }) {
             spaces={sharedSpacesIn(view)}
             people={{ couple: view.couple?.people, family: view.family?.people }}
             userId={userId}
+            initial={defaultSpace(view)}
           />
-          <TodayHabits habits={sortHabits(view.habits)} today={today} waiting={waiting} />
+          <TodayHabits
+            habits={sortHabits(view.habits)}
+            today={today}
+            waiting={waiting}
+            spaces={sharedSpacesIn(view)}
+            initial={defaultSpace(view)}
+          />
           {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
           <a href="/resumo" className="card flex items-center justify-between gap-3 lg:col-span-2">
             <span>

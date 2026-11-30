@@ -10,7 +10,7 @@ import { activeAccounts, type Account, type CardAccount, type loadMoney } from "
 import { deleteAccount, payInvoice, setAccountArchived, updateAccount } from "./actions";
 import { AddAccountForm } from "./add-account-form";
 import { CardFields } from "./card-fields";
-import { amountClass, Disclosure, Section } from "./ui";
+import { amountClass, Disclosure, ModalButton, Section } from "./ui";
 
 type Money = Awaited<ReturnType<typeof loadMoney>>;
 
@@ -71,7 +71,7 @@ function PayInvoice({ card, sources }: { card: CardAccount; sources: Account[] }
   const owed = card.invoices?.closedCents || card.dueThisMonthCents;
   if (owed <= 0 || sources.length === 0) return null;
   return (
-    <Disclosure label={`Pagar fatura do ${card.name}`}>
+    <ModalButton label={`Pagar fatura do ${card.name}`} variant="ghost">
       <ActionForm
         action={payInvoice}
         submitLabel="Registrar pagamento"
@@ -93,7 +93,7 @@ function PayInvoice({ card, sources }: { card: CardAccount; sources: Account[] }
           como gasto no cartão. A Aurevo só registra, não paga nada.
         </p>
       </ActionForm>
-    </Disclosure>
+    </ModalButton>
   );
 }
 
@@ -134,7 +134,7 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
           <Forecast card={card} />
         </>
       )}
-      <Disclosure label={`Editar ${account.name}`}>
+      <ModalButton label={`Editar ${account.name}`}>
         <ActionForm action={updateAccount} submitLabel="Salvar conta" successMessage="Conta atualizada.">
           <input type="hidden" name="account" value={account.id} />
           <input type="hidden" name="kind" value={account.kind} />
@@ -154,7 +154,7 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
             <span className="text-[13px] text-ink-muted">Para contas encerradas, com saldo zero.</span>
           </div>
         )}
-      </Disclosure>
+      </ModalButton>
     </li>
   );
 }
@@ -168,12 +168,12 @@ export function AccountsSection(money: Pick<Money, "accounts" | "cards" | "archi
           <AccountRow key={account.id} account={account} money={money} />
         ))}
       </ul>
-      <Disclosure label="Adicionar conta ou cartão" open={money.accounts.length === 0}>
+      <ModalButton label="Adicionar conta ou cartão" variant="primary">
         <AddAccountForm
           operationId={randomUUID()}
           mainCards={mainCards.map(({ id, name }) => ({ id, name }))}
         />
-      </Disclosure>
+      </ModalButton>
       {money.archived.length > 0 && (
         <Disclosure label={`Contas arquivadas (${money.archived.length})`}>
           <ul className="divide-y divide-line">

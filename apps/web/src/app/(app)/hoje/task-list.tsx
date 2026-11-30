@@ -20,7 +20,7 @@ import { EditButton, EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
 import { readTask, TaskFields } from "./item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
-import { NewItemForm } from "./new-item-form";
+import { NewItemButton } from "./new-item-button";
 
 function dueLabel(task: Task) {
   if (!task.dueAt) return null;
@@ -238,19 +238,11 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="card">
-        <NewItemForm
-          kind="task"
-          label="Nova tarefa"
-          spaces={spaces}
-          people={people}
-          initial={initial}
-        />
-      </div>
+      <NewItemButton kind="task" spaces={spaces} people={people} initial={initial} />
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">
           {later.length === 0
-            ? "Nenhuma tarefa aberta. Adicione a primeira acima."
+            ? "Nenhuma tarefa aberta. Toque em “Nova tarefa” para criar a primeira."
             : "Nada para hoje."}
         </p>
       ) : (

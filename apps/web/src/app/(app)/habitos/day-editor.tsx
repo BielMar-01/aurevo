@@ -2,6 +2,7 @@
 
 import type { Habit } from "@aurevo/core";
 import { useState } from "react";
+import { Modal } from "@/components/modal";
 import { setDay } from "./check";
 import { brDay } from "./format";
 
@@ -23,7 +24,8 @@ export function DayEditor({ habit, day, onDone }: { habit: Habit; day: string; o
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-3 flex flex-col gap-3 rounded-md bg-surface-300 p-3">
+    <Modal title={habit.title} onClose={onDone}>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 font-semibold">
         Quanto em {brDay(day)}
         <input
@@ -34,7 +36,6 @@ export function DayEditor({ habit, day, onDone }: { habit: Habit; day: string; o
           max={100000}
           inputMode="numeric"
           defaultValue={habit.amounts?.[day] ?? 1}
-          autoFocus
         />
       </label>
       <label className="flex flex-col gap-1 font-semibold">
@@ -51,7 +52,7 @@ export function DayEditor({ habit, day, onDone }: { habit: Habit; day: string; o
       <div className="flex flex-wrap gap-2">
         <button className="button-primary">Salvar dia</button>
         <button type="button" className="button-ghost" onClick={onDone}>
-          Fechar
+          Cancelar
         </button>
       </div>
       {error && (
@@ -60,5 +61,6 @@ export function DayEditor({ habit, day, onDone }: { habit: Habit; day: string; o
         </p>
       )}
     </form>
+    </Modal>
   );
 }

@@ -18,16 +18,18 @@ export function UndoToast() {
           className="animate-rise pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border border-ink bg-note py-1 pr-1 pl-4 shadow-lg"
         >
           <p className="min-w-0 flex-1 py-2 break-words">{undo.message}</p>
-          <button
-            type="button"
-            className="min-h-11 shrink-0 px-2 font-semibold text-brand underline"
-            onClick={() => {
-              dismissUndo();
-              undo.run();
-            }}
-          >
-            Desfazer
-          </button>
+          {undo.run && (
+            <button
+              type="button"
+              className="min-h-11 shrink-0 px-2 font-semibold text-brand underline"
+              onClick={() => {
+                dismissUndo();
+                undo.run!();
+              }}
+            >
+              Desfazer
+            </button>
+          )}
           <button
             type="button"
             aria-label="Fechar aviso"
