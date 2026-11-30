@@ -62,6 +62,9 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 ### Avisos (Web Push)
 - **Quem decide é o banco:** `enqueue_reminders` monta os resumos do dia e gatilhos criam os avisos de missão, convite aceito e acerto. Preferências, silêncio e privacidade são conferidos lá.
 - **Horário da tarefa:** `items.data.time` (`HH:MM`), com `due_at` nesse horário. `enqueue_task_times` cria um aviso por tarefa e instante; adiada, concluída ou excluída antes da entrega, ele não sai.
+- **Novidades das outras pessoas:** `enqueue_activity` lê o histórico e junta, por autor e espaço, depois de 3 minutos sem novidade (ou 15 minutos após a primeira). No silêncio, nada entra na fila: sai junto quando ele termina. O que foi desfeito, comprado ou excluído antes disso não avisa.
+- **Resumo da semana:** o aviso é montado por `enqueue_weekly`; a tela `/resumo` calcula no aparelho (`packages/core/src/week.ts`) e abre sem internet.
+- **Histórico:** `activity_log`, gravado só por gatilhos e apenas para o que é compartilhado. A RLS entrega a quem está no espaço; um item que deixa de ser compartilhado sai dele. Guarda 90 dias. Tela `/espacos/atividade`.
 - **Agendador:** `pg_cron` chama `dispatch_tick` a cada 5 minutos, que só aciona o app quando há o que enviar (`pg_net`).
 - **Entrega:** `POST /api/notifications/dispatch` exige o cabeçalho com o segredo de envio, pega a fila com `claim_notifications`, envia com `web-push` e confirma com `finish_notifications`. A chave de serviço do Supabase não é usada.
 - **Segredos:** `VAPID_PRIVATE_KEY` e `NOTIFICATIONS_DISPATCH_SECRET` ficam na Vercel. O Supabase guarda o segredo no cofre e, no banco, só o resumo (SHA-256). `NEXT_PUBLIC_VAPID_PUBLIC_KEY` é pública e entra no build.

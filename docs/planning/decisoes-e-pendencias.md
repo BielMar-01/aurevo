@@ -68,6 +68,11 @@
 
 ## Pendências dos Avisos
 - Um aviso pode atrasar cerca de 5 minutos. O horário é sempre o de Brasília.
+- Novidades das outras pessoas chegam alguns minutos depois (de 3 a 8 sem outra novidade; até uns 20 se a pessoa não parar). Não avisam: exclusões, itens marcados nas listas, hábitos marcados, contas e reaberturas; isso aparece só no histórico. Ficam de fora as novidades com mais de 24 horas.
+- Os nomes de itens e tarefas das outras pessoas aparecem na tela bloqueada.
+- O resumo semanal não é refeito se for criado algo depois que ele saiu. Sem nada a contar, não é enviado.
+- O histórico começa na publicação do Bloco 4: o que veio antes não aparece. Quem entra num espaço vê o histórico anterior, como vê os itens. A tela mostra os 300 registros mais recentes.
+- No histórico, renomear não é registrado, e o nome antigo continua nos registros anteriores.
 - Contas, tarefas e hábitos saem num resumo por dia e por tipo. O que for criado depois que o resumo do dia saiu não gera outro aviso naquele dia.
 - O resumo das tarefas usa o horário escolhido em Avisos; uma tarefa com horário ganha também um lembrete nele. Não há aviso antecipado ("15 minutos antes"). Criada ou remarcada para um horário que passou há mais de uma hora, não avisa. Tarefa atrasada não avisa de novo.
 - No silêncio, o lembrete com horário espera o silêncio terminar (até 12 horas).

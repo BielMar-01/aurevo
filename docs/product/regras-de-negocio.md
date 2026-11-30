@@ -119,7 +119,9 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 - RN-106 Ao sair da conta, o cache e a fila locais são apagados.
 
 ## 10. Notificações
-- RN-110 Tipos: contas a vencer, tarefas do dia, hábitos, cuidados da casa/pet, missão aguardando aprovação, convite recebido, valor recebido.
+- RN-110 Tipos: contas a vencer, tarefas do dia, hábitos, cuidados da casa/pet, missão aguardando aprovação, convite recebido, valor recebido, tarefa deixada com a pessoa, novidades no que é compartilhado (agrupadas) e resumo da semana. Cada tipo pode ser desligado.
+- RN-115 **Histórico de atividades:** no que é compartilhado, o Casal e a Família veem quem criou, concluiu, marcou ou excluiu, por 90 dias. O que é "Só você" nunca é registrado, e um item que volta a ser "Só você" sai do histórico. Entradas e saídas da conta não são registradas. *(Decidido em 2026-11-30.)*
+- RN-116 **Resumo da semana:** o que foi feito nos últimos 7 dias, as metas em andamento e o que vem nos próximos 7, com texto sempre positivo. A pessoa escolhe o dia e a hora do aviso (início: domingo, 18h). *(Decidido em 2026-11-30.)*
 - RN-111 Horário de silêncio configurável; notificação sempre diz o motivo.
 - RN-112 Itens "Só você" nunca geram notificação para outras pessoas.
 - RN-113 Pedido de permissão de notificação e de instalação do app só depois do primeiro valor percebido.
