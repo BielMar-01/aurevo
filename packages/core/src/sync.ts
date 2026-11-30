@@ -261,6 +261,8 @@ export interface TodayData {
   family?: { otherNames: string[]; people?: Person[] } | null;
   /** Missões do Modo Kids esperando a aprovação desta pessoa. */
   awaitingMissions?: number;
+  /** O primeiro nome, para a saudação. Ausente no que foi guardado antes. */
+  firstName?: string;
   /** Onde nasce o que é novo. null: a pessoa não escolheu. */
   defaultShare?: SharedSpace | "personal" | null;
 }
