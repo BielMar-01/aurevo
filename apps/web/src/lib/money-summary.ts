@@ -10,6 +10,8 @@ export interface MoneySummary {
   /** Atrasadas e as que vencem nos próximos dias. */
   bills: Bill[];
   accounts: { id: string; name: string }[];
+  /** Categorias de gasto, para registrar uma compra a partir das listas. */
+  categories: string[];
   /** Sem os de conta a vencer: elas já aparecem na lista. */
   alerts: Alert[];
 }

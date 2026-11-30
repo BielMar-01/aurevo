@@ -248,6 +248,160 @@ const DRAWINGS: Record<ArtKey, { ground: string; draw: React.ReactNode }> = {
       </>
     ),
   },
+  fruit: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M32 23c-8-6-21-1-20 13 1 12 9 21 15 19 3-1 7-1 10 0 6 2 14-7 15-19 1-14-12-19-20-13z" fill={CLAY} {...shape} />
+        <path d="M32 23c-1-6 0-10 3-13" stroke={INK} {...line} />
+        <path d="M35 15c5-7 13-7 15-5-3 7-10 9-15 5z" fill={GREEN} {...shape} />
+        <path d="M19 33c0-4 3-7 6-7" stroke={PAPER} {...line} />
+      </>
+    ),
+  },
+  vegetable: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M37 23c7 3 9 9 6 13L14 56c-3 1-5-1-4-4l17-30c3-4 8-3 10 1z" fill="#e0782f" {...shape} />
+        <path d="M27 33l5 4M21 43l5 3" stroke={INK} {...line} strokeWidth={2} />
+        <path d="M39 23c-3-8 0-14 4-16 3 5 2 11-1 15 4-7 10-9 14-7-1 6-8 10-14 10z" fill={GREEN} {...shape} />
+      </>
+    ),
+  },
+  bread: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M13 29c-8-2-8-16 5-17h28c13 1 13 15 5 17v23a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3z" fill="#d99a4e" {...shape} />
+        <path d="M19 29v20h26V29" fill={PAPER} stroke="none" />
+        <path d="M25 36l6-6M31 43l10-10" stroke={YELLOW} {...line} />
+      </>
+    ),
+  },
+  dairy: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M20 23l7-12h10l7 12v33H20z" fill={PAPER} {...shape} />
+        <path d="M20 23h24M27 11v-3h10v3" stroke={INK} {...line} strokeWidth={2} />
+        <rect x="20" y="32" width="24" height="15" fill={BLUE} {...shape} />
+        <path d="M32 35c3 4 4 5 4 7a4 4 0 0 1-8 0c0-2 1-3 4-7z" fill={PAPER} />
+      </>
+    ),
+  },
+  meat: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M11 33c0-13 14-22 28-18s17 17 10 27-19 13-28 8S11 42 11 33z" fill={CLAY} {...shape} />
+        <path d="M18 33c0-8 10-13 19-11s12 11 7 17-12 8-19 5-7-6-7-11z" fill="#e79a83" />
+        <circle cx="37" cy="31" r="6" fill={PAPER} {...shape} />
+      </>
+    ),
+  },
+  egg: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M26 12c8 0 15 14 15 23a15 15 0 0 1-30 0c0-9 7-23 15-23z" fill={PAPER} {...shape} />
+        <path d="M43 25c6 0 12 11 12 18a12 12 0 0 1-17 11c5-4 7-10 7-16 0-4-1-9-2-13z" fill={YELLOW} {...shape} />
+        <path d="M18 34c0-5 2-9 5-12" stroke={SAND} {...line} />
+      </>
+    ),
+  },
+  grain: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M22 18h20l-3 7c9 6 13 15 11 24-1 5-5 7-10 7H24c-5 0-9-2-10-7-2-9 2-18 11-24z" fill={PAPER} {...shape} />
+        <path d="M25 25h14" stroke={CLAY} {...line} />
+        <ellipse cx="27" cy="40" rx="3" ry="6" transform="rotate(-25 27 40)" fill={YELLOW} {...shape} />
+        <ellipse cx="37" cy="40" rx="3" ry="6" transform="rotate(25 37 40)" fill={YELLOW} {...shape} />
+        <path d="M32 34v16" stroke={GREEN} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  drink: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M17 20h30l-4 36H21z" fill={PAPER} {...shape} />
+        <path d="M19 33h26l-3 22H22z" fill="#e8973a" />
+        <path d="M34 33l9-24h9" stroke={TEAL} {...line} />
+        <circle cx="19" cy="19" r="9" fill={YELLOW} {...shape} />
+        <path d="M19 12v14M12 19h14" stroke={PAPER} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  coffee: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M12 28h32v14a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14z" fill={PAPER} {...shape} />
+        <path d="M44 31h3a8 8 0 0 1 0 16h-4" stroke={INK} {...line} />
+        <path d="M15 34h26" stroke={CLAY} {...line} strokeWidth={6} />
+        <path d="M21 20c-4-4 4-6 0-11M32 20c-4-4 4-6 0-11" stroke={BLUE} {...line} />
+      </>
+    ),
+  },
+  sweet: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M21 32L8 22v20zM43 32l13-10v20z" fill={YELLOW} {...shape} />
+        <circle cx="32" cy="32" r="14" fill={CLAY} {...shape} />
+        <path d="M23 28c6-2 12 2 18-4M23 40c6 1 12-3 18-1" stroke={PAPER} {...line} />
+      </>
+    ),
+  },
+  cleaning: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M22 30h20l3 26H19z" fill={TEAL} {...shape} />
+        <path d="M27 30v-9h11v9M24 21h17l-2-9H27l-3 4h-7" fill={PAPER} {...shape} />
+        <rect x="24" y="37" width="16" height="11" rx="2" fill={PAPER} {...shape} />
+        <circle cx="12" cy="24" r="3" fill={PAPER} {...shape} />
+        <circle cx="9" cy="35" r="2" fill={PAPER} {...shape} />
+      </>
+    ),
+  },
+  hygiene: {
+    ground: SKY,
+    draw: (
+      <>
+        <rect x="9" y="35" width="46" height="21" rx="10" fill={PAPER} {...shape} />
+        <path d="M20 45h24" stroke={BLUE} {...line} />
+        <circle cx="24" cy="24" r="9" fill={PAPER} {...shape} />
+        <circle cx="39" cy="18" r="7" fill={PAPER} {...shape} />
+        <circle cx="45" cy="29" r="4" fill={PAPER} {...shape} />
+        <path d="M20 22c1-2 3-3 5-3" stroke={BLUE} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  tool: {
+    ground: "#26325a",
+    draw: (
+      <>
+        <path d="M32 9a17 17 0 0 1 9 31c-2 2-2 4-2 6H25c0-2 0-4-2-6A17 17 0 0 1 32 9z" fill={YELLOW} {...shape} />
+        <rect x="25" y="46" width="14" height="10" rx="3" fill={PAPER} {...shape} />
+        <path d="M25 51h14" stroke={INK} {...line} strokeWidth={2} />
+        <path d="M27 26l5 7 5-7" stroke={CLAY} {...line} />
+      </>
+    ),
+  },
+  gift: {
+    ground: ROSE,
+    draw: (
+      <>
+        <rect x="14" y="31" width="36" height="25" rx="2" fill={BLUE} {...shape} />
+        <rect x="10" y="22" width="44" height="11" rx="2" fill={BLUE} {...shape} />
+        <path d="M32 22v34" stroke={YELLOW} {...line} strokeWidth={7} />
+        <path d="M32 22c-3-10-15-12-15-5 0 4 7 5 15 5zM32 22c3-10 15-12 15-5 0 4-7 5-15 5z" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
 };
 
 /** Sem assunto conhecido: uma folha marcada com marca-texto. */

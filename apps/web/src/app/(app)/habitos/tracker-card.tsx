@@ -2,6 +2,7 @@
 
 import {
   amountIn,
+  HABIT_ARTS,
   spaceOf,
   trackerProgress,
   type Habit,
@@ -93,6 +94,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
           <DeleteButton
             itemId={habit.id}
             label={`Excluir hábito: ${habit.title}`}
+            done={`Excluído: ${habit.title}`}
             question={
               habit.shared
                 ? `Excluir a meta "${habit.title}"? Ela sai para todos, com o histórico.`
@@ -206,7 +208,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
           onClose={() => setEditing(false)}
           extra={
             <>
-              <ImageEditor habit={habit} />
+              <ImageEditor item={habit} noun="hábito" arts={HABIT_ARTS} />
               {spaces.length > 0 && !habit.author && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                   <span className="text-[13px] text-ink-muted">Quem vê</span>

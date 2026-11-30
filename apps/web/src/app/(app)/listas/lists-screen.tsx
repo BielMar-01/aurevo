@@ -10,7 +10,12 @@ import {
   parseBRL,
   PRICED_LISTS,
   SHARED_SPACES,
+  SHOPPING_ARTS,
   spaceOf,
+  suggestPurchases,
+  suggestShoppingArt,
+  type ArtKey,
+  type BoughtItem,
   type ListItem,
   type ListKey,
   type SharedSpace,
@@ -21,13 +26,18 @@ import { Plus, Square, SquareCheck } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
+import { Art } from "@/components/art";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
+import { deleteItems } from "@/lib/undo";
+import { ImageEditor } from "../habitos/art-picker";
+import { Picture } from "../habitos/habit-image";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { DeleteButton, ShareControl, WaitingChip } from "../hoje/item-parts";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
 import { TaskTabs } from "../tarefas/task-tabs";
+import { RecordPurchase } from "./record-purchase";
 
 const KEYS = Object.keys(LISTS) as ListKey[];
 const BAD_PRICE = "Escreva o preço assim: 12,50";
@@ -39,10 +49,16 @@ function readPrice(text: string): { cents: number | undefined } | null {
   return cents === null || cents < 0 ? null : { cents };
 }
 
+/** A ilustração escolhida ou, sem escolha, a sugerida pelo nome. */
+const artFor = (title: string, image?: string | null): ArtKey | null =>
+  image?.startsWith("art:") ? (image.slice(4) as ArtKey) : suggestShoppingArt(title);
+
 interface AddItemProps {
   list: string;
   priced: boolean;
   space: SharedSpace | null;
+  /** O que dá para repetir com um toque, conforme o que a pessoa digita. */
+  suggest: (typed: string) => BoughtItem[];
 }
 
 const readQuantity = (values: FormData) => {
@@ -50,9 +66,41 @@ const readQuantity = (values: FormData) => {
   return quantity ? { quantity } : {};
 };
 
-function AddItemForm({ list, priced, space }: AddItemProps) {
+function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
   const [error, setError] = useState<string>();
+  const [typed, setTyped] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
+  const suggestions = suggest(typed);
+
+  const add = (title: string, extra: { quantity?: string; priceCents?: number; art?: ArtKey }) =>
+    enqueue({
+      id: crypto.randomUUID(),
+      itemId: crypto.randomUUID(),
+      type: "create",
+      kind: "list_item",
+      list,
+      title,
+      dueAt: null,
+      createdAt: new Date().toISOString(),
+      ...(space ? { shared: true, to: space } : {}),
+      ...extra,
+    });
+
+  /** Repete a última compra: mesma quantidade, preço e ilustração. */
+  async function addAgain(bought: BoughtItem) {
+    setError(undefined);
+    // O que estava digitado era só a busca.
+    if (typed) {
+      nameInput.current!.form!.reset();
+      setTyped("");
+    }
+    const saved = await add(bought.title, {
+      ...(bought.quantity ? { quantity: bought.quantity } : {}),
+      ...(priced && bought.priceCents !== null ? { priceCents: bought.priceCents } : {}),
+      ...(bought.image ? { art: bought.image.slice(4) as ArtKey } : {}),
+    });
+    if (!saved) setError(`Não consegui salvar "${bought.title}". Tente de novo.`);
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,18 +113,10 @@ function AddItemForm({ list, priced, space }: AddItemProps) {
 
     // Limpa e volta ao nome, para anotar vários itens em seguida.
     form.reset();
+    setTyped("");
     nameInput.current?.focus();
     setError(undefined);
-    const saved = await enqueue({
-      id: crypto.randomUUID(),
-      itemId: crypto.randomUUID(),
-      type: "create",
-      kind: "list_item",
-      list,
-      title,
-      dueAt: null,
-      createdAt: new Date().toISOString(),
-      ...(space ? { shared: true, to: space } : {}),
+    const saved = await add(title, {
       ...(price.cents === undefined ? {} : { priceCents: price.cents }),
       ...readQuantity(values),
     });
@@ -87,7 +127,15 @@ function AddItemForm({ list, priced, space }: AddItemProps) {
     <form onSubmit={submit} className="card flex flex-wrap items-end gap-3">
       <label className="flex min-w-0 flex-[3_1_12rem] flex-col gap-1 font-semibold">
         Novo item
-        <input ref={nameInput} className="field font-normal" name="title" maxLength={200} required />
+        <input
+          ref={nameInput}
+          className="field font-normal"
+          name="title"
+          maxLength={200}
+          autoComplete="off"
+          onChange={(e) => setTyped(e.target.value)}
+          required
+        />
       </label>
       <label className="flex min-w-0 flex-[1_1_6rem] flex-col gap-1 font-semibold">
         Quantidade (opcional)
@@ -110,6 +158,25 @@ function AddItemForm({ list, priced, space }: AddItemProps) {
         <p role="alert" className="w-full text-negative">
           {error}
         </p>
+      )}
+      {suggestions.length > 0 && (
+        <div role="group" aria-label="Comprados antes" className="w-full">
+          <p className="text-[13px] text-ink-muted">Comprados antes: toque para pôr na lista.</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {suggestions.map((bought) => (
+              <button
+                key={bought.title}
+                type="button"
+                aria-label={`Pôr de novo: ${bought.title}`}
+                onClick={() => void addAgain(bought)}
+                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-line-strong bg-surface-100 py-1 pr-3 pl-1 font-semibold"
+              >
+                <Art name={artFor(bought.title, bought.image)} className="size-8" />
+                <span className="min-w-0 break-words">{bought.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </form>
   );
@@ -144,14 +211,14 @@ function Price({ item }: { item: ListItem }) {
         type="button"
         onClick={() => setEditing(true)}
         aria-label={`Preço de ${item.title}: ${item.priceCents === null ? "sem preço" : formatBRL(item.priceCents)}. Alterar`}
-        className="min-h-11 shrink-0 rounded-full px-2 text-[15px] font-semibold text-ink-muted tabular-nums"
+        className="min-h-11 max-w-full text-left text-[15px] font-semibold text-brand tabular-nums"
       >
         {item.priceCents === null ? "Pôr preço" : formatBRL(item.priceCents)}
       </button>
     );
   }
   return (
-    <form onSubmit={submit} className="flex w-full flex-wrap items-center justify-end gap-2">
+    <form onSubmit={submit} className="mt-1 flex flex-wrap items-center gap-2">
       <input
         autoFocus
         className="field w-28!"
@@ -164,7 +231,7 @@ function Price({ item }: { item: ListItem }) {
       />
       <button className="button-ghost">Salvar</button>
       {error && (
-        <p role="alert" className="w-full text-right text-negative">
+        <p role="alert" className="w-full text-negative">
           {error}
         </p>
       )}
@@ -205,21 +272,27 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
         >
           <StateIcon aria-hidden className={`size-6 ${done ? "animate-pop" : ""}`} />
         </button>
+        <Picture
+          id={item.id}
+          image={item.image}
+          art={artFor(item.title, item.image)}
+          className={`mr-1 size-11 ${done ? "opacity-50" : ""}`}
+        />
         <div className="min-w-0 flex-1">
           <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
             {item.title}
           </p>
           {details && <p className="text-[13px] text-ink-muted">{details}</p>}
+          {priced && <Price item={item} />}
           {waiting && (
             <p className="text-[13px]">
               <WaitingChip />
             </p>
           )}
         </div>
-        {priced && <Price item={item} />}
         <EditButton label={`Editar: ${item.title}`} open={editing} onClick={() => setEditing(!editing)} />
         {item.canDelete !== false && (
-          <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} />
+          <DeleteButton itemId={item.id} label={`Excluir: ${item.title}`} done={`Excluído: ${item.title}`} />
         )}
       </div>
       {editing && (
@@ -230,12 +303,15 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
           read={readQuantity}
           onClose={() => setEditing(false)}
           extra={
-            canShare && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                <span className="text-[13px] text-ink-muted">Quem vê este item</span>
-                <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
-              </div>
-            )
+            <>
+              <ImageEditor item={item} noun="item" arts={SHOPPING_ARTS} />
+              {canShare && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                  <span className="text-[13px] text-ink-muted">Quem vê este item</span>
+                  <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
+                </div>
+              )}
+            </>
           }
         >
           <Field label="Quantidade (opcional)" name="quantity" maxLength={20} defaultValue={item.quantity ?? ""} />
@@ -250,20 +326,19 @@ interface ItemsProps {
   items: ListItem[];
   waiting: Set<string>;
   spaces: SharedSpace[];
+  /** Para registrar a compra; ausente na lista de desejos. */
+  purchase?: { userId: string; list: string; listName: string; partnerName?: string | null };
 }
 
-function Items({ priced, items, waiting, spaces }: ItemsProps) {
+function Items({ priced, items, waiting, spaces, purchase }: ItemsProps) {
   const totals = listTotals(items);
   const checked = items.filter((item) => item.doneAt);
 
-  async function clearChecked() {
-    if (!window.confirm(`Tirar da lista os itens marcados (${checked.length})?`)) return;
-    const deletedAt = new Date().toISOString();
-    // Em sequência, para a fila manter a ordem.
-    for (const item of checked) {
-      await enqueue({ id: crypto.randomUUID(), itemId: item.id, type: "delete", deletedAt });
-    }
-  }
+  const clearChecked = () =>
+    deleteItems(
+      checked.map((item) => item.id),
+      checked.length === 1 ? "1 item saiu da lista." : `${checked.length} itens saíram da lista.`,
+    );
 
   if (items.length === 0) return <p className="card text-ink-muted">Lista vazia.</p>;
 
@@ -299,9 +374,12 @@ function Items({ priced, items, waiting, spaces }: ItemsProps) {
         ))}
       </ul>
       {checked.length > 0 && (
-        <button type="button" onClick={() => void clearChecked()} className="button-ghost mt-3">
-          Limpar marcados ({checked.length})
-        </button>
+        <>
+          <button type="button" onClick={() => void clearChecked()} className="button-ghost mt-3">
+            Limpar marcados ({checked.length})
+          </button>
+          {purchase && <RecordPurchase {...purchase} checked={checked} priced={priced} />}
+        </>
       )}
     </section>
   );
@@ -593,8 +671,41 @@ export function ListsScreen({ userId }: { userId: string }) {
           ) : (
             <>
               {/* A chave descarta o que foi digitado ao trocar de lista. */}
-              <AddItemForm key={`${current}-${space}`} list={current} priced={priced} space={space} />
-              <Items priced={priced} items={itemsOfList(all, current)} waiting={waiting} spaces={spaces} />
+              <AddItemForm
+                key={`${current}-${space}`}
+                list={current}
+                priced={priced}
+                space={space}
+                suggest={(typed) =>
+                  // Desejos não se compram de novo.
+                  current === "wishes"
+                    ? []
+                    : suggestPurchases({
+                        history: view.bought ?? [],
+                        items: view.listItems ?? [],
+                        list: current,
+                        space,
+                        typed,
+                      })
+                }
+              />
+              <Items
+                key={`items-${current}-${space}`}
+                priced={priced}
+                items={itemsOfList(all, current)}
+                waiting={waiting}
+                spaces={spaces}
+                purchase={
+                  current === "wishes"
+                    ? undefined
+                    : {
+                        userId,
+                        list: current,
+                        listName: choices.find((choice) => choice.key === current)!.name,
+                        partnerName: space === "couple" ? view.couple?.partnerName : null,
+                      }
+                }
+              />
               {custom && (
                 <ListOptions
                   key={custom.id}

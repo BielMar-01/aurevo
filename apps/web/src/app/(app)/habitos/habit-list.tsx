@@ -4,6 +4,7 @@ import {
   checksInWeek,
   habitStreak,
   isHabitDay,
+  HABIT_ARTS,
   spaceOf,
   WEEKDAYS,
   type Habit,
@@ -91,6 +92,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           <DeleteButton
             itemId={habit.id}
             label={`Excluir hábito: ${habit.title}`}
+            done={`Excluído: ${habit.title}`}
             question={
               habit.shared
                 ? `Excluir o hábito "${habit.title}"? Ele sai para todos, com as sequências.`
@@ -122,7 +124,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           onClose={() => setEditing(false)}
           extra={
             <>
-              <ImageEditor habit={habit} />
+              <ImageEditor item={habit} noun="hábito" arts={HABIT_ARTS} />
               {spaces.length > 0 && !habit.author && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                   <span className="text-[13px] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>

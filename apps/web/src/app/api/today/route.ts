@@ -1,6 +1,7 @@
 import {
   firstNameOf,
   startOfDay,
+  summarizeBought,
   todayInSaoPaulo,
   type SharedSpace,
   type Sharing,
@@ -37,7 +38,7 @@ export async function GET() {
   // Só um aviso (RN-110): se não der para contar, o resto da tela continua valendo.
   const awaiting = family?.isGuardian ? await supabase.rpc("kids_awaiting") : null;
 
-  const [tasks, habits, listItems, lists] = await Promise.all([
+  const [tasks, habits, listItems, lists, bought] = await Promise.all([
     supabase
       .from("items")
       .select("id, title, due_at, done_at, created_at, data, previous_task_id, space_id, owner_id")
@@ -71,8 +72,19 @@ export async function GET() {
       .is("deleted_at", null)
       .order("created_at")
       .limit(100),
+    // O que já foi comprado, inclusive o que saiu da lista, para sugerir de novo.
+    supabase
+      .from("items")
+      .select("title, done_at, data, space_id")
+      .eq("kind", "list_item")
+      .in("space_id", spaces)
+      .not("done_at", "is", null)
+      .order("done_at", { ascending: false })
+      .limit(1000),
   ]);
-  if (tasks.error || habits.error || listItems.error || lists.error) return json({ error: "temporary" }, 503);
+  if (tasks.error || habits.error || listItems.error || lists.error || bought.error) {
+    return json({ error: "temporary" }, 503);
+  }
 
   // Os dias marcados vêm à parte e por inteiro: um pedaço faltando daria um total errado.
   // Volta até o começo da meta mais antiga.
@@ -138,6 +150,9 @@ export async function GET() {
     };
   };
 
+  const spaceKey = (spaceId: string): SharedSpace | null =>
+    spaceId === couple?.spaceId ? "couple" : spaceId === family?.spaceId ? "family" : null;
+
   // Quem pode ser responsável por uma tarefa em cada espaço.
   const people = (space: { others: { userId: string; name: string }[] }) => [
     { id: userId, name: "Você" },
@@ -152,6 +167,7 @@ export async function GET() {
       id: row.id,
       title: row.title,
       dueAt: row.due_at,
+      time: row.data.time ?? null,
       doneAt: row.done_at,
       createdAt: row.created_at,
       repeat: row.data.repeat ?? null,
@@ -170,10 +186,22 @@ export async function GET() {
       title: row.title,
       quantity: row.data.quantity ?? null,
       priceCents: row.data.price_cents ?? null,
+      image: row.data.image ?? null,
       doneAt: row.done_at,
       createdAt: row.created_at,
       ...sharing(row, "list_item"),
     })),
+    bought: summarizeBought(
+      bought.data.map((row) => ({
+        list: row.data.list,
+        space: spaceKey(row.space_id),
+        title: row.title,
+        quantity: row.data.quantity ?? null,
+        priceCents: row.data.price_cents ?? null,
+        image: row.data.image ?? null,
+        doneAt: row.done_at!,
+      })),
+    ),
     lists: lists.data.map((row) => ({
       id: row.id,
       name: row.name,

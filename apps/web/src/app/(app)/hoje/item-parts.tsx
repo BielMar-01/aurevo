@@ -3,6 +3,7 @@
 import { SHARED_SPACES, spaceOf, type SharedSpace, type Sharing } from "@aurevo/core";
 import { CloudUpload, Lock, Trash2, UserRound, Users } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
+import { deleteItems } from "@/lib/undo";
 
 /** Quem vê o item, e quem o criou quando não foi a própria pessoa. */
 export function VisibilityLabel(item: Sharing) {
@@ -96,11 +97,13 @@ export function WaitingChip() {
 interface DeleteProps {
   itemId: string;
   label: string;
-  /** Pergunta antes de apagar, quando a exclusão leva mais do que o item. */
+  /** O que dizer depois de apagar, junto com "Desfazer". */
+  done: string;
+  /** Pergunta antes de apagar, quando o que sai é mais do que uma linha. */
   question?: string;
 }
 
-export function DeleteButton({ itemId, label, question }: DeleteProps) {
+export function DeleteButton({ itemId, label, done, question }: DeleteProps) {
   return (
     <button
       type="button"
@@ -108,12 +111,7 @@ export function DeleteButton({ itemId, label, question }: DeleteProps) {
       // RN-056: exclusão lógica.
       onClick={() => {
         if (question && !window.confirm(question)) return;
-        void enqueue({
-          id: crypto.randomUUID(),
-          itemId,
-          type: "delete",
-          deletedAt: new Date().toISOString(),
-        });
+        void deleteItems([itemId], done);
       }}
       className="flex size-11 items-center justify-center rounded-full text-ink-muted"
     >

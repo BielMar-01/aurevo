@@ -5,6 +5,7 @@ import {
   dueAtFromDay,
   firstTaskDay,
   MAX_TRACKER_DAYS,
+  TIME_PATTERN,
   todayInSaoPaulo,
   WEEKDAYS,
   type Habit,
@@ -70,6 +71,7 @@ export function TaskFields({ task, people = [] }: TaskFieldsProps) {
   // Trocar quem vê muda a lista de pessoas: quem não está nela não conta.
   const assignee = people.some((p) => p.id === picked) ? picked : "";
   const [rotate, setRotate] = useState(Boolean(task?.rotation));
+  const [timed, setTimed] = useState(Boolean(task?.time));
   const canRotate = Boolean(repeat && assignee && people.length > 1);
 
   return (
@@ -83,6 +85,15 @@ export function TaskFields({ task, people = [] }: TaskFieldsProps) {
             defaultValue={task?.dueAt ? todayInSaoPaulo(new Date(task.dueAt)) : ""}
           />
         </div>
+        <div className="min-w-0 flex-1 basis-32">
+          <Field
+            label="Horário (opcional)"
+            type="time"
+            name="time"
+            defaultValue={task?.time ?? ""}
+            onChange={(e) => setTimed(Boolean(e.target.value))}
+          />
+        </div>
         <div className="min-w-0 flex-1 basis-40">
           <SelectField
             label="Repetir"
@@ -93,6 +104,15 @@ export function TaskFields({ task, people = [] }: TaskFieldsProps) {
           />
         </div>
       </div>
+      {timed && (
+        <p className="text-[13px] text-ink-muted">
+          Com os{" "}
+          <a href="/avisos" className="font-semibold text-brand underline">
+            avisos ativados
+          </a>
+          , um lembrete chega nesse horário. Sem data, vale hoje.
+        </p>
+      )}
       {repeat && (
         <>
           {repeat === "weekly" && (
@@ -161,8 +181,11 @@ export function TaskFields({ task, people = [] }: TaskFieldsProps) {
 /** Lê os campos de TaskFields; devolve a mensagem quando algo não fecha. */
 export function readTask(values: FormData) {
   const repeat = String(values.get("repeat") ?? "") as TaskRepeat | "";
-  // Uma repetida sem data começa hoje.
-  const typed = String(values.get("day") ?? "") || (repeat ? todayInSaoPaulo() : "");
+  // Alguns navegadores mandam os segundos.
+  const time = String(values.get("time") ?? "").slice(0, 5);
+  if (time && !TIME_PATTERN.test(time)) return { error: "Escreva o horário assim: 15:00." };
+  // Uma repetida ou com horário, sem data, começa hoje.
+  const typed = String(values.get("day") ?? "") || (repeat || time ? todayInSaoPaulo() : "");
   if (typed && !dueAtFromDay(typed)) return { error: "Essa data não existe." };
 
   const every = repeat ? Number(values.get("every") || 1) : 1;
@@ -185,7 +208,8 @@ export function readTask(values: FormData) {
   }
 
   return {
-    dueAt: day ? dueAtFromDay(day) : null,
+    dueAt: day ? dueAtFromDay(day, time || null) : null,
+    ...(time ? { time } : {}),
     ...(repeat ? { repeat } : {}),
     ...(every > 1 ? { every } : {}),
     ...(weekdays.length ? { weekdays } : {}),

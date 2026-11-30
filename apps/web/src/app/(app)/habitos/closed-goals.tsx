@@ -63,6 +63,7 @@ function ClosedRow({ goal, all, today }: { goal: Goal; all: Goal[]; today: strin
           <DeleteButton
             itemId={goal.id}
             label={`Excluir hábito: ${goal.title}`}
+            done={`Excluído: ${goal.title}`}
             question={
               goal.shared
                 ? `Excluir a meta "${goal.title}"? Ela sai para todos, com o histórico.`

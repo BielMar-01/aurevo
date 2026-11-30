@@ -1,6 +1,6 @@
 "use client";
 
-import { ART_KEYS, ARTS, type ArtKey, type Habit } from "@aurevo/core";
+import { ARTS, HABIT_ARTS, type ArtKey, type Sharing } from "@aurevo/core";
 import { Sparkle } from "lucide-react";
 import { useState } from "react";
 import { Art } from "@/components/art";
@@ -15,10 +15,12 @@ interface GridProps {
   name: string;
   value: ArtKey | "";
   onChange: (value: ArtKey | "") => void;
+  /** A parte da galeria que faz sentido na tela. */
+  arts: ArtKey[];
 }
 
 /** A galeria. "Automática" deixa o app escolher pelo nome. */
-function ArtGrid({ name, value, onChange }: GridProps) {
+function ArtGrid({ name, value, onChange, arts }: GridProps) {
   return (
     <div role="radiogroup" aria-label="Imagem" className="grid grid-cols-4 gap-1 sm:grid-cols-7">
       <label className={TILE}>
@@ -28,7 +30,8 @@ function ArtGrid({ name, value, onChange }: GridProps) {
         </span>
         Automática
       </label>
-      {ART_KEYS.map((key) => (
+      {/* Uma escolha antiga de fora desta parte continua aparecendo. */}
+      {(value && ARTS[value] && !arts.includes(value) ? [value, ...arts] : arts).map((key) => (
         <label key={key} className={TILE}>
           <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
           <Art name={key} className="size-14" />
@@ -47,33 +50,40 @@ export function ArtField() {
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand">
         Imagem: {value ? ARTS[value] : "automática"}
       </summary>
-      <ArtGrid name="art" value={value} onChange={setValue} />
+      <ArtGrid name="art" value={value} onChange={setValue} arts={HABIT_ARTS} />
     </details>
   );
 }
 
+interface EditorProps {
+  item: Sharing & { id: string; image?: string | null };
+  /** "hábito" ou "item", para os textos. */
+  noun: "hábito" | "item";
+  arts: ArtKey[];
+}
+
 /** Na edição: cada escolha vale na hora. A foto precisa de internet e é de quem criou. */
-export function ImageEditor({ habit }: { habit: Habit }) {
+export function ImageEditor({ item, noun, arts }: EditorProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ error?: string; done?: string }>({});
-  const photo = habit.image?.startsWith("photo:");
-  const mine = !habit.author;
+  const photo = item.image?.startsWith("photo:");
+  const mine = !item.author;
   // A foto de outra pessoa não é trocada nem retirada.
   if (photo && !mine) {
-    return <p className="text-[13px] text-ink-muted">A foto é de quem criou o hábito.</p>;
+    return <p className="text-[13px] text-ink-muted">A foto é de quem criou o {noun}.</p>;
   }
-  const chosen = habit.image?.startsWith("art:") ? (habit.image.slice(4) as ArtKey) : "";
+  const chosen = item.image?.startsWith("art:") ? (item.image.slice(4) as ArtKey) : "";
 
   const choose = (art: ArtKey | "") =>
-    void enqueue({ id: crypto.randomUUID(), itemId: habit.id, type: "setImage", art: art || null });
+    void enqueue({ id: crypto.randomUUID(), itemId: item.id, type: "setImage", art: art || null });
 
   async function upload(file: File) {
     setBusy(true);
     setMessage({});
     try {
-      // O que ainda está na fila sobe antes: o hábito precisa existir no servidor.
+      // O que ainda está na fila sobe antes: o item precisa existir no servidor.
       await sync();
-      const response = await fetch(`/api/habits/photo?id=${habit.id}`, {
+      const response = await fetch(`/api/habits/photo?id=${item.id}`, {
         method: "POST",
         headers: { "Content-Type": "image/jpeg" },
         body: await shrinkPhoto(file),
@@ -94,7 +104,12 @@ export function ImageEditor({ habit }: { habit: Habit }) {
         Trocar imagem
       </summary>
       <div className="flex flex-col items-start gap-2">
-        <ArtGrid name={`art-${habit.id}`} value={photo ? ("foto" as ArtKey) : chosen} onChange={choose} />
+        <ArtGrid
+          name={`art-${item.id}`}
+          value={photo ? ("foto" as ArtKey) : chosen}
+          onChange={choose}
+          arts={arts}
+        />
         {mine && (
           <>
             <label className="button-ghost cursor-pointer has-disabled:opacity-60">
@@ -112,7 +127,7 @@ export function ImageEditor({ habit }: { habit: Habit }) {
               />
             </label>
             <p className="text-[13px] text-ink-muted">
-              A foto aparece para quem vê este hábito. Para tirá-la, escolha uma ilustração ou
+              A foto aparece para quem vê este {noun}. Para tirá-la, escolha uma ilustração ou
               Automática.
             </p>
           </>

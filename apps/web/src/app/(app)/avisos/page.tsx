@@ -77,7 +77,7 @@ export default async function NotificationsPage() {
           <h2 className="font-display text-2xl font-semibold">O que avisar</h2>
           <p className="mt-1 mb-3 text-ink-muted">
             Vale para todos os seus aparelhos. O que é “Só você” nunca avisa outra pessoa. O horário é
-            o de Brasília, e um aviso pode atrasar cerca de 15 minutos.
+            o de Brasília, e um aviso pode atrasar cerca de 5 minutos.
           </p>
           <ActionForm
             action={saveNotificationSettings}
@@ -107,7 +107,8 @@ export default async function NotificationsPage() {
               {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
               {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
               <p className="text-[13px] text-ink-muted">
-                No silêncio, nada é enviado. Para não ter silêncio, escolha o mesmo horário nos dois.
+                No silêncio, nada é enviado: o lembrete de uma tarefa marcada nesse período chega
+                quando ele termina. Para não ter silêncio, escolha o mesmo horário nos dois.
               </p>
               <CheckField label="Mostrar valores em reais nos avisos" name="showValues" defaultChecked={prefs.showValues} />
               <p className="pl-8 text-[13px] text-ink-muted">

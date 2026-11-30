@@ -29,6 +29,7 @@ export async function GET() {
     receivableCents: money.receivables.reduce((sum, r) => sum + Number(r.amount_cents), 0),
     bills: money.unpaidBills.filter((bill) => bill.dueDay <= soon),
     accounts: money.accounts.filter((a) => !a.archived).map(({ id, name }) => ({ id, name })),
+    categories: money.categories.expense,
     alerts: money.alerts.filter((alert) => alert.type !== "bill"),
   };
   return json(summary);

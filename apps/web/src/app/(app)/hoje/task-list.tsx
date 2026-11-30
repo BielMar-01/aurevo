@@ -4,14 +4,18 @@ import {
   describeRepeat,
   dueStatus,
   ruleOf,
+  snoozeOptions,
   spaceOf,
+  timeLabel,
+  todayInSaoPaulo,
   type Person,
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { enqueue } from "@/lib/offline/store";
+import { offerUndo } from "@/lib/undo";
 import { EditButton, EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
 import { readTask, TaskFields } from "./item-fields";
@@ -21,13 +25,62 @@ import { NewItemForm } from "./new-item-form";
 function dueLabel(task: Task) {
   if (!task.dueAt) return null;
   const status = dueStatus(task.dueAt);
-  if (status === "today") return <span>hoje</span>;
-  const date = formatShortDate(task.dueAt);
+  const day = status === "today" ? "hoje" : formatShortDate(task.dueAt);
+  const when = task.time ? `${day}, ${timeLabel(task.time)}` : day;
+  // Com horário, hoje também atrasa depois que ele passa.
+  const late =
+    !task.doneAt &&
+    (status === "overdue" || Boolean(task.time && dueStatus(task.dueAt) === "today" && isPast(task.dueAt)));
   // Vermelho só para atraso, sempre acompanhado da palavra.
-  return status === "overdue" && !task.doneAt ? (
-    <span className="font-semibold text-negative">atrasada, {date}</span>
+  return late ? (
+    <span className="font-semibold text-negative">atrasada, {when}</span>
   ) : (
-    <span>{date}</span>
+    <span>{when}</span>
+  );
+}
+
+const isPast = (instant: string) => Date.parse(instant) < new Date().getTime();
+
+const setDue = (itemId: string, day: string) =>
+  enqueue({ id: crypto.randomUUID(), itemId, type: "setDue", day });
+
+/** Empurra para amanhã ou para a semana que vem, sem abrir o formulário. */
+function Snooze({ task }: { task: Task }) {
+  const [open, setOpen] = useState(false);
+  const today = todayInSaoPaulo();
+  const dueDay = todayInSaoPaulo(new Date(task.dueAt!));
+
+  async function snooze(label: string, day: string) {
+    setOpen(false);
+    if (await setDue(task.id, day)) {
+      offerUndo(`Adiada para ${label.toLowerCase()}: ${task.title}`, () => void setDue(task.id, dueDay));
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 pl-12">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`Adiar: ${task.title}`}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-brand"
+      >
+        <AlarmClock aria-hidden className="size-4" />
+        Adiar
+      </button>
+      {open &&
+        snoozeOptions(today).map((option) => (
+          <button
+            key={option.day}
+            type="button"
+            className="button-ghost text-[13px]!"
+            onClick={() => void snooze(option.label, option.day)}
+          >
+            {option.label}
+          </button>
+        ))}
+    </div>
   );
 }
 
@@ -110,14 +163,18 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           <DeleteButton
             itemId={task.id}
             label={`Excluir: ${task.title}`}
-            question={
+            done={
               task.repeat && !isDone
-                ? `Excluir "${task.title}"? A repetição também acaba.`
-                : `Excluir "${task.title}"?`
+                ? `Excluída, e a repetição também: ${task.title}`
+                : `Excluída: ${task.title}`
             }
           />
         )}
       </div>
+      {/* Só o que já venceu ou vence hoje: o resto muda em Editar. */}
+      {!isDone && task.dueAt && todayInSaoPaulo(new Date(task.dueAt)) <= todayInSaoPaulo() && (
+        <Snooze task={task} />
+      )}
       {editing && !isDone && (
         <EditPanel
           itemId={task.id}

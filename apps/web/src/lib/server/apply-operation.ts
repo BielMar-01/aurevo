@@ -1,4 +1,5 @@
 import {
+  dueAtFromDay,
   isFixedList,
   PRICED_LISTS,
   targetOf,
@@ -43,7 +44,7 @@ type Edit = Extract<Operation, { type: "edit" }>;
 
 /** Campos de `data` que a pessoa escolhe, por tipo de item. */
 const EDITABLE = {
-  task: ["repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation"],
+  task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation"],
   habit: ["weekdays", "times_per_week", "tracker"],
   list_item: ["quantity"],
 } as const;
@@ -64,6 +65,7 @@ function chosenData(op: Create | Edit, anchorDay?: number) {
   if (op.kind === "list_item") return withoutEmpty({ quantity: op.quantity });
   const monthly = op.repeat === "monthly" && op.dueAt;
   return withoutEmpty({
+    time: op.time,
     repeat: op.repeat,
     repeat_day: monthly ? (anchorDay ?? dayOfMonth(op.dueAt!)) : undefined,
     every: op.every,
@@ -207,6 +209,32 @@ export async function applyOperation(
           .in("kind", ["task", "habit", "list_item"])
           .select("id"),
       );
+    case "restore":
+      // Quem pode excluir pode desfazer: a mesma regra do banco vale para os dois.
+      return changed(
+        await supabase
+          .from("items")
+          .update({ deleted_at: null })
+          .eq("id", op.itemId)
+          .in("kind", ["task", "habit", "list_item"])
+          .select("id"),
+      );
+    case "setDue": {
+      const current = await supabase
+        .from("items")
+        .select("data")
+        .eq("id", op.itemId)
+        .eq("kind", "task")
+        .is("done_at", null)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (current.error) return outcome(current.error);
+      const dueAt = current.data && dueAtFromDay(op.day, current.data.data.time as string | undefined);
+      if (!dueAt) return "rejected";
+      return changed(
+        await supabase.from("items").update({ due_at: dueAt }).eq("id", op.itemId).select("id"),
+      );
+    }
     case "setCheck": {
       if (op.day > todayInSaoPaulo()) return "rejected";
       // Com quantidade, o banco troca a do dia; reenviar dá o mesmo resultado.

@@ -1,0 +1,43 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { dismissUndo, getUndo, watchUndo } from "@/lib/undo";
+
+/** O aviso com "Desfazer", acima da barra de baixo. A região fica sempre na tela para ser lida. */
+export function UndoToast() {
+  const undo = useSyncExternalStore(watchUndo, getUndo, () => null);
+  return (
+    <div
+      role="status"
+      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 sm:bottom-6 sm:pl-(--menu-width)"
+    >
+      {undo && (
+        <div
+          key={undo.key}
+          className="animate-rise pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border border-ink bg-note py-1 pr-1 pl-4 shadow-lg"
+        >
+          <p className="min-w-0 flex-1 py-2 break-words">{undo.message}</p>
+          <button
+            type="button"
+            className="min-h-11 shrink-0 px-2 font-semibold text-brand underline"
+            onClick={() => {
+              dismissUndo();
+              undo.run();
+            }}
+          >
+            Desfazer
+          </button>
+          <button
+            type="button"
+            aria-label="Fechar aviso"
+            className="flex size-11 shrink-0 items-center justify-center"
+            onClick={dismissUndo}
+          >
+            <X aria-hidden className="size-5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

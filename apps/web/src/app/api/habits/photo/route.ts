@@ -8,13 +8,13 @@ const missing = () => new Response(null, { status: 404, headers: { "Cache-Contro
 
 type Session = Extract<Awaited<ReturnType<typeof apiSession>>, { userId: string }>;
 
-/** O hábito, se a pessoa o enxerga (a RLS decide). */
-async function habit({ supabase }: Session, id: string) {
+/** O hábito ou item de lista, se a pessoa o enxerga (a RLS decide). */
+async function visibleItem({ supabase }: Session, id: string) {
   const found = await supabase
     .from("items")
     .select("id, owner_id, data")
     .eq("id", id)
-    .eq("kind", "habit")
+    .in("kind", ["habit", "list_item"])
     .is("deleted_at", null)
     .maybeSingle();
   return found.error ? undefined : found.data;
@@ -25,11 +25,11 @@ export async function GET(request: NextRequest) {
   if ("response" in session) return session.response;
   const id = request.nextUrl.searchParams.get("id") ?? "";
   if (!UUID.test(id)) return missing();
-  const item = await habit(session, id);
+  const item = await visibleItem(session, id);
   if (item === undefined) return json({ error: "temporary" }, 503);
   const image = item?.data.image as string | undefined;
   if (!image?.startsWith("photo:")) return missing();
-  // O armazenamento tem a própria regra: só entrega a quem enxerga o hábito.
+  // O armazenamento tem a própria regra: só entrega a quem enxerga o item.
   const file = await session.supabase.storage.from(HABIT_PHOTO_BUCKET).download(image.slice(6));
   return file.error ? missing() : photoResponse(file.data);
 }
@@ -44,9 +44,9 @@ export async function POST(request: NextRequest) {
   const body = await readJpeg(request);
   if ("response" in body) return body.response;
 
-  const item = await habit(session, id);
+  const item = await visibleItem(session, id);
   if (item === undefined) return json({ error: "temporary" }, 503);
-  // Só quem criou põe foto. Um hábito ainda não sincronizado também cai aqui.
+  // Só quem criou põe foto. Um item ainda não sincronizado também cai aqui.
   if (item?.owner_id !== userId) return json({ error: "not_found" }, 404);
 
   const folder = `${userId}/${id}`;
