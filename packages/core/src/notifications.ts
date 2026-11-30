@@ -10,6 +10,15 @@ export const NOTIFICATION_KINDS = {
   missions: { label: "Missões do Modo Kids", hint: "Quando uma missão espera a sua aprovação." },
   invites: { label: "Convites aceitos", hint: "Quando alguém entra pelo seu convite." },
   settlements: { label: "Acertos do casal", hint: "Quando a outra pessoa marca um acerto." },
+  assigned: {
+    label: "Tarefas deixadas com você",
+    hint: "Quando alguém do Casal ou da Família passa uma tarefa para você.",
+  },
+  activity: {
+    label: "Novidades no que é compartilhado",
+    hint: "Itens que entram nas listas, tarefas e hábitos novos e tarefas concluídas por outra pessoa, juntos num aviso só.",
+  },
+  weekly: { label: "Resumo da semana", hint: "O que foi feito, as metas e o que vem pela frente." },
 } as const;
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
@@ -23,6 +32,9 @@ export interface NotificationPrefs {
   reminderHour: number;
   habitHour: number;
   showValues: boolean;
+  /** Dia da semana (0 é domingo) e hora do resumo. */
+  weeklyDay: number;
+  weeklyHour: number;
 }
 
 /** Os mesmos padrões de notification_prefs no banco. */
@@ -34,6 +46,8 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   reminderHour: 9,
   habitHour: 19,
   showValues: false,
+  weeklyDay: 0,
+  weeklyHour: 18,
 };
 
 export function isQuietHour(hour: number, start: number, end: number): boolean {

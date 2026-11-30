@@ -19,3 +19,5 @@ export * from "./profile";
 export * from "./tracker-year";
 export * from "./art";
 export * from "./shopping";
+export * from "./week";
+export * from "./activity";
