@@ -61,7 +61,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 ### 6.3 Dinheiro realmente livre
 - RN-060 **Fórmula:** `livre = saldo − contas pendentes − fatura − reservado para metas − despesas previstas − margem de segurança`.
 - RN-061 **Saldo** = soma das contas correntes e carteiras (não inclui investimentos nem poupança de meta).
-- RN-062 **Contas pendentes** = contas a pagar com vencimento até o fim do período de referência (fim do mês **[padrão]**; opção: até a próxima receita).
+- RN-062 **Contas pendentes** = contas a pagar com vencimento até o fim do período de referência: **até a próxima receita esperada [padrão]**, contando o dia dela; sem receita anotada nos próximos 62 dias, os próximos 30 dias. Opções: fim do mês ou 30 dias. A tela sempre diz até quando contou. A fatura do cartão, os orçamentos e as metas continuam valendo por mês. *(Decidido em 2026-11-30.)*
 - RN-063 **Fatura** = fatura aberta/fechada ainda não paga.
 - RN-064 **Reservado para metas** = aporte mensal planejado das metas, ainda não aportado no mês.
 - RN-065 **Despesas previstas** = recorrentes e estimadas do período ainda não lançadas. Um gasto lançado **consome** a previsão correspondente; só o excedente reduz o livre.
@@ -120,6 +120,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 
 ## 10. Notificações
 - RN-110 Tipos: contas a vencer, tarefas do dia, hábitos, cuidados da casa/pet, missão aguardando aprovação, convite recebido, valor recebido, tarefa deixada com a pessoa, novidades no que é compartilhado (agrupadas) e resumo da semana. Cada tipo pode ser desligado.
+- RN-118 **Cartões:** a tela mostra o total devido, as faturas atuais, o limite usado e, para cada compra parcelada, quantas parcelas faltam, o valor por mês, o total e o que falta. "Parcelas por mês" agrupa pelo mês em que a fatura vence. Uma parcela "já entrou" quando a data dela chegou: o pagamento é da fatura inteira, não de cada parcela. *(Decidido em 2026-11-30.)*
 - RN-117 **Inclusão em modal:** tudo o que se inclui ou edita (lançamentos, contas, metas, tarefas, hábitos, itens, listas e Modo Kids) abre numa janela sobre a tela atual. Ela fecha ao salvar e confirma; com erro, continua aberta com o que foi digitado. Tocar fora não fecha. Telas de preferências continuam na própria página. *(Decidido em 2026-11-30.)*
 - RN-115 **Histórico de atividades:** no que é compartilhado, o Casal e a Família veem quem criou, concluiu, marcou ou excluiu, por 90 dias. O que é "Só você" nunca é registrado, e um item que volta a ser "Só você" sai do histórico. Entradas e saídas da conta não são registradas. *(Decidido em 2026-11-30.)*
 - RN-116 **Resumo da semana:** o que foi feito nos últimos 7 dias, as metas em andamento e o que vem nos próximos 7, com texto sempre positivo. A pessoa escolhe o dia e a hora do aviso (início: domingo, 18h). *(Decidido em 2026-11-30.)*
