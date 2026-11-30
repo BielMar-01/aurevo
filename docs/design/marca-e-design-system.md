@@ -10,25 +10,27 @@ Aurevo organiza a vida de quem usa: dinheiro, tarefas, rotina, metas, listas, ca
 - Diga sempre quem vê o quê: "Só você vê isto", "Mariana também vê isto", "Só o resumo é compartilhado".
 - Não use emoji como decoração nem em botões. No Modo Kids use ícones e ilustração, nunca emoji.
 
+## Direção visual: Caderno
+
+Escolhida em 2026-11-30, no lugar do violeta com Manrope e Inter. A ideia é uma agenda de papel: fundo pontilhado, tinta azul, linhas pautadas, marca-texto amarelo e bilhetes colados. Os valores que valem estão em `apps/web/src/app/globals.css`; `tokens.json`, o protótipo em `mock/` e os ícones do app ainda são da direção anterior.
+
 ## Cor
 
-- Fundo da página: `surface-100`. Cartões e listas: `surface-200`. Campos, trilhas e rascunhos: `surface-300`. Divisores: `line`; bordas de controle: `line-strong`.
-- Texto: `ink`; apoio: `ink-muted`; placeholder e desativado: `ink-subtle`. Nunca escreva texto em `aura` sobre fundo claro: use `aura-text`.
-- **Violeta (`brand`)** é confiança e inteligência: ação primária, link, item ativo e o anel do logotipo. Texto sobre ele usa `on-brand`. Uma ação primária por tela.
-- **Ouro (`aura`)** é "o que importa agora": botão de lançamento rápido, pontos, o ponto do logotipo e segmentos preenchidos sobre `brand-deep`. Texto sobre ele usa `on-aura`. Nunca use `aura` como único indicador de progresso sobre fundo claro.
-- **`brand-deep`** é o violeta profundo para o cartão de destaque (Dinheiro livre) e faixas de marca, com `on-brand-deep` e `on-brand-deep-muted` por cima.
-- **Dinheiro**: `positive` só para o que é livre, a receber ou concluído. `negative` só para atraso, erro e ação destrutiva. **Gasto comum nunca é vermelho**: use `ink`. Verde e vermelho têm luminosidade parecida, então todo estado leva palavra ou ícone junto ("Atrasada", "A receber").
-- **Espaços** têm cor própria: `space-personal`, `space-couple`, `space-family`, cada um com seu `-soft` para chips. A cor identifica o espaço; nunca a use para outro fim.
-- Avisos usam `warning`/`warning-soft`; informação usa `info`/`info-soft`.
-- Sem gradientes. Profundidade vem de superfícies e `shadow-sm`, `shadow-md`, `shadow-lg`.
-- O tema escuro não inverte o claro: ele clareia `brand`, `aura` e os estados e troca o texto sobre eles (`on-brand`, `on-negative`). Sempre use os tokens, nunca valores fixos.
+- Fundo `surface-100` (papel, com pontos); cartões `surface-200`; campos e trilhas `surface-300`; divisores `line`; bordas de controle `line-strong`; pautas das listas `rule`.
+- Texto `ink`; apoio `ink-muted`.
+- **Tinta azul (`brand`)**: links, marcações e progresso.
+- **Marca-texto (`aura`)**: o botão de lançar, o item atual do menu e o que importa agora, sempre com `on-aura` por cima ou sobre fundo escuro.
+- **Tinta escura (`brand-deep`)**: menu, botão principal e o cartão do Dinheiro livre. No tema escuro, o botão principal vira marca-texto.
+- **Bilhete (`note`)**: destaque colado na página, como as Listas em Hoje.
+- **Dinheiro**: gasto comum nunca é vermelho; `negative` só para atraso, erro e exclusão. Todo estado leva palavra ou ícone junto.
+- **Espaços** têm cor própria (`space-couple`, `space-family`), usada só para identificar o espaço.
+- **Tema:** o claro é o padrão. A pessoa escolhe Claro, Escuro ou Automático em Perfil, por aparelho.
 
 ## Tipografia
 
-- Títulos e números em **Manrope** (`display`, `h1`–`h3`, `money-hero`, `money-lg`, `money`). Interface e texto corrido em **Inter** (`body`, `body-strong`, `body-lg`, `caption`, `overline`).
-- Valores em dinheiro sempre com numerais tabulares (classe `.money` ou `font-variant-numeric: tabular-nums`). `money-hero` aparece uma vez por tela.
-- `overline` só acima de números e seções, em caixa alta, com no máximo três palavras.
-- Texto de leitura nunca abaixo de 15px; `caption` é para metadados.
+- Títulos, números e menu em **Newsreader** (`font-display`), com itálico para o mês e a saudação. Interface e texto corrido em **IBM Plex Sans**.
+- Títulos em peso 600: o negrito pesado cansa na serifa.
+- Valores com numerais tabulares. Texto de leitura nunca abaixo de 15px.
 
 ## Espaço, forma e elevação
 

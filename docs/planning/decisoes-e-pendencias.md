@@ -9,6 +9,8 @@
 - Casal tem 2 pessoas; quem entra vê o que está compartilhado no espaço; excluir a conta mantém o compartilhado como "ex-membro" (2026-11-28).
 - Numa lista compartilhada, qualquer um dos dois tira itens; tarefas seguem a RN-034.
 - A criança pode usar um aparelho próprio, ligado por um código que o responsável gera e pode cancelar (2026-11-29).
+- Visual "Caderno", claro por padrão, com tema escuro e automático (2026-11-30).
+- O registro de falhas e o histórico de atividades não registram entradas e saídas da conta (2026-11-30).
 - Tarefas e Hábitos têm telas próprias; Listas é uma aba de Tarefas; Espaços vai para o topo e o Assistente sai do menu até existir (2026-11-30).
 - Tarefas, hábitos e itens de lista novos nascem no espaço que a pessoa escolher, com a opção "Só você" (RN-031, 2026-11-30).
 - Numa meta de hábito compartilhada, escolhe-se em cada uma: cada pessoa a sua ou em conjunto (RN-049, 2026-11-30).
@@ -76,6 +78,13 @@
 - No plano gratuito, o Supabase pode pausar um projeto pouco usado, e os avisos param junto.
 - Falta testar a entrega em celular real: Android e iPhone (iOS 16.4 ou mais novo, com o app na Tela de Início). O teste automático usou o Edge no computador.
 - Trocar o segredo de envio: atualizar a Vercel, o cofre do Supabase (`aurevo_dispatch_secret`) e o resumo em `app_secrets`. Trocar as chaves VAPID obriga todos os aparelhos a ativar de novo.
+
+## Pendências do perfil, aparência e falhas
+- A foto só aparece para a própria pessoa. Mostrar para o Casal ou a Família precisa de decisão.
+- Não dá para trocar o e-mail pela tela. A senha também não.
+- Os dias ativos anteriores foram reconstruídos pelo que ainda existia; conclusões antigas de tarefas não entraram.
+- A limpeza das falhas reduz o risco, mas não garante que nenhum texto passe numa mensagem de erro fora do padrão. Falhas na tela de entrar e no Modo Kids não são anotadas.
+- Os ícones do app instalado, o protótipo e `tokens.json` ainda são do visual anterior.
 
 ## Pendências do rastreador de hábitos
 - A meta é por quantidade num período. Não há meta por semana ou mês dentro dela, nem várias etapas.

@@ -37,6 +37,12 @@ Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db
 ### Modo offline
 Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
+### Perfil, aparência e registro de falhas
+- **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
+- **Foto:** o aparelho recorta e reduz para 512 px antes de enviar, o que também tira os dados escondidos da imagem. Fica no bucket privado `avatars`, na pasta da pessoa; só ela acessa, por `/api/profile/photo`. Excluir a conta apaga a foto.
+- **Dias ativos:** `activity_days`, preenchida por gatilhos quando a pessoa cria, conclui, marca ou lança algo. Entrar na conta não conta.
+- **Falhas:** o app manda a `/api/errors` o erro, a tela e a hora, depois de retirar textos entre aspas, e-mails, códigos e números. `log_error` limita a 20 por hora e apaga o que passa de 30 dias. Cada pessoa vê as suas em `/perfil/falhas`; quem tem `profiles.is_admin` (marcado só direto no banco) vê todas. Erros do servidor completos ficam nos registros da Vercel.
+
 ### Dinheiro completo
 - **Telas:** Resumo, Lançamentos (por mês, com parcelas futuras), Planejamento e Fechamento.
 - **Cartão:** com o dia de fechamento, mostra fatura fechada, aberta e parcelas seguintes (`packages/core/src/cards.ts`). No dinheiro livre pesa só o que cai até o fim do mês.
