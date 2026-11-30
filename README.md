@@ -77,6 +77,9 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Telas:** `/tarefas`, com a aba Listas (`/listas`), e `/habitos`. Hoje é o resumo do dia. As quatro são guardadas no aparelho.
 - **Onde nasce o que é novo:** `profiles.default_share` guarda a escolha, e `defaultSpace` (`packages/core/src/sync.ts`) decide. Quem saiu do espaço escolhido volta para "Só você".
 - **Rastreador de hábitos:** a meta fica em `items.data.tracker` e a quantidade de cada dia em `habit_checks.amount`, gravada por `set_habit_amount` (define o valor, então reenviar não soma de novo; entre dois aparelhos, vale o último envio). O ritmo está em `trackerProgress` e em `habit_tracker_behind`, com teste que compara os dois.
+- **Visão do ano:** `/habitos#meta-<id>`, calculada no aparelho (`packages/core/src/tracker-year.ts`), então abre sem internet. A previsão só aparece depois de uma semana com algo feito.
+- **Anotações:** `habit_notes`, à parte das marcações para a RLS entregar só a quem escreveu.
+- **Imagens:** `items.data.image` guarda `art:nome` (galeria em `apps/web/src/components/art.tsx`) ou `photo:caminho`. Sem escolha, o app sugere pelo nome (`suggestArt`). Fotos ficam no bucket privado `habit-photos`, na pasta `dono/item/`; a regra do armazenamento só entrega a quem enxerga um item do dono que usa aquele arquivo. Só quem criou põe ou tira a foto.
 - **Listas:** Mercado, Casa e Desejos, com preço estimado no Mercado e nos Desejos. Usam a mesma fila offline.
 - **Tarefas que se repetem:** todo dia, semana ou mês. Concluir e reabrir passam pela função `set_item_done`, que cria ou remove a próxima na mesma transação. O id da próxima nasce no aparelho, para dar para concluir várias seguidas sem rede. Repetições perdidas não se acumulam. A regra de datas está em `nextTaskDay` e em `next_task_due`, com teste que compara as duas.
 

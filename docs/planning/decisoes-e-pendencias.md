@@ -93,7 +93,12 @@
 - Numa meta em conjunto, o que alguém fez antes de sair do espaço continua no total, como "ex-membro". Excluir a conta apaga as marcações da pessoa.
 - Marcar uma meta como "Só você" tira dela o que as outras pessoas fizeram.
 - O lembrete de uma meta só sai quando ela está atrás do ritmo e a pessoa ainda não registrou nada no dia.
-- Hábito simples mostra até um ano de histórico.
+- Hábito simples mostra até um ano de histórico, e não tem anotação.
+- A previsão supõe o mesmo ritmo médio desde o começo; não dá mais peso às últimas semanas.
+- "Repetir" cria a meta de quem tocou, com o mesmo nome, quantidade e imagem da galeria. Uma foto não é copiada.
+- Excluir um hábito mantém a foto guardada até a pessoa excluir a conta. Trocar por uma ilustração apaga o arquivo.
+- A foto de um hábito não aparece sem internet: no lugar, fica a ilustração.
+- No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.

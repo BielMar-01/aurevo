@@ -35,7 +35,7 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 ## 5. Tarefas, rotina, hábitos, leitura e estudo
 - RN-040 **Tarefa:** título, espaço, data/hora opcional, repetição opcional, conclusão com data. Concluir é reversível.
 - RN-041 **Hábito:** meta de frequência; marcar o dia soma à sequência. A sequência é mostrada de forma positiva; falhar reinicia sem punição visual **[padrão]**.
-- RN-049 **Hábito com meta (rastreador):** quantidade, unidade opcional, começo e fim (até uns três anos), como "156 capítulos de 01/01/2027 a 31/12/2027". Cada dia guarda quanto foi feito e pode ser corrigido; dia futuro não. Num hábito compartilhado, cada um escolhe na meta: cada pessoa a sua, ou em conjunto, somando o que todas fazem. O ritmo esperado é linear no período, e o texto é sempre positivo. *(Decidido em 2026-11-30.)*
+- RN-049 **Hábito com meta (rastreador):** quantidade, unidade opcional, começo e fim (até uns três anos), como "156 capítulos de 01/01/2027 a 31/12/2027". Cada dia guarda quanto foi feito e pode ser corrigido; dia futuro não. Num hábito compartilhado, cada um escolhe na meta: cada pessoa a sua, ou em conjunto, somando o que todas fazem. O ritmo esperado é linear no período, e o texto é sempre positivo. Cada dia pode ter uma anotação, visível só para quem a escreveu. A meta sai da frente quando o período termina ou no dia seguinte à conquista, e pode ser repetida no ano seguinte. *(Decidido em 2026-11-30.)*
 - RN-042 **Meta de vida:** título, prazo opcional, progresso manual ou por marcos.
 - RN-043 **Leitura:** livro com total de páginas e página atual; progresso em %.
 - RN-044 **Estudo:** matéria com meta semanal em minutos; registrar tempo soma ao progresso da semana.
