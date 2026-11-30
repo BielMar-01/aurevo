@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dueAtFromDay, startOfDay, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
-import type { HabitGoal } from "./habit";
+import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 
 /** RN-045. */
@@ -26,6 +26,14 @@ const weekdays = z
   .min(1)
   .max(7)
   .refine((days) => new Set(days).size === days.length, "dia repetido");
+
+const tracker = z.object({
+  target: z.number().int().min(1).max(100000),
+  unit: z.string().trim().min(1).max(20).optional(),
+  start: z.iso.date(),
+  end: z.iso.date(),
+  mode: z.enum(["each", "joint"]),
+});
 
 /**
  * Operações offline de Hoje e Listas (RN-101 e RN-104).
@@ -52,6 +60,8 @@ const details = {
   /** RN-041: meta do hábito. Sem as duas, é todo dia. */
   habitDays: weekdays.optional(),
   timesPerWeek: z.number().int().min(1).max(6).optional(),
+  /** Meta com quantidade e período. Não combina com a frequência acima. */
+  tracker: tracker.optional(),
 };
 
 type Details = z.infer<z.ZodObject<typeof details>> & {
@@ -75,6 +85,13 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
   if ((op.habitDays || op.timesPerWeek) && op.kind !== "habit") fail("meta só em hábito");
   if (op.habitDays && op.timesPerWeek) fail("escolha um tipo de meta");
+  if (op.tracker) {
+    if (op.kind !== "habit") fail("meta só em hábito");
+    if (op.habitDays || op.timesPerWeek) fail("escolha um tipo de meta");
+    const length = daysBetween(op.tracker.start, op.tracker.end);
+    if (length < 1) fail("o fim vem antes do começo");
+    if (length > MAX_TRACKER_DAYS) fail("a meta é longa demais");
+  }
 }
 
 export const operationSchema = z.discriminatedUnion("type", [
@@ -126,7 +143,14 @@ export const operationSchema = z.discriminatedUnion("type", [
   /** RN-035: passa entre "Só você" e um espaço compartilhado. */
   z.object({ ...base, type: z.literal("setShared"), shared: z.boolean(), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
-  z.object({ ...base, type: z.literal("setCheck"), day: z.iso.date(), checked: z.boolean() }),
+  z.object({
+    ...base,
+    type: z.literal("setCheck"),
+    day: z.iso.date(),
+    checked: z.boolean(),
+    /** Quanto foi feito no dia. Sem isso, marcar não muda a quantidade que já houver. */
+    amount: z.number().int().min(1).max(100000).optional(),
+  }),
   // Nas operações de lista, itemId é o id da lista.
   z.object({
     ...base,
@@ -215,6 +239,11 @@ export interface Habit extends HabitGoal, Sharing {
   title: string;
   /** Os dias que a própria pessoa marcou. */
   days: string[];
+  tracker?: Tracker | null;
+  /** Quanto a própria pessoa fez em cada dia marcado. */
+  amounts?: Record<string, number>;
+  /** Numa meta compartilhada: quanto cada outra pessoa fez no período. */
+  others?: { name: string; total: number }[];
   /** Nome de quem mais marcou hoje, num hábito compartilhado. */
   doneToday?: string[];
   createdAt: string;
@@ -232,6 +261,21 @@ export interface TodayData {
   family?: { otherNames: string[]; people?: Person[] } | null;
   /** Missões do Modo Kids esperando a aprovação desta pessoa. */
   awaitingMissions?: number;
+  /** Onde nasce o que é novo. null: a pessoa não escolheu. */
+  defaultShare?: SharedSpace | "personal" | null;
+}
+
+/**
+ * Onde nasce uma tarefa, um hábito ou um item de lista (null: "Só você"). Sem escolha, vale o
+ * Casal ou, sem ele, a Família. Quem escolheu um espaço que deixou de ter volta para "Só você":
+ * nada vai sozinho para outro grupo de pessoas.
+ */
+export function defaultSpace(data: TodayData): SharedSpace | null {
+  const has = (space: SharedSpace) => Boolean(data[space]);
+  const chosen = data.defaultShare;
+  if (chosen === "personal") return null;
+  if (chosen) return has(chosen) ? chosen : null;
+  return has("couple") ? "couple" : has("family") ? "family" : null;
 }
 
 /** Em qual espaço compartilhado o item está; null quando é só da pessoa. */
@@ -350,8 +394,10 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             title,
             createdAt,
             days: [],
+            amounts: {},
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
+            tracker: op.tracker ?? null,
             ...sharingFor(targetOf(op)),
           });
         }
@@ -382,6 +428,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             title,
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
+            tracker: op.tracker ?? null,
           });
         }
         break;
@@ -456,22 +503,27 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         const habit = habits.get(op.itemId);
         if (!habit) break;
         const days = new Set(habit.days);
-        if (op.checked) days.add(op.day);
-        else days.delete(op.day);
-        habits.set(habit.id, { ...habit, days: [...days] });
+        const amounts = { ...habit.amounts };
+        if (op.checked) {
+          days.add(op.day);
+          amounts[op.day] = op.amount ?? amounts[op.day] ?? 1;
+        } else {
+          days.delete(op.day);
+          delete amounts[op.day];
+        }
+        habits.set(habit.id, { ...habit, days: [...days], amounts });
         break;
       }
     }
   }
 
   return {
+    // O que a fila não muda (espaços, avisos, escolhas) passa como veio.
+    ...data,
     tasks: [...tasks.values()],
     habits: [...habits.values()],
     listItems: [...listItems.values()],
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
-    ...(data.couple === undefined ? {} : { couple: data.couple }),
-    ...(data.family === undefined ? {} : { family: data.family }),
-    ...(data.awaitingMissions === undefined ? {} : { awaitingMissions: data.awaitingMissions }),
   };
 }
 

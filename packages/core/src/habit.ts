@@ -8,6 +8,76 @@ export interface HabitGoal {
   timesPerWeek?: number | null;
 }
 
+/** Meta com quantidade e período, como "156 capítulos em 2027". */
+export interface Tracker {
+  target: number;
+  /** O que se conta: "capítulos", "treinos". Sem isso, são "vezes". */
+  unit?: string | null;
+  start: string;
+  end: string;
+  /** each: cada pessoa a sua meta. joint: o que todas fazem soma. */
+  mode: "each" | "joint";
+}
+
+/** Duração máxima de uma meta, em dias. A mesma regra está na migração do rastreador. */
+export const MAX_TRACKER_DAYS = 1100;
+
+/** Quantos dias vão de um dia ao outro, contando os dois. */
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000) + 1;
+
+export type TrackerStatus = "upcoming" | "active" | "complete" | "ended";
+
+export interface TrackerProgress {
+  status: TrackerStatus;
+  /** O que conta para a meta: o da própria pessoa ou, em conjunto, o de todas. */
+  done: number;
+  /** Só o da própria pessoa, dentro do período. */
+  mine: number;
+  remaining: number;
+  /** Quanto já era para ter sido feito até hoje, num ritmo igual. */
+  expected: number;
+  /** Positivo: à frente do ritmo. Negativo: atrás. */
+  ahead: number;
+  /** Quanto falta por semana para chegar lá até o fim. */
+  perWeek: number;
+}
+
+/** Soma o que está dentro do período da meta. */
+export function amountIn(amounts: Record<string, number>, tracker: Tracker): number {
+  return Object.entries(amounts).reduce(
+    (total, [day, amount]) =>
+      day >= tracker.start && day <= tracker.end ? total + amount : total,
+    0,
+  );
+}
+
+/** A mesma regra do ritmo está na função habit_tracker_behind do banco. */
+export function trackerProgress(
+  tracker: Tracker,
+  mine: number,
+  /** O que as outras pessoas fizeram; só conta numa meta em conjunto. */
+  others: number,
+  today: string,
+): TrackerProgress {
+  const done = mine + (tracker.mode === "joint" ? others : 0);
+  const total = daysBetween(tracker.start, tracker.end);
+  const elapsed = Math.min(Math.max(daysBetween(tracker.start, today), 0), total);
+  const expected = Math.floor((tracker.target * elapsed) / total);
+  const remaining = Math.max(tracker.target - done, 0);
+  const status: TrackerStatus =
+    remaining === 0
+      ? "complete"
+      : today < tracker.start
+        ? "upcoming"
+        : today > tracker.end
+          ? "ended"
+          : "active";
+  const daysLeft = daysBetween(today > tracker.start ? today : tracker.start, tracker.end);
+  const perWeek = daysLeft > 7 ? Math.ceil((remaining * 7) / daysLeft) : remaining;
+  return { status, done, mine, remaining, expected, ahead: done - expected, perWeek };
+}
+
 function addDays(day: string, amount: number): string {
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + amount);
