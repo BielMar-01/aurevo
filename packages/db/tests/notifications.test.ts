@@ -38,10 +38,15 @@ const item = async (user: string, kind: string, title: string, extra: { due?: nu
       JSON.stringify(extra.data ?? {}), due]);
   return id;
 };
-const remind = async (hour: number, plusDays = 0) => admin("select enqueue_reminders($1)", [await at(hour, plusDays)]);
+/** O histórico e o resumo da semana dependem do relógio; têm testes próprios, com instantes fixos. */
+const remind = async (hour: number, plusDays = 0) => {
+  await admin("delete from activity_log");
+  await admin("select enqueue_reminders($1)", [await at(hour, plusDays)]);
+  await admin("delete from notifications where kind = 'weekly'");
+};
 const queued = (user: string) =>
   admin<{ kind: string; title: string; body: string; url: string }>(
-    "select kind, title, body, url from notifications where user_id=$1 order by kind, created_at", [user]);
+    "select kind, title, body, url from notifications where user_id=$1 and kind not in ('assigned','activity','weekly') order by kind, created_at", [user]);
 const bodyOf = async (user: string, kind: string) => (await queued(user)).find((n) => n.kind === kind)?.body;
 const deliverable = async (hour: number) =>
   (await admin("select d from deliverable_notifications($1) d", [await at(hour)])).length;
