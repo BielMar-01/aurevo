@@ -23,6 +23,7 @@ const TABLES = [
   { name: "month_closings", owner: "owner_id", order: ["month"] },
   { name: "inbox", owner: "user_id", order: ["created_at", "id"] },
   { name: "activity_days", owner: "user_id", order: ["day"] },
+  { name: "habit_notes", owner: "user_id", order: ["item_id", "day"] },
   { name: "app_errors", owner: "user_id", order: ["at", "id"] },
 ] as const;
 

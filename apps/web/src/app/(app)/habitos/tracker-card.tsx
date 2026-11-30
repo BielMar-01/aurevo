@@ -14,10 +14,12 @@ import { useState } from "react";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { HabitFields, readHabit } from "../hoje/item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "../hoje/item-parts";
+import { ImageEditor } from "./art-picker";
 import { setDay } from "./check";
+import { DayEditor } from "./day-editor";
+import { brDay } from "./format";
+import { HabitImage } from "./habit-image";
 import { MonthCalendar } from "./month-calendar";
-
-const brDay = (day: string) => day.split("-").reverse().join("/");
 
 export const unitOf = (tracker: Tracker) => tracker.unit || "vezes";
 
@@ -49,46 +51,6 @@ function paceText(tracker: Tracker, progress: TrackerProgress): string {
   return `${pace}. Restam ${remaining}: cerca de ${perWeek} por semana até ${brDay(tracker.end)}.`;
 }
 
-/** Corrige a quantidade de um dia qualquer do período. */
-function DayEditor({ habit, day, onDone }: { habit: Habit; day: string; onDone: () => void }) {
-  const [error, setError] = useState<string>();
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const typed = String(new FormData(event.currentTarget).get("amount") ?? "");
-    const amount = Number(typed);
-    if (!typed || !Number.isInteger(amount) || amount < 0 || amount > 100000) {
-      return setError("Escreva um número inteiro. Zero tira a marcação.");
-    }
-    if (!(await setDay(habit.id, day, amount))) return setError("Não consegui salvar.");
-    onDone();
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="mt-3 flex flex-wrap items-end gap-2">
-      <label className="flex min-w-0 flex-1 basis-40 flex-col gap-1 font-semibold">
-        Quanto em {brDay(day)}
-        <input
-          className="field font-normal"
-          type="number"
-          name="amount"
-          min={0}
-          max={100000}
-          inputMode="numeric"
-          defaultValue={habit.amounts?.[day] ?? 1}
-          autoFocus
-        />
-      </label>
-      <button className="button-primary">Salvar dia</button>
-      {error && (
-        <p role="alert" className="w-full text-negative">
-          {error}
-        </p>
-      )}
-    </form>
-  );
-}
-
 interface Props {
   habit: Habit & { tracker: Tracker };
   today: string;
@@ -111,8 +73,9 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
   const round = "flex size-12 items-center justify-center rounded-full disabled:opacity-35";
 
   return (
-    <article className="card" aria-label={habit.title}>
+    <article className="card animate-rise" aria-label={habit.title}>
       <div className="flex items-start gap-1">
+        <HabitImage habit={habit} className="mr-2 size-18" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-semibold break-words">{habit.title}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
@@ -193,6 +156,28 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
         </div>
       )}
 
+      {inPeriod &&
+        (picked === today ? (
+          <DayEditor habit={habit} day={today} onDone={() => setPicked(undefined)} />
+        ) : (
+          <button
+            type="button"
+            aria-label={`Anotar hoje: ${habit.title}`}
+            className="mt-1 min-h-11 font-semibold text-brand"
+            onClick={() => setPicked(today)}
+          >
+            {habit.notes?.[today] ? `Anotação de hoje: ${habit.notes[today]}` : "Anotar o que fiz hoje"}
+          </button>
+        ))}
+
+      <a
+        href={`#meta-${habit.id}`}
+        aria-label={`Ver o ano: ${habit.title}`}
+        className="button-ghost mt-2 w-full"
+      >
+        Ver o ano e as etapas
+      </a>
+
       {today >= tracker.start && (
         <details className="mt-2">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
@@ -206,7 +191,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
             selected={picked}
             onPick={setPicked}
           />
-          {picked && (
+          {picked && picked !== today && (
             <DayEditor key={picked} habit={habit} day={picked} onDone={() => setPicked(undefined)} />
           )}
         </details>
@@ -220,13 +205,15 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
           read={readHabit}
           onClose={() => setEditing(false)}
           extra={
-            spaces.length > 0 &&
-            !habit.author && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                <span className="text-[13px] text-ink-muted">Quem vê</span>
-                <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
-              </div>
-            )
+            <>
+              <ImageEditor habit={habit} />
+              {spaces.length > 0 && !habit.author && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                  <span className="text-[13px] text-ink-muted">Quem vê</span>
+                  <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
+                </div>
+              )}
+            </>
           }
         >
           <HabitFields key={spaceOf(habit) ?? "mine"} habit={habit} shared={Boolean(habit.shared)} />

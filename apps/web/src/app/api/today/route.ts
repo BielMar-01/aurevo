@@ -97,6 +97,20 @@ export async function GET() {
       ).catch(() => null)
     : [];
   if (!checks) return json({ error: "temporary" }, 503);
+  // As anotações são só da própria pessoa: o banco não entrega as de mais ninguém.
+  type Note = { item_id: string; day: string; note: string };
+  const notes = habits.data.length
+    ? await fetchAll<Note>((from, to) =>
+        supabase
+          .from("habit_notes")
+          .select("item_id, day, note")
+          .gte("day", since)
+          .order("day")
+          .order("item_id")
+          .range(from, to),
+      ).catch(() => null)
+    : [];
+  if (!notes) return json({ error: "temporary" }, 503);
   const checksOf = new Map<string, Check[]>();
   for (const check of checks) {
     const known = checksOf.get(check.item_id);
@@ -181,7 +195,12 @@ export async function GET() {
         days: mine.map((check) => check.day),
         amounts: Object.fromEntries(mine.map((check) => [check.day, check.amount])),
         tracker,
+        image: row.data.image ?? null,
+        notes: Object.fromEntries(
+          notes.filter((n) => n.item_id === row.id).map((n) => [n.day, n.note]),
+        ),
         others: tracker && space ? otherTotals(all, tracker, space.others) : [],
+        othersByDay: tracker && space ? otherDays(all, tracker) : {},
         doneToday: space
           ? space.others
               .filter((m) => all.some((c) => c.user_id === m.userId && c.day === todayInSaoPaulo()))
@@ -195,6 +214,16 @@ export async function GET() {
     defaultShare: profile.data.default_share,
     firstName: firstNameOf(String(profile.data.display_name)),
   };
+
+  /** O que as outras pessoas fizeram em cada dia do período, para o gráfico em conjunto. */
+  function otherDays(all: Check[], tracker: Tracker) {
+    const days: Record<string, number> = {};
+    for (const check of all) {
+      if (check.user_id === userId || check.day < tracker.start || check.day > tracker.end) continue;
+      days[check.day] = (days[check.day] ?? 0) + check.amount;
+    }
+    return days;
+  }
 
   /** Quanto cada outra pessoa fez no período. Quem saiu do espaço continua contando no total. */
   function otherTotals(

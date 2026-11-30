@@ -8,6 +8,7 @@ import {
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadSharedSpaces } from "./couple";
+import { HABIT_PHOTO_BUCKET, removeFolder } from "./photos";
 
 /**
  * applied: gravada (agora ou num envio anterior).
@@ -136,10 +137,11 @@ export async function applyOperation(
       const spaceId = await spaceFor(supabase, userId, personalSpaceId, target);
       // Sem o espaço, não vira privado em silêncio: a pessoa é avisada.
       if (spaceId === "retry" || !spaceId) return spaceId ? "retry" : "rejected";
-      const data =
-        op.kind === "list_item"
-          ? { list: op.list, price_cents: op.priceCents ?? null, ...chosenData(op) }
-          : chosenData(op);
+      const data = {
+        ...(op.kind === "list_item" ? { list: op.list, price_cents: op.priceCents ?? null } : {}),
+        ...chosenData(op),
+        ...(op.art ? { image: `art:${op.art}` } : {}),
+      };
       const { error } = await supabase.from("items").insert({
         id: op.itemId,
         space_id: spaceId,
@@ -214,6 +216,7 @@ export async function applyOperation(
             p_item: op.itemId,
             p_day: op.day,
             p_amount: op.amount,
+            p_note: op.note ?? null,
           }),
         );
       }
@@ -228,6 +231,20 @@ export async function applyOperation(
             .eq("day", op.day)
             .eq("user_id", userId);
       return outcome(error);
+    }
+    case "setImage": {
+      const result = answered(
+        await supabase.rpc("set_item_image", {
+          p_item: op.itemId,
+          p_image: op.art ? `art:${op.art}` : null,
+        }),
+      );
+      // Trocada por uma ilustração ou retirada, a foto não fica guardada. Só alcança a pasta
+      // de quem pediu; se falhar, sai quando a conta for excluída.
+      if (result === "applied") {
+        await removeFolder(supabase, HABIT_PHOTO_BUCKET, `${userId}/${op.itemId}`).catch(() => {});
+      }
+      return result;
     }
     case "createList": {
       const spaceId = await spaceFor(supabase, userId, personalSpaceId, op.to ?? null);

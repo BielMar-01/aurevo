@@ -2,16 +2,38 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Armazenamento privado das fotos. Cada pessoa só alcança a própria pasta. */
 export const PHOTO_BUCKET = "avatars";
+/** Fotos de hábitos: dono/item/arquivo. Quem enxerga o hábito vê a foto dele. */
+export const HABIT_PHOTO_BUCKET = "habit-photos";
 
-/** Apaga os arquivos da pasta da pessoa, menos o que deve ficar. */
-export async function removePhotos(
+/** Apaga os arquivos de uma pasta, menos o que deve ficar. */
+export async function removeFolder(
   supabase: SupabaseClient,
-  userId: string,
+  bucket: string,
+  folder: string,
   keep?: string,
 ): Promise<boolean> {
-  const files = await supabase.storage.from(PHOTO_BUCKET).list(userId, { limit: 100 });
+  const files = await supabase.storage.from(bucket).list(folder, { limit: 100 });
   if (files.error) return false;
-  const paths = files.data.map((file) => `${userId}/${file.name}`).filter((path) => path !== keep);
+  const paths = files.data.map((file) => `${folder}/${file.name}`).filter((path) => path !== keep);
   if (paths.length === 0) return true;
-  return !(await supabase.storage.from(PHOTO_BUCKET).remove(paths)).error;
+  return !(await supabase.storage.from(bucket).remove(paths)).error;
+}
+
+/** A foto do perfil. */
+export const removePhotos = (supabase: SupabaseClient, userId: string, keep?: string) =>
+  removeFolder(supabase, PHOTO_BUCKET, userId, keep);
+
+/** Todas as fotos de hábitos da pessoa: uma pasta por hábito. */
+export async function removeHabitPhotos(supabase: SupabaseClient, userId: string) {
+  // Pasta vazia some da listagem; o limite de voltas evita um laço se algo não sair.
+  for (let round = 0; round < 50; round++) {
+    const folders = await supabase.storage.from(HABIT_PHOTO_BUCKET).list(userId, { limit: 100 });
+    if (folders.error) return false;
+    if (folders.data.length === 0) return true;
+    for (const folder of folders.data) {
+      const path = `${userId}/${folder.name}`;
+      if (!(await removeFolder(supabase, HABIT_PHOTO_BUCKET, path))) return false;
+    }
+  }
+  return false;
 }

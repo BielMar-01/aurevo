@@ -3,6 +3,7 @@
 import { checksInWeek, isHabitDay, type Habit, type Tracker } from "@aurevo/core";
 import { Circle, CircleCheck, Plus } from "lucide-react";
 import { setDay } from "../habitos/check";
+import { HabitImage } from "../habitos/habit-image";
 import { progressOf, unitOf } from "../habitos/tracker-card";
 import { WaitingChip } from "./item-parts";
 
@@ -25,6 +26,7 @@ function TrackerRow({ habit, today }: { habit: Habit & { tracker: Tracker }; tod
   const amount = habit.amounts?.[today] ?? 0;
   return (
     <>
+      <HabitImage habit={habit} className="size-12" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{habit.title}</p>
         <p className="text-[13px] text-ink-muted">
@@ -80,6 +82,7 @@ export function TodayHabits({ habits, today, waiting }: Props) {
                       >
                         <Icon aria-hidden className="size-6" />
                       </button>
+                      <HabitImage habit={habit} className="size-12" />
                       <p className="min-w-0 flex-1 font-semibold break-words">{habit.title}</p>
                     </>
                   )}

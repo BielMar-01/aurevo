@@ -14,7 +14,9 @@ import { useState } from "react";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { HabitFields, readHabit } from "../hoje/item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "../hoje/item-parts";
+import { ImageEditor } from "./art-picker";
 import { setDay } from "./check";
+import { HabitImage } from "./habit-image";
 import { MonthCalendar } from "./month-calendar";
 
 /** O servidor manda pouco mais que um ano de histórico. */
@@ -70,6 +72,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
         >
           <StateIcon aria-hidden className="size-6" />
         </button>
+        <HabitImage habit={habit} className="mr-1 size-11" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{habit.title}</p>
           <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
@@ -118,13 +121,15 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           read={readHabit}
           onClose={() => setEditing(false)}
           extra={
-            spaces.length > 0 &&
-            !habit.author && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                <span className="text-[13px] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>
-                <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
-              </div>
-            )
+            <>
+              <ImageEditor habit={habit} />
+              {spaces.length > 0 && !habit.author && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                  <span className="text-[13px] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>
+                  <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
+                </div>
+              )}
+            </>
           }
         >
           <HabitFields habit={habit} shared={Boolean(habit.shared)} />

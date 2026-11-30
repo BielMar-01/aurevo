@@ -1,0 +1,133 @@
+"use client";
+
+import { ART_KEYS, ARTS, type ArtKey, type Habit } from "@aurevo/core";
+import { Sparkle } from "lucide-react";
+import { useState } from "react";
+import { Art } from "@/components/art";
+import { shrinkPhoto } from "@/lib/shrink-photo";
+import { enqueue, sync } from "@/lib/offline/store";
+
+const TILE =
+  "flex cursor-pointer flex-col items-center gap-1 rounded-md border border-transparent p-1 text-center text-[11px] leading-3 has-checked:border-ink has-checked:bg-note has-focus-visible:outline-2";
+
+interface GridProps {
+  /** Nome do grupo: um por formulário na tela. */
+  name: string;
+  value: ArtKey | "";
+  onChange: (value: ArtKey | "") => void;
+}
+
+/** A galeria. "Automática" deixa o app escolher pelo nome. */
+function ArtGrid({ name, value, onChange }: GridProps) {
+  return (
+    <div role="radiogroup" aria-label="Imagem" className="grid grid-cols-4 gap-1 sm:grid-cols-7">
+      <label className={TILE}>
+        <input type="radio" name={name} value="" checked={value === ""} onChange={() => onChange("")} className="sr-only" />
+        <span className="flex size-14 items-center justify-center rounded-md border border-dashed border-line-strong">
+          <Sparkle aria-hidden className="size-6" strokeWidth={1.75} />
+        </span>
+        Automática
+      </label>
+      {ART_KEYS.map((key) => (
+        <label key={key} className={TILE}>
+          <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
+          <Art name={key} className="size-14" />
+          {ARTS[key]}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** Na criação: a escolha vai junto no formulário, no campo "art". */
+export function ArtField() {
+  const [value, setValue] = useState<ArtKey | "">("");
+  return (
+    <details>
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand">
+        Imagem: {value ? ARTS[value] : "automática"}
+      </summary>
+      <ArtGrid name="art" value={value} onChange={setValue} />
+    </details>
+  );
+}
+
+/** Na edição: cada escolha vale na hora. A foto precisa de internet e é de quem criou. */
+export function ImageEditor({ habit }: { habit: Habit }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ error?: string; done?: string }>({});
+  const photo = habit.image?.startsWith("photo:");
+  const mine = !habit.author;
+  // A foto de outra pessoa não é trocada nem retirada.
+  if (photo && !mine) {
+    return <p className="text-[13px] text-ink-muted">A foto é de quem criou o hábito.</p>;
+  }
+  const chosen = habit.image?.startsWith("art:") ? (habit.image.slice(4) as ArtKey) : "";
+
+  const choose = (art: ArtKey | "") =>
+    void enqueue({ id: crypto.randomUUID(), itemId: habit.id, type: "setImage", art: art || null });
+
+  async function upload(file: File) {
+    setBusy(true);
+    setMessage({});
+    try {
+      // O que ainda está na fila sobe antes: o hábito precisa existir no servidor.
+      await sync();
+      const response = await fetch(`/api/habits/photo?id=${habit.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: await shrinkPhoto(file),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      await sync();
+      setMessage({ done: "Foto salva." });
+    } catch {
+      setMessage({ error: "Não consegui salvar a foto. Confira a conexão e tente de novo." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="border-t border-line pt-1">
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
+        Trocar imagem
+      </summary>
+      <div className="flex flex-col items-start gap-2">
+        <ArtGrid name={`art-${habit.id}`} value={photo ? ("foto" as ArtKey) : chosen} onChange={choose} />
+        {mine && (
+          <>
+            <label className="button-ghost cursor-pointer has-disabled:opacity-60">
+              {busy ? "Salvando…" : photo ? "Trocar a foto" : "Usar uma foto minha"}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void upload(file);
+                }}
+              />
+            </label>
+            <p className="text-[13px] text-ink-muted">
+              A foto aparece para quem vê este hábito. Para tirá-la, escolha uma ilustração ou
+              Automática.
+            </p>
+          </>
+        )}
+        {message.done && (
+          <p role="status" className="font-semibold text-positive">
+            {message.done}
+          </p>
+        )}
+        {message.error && (
+          <p role="alert" className="text-negative">
+            {message.error}
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}

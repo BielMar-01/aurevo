@@ -1,9 +1,7 @@
 import type { NextRequest } from "next/server";
 import { apiSession, json, sameOrigin } from "@/lib/server/api";
+import { photoResponse, readJpeg } from "@/lib/server/jpeg";
 import { PHOTO_BUCKET, removePhotos } from "@/lib/server/photos";
-
-/** O aparelho já manda a foto reduzida; isto é só a trava. */
-const MAX_BYTES = 300 * 1024;
 
 type Session = Extract<Awaited<ReturnType<typeof apiSession>>, { userId: string }>;
 
@@ -21,14 +19,7 @@ export async function GET() {
   if (!path) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const file = await session.supabase.storage.from(PHOTO_BUCKET).download(path);
   if (file.error) return json({ error: "temporary" }, 503);
-  return new Response(file.data, {
-    headers: {
-      "Content-Type": "image/jpeg",
-      // Nada fica guardado: outra conta no mesmo aparelho não vê a foto de quem saiu.
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return photoResponse(file.data);
 }
 
 export async function POST(request: NextRequest) {
@@ -37,20 +28,13 @@ export async function POST(request: NextRequest) {
   if ("response" in session) return session.response;
   const { supabase, userId } = session;
 
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) {
-    return json({ error: "too_large" }, 413);
-  }
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.length > MAX_BYTES) return json({ error: "too_large" }, 413);
-  // Confere pelo conteúdo, não pelo nome: precisa começar como um JPEG.
-  if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
-    return json({ error: "invalid" }, 400);
-  }
+  const body = await readJpeg(request);
+  if ("response" in body) return body.response;
 
   const path = `${userId}/avatar-${Date.now()}.jpg`;
   const uploaded = await supabase.storage
     .from(PHOTO_BUCKET)
-    .upload(path, bytes, { contentType: "image/jpeg" });
+    .upload(path, body.bytes, { contentType: "image/jpeg" });
   if (uploaded.error) return json({ error: "temporary" }, 503);
   const saved = await supabase.from("profiles").update({ avatar_path: path }).eq("id", userId);
   if (saved.error) {

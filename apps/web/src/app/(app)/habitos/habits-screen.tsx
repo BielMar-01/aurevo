@@ -1,14 +1,25 @@
 "use client";
 
 import { defaultSpace, sortHabits, type Habit, type Tracker } from "@aurevo/core";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { NewItemForm } from "../hoje/new-item-form";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
+import { ClosedGoals, isClosed } from "./closed-goals";
+import { GoalDetail } from "./goal-detail";
 import { HabitList } from "./habit-list";
 import { TrackerCard } from "./tracker-card";
+import { YearReview } from "./year-review";
+
+/** /habitos#meta-<id> abre a visão do ano. No endereço, o "voltar" do aparelho funciona. */
+const subscribeHash = (onChange: () => void) => {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+};
+const openGoal = () =>
+  window.location.hash.startsWith("#meta-") ? window.location.hash.slice(6) : "";
 
 const hasTracker = (habit: Habit): habit is Habit & { tracker: Tracker } => Boolean(habit.tracker);
 
@@ -29,7 +40,11 @@ function Creator({ startOpen, children }: { startOpen: boolean; children: React.
 export function HabitsScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, banner } = useOfflineData(userId);
   const habits = view ? sortHabits(view.habits) : [];
-  const trackers = habits.filter(hasTracker);
+  const goals = habits.filter(hasTracker);
+  const trackers = goals.filter((goal) => !isClosed(goal, today));
+  const closed = goals.filter((goal) => isClosed(goal, today));
+  const opened = useSyncExternalStore(subscribeHash, openGoal, () => "");
+  const detail = goals.find((goal) => goal.id === opened);
   const routine = habits.filter((habit) => !habit.tracker);
   const spaces = view ? sharedSpacesIn(view) : [];
 
@@ -37,7 +52,11 @@ export function HabitsScreen({ userId }: { userId: string }) {
     <>
       <PageHeader title="Hábitos" />
       <SyncBanner {...banner} />
-      {view ? (
+      {view && detail ? (
+        <div className="mx-auto max-w-2xl">
+          <GoalDetail key={detail.id} goal={detail} today={today} />
+        </div>
+      ) : view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
           <Creator startOpen={habits.length === 0}>
             <NewItemForm
@@ -67,6 +86,8 @@ export function HabitsScreen({ userId }: { userId: string }) {
           {routine.length > 0 && (
             <HabitList habits={routine} today={today} waiting={waiting} spaces={spaces} />
           )}
+          {closed.length > 0 && <ClosedGoals goals={closed} all={goals} today={today} />}
+          <YearReview habits={habits} today={today} />
         </div>
       ) : (
         <EmptyState>

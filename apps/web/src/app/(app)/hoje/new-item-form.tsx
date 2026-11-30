@@ -1,9 +1,10 @@
 "use client";
 
-import { SHARED_SPACES, type Person, type SharedSpace } from "@aurevo/core";
+import { SHARED_SPACES, type ArtKey, type Person, type SharedSpace } from "@aurevo/core";
 import { useRef, useState } from "react";
 import { SelectField } from "@/components/fields";
 import { enqueue } from "@/lib/offline/store";
+import { ArtField } from "../habitos/art-picker";
 import { HabitFields, readHabit, readTask, TaskFields } from "./item-fields";
 
 interface Props {
@@ -34,6 +35,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
     if (!title) return setError("Escreva um nome.");
     const extra = kind === "task" ? readTask(values) : { dueAt: null, ...readHabit(values) };
     if ("error" in extra && extra.error) return setError(extra.error);
+    const art = String(values.get("art") ?? "") as ArtKey | "";
 
     // Limpa na hora, para um segundo toque não criar o item de novo.
     form.reset();
@@ -50,6 +52,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
       createdAt: new Date().toISOString(),
       ...(extra as Omit<ReturnType<typeof readTask>, "error"> & { dueAt: string | null }),
       ...(to ? { shared: true, to } : {}),
+      ...(art ? { art } : {}),
     });
     if (!saved) setError(`Não consegui salvar "${title}". Tente de novo.`);
   }
@@ -76,7 +79,10 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
       {kind === "task" ? (
         <TaskFields key={round} people={to ? (people[to] ?? []) : []} />
       ) : (
-        <HabitFields key={round} shared={Boolean(to)} />
+        <>
+          <HabitFields key={round} shared={Boolean(to)} />
+          <ArtField key={`art-${round}`} />
+        </>
       )}
       <button className="button-primary self-start">Adicionar</button>
       {error && (

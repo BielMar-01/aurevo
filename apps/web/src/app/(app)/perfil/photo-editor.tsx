@@ -3,37 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, photoChanged } from "@/components/avatar";
-
-const SIZE = 512;
-
-/**
- * Recorta no quadrado e reduz no próprio aparelho. Desenhar de novo também tira da foto os
- * dados escondidos, como o lugar onde foi tirada.
- */
-async function shrink(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const side = Math.min(image.width, image.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = Math.min(side, SIZE);
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(
-    image,
-    (image.width - side) / 2,
-    (image.height - side) / 2,
-    side,
-    side,
-    0,
-    0,
-    canvas.width,
-    canvas.height,
-  );
-  image.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("canvas"))), "image/jpeg", 0.82),
-  );
-}
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 export function PhotoEditor({ hasPhoto }: { hasPhoto: boolean }) {
   const router = useRouter();
@@ -75,7 +45,7 @@ export function PhotoEditor({ hasPhoto }: { hasPhoto: boolean }) {
                 async () => ({
                   method: "POST",
                   headers: { "Content-Type": "image/jpeg" },
-                  body: await shrink(file),
+                  body: await shrinkPhoto(file),
                 }),
                 "Foto salva.",
               );
