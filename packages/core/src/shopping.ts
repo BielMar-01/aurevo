@@ -1,0 +1,113 @@
+/** Compras (RN-045): o que já foi comprado antes vira sugestão. */
+import type { ListItem, SharedSpace } from "./sync";
+
+export interface BoughtItem {
+  list: string;
+  /** null: das listas "Só você". */
+  space: SharedSpace | null;
+  title: string;
+  /** Os dados da compra mais recente, para repetir. */
+  quantity?: string | null;
+  priceCents: number | null;
+  /** "art:nome". Uma foto pertence ao item antigo e não passa para o novo. */
+  image?: string | null;
+  times: number;
+  lastAt: string;
+}
+
+export type Purchase = Omit<BoughtItem, "times" | "lastAt"> & { doneAt: string };
+
+/** Quantos nomes diferentes vão para o aparelho. */
+const MAX_REMEMBERED = 300;
+
+/** "Pão  Francês" e "pao francês" são o mesmo item. */
+export const itemKey = (title: string) =>
+  title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const groupKey = (entry: { list: string; space: SharedSpace | null; title: string }) =>
+  `${entry.space ?? ""}|${entry.list}|${itemKey(entry.title)}`;
+
+const artOnly = (image?: string | null) => (image?.startsWith("art:") ? image : null);
+
+/** Junta as compras iguais de cada lista, com os dados da mais recente. */
+export function summarizeBought(purchases: Purchase[]): BoughtItem[] {
+  const found = new Map<string, BoughtItem>();
+  for (const { doneAt, ...purchase } of purchases) {
+    const key = groupKey(purchase);
+    const known = found.get(key);
+    const latest = !known || Date.parse(doneAt) >= Date.parse(known.lastAt);
+    found.set(key, {
+      ...(latest ? { ...purchase, image: artOnly(purchase.image) } : known),
+      // Uma compra sem preço não apaga o último preço conhecido.
+      priceCents: (latest ? (purchase.priceCents ?? known?.priceCents) : known!.priceCents) ?? null,
+      times: (known?.times ?? 0) + 1,
+      lastAt: latest ? doneAt : known!.lastAt,
+    });
+  }
+  return [...found.values()]
+    .sort((a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt))
+    .slice(0, MAX_REMEMBERED);
+}
+
+const spaceOfItem = (item: ListItem): SharedSpace | null =>
+  item.shared ? (item.space ?? "couple") : null;
+
+const purchaseOf = (item: ListItem): Purchase => ({
+  list: item.list,
+  space: spaceOfItem(item),
+  title: item.title,
+  quantity: item.quantity ?? null,
+  priceCents: item.priceCents,
+  image: item.image ?? null,
+  doneAt: item.doneAt!,
+});
+
+/** Um item comprado que saiu da lista, antes de o servidor contar de novo. */
+export function rememberBought(bought: BoughtItem[] | undefined, item: ListItem): BoughtItem[] {
+  const entry = purchaseOf(item);
+  const key = groupKey(entry);
+  const known = bought?.find((other) => groupKey(other) === key);
+  // O servidor já pode ter contado esta compra.
+  if (known && Date.parse(known.lastAt) >= Date.parse(entry.doneAt)) return bought!;
+  const [added] = summarizeBought([entry]);
+  return [
+    { ...added!, times: (known?.times ?? 0) + 1 },
+    ...(bought ?? []).filter((other) => other !== known),
+  ];
+}
+
+interface SuggestionQuery {
+  history: BoughtItem[];
+  /** Os itens que estão nas listas agora. */
+  items: ListItem[];
+  list: string;
+  space: SharedSpace | null;
+  /** O que a pessoa está digitando. */
+  typed?: string;
+  limit?: number;
+}
+
+/** Os mais comprados desta lista que não estão nela esperando. */
+export function suggestPurchases({ history, items, list, space, typed = "", limit = 8 }: SuggestionQuery) {
+  const here = items.filter((item) => item.list === list && spaceOfItem(item) === space);
+  const waiting = new Set(here.filter((item) => !item.doneAt).map((item) => itemKey(item.title)));
+  const known = history.filter((entry) => entry.list === list && entry.space === space);
+  const names = new Set(known.map((entry) => itemKey(entry.title)));
+  // O que foi marcado agora há pouco, mesmo sem rede.
+  const recent = summarizeBought(here.filter((item) => item.doneAt).map(purchaseOf)).filter(
+    (entry) => !names.has(itemKey(entry.title)),
+  );
+  const wanted = itemKey(typed);
+  return [...known, ...recent]
+    .filter((entry) => {
+      const name = itemKey(entry.title);
+      return !waiting.has(name) && (!wanted || name !== wanted) && ` ${name}`.includes(` ${wanted}`);
+    })
+    .sort((a, b) => b.times - a.times || Date.parse(b.lastAt) - Date.parse(a.lastAt))
+    .slice(0, limit);
+}

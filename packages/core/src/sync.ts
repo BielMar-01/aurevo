@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { dueAtFromDay, startOfDay, todayInSaoPaulo } from "./day";
+import { dueAtFromDay, startOfDay, TIME_PATTERN, timeInSaoPaulo, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
 import { ART_KEYS, type ArtKey } from "./art";
 import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
+import { rememberBought, type BoughtItem } from "./shopping";
 
 /** RN-045. */
 export const LISTS = { market: "Mercado", house: "Casa", wishes: "Desejos" } as const;
@@ -46,6 +47,8 @@ const instant = z.iso.datetime({ offset: true });
 
 /** Campos que podem ser escolhidos ao criar e ao editar um item. */
 const details = {
+  /** Horário da tarefa. O dueAt já vem nesse horário. */
+  time: z.string().regex(TIME_PATTERN).optional(),
   repeat: z.enum(["daily", "weekly", "monthly"]).optional(),
   every: z.number().int().min(2).max(99).optional(),
   weekdays: weekdays.optional(),
@@ -75,6 +78,9 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   const fail = (message: string) => context.addIssue({ code: "custom", message });
   const hasRule = op.every !== undefined || op.weekdays || op.until;
   if (op.repeat && !(op.kind === "task" && op.dueAt)) fail("repetição pede data");
+  if (op.time && !(op.kind === "task" && op.dueAt && timeInSaoPaulo(op.dueAt) === op.time)) {
+    fail("o horário pede uma tarefa com data nele");
+  }
   if (hasRule && !op.repeat) fail("falta a repetição");
   if (op.weekdays && op.repeat !== "weekly") fail("dias da semana só na repetição semanal");
   if (op.until && op.dueAt && op.until < todayInSaoPaulo(new Date(op.dueAt))) {
@@ -147,6 +153,10 @@ export const operationSchema = z.discriminatedUnion("type", [
   /** RN-035: passa entre "Só você" e um espaço compartilhado. */
   z.object({ ...base, type: z.literal("setShared"), shared: z.boolean(), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
+  /** Desfaz uma exclusão. */
+  z.object({ ...base, type: z.literal("restore") }),
+  /** Adia: muda o dia e mantém o horário, a repetição e o responsável. */
+  z.object({ ...base, type: z.literal("setDue"), day: z.iso.date() }),
   z
     .object({
       ...base,
@@ -207,6 +217,8 @@ export interface Task extends Sharing {
   id: string;
   title: string;
   dueAt: string | null;
+  /** "HH:MM" quando a tarefa tem horário. */
+  time?: string | null;
   doneAt: string | null;
   createdAt: string;
   repeat?: TaskRepeat | null;
@@ -229,6 +241,8 @@ export interface ListItem extends Sharing {
   title: string;
   quantity?: string | null;
   priceCents: number | null;
+  /** "art:nome" ou "photo:caminho". */
+  image?: string | null;
   doneAt: string | null;
   createdAt: string;
 }
@@ -273,6 +287,8 @@ export interface TodayData {
   /** Ausente no que foi guardado antes das listas. */
   listItems?: ListItem[];
   lists?: UserList[];
+  /** O que já foi comprado antes, para sugerir. Ausente no que foi guardado antes. */
+  bought?: BoughtItem[];
   /** null: a pessoa não tem espaço de Casal. partnerName null: ainda sem a outra pessoa. */
   couple?: { partnerName: string | null; people?: Person[] } | null;
   /** null: a pessoa não está numa Família. */
@@ -328,6 +344,7 @@ type DetailedOp = Extract<Operation, { type: "create" | "edit" }>;
 /** Os campos de repetição e responsável como ficam guardados numa tarefa. */
 function taskDetails(op: DetailedOp, dueAt: string | null, anchorDay: number | null) {
   return {
+    time: op.time ?? null,
     repeat: op.repeat ?? null,
     every: op.every ?? null,
     weekdays: op.weekdays ?? null,
@@ -362,12 +379,29 @@ function repeatTask(tasks: Map<string, Task>, task: Task, doneAt: string | null,
   tasks.set(nextId, {
     ...task,
     id: nextId,
-    dueAt: dueAtFromDay(day),
+    dueAt: dueAtFromDay(day, task.time),
     doneAt: null,
     createdAt: doneAt,
     previousId: task.id,
     assignee: nextAssignee(task),
   });
+}
+
+/**
+ * Uma exclusão desfeita antes de subir não pode sumir com o item na tela: o par se anula.
+ * Se a exclusão já subiu, o item volta na próxima sincronização.
+ */
+function withoutUndone(operations: Operation[]): Operation[] {
+  const undone = new Set<Operation>();
+  const deletions = new Map<string, Operation>();
+  for (const op of operations) {
+    if (op.type === "delete") deletions.set(op.itemId, op);
+    if (op.type !== "restore") continue;
+    const deletion = deletions.get(op.itemId);
+    if (deletion) undone.add(deletion);
+    deletions.delete(op.itemId);
+  }
+  return operations.filter((op) => !undone.has(op));
 }
 
 /** Aplica a fila sobre o último estado recebido do servidor. Não altera a entrada. */
@@ -376,8 +410,9 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   const habits = new Map(data.habits.map((habit) => [habit.id, habit]));
   const listItems = new Map((data.listItems ?? []).map((item) => [item.id, item]));
   const lists = new Map((data.lists ?? []).map((list) => [list.id, list]));
+  let bought = data.bought;
 
-  for (const op of operations) {
+  for (const op of withoutUndone(operations)) {
     switch (op.type) {
       case "create": {
         const { itemId: id, title, createdAt } = op;
@@ -404,6 +439,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               list: op.list!,
               quantity: op.quantity ?? null,
               priceCents,
+              image: op.art ? `art:${op.art}` : null,
               doneAt: null,
               ...sharingFor(targetOf(op)),
             });
@@ -516,16 +552,27 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (habit) habits.set(habit.id, { ...habit, ...change });
         break;
       }
+      case "setDue": {
+        const task = tasks.get(op.itemId);
+        if (task) tasks.set(task.id, { ...task, dueAt: dueAtFromDay(op.day, task.time) });
+        break;
+      }
       case "setImage": {
+        const item = listItems.get(op.itemId);
+        if (item) listItems.set(item.id, { ...item, image: op.art ? `art:${op.art}` : null });
         const habit = habits.get(op.itemId);
         if (habit) habits.set(habit.id, { ...habit, image: op.art ? `art:${op.art}` : null });
         break;
       }
-      case "delete":
+      case "delete": {
+        // Um item comprado continua sendo sugerido depois de sair da lista.
+        const item = listItems.get(op.itemId);
+        if (item?.doneAt) bought = rememberBought(bought, item);
         tasks.delete(op.itemId);
         habits.delete(op.itemId);
         listItems.delete(op.itemId);
         break;
+      }
       case "setCheck": {
         const habit = habits.get(op.itemId);
         if (!habit) break;
@@ -553,11 +600,14 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     tasks: [...tasks.values()],
     habits: [...habits.values()],
     listItems: [...listItems.values()],
+    ...(bought ? { bought } : {}),
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
   };
 }
 
-const time = (value: string | null, fallback: number) => (value ? Date.parse(value) : fallback);
+/** Ordem do prazo: por dia; no mesmo dia, quem tem horário vem primeiro, na ordem dele. */
+const dueKey = (task: Task) =>
+  task.dueAt ? `${todayInSaoPaulo(new Date(task.dueAt))} ${task.time ?? "99:99"}` : "9999";
 
 /**
  * Abertas mais as concluídas hoje, com prazo mais próximo primeiro e sem data no fim.
@@ -569,8 +619,7 @@ export function visibleTasks(tasks: Task[], today: string): Task[] {
     .filter((task) => !task.doneAt || Date.parse(task.doneAt) >= dayStart)
     .sort(
       (a, b) =>
-        time(a.dueAt, Number.MAX_SAFE_INTEGER) - time(b.dueAt, Number.MAX_SAFE_INTEGER) ||
-        Date.parse(a.createdAt) - Date.parse(b.createdAt),
+        dueKey(a).localeCompare(dueKey(b)) || Date.parse(a.createdAt) - Date.parse(b.createdAt),
     );
 }
 

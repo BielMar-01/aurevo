@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_KEYS, suggestArt } from "./art";
+import { HABIT_ARTS, suggestArt } from "./art";
 import type { Tracker } from "./habit";
 import { applyOperations, operationSchema, type Operation, type TodayData } from "./sync";
 import { addByDay, cumulative, forecast, monthlyStages, repeatPeriod, yearSummary } from "./tracker-year";
@@ -83,7 +83,7 @@ describe("galeria", () => {
     expect(suggestArt("Beber ÁGUA")).toBe("water");
     expect(suggestArt("Estudar inglês")).toBe("language");
     expect(suggestArt("Valer a pena")).toBeNull();
-    expect(ART_KEYS).toHaveLength(20);
+    expect(HABIT_ARTS).toHaveLength(20);
   });
 });
 

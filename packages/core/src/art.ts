@@ -20,10 +20,36 @@ export const ARTS = {
   market: "Mercado",
   heart: "Carinho",
   faith: "Fé",
+  fruit: "Frutas",
+  vegetable: "Verduras",
+  bread: "Padaria",
+  dairy: "Laticínios",
+  meat: "Carnes",
+  egg: "Ovos",
+  grain: "Mantimentos",
+  drink: "Bebidas",
+  coffee: "Café",
+  sweet: "Doces",
+  cleaning: "Limpeza",
+  hygiene: "Higiene",
+  tool: "Ferramentas",
+  gift: "Presente",
 } as const;
 
 export type ArtKey = keyof typeof ARTS;
 export const ART_KEYS = Object.keys(ARTS) as ArtKey[];
+
+/** A parte da galeria oferecida em cada tela. */
+export const HABIT_ARTS: ArtKey[] = ART_KEYS.slice(0, ART_KEYS.indexOf("fruit"));
+export const SHOPPING_ARTS: ArtKey[] = [
+  ...ART_KEYS.slice(ART_KEYS.indexOf("fruit")),
+  "market",
+  "water",
+  "health",
+  "home",
+  "pet",
+  "plant",
+];
 
 /** Começos de palavra que sugerem cada ilustração. */
 const HINTS: [ArtKey, string[]][] = [
@@ -49,13 +75,49 @@ const HINTS: [ArtKey, string[]][] = [
   ["faith", ["orar", "rezar", "oracao", "devocional", "igreja"]],
 ];
 
-/** Uma sugestão a partir do nome, para a pessoa não precisar escolher. */
-export function suggestArt(title: string): ArtKey | null {
+/**
+ * Para itens de lista. Um espaço no fim pede a palavra inteira ("maca " não é "macarrão").
+ * A ordem importa: "água sanitária" é limpeza antes de ser água.
+ */
+const SHOPPING_HINTS: [ArtKey, string[]][] = [
+  ["cleaning", ["agua sanitaria", "detergente", "sabao", "amaciante", "desinfetante", "esponja", "vassoura", "saco de lixo", "limpador", "alvejante", "multiuso", "pano de"]],
+  ["hygiene", ["papel higienico", "sabonete", "shampoo", "xampu", "condicionador", "pasta de dente", "creme dental", "escova", "desodorante", "absorvente", "fralda", "fio dental", "algodao", "barbeador"]],
+  ["pet", ["racao", "areia de gato", "petisco", "coleira"]],
+  ["health", ["remedio", "vitamina", "curativo", "farmacia", "dipirona", "protetor"]],
+  ["egg", ["ovo ", "ovos "]],
+  ["dairy", ["leite", "queijo", "iogurte", "manteiga", "requeijao", "creme de leite", "nata ", "margarina"]],
+  ["meat", ["carne", "frango", "peixe", "linguica", "salsicha", "presunto", "mortadela", "bacon", "file ", "picanha", "costela", "atum", "sardinha"]],
+  ["bread", ["pao ", "paes ", "paozinho", "bolo", "biscoito", "bolacha", "torrada", "baguete", "croissant"]],
+  ["coffee", ["cafe", "cha ", "filtro de cafe", "capsula"]],
+  ["sweet", ["chocolate", "doce", "sorvete", "bala ", "balas ", "acucar", "geleia", "mel ", "sobremesa"]],
+  ["drink", ["suco", "refrigerante", "cerveja", "vinho", "refri", "energetico", "bebida"]],
+  ["water", ["agua"]],
+  ["grain", ["arroz", "feijao", "macarrao", "massa", "farinha", "aveia", "lentilha", "milho", "oleo ", "azeite", "sal ", "molho", "tempero", "granola", "cereal"]],
+  ["fruit", ["banana", "maca ", "macas ", "laranja", "uva", "limao", "limoes", "mamao", "manga", "morango", "abacaxi", "melancia", "melao", "pera ", "peras ", "abacate", "fruta"]],
+  ["vegetable", ["alface", "tomate", "cebola", "alho", "batata", "cenoura", "couve", "brocolis", "abobr", "abobora", "pepino", "pimentao", "mandioca", "verdura", "legume", "salsinha", "cheiro verde", "rucula", "espinafre"]],
+  ["tool", ["lampada", "pilha", "parafuso", "prego", "fita ", "tinta", "ferramenta", "extensao", "tomada"]],
+  ["plant", ["planta", "vaso", "terra ", "adubo", "semente"]],
+  ["gift", ["presente"]],
+];
+
+const plainWords = (title: string) => {
   const plain = title
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
-  const words = ` ${plain.replace(/[^a-z0-9]+/g, " ")} `;
-  // "Ler" não pode casar com o meio de outra palavra: a busca é pelo começo.
-  return HINTS.find(([, hints]) => hints.some((hint) => words.includes(` ${hint}`)))?.[0] ?? null;
+  return ` ${plain.replace(/[^a-z0-9]+/g, " ").trim()} `;
+};
+
+const match = (table: [ArtKey, string[]][], title: string): ArtKey | null => {
+  const words = plainWords(title);
+  // A busca é pelo começo de uma palavra: "ler" não pode casar com o meio de outra.
+  return table.find(([, hints]) => hints.some((hint) => words.includes(` ${hint}`)))?.[0] ?? null;
+};
+
+export const suggestShoppingArt = (title: string) => match(SHOPPING_HINTS, title);
+
+/** Uma sugestão a partir do nome de um hábito, para a pessoa não precisar escolher. */
+export function suggestArt(title: string): ArtKey | null {
+  return match(HINTS, title);
 }
+

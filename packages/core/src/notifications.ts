@@ -2,7 +2,10 @@
 
 export const NOTIFICATION_KINDS = {
   bills: { label: "Contas a vencer", hint: "Na véspera e no dia." },
-  tasks: { label: "Tarefas do dia", hint: "Inclui os cuidados da casa e dos pets que se repetem." },
+  tasks: {
+    label: "Tarefas",
+    hint: "O resumo do dia e o lembrete de cada tarefa no horário marcado.",
+  },
   habits: { label: "Hábitos", hint: "Só o que vale no dia e ainda não foi marcado." },
   missions: { label: "Missões do Modo Kids", hint: "Quando uma missão espera a sua aprovação." },
   invites: { label: "Convites aceitos", hint: "Quando alguém entra pelo seu convite." },

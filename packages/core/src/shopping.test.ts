@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { HABIT_ARTS, SHOPPING_ARTS, suggestArt, suggestShoppingArt } from "./art";
+import { dueAtFromDay, snoozeOptions, timeInSaoPaulo, timeLabel } from "./day";
+import { rememberBought, suggestPurchases, summarizeBought, type Purchase } from "./shopping";
+import {
+  applyOperations,
+  operationSchema,
+  visibleTasks,
+  type ListItem,
+  type Operation,
+  type Task,
+  type TodayData,
+} from "./sync";
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const AT = "2026-11-10T15:00:00.000Z";
+const EMPTY: TodayData = { tasks: [], habits: [] };
+const create = (n: number, extra: object = {}) =>
+  ({
+    id: id(100 + n), itemId: id(n), type: "create", kind: "task", title: `T${n}`,
+    dueAt: dueAtFromDay("2026-11-10"), createdAt: AT, ...extra,
+  }) as Operation;
+const op = (n: number, extra: object) => ({ id: id(500 + n), itemId: id(n), ...extra }) as Operation;
+const valid = (operation: object) => operationSchema.safeParse(operation).success;
+
+describe("horário da tarefa", () => {
+  it("o prazo fica no horário escolhido, no fuso de São Paulo", () => {
+    expect(dueAtFromDay("2026-11-10", "15:00")).toBe("2026-11-10T15:00:00-03:00");
+    expect(dueAtFromDay("2026-11-10")).toBe("2026-11-10T12:00:00-03:00");
+    expect(timeInSaoPaulo("2026-11-10T18:30:00.000Z")).toBe("15:30");
+    expect(timeLabel("15:00")).toBe("15h");
+    expect(timeLabel("09:05")).toBe("9h05");
+  });
+
+  it("só tarefa com data aceita horário, e o prazo tem de estar nele", () => {
+    const at = dueAtFromDay("2026-11-10", "15:00");
+    expect(valid(create(1, { time: "15:00", dueAt: at }))).toBe(true);
+    expect(valid(create(1, { time: "15:00" }))).toBe(false);
+    expect(valid(create(1, { time: "15:00", dueAt: null }))).toBe(false);
+    expect(valid(create(1, { time: "25:00", dueAt: at }))).toBe(false);
+    expect(valid(create(1, { kind: "habit", time: "15:00", dueAt: at }))).toBe(false);
+  });
+
+  it("a próxima repetição mantém o horário; editar sem ele o tira", () => {
+    const timed = create(1, { time: "15:00", dueAt: dueAtFromDay("2026-11-10", "15:00"), repeat: "daily" });
+    const next = applyOperations(EMPTY, [
+      timed,
+      op(1, { type: "setDone", doneAt: AT, nextId: id(2) }),
+    ]).tasks[1]!;
+    expect([next.time, next.dueAt]).toEqual(["15:00", "2026-11-11T15:00:00-03:00"]);
+    const [edited] = applyOperations(EMPTY, [
+      timed,
+      op(1, { type: "edit", kind: "task", title: "Sem hora", dueAt: dueAtFromDay("2026-11-10") }),
+    ]).tasks;
+    expect(edited!.time).toBeNull();
+  });
+
+  it("no mesmo dia, as com horário vêm primeiro e em ordem", () => {
+    const task = (n: number, day: string | null, time?: string) =>
+      ({ id: id(n), title: `T${n}`, time, dueAt: day && dueAtFromDay(day, time), doneAt: null, createdAt: AT }) as Task;
+    const order = visibleTasks(
+      [task(1, "2026-11-10"), task(2, "2026-11-10", "18:00"), task(3, null), task(4, "2026-11-10", "08:00"), task(5, "2026-11-09")],
+      "2026-11-10",
+    ).map((t) => t.title);
+    expect(order).toEqual(["T5", "T4", "T2", "T1", "T3"]);
+  });
+});
+
+describe("adiar", () => {
+  it("oferece amanhã e a próxima segunda", () => {
+    expect(snoozeOptions("2026-11-10")).toEqual([
+      { label: "Amanhã", day: "2026-11-11" },
+      { label: "Próxima semana", day: "2026-11-16" },
+    ]);
+    // Numa segunda, é a da semana seguinte.
+    expect(snoozeOptions("2026-11-09")[1]!.day).toBe("2026-11-16");
+    expect(snoozeOptions("2026-11-15")).toEqual([{ label: "Amanhã", day: "2026-11-16" }]);
+  });
+
+  it("muda o dia e mantém horário e repetição", () => {
+    const [task] = applyOperations(EMPTY, [
+      create(1, { time: "09:30", dueAt: dueAtFromDay("2026-11-10", "09:30"), repeat: "weekly" }),
+      op(1, { type: "setDue", day: "2026-11-16" }),
+    ]).tasks;
+    expect([task!.dueAt, task!.time, task!.repeat]).toEqual(["2026-11-16T09:30:00-03:00", "09:30", "weekly"]);
+    expect(valid(op(1, { type: "setDue", day: "16/11/2026" }))).toBe(false);
+  });
+});
+
+describe("desfazer exclusão", () => {
+  const created = applyOperations(EMPTY, [create(1)]);
+  const remove = op(1, { type: "delete", deletedAt: AT });
+  const restore = op(1, { type: "restore" });
+
+  it("o par ainda na fila se anula, e excluir de novo depois vale", () => {
+    expect(applyOperations(created, [remove]).tasks).toHaveLength(0);
+    expect(applyOperations(created, [remove, restore]).tasks).toHaveLength(1);
+    expect(applyOperations(created, [remove, restore, { ...remove, id: id(999) }]).tasks).toHaveLength(0);
+    // Sem a exclusão na fila (já subiu), não há o que fazer no aparelho.
+    expect(applyOperations(created, [restore]).tasks).toHaveLength(1);
+    expect(valid(restore)).toBe(true);
+  });
+});
+
+describe("compras", () => {
+  const purchase = (title: string, doneAt: string, extra: Partial<Purchase> = {}): Purchase => ({
+    list: "market", space: null, title, priceCents: null, doneAt, ...extra,
+  });
+  const history = summarizeBought([
+    purchase("Leite", "2026-11-01T12:00:00Z", { priceCents: 500, quantity: "2" }),
+    purchase("leite", "2026-11-08T12:00:00Z", { quantity: "3" }),
+    purchase("Pão francês", "2026-11-09T12:00:00Z", { image: "photo:a/b/1.jpg" }),
+    purchase("Sabão", "2026-11-02T12:00:00Z", { list: "house" }),
+    purchase("Café", "2026-11-03T12:00:00Z", { space: "couple" }),
+  ]);
+  const item = (n: number, title: string, extra: Partial<ListItem> = {}): ListItem => ({
+    id: id(n), list: "market", title, priceCents: null, doneAt: null, createdAt: AT, ...extra,
+  });
+  const names = (typed = "", items: ListItem[] = [], space: "couple" | null = null) =>
+    suggestPurchases({ history, items, list: "market", space, typed }).map((s) => s.title);
+
+  it("junta os iguais, com os dados recentes, o último preço conhecido e sem foto", () => {
+    const milk = history.find((entry) => entry.title === "leite")!;
+    expect([milk.times, milk.quantity, milk.priceCents]).toEqual([2, "3", 500]);
+    expect(history.find((entry) => entry.title === "Pão francês")!.image).toBeNull();
+  });
+
+  it("os mais comprados primeiro, só desta lista e deste espaço", () => {
+    expect(names()).toEqual(["leite", "Pão francês"]);
+    expect(names("", [], "couple")).toEqual(["Café"]);
+  });
+
+  it("não sugere o que já está esperando e filtra pelo começo das palavras, sem acento", () => {
+    expect(names("", [item(1, "LEITE")])).toEqual(["Pão francês"]);
+    expect(names("pao")).toEqual(["Pão francês"]);
+    expect(names("fran")).toEqual(["Pão francês"]);
+    expect(names("eite")).toEqual([]);
+    // O nome já digitado por inteiro não precisa ser sugerido.
+    expect(names("leite")).toEqual([]);
+  });
+
+  it("o que foi marcado ou tirado da lista continua sugerido, sem contar em dobro", () => {
+    const bought = item(2, "Arroz", { doneAt: "2026-11-10T12:00:00Z" });
+    expect(names("arr", [bought])).toEqual(["Arroz"]);
+    const after = applyOperations(
+      { ...EMPTY, listItems: [bought], bought: history },
+      [op(2, { type: "delete", deletedAt: AT })],
+    );
+    expect(after.bought![0]!.title).toBe("Arroz");
+    expect(rememberBought(after.bought, bought)).toBe(after.bought);
+    const again = rememberBought(history, item(3, "Leite", { doneAt: "2026-11-12T12:00:00Z" }));
+    expect(again.filter((e) => e.title === "Leite").map((e) => e.times)).toEqual([3]);
+  });
+
+  it("item de lista aceita imagem na criação e depois", () => {
+    const made = create(4, { kind: "list_item", list: "market", dueAt: null, art: "fruit" });
+    expect(applyOperations(EMPTY, [made]).listItems![0]!.image).toBe("art:fruit");
+    expect(applyOperations(EMPTY, [made, op(4, { type: "setImage", art: null })]).listItems![0]!.image).toBeNull();
+  });
+
+  it("sugere a ilustração pelo nome do item", () => {
+    const cases = {
+      "Maçã": "fruit", "Macarrão": "grain", "Água sanitária": "cleaning", "Água com gás": "water",
+      "Pão de forma": "bread", "Leite integral": "dairy", "Ovos": "egg", "Papel higiênico": "hygiene",
+      "Ração do gato": "pet", "Peito de frango": "meat", "Pó de café": "coffee", "Cheiro-verde": "vegetable",
+      "Lâmpada": "tool", "Sal grosso": "grain", "Salsicha": "meat",
+    };
+    for (const [title, art] of Object.entries(cases)) expect(suggestShoppingArt(title), title).toBe(art);
+    expect(suggestShoppingArt("Coisa qualquer")).toBeNull();
+    // As sugestões de hábito não mudam.
+    expect(suggestArt("Comer fruta")).toBe("food");
+    expect(HABIT_ARTS).toHaveLength(20);
+    expect(new Set(SHOPPING_ARTS).size).toBe(SHOPPING_ARTS.length);
+  });
+});
