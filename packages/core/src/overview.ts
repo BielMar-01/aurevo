@@ -68,6 +68,53 @@ export interface OverviewInput {
   plannedExpensesCents: number;
   fixedSafetyMarginCents: number;
   incomes: Income[];
+  /** Até quando contar as contas (RN-062). Sem isso, o fim do mês. */
+  horizon?: HorizonChoice;
+  /** Receitas anotadas que ainda vão entrar. */
+  expectedIncome?: ExpectedIncome[];
+}
+
+export const HORIZONS = {
+  next_income: "Até a próxima receita",
+  month_end: "Até o fim do mês",
+  "30_days": "Próximos 30 dias",
+} as const;
+export type HorizonChoice = keyof typeof HORIZONS;
+
+export type ExpectedIncome = ProjectedBill & { title: string };
+
+export type Horizon =
+  | { until: string; kind: "income"; title: string }
+  | { until: string; kind: "month_end" }
+  | { until: string; kind: "days" };
+
+/** Uma receita mais distante que isso não serve de limite: o número perderia o sentido. */
+const FARTHEST_INCOME_DAYS = 62;
+
+const plusDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+export function freeMoneyHorizon(
+  choice: HorizonChoice,
+  today: string,
+  expected: ExpectedIncome[],
+): Horizon {
+  if (choice === "month_end") return { until: endOfMonth(today), kind: "month_end" };
+  // Trinta dias contando hoje: uma conta mensal entra uma vez só.
+  const month: Horizon = { until: plusDays(today, 29), kind: "days" };
+  if (choice === "30_days") return month;
+  const farthest = plusDays(today, FARTHEST_INCOME_DAYS);
+  const next = expected
+    .flatMap((income) => {
+      const anchor = income.repeatDay ?? Number(income.dueDay.slice(8));
+      // Só depois de hoje: o dinheiro de hoje ainda não está na conta.
+      const day = billDaysUntil(income.dueDay, ruleFor(income), anchor, farthest).find(
+        (candidate) => candidate > today,
+      );
+      return day ? [{ until: day, title: income.title }] : [];
+    })
+    .sort((a, b) => a.until.localeCompare(b.until))[0];
+  return next ? { ...next, kind: "income" } : month;
 }
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -92,8 +139,15 @@ export function billCount(bill: ProjectedBill, until: string): number {
 }
 
 /** Monta o cálculo de RN-060 a partir do que foi cadastrado. */
-export function freeMoneyOverview(input: OverviewInput): FreeMoneyResult & { until: string } {
-  const until = endOfMonth(input.today);
+export function freeMoneyOverview(
+  input: OverviewInput,
+): FreeMoneyResult & { until: string; horizon: Horizon } {
+  const horizon = freeMoneyHorizon(
+    input.horizon ?? "month_end",
+    input.today,
+    input.expectedIncome ?? [],
+  );
+  const { until } = horizon;
   const result = calculateFreeMoney({
     // RN-061: poupança e cartão não entram no saldo.
     balanceCents: sum(
@@ -101,7 +155,7 @@ export function freeMoneyOverview(input: OverviewInput): FreeMoneyResult & { unt
         .filter((a) => a.kind === "checking" || a.kind === "wallet")
         .map((a) => a.balanceCents),
     ),
-    // RN-062: vence até o fim do mês, incluindo o que está atrasado.
+    // RN-062: vence até o fim do período, incluindo o que está atrasado.
     pendingBillsCents: sum(input.unpaidBills.map((b) => b.amountCents * billCount(b, until))),
     // RN-063: o que se deve nos cartões. Crédito a favor num cartão não abate outro.
     cardInvoiceCents: sum(
@@ -116,5 +170,5 @@ export function freeMoneyOverview(input: OverviewInput): FreeMoneyResult & { unt
       averageMonthlyIncome(input.incomes, input.today),
     ),
   });
-  return { ...result, until };
+  return { ...result, until, horizon };
 }
