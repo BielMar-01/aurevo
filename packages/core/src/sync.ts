@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { dueAtFromDay, startOfDay, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
+import { ART_KEYS, type ArtKey } from "./art";
 import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 
@@ -16,6 +17,7 @@ export const SHARED_SPACES = { couple: "Casal", family: "Família" } as const;
 export type SharedSpace = keyof typeof SHARED_SPACES;
 
 const sharedSpace = z.enum(["couple", "family"]);
+const art = z.enum(ART_KEYS as [ArtKey, ...ArtKey[]]);
 /** Uma das três fixas ou o id de uma lista criada pela pessoa. */
 const listRef = z.union([z.enum(["market", "house", "wishes"]), z.guid()]);
 const price = z.number().int().min(0).max(MAX_CENTS);
@@ -102,6 +104,8 @@ export const operationSchema = z.discriminatedUnion("type", [
       type: z.literal("create"),
       kind: z.enum(["task", "habit", "list_item"]),
       title,
+      /** Ilustração. Depois de criado, muda por setImage, para uma edição não a apagar. */
+      art: art.optional(),
       dueAt: instant.nullable(),
       createdAt: instant,
       // Opcionais: filas salvas por versões anteriores não os têm.
@@ -143,14 +147,22 @@ export const operationSchema = z.discriminatedUnion("type", [
   /** RN-035: passa entre "Só você" e um espaço compartilhado. */
   z.object({ ...base, type: z.literal("setShared"), shared: z.boolean(), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("delete"), deletedAt: instant }),
-  z.object({
-    ...base,
-    type: z.literal("setCheck"),
-    day: z.iso.date(),
-    checked: z.boolean(),
-    /** Quanto foi feito no dia. Sem isso, marcar não muda a quantidade que já houver. */
-    amount: z.number().int().min(1).max(100000).optional(),
-  }),
+  z
+    .object({
+      ...base,
+      type: z.literal("setCheck"),
+      day: z.iso.date(),
+      checked: z.boolean(),
+      /** Quanto foi feito no dia. Sem isso, marcar não muda a quantidade que já houver. */
+      amount: z.number().int().min(1).max(100000).optional(),
+      /** Anotação do dia, só de quem escreve. Ausente mantém; vazia apaga. */
+      note: z.string().trim().max(200).optional(),
+    })
+    .refine(
+      (op) => op.note === undefined || (op.checked && op.amount !== undefined),
+      "anotação pede o dia feito",
+    ),
+  z.object({ ...base, type: z.literal("setImage"), art: art.nullable() }),
   // Nas operações de lista, itemId é o id da lista.
   z.object({
     ...base,
@@ -240,6 +252,12 @@ export interface Habit extends HabitGoal, Sharing {
   /** Os dias que a própria pessoa marcou. */
   days: string[];
   tracker?: Tracker | null;
+  /** "art:nome" ou "photo:caminho". */
+  image?: string | null;
+  /** Anotações da própria pessoa, por dia. */
+  notes?: Record<string, string>;
+  /** Numa meta compartilhada: quanto as outras pessoas fizeram em cada dia do período. */
+  othersByDay?: Record<string, number>;
   /** Quanto a própria pessoa fez em cada dia marcado. */
   amounts?: Record<string, number>;
   /** Numa meta compartilhada: quanto cada outra pessoa fez no período. */
@@ -400,6 +418,8 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
+            image: op.art ? `art:${op.art}` : null,
+            notes: {},
             ...sharingFor(targetOf(op)),
           });
         }
@@ -496,6 +516,11 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (habit) habits.set(habit.id, { ...habit, ...change });
         break;
       }
+      case "setImage": {
+        const habit = habits.get(op.itemId);
+        if (habit) habits.set(habit.id, { ...habit, image: op.art ? `art:${op.art}` : null });
+        break;
+      }
       case "delete":
         tasks.delete(op.itemId);
         habits.delete(op.itemId);
@@ -513,7 +538,10 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
           days.delete(op.day);
           delete amounts[op.day];
         }
-        habits.set(habit.id, { ...habit, days: [...days], amounts });
+        const notes = { ...habit.notes };
+        if (!op.checked || op.note === "") delete notes[op.day];
+        else if (op.note) notes[op.day] = op.note;
+        habits.set(habit.id, { ...habit, days: [...days], amounts, notes });
         break;
       }
     }
