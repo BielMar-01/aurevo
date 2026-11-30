@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Fragment } from "react";
 import { ActionForm } from "@/components/action-form";
 import { CheckField, SelectField } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -79,39 +80,41 @@ export default async function NotificationsPage() {
             o de Brasília, e um aviso pode atrasar cerca de 15 minutos.
           </p>
           <ActionForm
-            // Depois de salvar, o formulário volta com o que ficou gravado.
-            key={JSON.stringify(prefs)}
             action={saveNotificationSettings}
             submitLabel="Salvar preferências"
             successMessage="Preferências salvas."
           >
-            <CheckField label="Receber avisos" name="enabled" defaultChecked={prefs.enabled} />
-            <fieldset className="flex flex-col gap-1 border-t border-line pt-2">
-              <legend className="sr-only">Tipos de aviso</legend>
-              {(Object.keys(NOTIFICATION_KINDS) as NotificationKind[]).map((kind) => (
-                <div key={kind}>
-                  <CheckField
-                    label={NOTIFICATION_KINDS[kind].label}
-                    name="kind"
-                    value={kind}
-                    defaultChecked={!prefs.typesOff.includes(kind)}
-                  />
-                  <p className="pl-8 text-[13px] text-ink-muted">{NOTIFICATION_KINDS[kind].hint}</p>
-                </div>
-              ))}
-            </fieldset>
-            {hour("Lembrar contas e tarefas às", "reminderHour", prefs.reminderHour)}
-            {hour("Lembrar hábitos às", "habitHour", prefs.habitHour)}
-            {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
-            {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
-            <p className="text-[13px] text-ink-muted">
-              No silêncio, nada é enviado. Para não ter silêncio, escolha o mesmo horário nos dois.
-            </p>
-            <CheckField label="Mostrar valores em reais nos avisos" name="showValues" defaultChecked={prefs.showValues} />
-            <p className="pl-8 text-[13px] text-ink-muted">
-              O aviso aparece na tela bloqueada: quem olhar o aparelho vê o texto, inclusive os nomes
-              das contas, tarefas e hábitos.
-            </p>
+            {/* Depois de salvar, os campos voltam com o que ficou gravado. A chave fica neles,
+                e não no formulário, para a confirmação não sumir. */}
+            <Fragment key={JSON.stringify(prefs)}>
+              <CheckField label="Receber avisos" name="enabled" defaultChecked={prefs.enabled} />
+              <fieldset className="flex flex-col gap-1 border-t border-line pt-2">
+                <legend className="sr-only">Tipos de aviso</legend>
+                {(Object.keys(NOTIFICATION_KINDS) as NotificationKind[]).map((kind) => (
+                  <div key={kind}>
+                    <CheckField
+                      label={NOTIFICATION_KINDS[kind].label}
+                      name="kind"
+                      value={kind}
+                      defaultChecked={!prefs.typesOff.includes(kind)}
+                    />
+                    <p className="pl-8 text-[13px] text-ink-muted">{NOTIFICATION_KINDS[kind].hint}</p>
+                  </div>
+                ))}
+              </fieldset>
+              {hour("Lembrar contas e tarefas às", "reminderHour", prefs.reminderHour)}
+              {hour("Lembrar hábitos às", "habitHour", prefs.habitHour)}
+              {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
+              {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
+              <p className="text-[13px] text-ink-muted">
+                No silêncio, nada é enviado. Para não ter silêncio, escolha o mesmo horário nos dois.
+              </p>
+              <CheckField label="Mostrar valores em reais nos avisos" name="showValues" defaultChecked={prefs.showValues} />
+              <p className="pl-8 text-[13px] text-ink-muted">
+                O aviso aparece na tela bloqueada: quem olhar o aparelho vê o texto, inclusive os nomes
+                das contas, tarefas e hábitos.
+              </p>
+            </Fragment>
           </ActionForm>
         </section>
       </div>
