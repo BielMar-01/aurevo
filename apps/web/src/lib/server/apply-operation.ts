@@ -299,5 +299,24 @@ export async function applyOperation(
       return answered(
         await supabase.rpc("delete_list", { p_list: op.itemId, p_at: op.deletedAt }),
       );
+    case "logWorkout": {
+      // O id vem do aparelho: um reenvio bate na linha já gravada.
+      const { error } = await supabase.from("workout_logs").insert({
+        id: op.itemId,
+        owner_id: userId,
+        plan_id: op.log.planId,
+        name: op.log.name,
+        started_at: op.log.startedAt,
+        finished_at: op.log.finishedAt,
+        seconds: op.log.seconds,
+        exercises: op.log.exercises,
+      });
+      return outcome(error);
+    }
+    case "deleteWorkout": {
+      // Apagar o que já foi apagado não é erro. A RLS só alcança os da própria pessoa.
+      const { error } = await supabase.from("workout_logs").delete().eq("id", op.itemId);
+      return outcome(error);
+    }
   }
 }

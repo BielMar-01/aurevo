@@ -2,7 +2,9 @@
 const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
 const STATIC = "aurevo-static-v1";
 // Telas que funcionam sem rede. A primeira é a de entrada. Os dados não vão no HTML.
-const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids"];
+const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids", "/treinos/treinar"];
+// Sem rede, as outras telas de Treinos levam para a de treinar, que funciona.
+const TRAIN = "/treinos/treinar";
 // O servidor só entrega esta no modo criança, então só existe guardada nele.
 const KIDS = "/kids";
 const OFFLINE = "/offline";
@@ -68,6 +70,9 @@ async function navigate(request) {
     if (pathname !== KIDS && (await pages.match(KIDS))) return Response.redirect(KIDS);
     if (pathname === "/") return Response.redirect(SHELLS[0]);
     const shell = SHELLS.includes(pathname) ? await pages.match(pathname) : undefined;
+    if (!shell && /^\/treinos(\/|$)/.test(pathname) && (await pages.match(TRAIN))) {
+      return Response.redirect(TRAIN);
+    }
     const fallback = shell ?? (await pages.match(OFFLINE));
     if (fallback) return fallback;
     throw error;

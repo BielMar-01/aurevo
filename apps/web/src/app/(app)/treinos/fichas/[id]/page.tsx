@@ -1,5 +1,5 @@
 import { SHARED_SPACES } from "@aurevo/core";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Play } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,7 +22,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
   const plan = plans.find((entry) => entry.id === id);
   // Excluída, ou deixou de ser compartilhada: volta para a lista.
   if (!plan) redirect("/treinos");
-  const exercises = plan.mine ? await loadExercises(session.supabase) : [];
+  const exercises = plan.mine ? await loadExercises(session.supabase, session.userId) : [];
 
   return (
     <>
@@ -40,6 +40,13 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
               ? `Compartilhada com ${SHARED_SPACES[plan.space]}`
               : "Só você"}
         </p>
+        {plan.entries.length > 0 && (
+          // Navegação completa: sem rede, o service worker entrega a tela de treinar.
+          <a href={`/treinos/treinar?ficha=${plan.id}`} className="button-primary mb-3 gap-2">
+            <Play aria-hidden className="size-5" />
+            Treinar esta ficha
+          </a>
+        )}
         <Sheet planId={plan.id} entries={plan.entries} mine={plan.mine} exercises={exercises} />
         {plan.mine && (
           <div className="mt-4 flex flex-wrap items-center gap-2">

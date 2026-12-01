@@ -12,6 +12,7 @@ import {
 import { apiSession, json } from "@/lib/server/api";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { fetchAll } from "@/lib/server/fetch-all";
+import { loadWorkoutData } from "@/lib/server/workouts";
 
 /** Janela de histórico lida para calcular a sequência dos hábitos. */
 const HISTORY_DAYS = 400;
@@ -132,6 +133,9 @@ export async function GET() {
     else checksOf.set(check.item_id, [check]);
   }
 
+  const workouts = await loadWorkoutData(supabase, userId, shared).catch(() => null);
+  if (!workouts) return json({ error: "temporary" }, 503);
+
   const sharing = (
     row: { space_id: string; owner_id: string | null },
     kind: "task" | "list_item" | "list" | "habit",
@@ -241,6 +245,7 @@ export async function GET() {
         ...sharing(row, "habit"),
       };
     }),
+    workouts,
     defaultShare: profile.data.default_share,
     hiddenToday: profile.data.hidden_today,
     firstName: firstNameOf(String(profile.data.display_name)),

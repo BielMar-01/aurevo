@@ -1,4 +1,4 @@
-import type { Operation, TodayData } from "@aurevo/core";
+import type { ActiveWorkout, Operation, TodayData } from "@aurevo/core";
 
 /** Tudo o que a tela Hoje guarda no aparelho, num registro só. */
 export interface LocalState {
@@ -9,6 +9,8 @@ export interface LocalState {
   queue: Operation[];
   /** Nomes do que o servidor recusou, até a pessoa ver o aviso. */
   rejected: string[];
+  /** O treino em andamento: só existe neste aparelho até terminar. */
+  workout?: ActiveWorkout | null;
 }
 
 const DATABASE = "aurevo";

@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 import { useState, useTransition } from "react";
 import { forgetDevice } from "@/app/(app)/avisos/actions";
 import { signOut } from "@/app/(auth)/actions";
-import { clearLocalData, pendingCount } from "@/lib/offline/store";
+import { clearLocalData, hasActiveWorkout, pendingCount } from "@/lib/offline/store";
 import { rememberToResume, unsubscribeDevice } from "@/lib/push/client";
 
 interface Props {
@@ -26,6 +26,14 @@ export function SignOutButton({ variant = "button", compact = false }: Props) {
       waiting > 0 &&
       !window.confirm(
         `Ações aguardando envio: ${waiting}. Se sair agora, elas serão perdidas. Sair mesmo assim?`,
+      )
+    ) {
+      return;
+    }
+    if (
+      (await hasActiveWorkout().catch(() => false)) &&
+      !window.confirm(
+        "Há um treino em andamento neste aparelho. Se sair agora, ele será perdido. Sair mesmo assim?",
       )
     ) {
       return;

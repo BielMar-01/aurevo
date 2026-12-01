@@ -9,6 +9,7 @@ const TABLES = [
   { name: "habit_checks", owner: "user_id", order: ["item_id", "day"] },
   { name: "workout_plans", owner: "owner_id", order: ["created_at", "id"] },
   { name: "custom_exercises", owner: "owner_id", order: ["created_at", "id"] },
+  { name: "workout_logs", owner: "owner_id", order: ["started_at", "id"] },
   { name: "lists", owner: "owner_id", order: ["created_at", "id"] },
   { name: "accounts", owner: "owner_id", order: ["created_at", "id"] },
   { name: "transactions", owner: "owner_id", order: ["occurred_on", "id"] },

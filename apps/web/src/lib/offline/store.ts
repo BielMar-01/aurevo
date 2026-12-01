@@ -3,6 +3,7 @@
 import {
   applyOperations,
   SYNC_BATCH_SIZE,
+  type ActiveWorkout,
   type Operation,
   type SyncResult,
   type TodayData,
@@ -85,6 +86,8 @@ function describe(local: LocalState, op: Operation): string {
     ...(d.lists ?? []).map((list) => ({ id: list.id, title: list.name })),
   ]);
   if (op.type === "createList") return op.name;
+  if (op.type === "logWorkout") return op.log.name;
+  if (op.type === "deleteWorkout") return "a exclusão de um treino";
   return known.find((item) => item.id === op.itemId)?.title ?? "uma alteração";
 }
 
@@ -193,9 +196,12 @@ export async function sync() {
   }
 }
 
-export async function enqueue(op: Operation) {
+/** Entra na fila. `also` muda mais alguma coisa na mesma gravação. */
+export async function enqueue(op: Operation, also: Partial<LocalState> = {}) {
   try {
-    const local = await write(mine((current) => ({ ...current, queue: [...current.queue, op] })));
+    const local = await write(
+      mine((current) => ({ ...current, ...also, queue: [...current.queue, op] })),
+    );
     // Outra aba saiu ou trocou de conta: nada foi gravado.
     if (!local?.queue.some((queued) => queued.id === op.id)) {
       publish({ status: "auth" });
@@ -209,6 +215,29 @@ export async function enqueue(op: Operation) {
   publish({ delivered: 0 });
   void sync();
   return true;
+}
+
+/**
+ * Muda o treino em andamento. A mudança é aplicada sobre o que está gravado, então toques
+ * seguidos, ou outra aba, não se atropelam. false: não deu para guardar.
+ */
+export async function changeWorkout(
+  change: (workout: ActiveWorkout | null) => ActiveWorkout | null,
+) {
+  try {
+    const local = await write(
+      mine((current) => ({ ...current, workout: change(current.workout ?? null) })),
+    );
+    if (local?.userId === userId) return true;
+    publish({ status: "auth" });
+  } catch {
+    publish({ status: "storage" });
+  }
+  return false;
+}
+
+export async function hasActiveWorkout() {
+  return Boolean((await transact(() => undefined))?.workout);
 }
 
 /** Uma escolha salva em outra tela passa a valer já no que está guardado no aparelho. */

@@ -18,7 +18,7 @@ export default async function ExercisesPage() {
     );
   }
   const [exercises, { plans }] = await Promise.all([
-    loadExercises(session.supabase),
+    loadExercises(session.supabase, session.userId),
     loadPlans(session.supabase, session.userId),
   ]);
 

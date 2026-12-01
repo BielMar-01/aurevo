@@ -1,11 +1,16 @@
 import {
   CATALOG,
+  lastSets,
+  RECENT_WORKOUTS,
   sheetEntrySchema,
+  workoutLogSchema,
   type Exercise,
   type Modality,
   type Muscle,
+  type SavedWorkout,
   type SharedSpace,
   type SheetEntry,
+  type WorkoutData,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadSharedSpaces, type SharedSpaces } from "./couple";
@@ -63,9 +68,9 @@ function toPlan(row: PlanRow, spaces: SharedSpaces, userId: string): Plan {
   };
 }
 
-export async function loadPlans(supabase: SupabaseClient, userId: string) {
+export async function loadPlans(supabase: SupabaseClient, userId: string, known?: SharedSpaces) {
   const [spaces, rows] = await Promise.all([
-    loadSharedSpaces(supabase, userId),
+    known ?? loadSharedSpaces(supabase, userId),
     fetchAll<PlanRow>((from, to) =>
       supabase.from("workout_plans").select(PLAN_COLUMNS).order("created_at").order("id").range(from, to),
     ),
@@ -77,17 +82,68 @@ export async function loadPlans(supabase: SupabaseClient, userId: string) {
   return { plans: rows.map((row) => toPlan(row, spaces, userId)), spaces: sharedWith };
 }
 
-/** O catálogo mais os exercícios que a pessoa criou. */
-export async function loadExercises(supabase: SupabaseClient): Promise<Exercise[]> {
-  const rows = await fetchAll<{ id: string; name: string; muscle: Muscle; modality: Modality }>(
-    (from, to) =>
-      supabase
-        .from("custom_exercises")
-        .select("id, name, muscle, modality")
-        .order("created_at")
-        .order("id")
-        .range(from, to),
+type CustomRow = { id: string; name: string; muscle: Muscle; modality: Modality };
+
+const loadCustom = (supabase: SupabaseClient, userId: string) =>
+  fetchAll<CustomRow>((from, to) =>
+    supabase
+      .from("custom_exercises")
+      .select("id, name, muscle, modality")
+      .eq("owner_id", userId)
+      .order("created_at")
+      .order("id")
+      .range(from, to),
   );
+
+/** Quantos treinos são lidos para saber a carga da última vez de cada exercício. */
+const LOGS_FOR_LAST = 100;
+
+/** O que o aparelho guarda para treinar sem internet. */
+export async function loadWorkoutData(
+  supabase: SupabaseClient,
+  userId: string,
+  spaces: SharedSpaces,
+): Promise<WorkoutData> {
+  const [{ plans }, custom, logs] = await Promise.all([
+    loadPlans(supabase, userId, spaces),
+    loadCustom(supabase, userId),
+    supabase
+      .from("workout_logs")
+      .select("id, plan_id, name, started_at, finished_at, seconds, exercises")
+      .eq("owner_id", userId)
+      .order("started_at", { ascending: false })
+      .order("id")
+      .limit(LOGS_FOR_LAST),
+  ]);
+  if (logs.error) throw new Error("data_unavailable");
+  const workouts = logs.data.flatMap((row): SavedWorkout[] => {
+    const parsed = workoutLogSchema.safeParse({
+      planId: row.plan_id,
+      name: row.name,
+      startedAt: row.started_at,
+      finishedAt: row.finished_at,
+      seconds: row.seconds,
+      exercises: row.exercises,
+    });
+    return parsed.success ? [{ id: row.id, ...parsed.data }] : [];
+  });
+  return {
+    plans: plans.map(({ id, name, entries, space, author }) => ({
+      id,
+      name,
+      entries,
+      space,
+      author: author ?? null,
+    })),
+    custom,
+    last: lastSets(workouts),
+    recent: workouts.slice(0, RECENT_WORKOUTS),
+  };
+}
+
+/** O catálogo mais os exercícios que a pessoa criou. */
+export async function loadExercises(supabase: SupabaseClient, userId: string): Promise<Exercise[]> {
+  const rows = await loadCustom(supabase, userId);
   return [
     ...CATALOG,
     ...rows.map((row) => ({

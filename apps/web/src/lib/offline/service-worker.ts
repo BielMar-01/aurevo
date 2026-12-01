@@ -26,7 +26,11 @@ export async function forgetOfflineShell() {
   if (!("caches" in window)) return;
   // Só as telas da conta; o aviso de "sem conexão" continua disponível.
   const pages = await caches.open("aurevo-pages-v1");
+  // Apaga todas, menos o aviso: uma tela nova guardada pelo service worker não fica para trás.
+  const kept = await pages.keys();
   await Promise.all(
-    ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids"].map((path) => pages.delete(path)),
+    kept
+      .filter((request) => new URL(request.url).pathname !== "/offline")
+      .map((request) => pages.delete(request)),
   );
 }

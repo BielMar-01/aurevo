@@ -63,6 +63,18 @@ export function TodayScreen({ userId }: { userId: string }) {
       <HojeHeader shown={Boolean(owned)} name={view?.firstName} pending={pending} />
       <SyncBanner {...banner} />
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
+      {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
+      {owned?.workout && (
+        <a href="/treinos/treinar" className="sticky-note mb-4 flex items-center justify-between gap-3">
+          <span>
+            <span className="block font-display text-2xl font-semibold">Treino em andamento</span>
+            <span className="font-display text-lg break-words">
+              {owned.workout.name}. Toque para continuar.
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-6 shrink-0" />
+        </a>
+      )}
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">
@@ -105,12 +117,12 @@ export function TodayScreen({ userId }: { userId: string }) {
             <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
           )}
           {shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
-          {shows("workouts") && (
-            // Navegação completa: sem rede, o service worker avisa que esta tela precisa de internet.
-            <a href="/treinos" className="card mb-4 flex items-center justify-between gap-3">
+          {shows("workouts") && !owned?.workout && (
+            // Navegação completa: sem rede, o service worker entrega a tela guardada.
+            <a href="/treinos/treinar" className="card mb-4 flex items-center justify-between gap-3">
               <span>
                 <span className="block font-display text-2xl font-semibold">Treinos</span>
-                <span className="text-ink-muted">Suas fichas e os exercícios.</span>
+                <span className="text-ink-muted">Treinar uma ficha ou fazer um treino livre.</span>
               </span>
               <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
             </a>
