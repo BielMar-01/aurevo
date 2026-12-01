@@ -23,3 +23,5 @@ export * from "./week";
 export * from "./activity";
 export * from "./credit";
 export * from "./category-hint";
+export * from "./workout";
+export * from "./exercise-figure";

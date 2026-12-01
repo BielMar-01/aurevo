@@ -288,6 +288,7 @@ export const TODAY_CARDS = {
   money: { label: "Dinheiro livre", hint: "O valor realmente livre e os alertas. Esconda se não quiser ele à vista." },
   bills: { label: "Contas a vencer", hint: "As atrasadas e as dos próximos 7 dias." },
   lists: { label: "Listas", hint: "Quantos itens faltam em cada uma." },
+  workouts: { label: "Treinos", hint: "O atalho para as suas fichas." },
   week: { label: "Resumo da semana", hint: "O atalho para os últimos e os próximos 7 dias." },
 } as const;
 export type TodayCard = keyof typeof TODAY_CARDS;
