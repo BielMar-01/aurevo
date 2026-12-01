@@ -164,6 +164,27 @@ export async function loadCategories(supabase: SupabaseClient, userId: string) {
   };
 }
 
+/** As descrições dos últimos lançamentos, para sugerir a categoria de um novo. */
+export async function loadCategoryHints(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("kind, description, category")
+    .eq("owner_id", userId)
+    .is("deleted_at", null)
+    .in("kind", ["expense", "income"])
+    .not("description", "is", null)
+    .not("category", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  // É só um atalho: sem ele, o lançamento continua funcionando.
+  if (error) return [];
+  return data.map((row) => ({
+    type: row.kind as "expense" | "income",
+    description: row.description as string,
+    category: row.category as string,
+  }));
+}
+
 export async function loadGoals(supabase: SupabaseClient, userId: string): Promise<GoalRow[]> {
   const [own, shared, homes] = await Promise.all([
     supabase

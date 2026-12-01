@@ -1,5 +1,6 @@
 "use client";
 
+import { suggestCategory, type CategoryHint } from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
@@ -16,12 +17,33 @@ type Type = (typeof TYPES)[number]["value"];
 interface Props {
   accounts: { id: string; name: string; card: boolean }[];
   categories: { expense: string[]; income: string[] };
+  hints?: CategoryHint[];
+  /** Para lembrar a última conta usada neste aparelho. */
+  userId: string;
   today: string;
   initialType?: Type;
   initialAccount?: string;
   /** Preenchido quando há com quem fazer o acerto do casal. */
   partnerName?: string;
   onSaved?: () => void;
+}
+
+const lastAccountKey = (userId: string) => `aurevo-ultima-conta:${userId}`;
+
+function lastAccount(userId: string): string | null {
+  try {
+    return localStorage.getItem(lastAccountKey(userId));
+  } catch {
+    return null;
+  }
+}
+
+function rememberAccount(userId: string, account: string) {
+  try {
+    localStorage.setItem(lastAccountKey(userId), account);
+  } catch {
+    // Sem armazenamento, o lançamento só abre na primeira conta.
+  }
 }
 
 const INSTALLMENTS = Array.from({ length: 24 }, (_, i) => ({
@@ -32,6 +54,8 @@ const INSTALLMENTS = Array.from({ length: 24 }, (_, i) => ({
 export function EntryForm({
   accounts,
   categories: all,
+  hints = [],
+  userId,
   today,
   initialType = "expense",
   initialAccount,
@@ -40,19 +64,32 @@ export function EntryForm({
 }: Props) {
   const [type, setType] = useState<Type>(initialType);
   const [operationId] = useState(() => crypto.randomUUID());
-  const [account, setAccount] = useState(
-    accounts.find((a) => a.id === initialAccount)?.id ?? accounts[0]?.id ?? "",
-  );
+  // A conta pedida por quem abriu; sem pedido, a última usada. O formulário só existe no navegador.
+  const [account, setAccount] = useState(() => {
+    const wanted = initialAccount ?? lastAccount(userId);
+    return accounts.find((a) => a.id === wanted)?.id ?? accounts[0]?.id ?? "";
+  });
+  const [description, setDescription] = useState("");
+  /** null: a pessoa ainda não escolheu, então vale a sugestão. */
+  const [picked, setPicked] = useState<string | null>(null);
   const [installments, setInstallments] = useState("1");
   const onCard = type === "expense" && Boolean(accounts.find((a) => a.id === account)?.card);
   const split = onCard && installments !== "1";
   const options = accounts.map((a) => ({ value: a.id, label: a.name }));
   const available = TYPES.filter((t) => t.value !== "transfer" || accounts.length > 1);
   const categories = type === "income" ? all.income : all.expense;
+  const suggested =
+    type === "transfer" ? null : suggestCategory(hints, type, description, categories);
+  const category = picked ?? suggested ?? "";
+  const changeType = (next: Type) => {
+    setType(next);
+    // As categorias de gasto e de receita são diferentes.
+    setPicked(null);
+  };
 
   return (
     <div>
-      <fieldset className="mb-4 flex gap-1 rounded-full bg-surface-300 p-1">
+      <fieldset data-no-draft className="mb-4 flex gap-1 rounded-full bg-surface-300 p-1">
         <legend className="sr-only">Tipo de lançamento</legend>
         {available.map((t) => (
           <label
@@ -64,7 +101,7 @@ export function EntryForm({
               className="sr-only"
               name="entry-type"
               checked={type === t.value}
-              onChange={() => setType(t.value)}
+              onChange={() => changeType(t.value)}
             />
             {t.label}
           </label>
@@ -74,7 +111,7 @@ export function EntryForm({
         action={async (form) => {
           const result = await createEntry(form);
           if (!result.error) {
-            setAccount(accounts[0]?.id ?? "");
+            rememberAccount(userId, account);
             setInstallments("1");
             onSaved?.();
           }
@@ -119,18 +156,27 @@ export function EntryForm({
           </>
         ) : (
           <>
+            <Field
+              label="Descrição (opcional)"
+              name="description"
+              maxLength={200}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
             <SelectField
-              key={type}
               label="Categoria"
               name="category"
               required
-              defaultValue=""
+              value={category}
+              onChange={(e) => setPicked(e.target.value)}
               options={[
                 { value: "", label: "Escolha…" },
                 ...categories.map((value) => ({ value, label: value })),
               ]}
             />
-            <Field label="Descrição (opcional)" name="description" maxLength={200} />
+            <p role="status" className="text-[13px] text-ink-muted empty:hidden">
+              {picked === null && suggested && "Categoria sugerida pelo que você já lançou."}
+            </p>
           </>
         )}
         <Field label="Data" name="day" type="date" defaultValue={today} max={today} required />

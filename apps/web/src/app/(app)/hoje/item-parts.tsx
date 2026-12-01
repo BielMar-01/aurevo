@@ -57,6 +57,8 @@ export function ShareControl({ itemId, title, current, spaces, onMove }: SharePr
   if (spaces.length > 1) {
     return (
       <select
+        // Muda na hora: não é rascunho.
+        data-no-draft
         aria-label={`Quem vê: ${title}`}
         className="field w-auto! shrink-0 px-2! text-[13px]!"
         value={current ?? ""}

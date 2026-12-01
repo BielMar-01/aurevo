@@ -68,7 +68,15 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
     <form onSubmit={submit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 font-semibold">
         {label}
-        <input ref={nameInput} className="field font-normal" name="title" maxLength={200} required />
+        {/* Pelo "+", o formulário chega depois de o modal abrir: o cursor vem para cá. */}
+        <input
+          ref={nameInput}
+          className="field font-normal"
+          name="title"
+          maxLength={200}
+          required
+          autoFocus={Boolean(modal)}
+        />
       </label>
       {spaces.length > 0 && (
         // RN-031: quem vê aparece sempre, já com o padrão que a pessoa escolheu.

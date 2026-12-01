@@ -271,8 +271,11 @@ export function subscribe(owner: string, listener: () => void) {
     if (state.local?.queue.length || state.status !== "idle" || watching) retry();
   }, RETRY_MS);
 
-  channel = new BroadcastChannel(LOCK);
-  channel.onmessage = async () => publish({ local: await transact(() => undefined) });
+  // Um canal só, mesmo com a tela e o "+" ouvindo ao mesmo tempo.
+  if (!channel) {
+    channel = new BroadcastChannel(LOCK);
+    channel.onmessage = async () => publish({ local: await transact(() => undefined) });
+  }
 
   void start(owner);
 
@@ -282,7 +285,9 @@ export function subscribe(owner: string, listener: () => void) {
     window.removeEventListener("offline", wentOffline);
     document.removeEventListener("visibilitychange", visible);
     window.clearInterval(timer);
-    channel?.close();
-    channel = null;
+    if (listeners.size === 0) {
+      channel?.close();
+      channel = null;
+    }
   };
 }

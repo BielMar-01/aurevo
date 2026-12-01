@@ -99,7 +99,8 @@ export function PurchaseSimulator({ freeCents, months, averageIncomeCents }: Pro
     cents !== null && cents > 0 && !badRate ? simulatePurchase(freeCents, cents, count, rate) : null;
 
   return (
-    <div>
+    // Nada é salvo: fechar não precisa de pergunta.
+    <div data-no-draft>
       <p className="text-ink-muted">Simulação: nada é salvo.</p>
       <div className="mt-3 grid grid-cols-[3fr_2fr] gap-3">
         <MoneyField label="Valor (R$)" value={amount} onChange={(e) => setAmount(e.target.value)} />

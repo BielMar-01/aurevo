@@ -14,18 +14,18 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { menuClosed, setMenuClosed, subscribeAppearance } from "@/lib/appearance";
-import { openEntry } from "@/lib/entry-modal";
+import { CreateMenu } from "./create-menu";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
-// Ordem da barra inferior: o lançamento fica no centro. Espaços e Perfil, no celular, no topo.
+// Ordem da barra inferior: o "+" fica no centro. Espaços e Perfil, no celular, no topo.
 const ITEMS = [
   { href: "/hoje", label: "Hoje", icon: House },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
   // Não troca de tela: abre o modal por cima de onde a pessoa está.
-  { href: "/lancar", label: "Lançar", icon: Plus, launch: true },
+  { href: "/lancar", label: "Criar", icon: Plus, launch: true },
   { href: "/habitos", label: "Hábitos", icon: Target },
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
   { href: "/espacos", label: "Espaços", icon: Users, wide: true },
@@ -37,10 +37,13 @@ const ITEMS = [
 export function AppNav() {
   const pathname = usePathname();
   const closed = useSyncExternalStore(subscribeAppearance, menuClosed, () => false);
+  const [creating, setCreating] = useState(false);
   /** Com o menu recolhido, o nome continua lá para quem usa leitor de tela. */
   const label = closed ? "lg:sr-only" : "";
 
   return (
+    <>
+    {creating && <CreateMenu path={pathname} onClose={() => setCreating(false)} />}
     <nav
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-10 bg-brand-deep pb-[env(safe-area-inset-bottom)] text-on-brand-deep sm:inset-y-0 sm:right-auto sm:flex sm:w-(--menu-width) sm:flex-col sm:overflow-y-auto sm:pb-0"
@@ -62,13 +65,13 @@ export function AppNav() {
             (href === "/tarefas" && pathname === "/listas");
           if (launch) {
             return (
-              // No menu lateral, o lançamento vai para o fim da lista.
+              // No menu lateral, o "+" vai para o fim da lista.
               <li key={href} className="sm:order-last">
                 <button
                   type="button"
                   aria-haspopup="dialog"
                   title={closed ? name : undefined}
-                  onClick={() => openEntry()}
+                  onClick={() => setCreating(true)}
                   className={`mx-auto flex size-13 items-center justify-center gap-2 rounded-full bg-aura font-semibold text-on-aura shadow-md sm:mt-3 ${closed ? "" : "lg:w-full lg:rounded-md"}`}
                 >
                   <Icon aria-hidden className="size-7" strokeWidth={1.75} />
@@ -116,5 +119,6 @@ export function AppNav() {
         </button>
       </div>
     </nav>
+    </>
   );
 }

@@ -99,7 +99,8 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
   }
 
   return (
-    <details className="border-t border-line pt-1">
+    // Cada escolha já salva: não é rascunho.
+    <details data-no-draft className="border-t border-line pt-1">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
         Trocar imagem
       </summary>

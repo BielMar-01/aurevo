@@ -66,6 +66,8 @@ function EntryContent({ type, account }: EntryRequest) {
       initialAccount={account}
       accounts={state.accounts}
       categories={state.categories}
+      hints={state.hints}
+      userId={state.userId}
       today={state.today}
       partnerName={state.partnerName ?? undefined}
       onSaved={() => {

@@ -3,9 +3,16 @@
 import { Plus, X } from "lucide-react";
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { watchDraft } from "@/lib/modal-draft";
+import { addLayer, leaveByLink } from "@/lib/modal-history";
 
-/** Permite que um formulário feche o modal em que está depois de salvar. */
-const ModalContext = createContext<{ close: () => void } | null>(null);
+const DISCARD = "Descartar o que você preencheu?";
+
+/**
+ * close: para depois de salvar. dismiss: para quando a pessoa sai por conta própria, que pergunta
+ * antes de jogar fora o que foi preenchido.
+ */
+const ModalContext = createContext<{ close: () => void; dismiss: () => void } | null>(null);
 export const useModal = () => useContext(ModalContext);
 
 /** O primeiro campo de escrever: abrir já com o teclado nele. */
@@ -21,11 +28,42 @@ interface ModalProps {
 /**
  * Folha que sobe de baixo no celular e janela no meio da tela no computador. Usa <dialog>: o foco
  * fica preso nela, Esc fecha e o resto da tela fica inerte. Tocar fora não fecha, para um toque
- * errado não apagar o que foi digitado.
+ * errado não apagar o que foi digitado. X, Esc e o "voltar" do celular perguntam antes de
+ * descartar o que foi preenchido.
  */
 export function Modal({ title, onClose, children }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
+  const draft = useRef<ReturnType<typeof watchDraft>>(null);
+  const latestClose = useRef(onClose);
+  useEffect(() => {
+    latestClose.current = onClose;
+  });
+
+  /** Fecha a pedido da pessoa. false: ela preferiu continuar. */
+  const leave = () => {
+    if (draft.current?.changed() && !window.confirm(DISCARD)) return false;
+    latestClose.current();
+    return true;
+  };
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    const watching = watchDraft(dialog);
+    draft.current = watching;
+    const remove = addLayer({ back: () => leave() });
+    const followed = (event: MouseEvent) => {
+      if ((event.target as Element).closest("a[href]")) leaveByLink();
+    };
+    dialog.addEventListener("click", followed);
+    return () => {
+      dialog.removeEventListener("click", followed);
+      watching.stop();
+      remove();
+    };
+    // leave só lê referências, que não mudam.
+  }, []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -47,14 +85,15 @@ export function Modal({ title, onClose, children }: ModalProps) {
       className="modal"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave();
       }}
-      // O navegador pode fechar sozinho (Esc duas vezes). Ignora o fechamento já desfeito.
+      // O navegador pode fechar sozinho (Esc ou voltar duas vezes). Ignora o fechamento já
+      // desfeito; se a pessoa quiser continuar, o modal reabre como estava.
       onClose={() => {
-        if (ref.current && !ref.current.open) onClose();
+        if (ref.current && !ref.current.open && !leave()) ref.current.showModal();
       }}
     >
-      <ModalContext.Provider value={{ close: onClose }}>
+      <ModalContext.Provider value={{ close: onClose, dismiss: () => void leave() }}>
         <header className="flex items-start gap-3 border-b border-line px-5 pt-3 pb-2">
           <h2 id={heading} className="min-w-0 flex-1 py-2 font-display text-2xl font-semibold break-words">
             {title}
@@ -62,7 +101,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
           <button
             type="button"
             aria-label="Fechar"
-            onClick={onClose}
+            onClick={leave}
             className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted"
           >
             <X aria-hidden className="size-6" />

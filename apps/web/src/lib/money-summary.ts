@@ -1,4 +1,4 @@
-import type { Alert, FreeMoneyResult, Horizon } from "@aurevo/core";
+import type { Alert, CategoryHint, FreeMoneyResult, Horizon } from "@aurevo/core";
 import type { Bill } from "@/lib/server/money";
 
 /** Resposta de /api/money/entry. */
@@ -7,6 +7,8 @@ export interface EntryOptions {
   today: string;
   accounts: { id: string; name: string; card: boolean }[];
   categories: { expense: string[]; income: string[] };
+  /** O que já foi lançado com descrição, para sugerir a categoria. */
+  hints: CategoryHint[];
   /** Preenchido quando há com quem fazer o acerto do casal. */
   partnerName: string | null;
 }
