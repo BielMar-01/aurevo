@@ -3,9 +3,12 @@
 import {
   applyOperations,
   SYNC_BATCH_SIZE,
+  startTimer,
+  type ActiveTimer,
   type ActiveWorkout,
   type Operation,
   type SyncResult,
+  type TimerConfig,
   type TodayData,
 } from "@aurevo/core";
 import { transact, type LocalState } from "./db";
@@ -221,23 +224,45 @@ export async function enqueue(op: Operation, also: Partial<LocalState> = {}) {
  * Muda o treino em andamento. A mudança é aplicada sobre o que está gravado, então toques
  * seguidos, ou outra aba, não se atropelam. false: não deu para guardar.
  */
-export async function changeWorkout(
-  change: (workout: ActiveWorkout | null) => ActiveWorkout | null,
-) {
+async function changeDevice(change: (local: LocalState) => LocalState) {
   try {
-    const local = await write(
-      mine((current) => ({ ...current, workout: change(current.workout ?? null) })),
-    );
-    if (local?.userId === userId) return true;
+    const local = await write(mine(change));
+    if (local?.userId === userId) return local;
     publish({ status: "auth" });
   } catch {
     publish({ status: "storage" });
   }
-  return false;
+  return null;
+}
+
+export async function changeWorkout(
+  change: (workout: ActiveWorkout | null) => ActiveWorkout | null,
+) {
+  return Boolean(
+    await changeDevice((current) => ({ ...current, workout: change(current.workout ?? null) })),
+  );
+}
+
+export async function changeTimer(change: (timer: ActiveTimer | null) => ActiveTimer | null) {
+  return Boolean(
+    await changeDevice((current) => ({ ...current, timer: change(current.timer ?? null) })),
+  );
+}
+
+/** Começa um treino por tempo, se não houver outro em andamento, e guarda os valores usados. */
+export async function beginTimer(id: string, config: TimerConfig) {
+  const timer = startTimer(id, config, Date.now());
+  const local = await changeDevice((current) =>
+    current.workout || current.timer
+      ? current
+      : { ...current, timer, timerConfigs: { ...current.timerConfigs, [config.kind]: config } },
+  );
+  return local?.timer?.id === id;
 }
 
 export async function hasActiveWorkout() {
-  return Boolean((await transact(() => undefined))?.workout);
+  const local = await transact(() => undefined);
+  return Boolean(local?.workout || local?.timer);
 }
 
 /** Uma escolha salva em outra tela passa a valer já no que está guardado no aparelho. */

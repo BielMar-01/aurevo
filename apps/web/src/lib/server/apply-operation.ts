@@ -310,6 +310,7 @@ export async function applyOperation(
         finished_at: op.log.finishedAt,
         seconds: op.log.seconds,
         exercises: op.log.exercises,
+        timer: op.log.timer ?? null,
       });
       return outcome(error);
     }

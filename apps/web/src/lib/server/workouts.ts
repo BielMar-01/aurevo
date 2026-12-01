@@ -109,7 +109,7 @@ export async function loadWorkoutData(
     loadCustom(supabase, userId),
     supabase
       .from("workout_logs")
-      .select("id, plan_id, name, started_at, finished_at, seconds, exercises")
+      .select("id, plan_id, name, started_at, finished_at, seconds, exercises, timer")
       .eq("owner_id", userId)
       .order("started_at", { ascending: false })
       .order("id")
@@ -124,6 +124,7 @@ export async function loadWorkoutData(
       finishedAt: row.finished_at,
       seconds: row.seconds,
       exercises: row.exercises,
+      ...(row.timer ? { timer: row.timer } : {}),
     });
     return parsed.success ? [{ id: row.id, ...parsed.data }] : [];
   });

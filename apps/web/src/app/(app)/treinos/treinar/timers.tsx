@@ -3,13 +3,13 @@
 import { elapsedSeconds, formatClock, restLeft, type ActiveWorkout, type WorkoutAction } from "@aurevo/core";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { primeAlarm, ringAlarm, setSound, soundOn, watchSound } from "@/lib/alarm";
+import { cue, primeAlarm, setSound, soundOn, watchSound } from "@/lib/alarm";
 
 /** Depois disso, o aviso já perdeu a hora: voltar ao app não toca um alarme antigo. */
 const LATE_MS = 5_000;
 
 /** O relógio da tela. Os tempos saem da hora do aparelho, não da contagem de voltas. */
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -24,7 +24,7 @@ function useNow() {
 }
 
 /** Tenta manter a tela acesa enquanto o treino corre. Nem todo aparelho permite. */
-function useWakeLock(on: boolean) {
+export function useWakeLock(on: boolean) {
   useEffect(() => {
     if (!on || !("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | null = null;
@@ -46,6 +46,24 @@ function useWakeLock(on: boolean) {
   }, [on]);
 }
 
+/** Liga e desliga o som dos cronômetros. onDark: sobre o fundo escuro. */
+export function SoundButton({ onDark = false }: { onDark?: boolean }) {
+  const sound = useSyncExternalStore(watchSound, soundOn, () => true);
+  return (
+    <button
+      type="button"
+      aria-label={sound ? "Desligar o som dos avisos" : "Ligar o som dos avisos"}
+      onClick={() => {
+        primeAlarm();
+        setSound(!sound);
+      }}
+      className={`flex size-11 shrink-0 items-center justify-center rounded-full border ${onDark ? "border-on-brand-deep-muted" : "border-line-strong"}`}
+    >
+      {sound ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
+    </button>
+  );
+}
+
 interface Props {
   workout: ActiveWorkout;
   act: (action: WorkoutAction) => void;
@@ -54,7 +72,6 @@ interface Props {
 /** O tempo do treino, no alto, e o descanso, preso embaixo enquanto corre. */
 export function Timers({ workout, act }: Props) {
   const now = useNow();
-  const sound = useSyncExternalStore(watchSound, soundOn, () => true);
   const paused = Boolean(workout.pausedAt);
   const left = restLeft(workout, now);
   const rang = useRef<string | null>(null);
@@ -64,7 +81,7 @@ export function Timers({ workout, act }: Props) {
   useEffect(() => {
     if (left !== 0 || !endsAt || rang.current === endsAt) return;
     rang.current = endsAt;
-    if (Date.now() - Date.parse(endsAt) < LATE_MS) ringAlarm();
+    if (Date.now() - Date.parse(endsAt) < LATE_MS) cue("end");
   }, [left, endsAt]);
 
   return (
@@ -82,17 +99,7 @@ export function Timers({ workout, act }: Props) {
           </p>
         </div>
         <div className="flex gap-2">
-          <button
-            type="button"
-            aria-label={sound ? "Desligar o som do descanso" : "Ligar o som do descanso"}
-            onClick={() => {
-              primeAlarm();
-              setSound(!sound);
-            }}
-            className="flex size-11 items-center justify-center rounded-full border border-on-brand-deep-muted"
-          >
-            {sound ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
-          </button>
+          <SoundButton onDark />
           <button
             type="button"
             onClick={() => {

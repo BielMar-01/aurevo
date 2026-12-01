@@ -7,6 +7,7 @@ import {
   LISTS,
   sortHabits,
   splitTasks,
+  TIMER_KINDS,
   visibleTasks,
   type ListItem,
   type ListKey,
@@ -48,6 +49,9 @@ export function TodayScreen({ userId }: { userId: string }) {
   // As repetidas que só vencem depois ficam em Tarefas.
   const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
   const shows = (card: TodayCard) => !view?.hiddenToday?.includes(card);
+  // O nome do treino em andamento, de séries ou por tempo.
+  const training =
+    owned?.workout?.name ?? (owned?.timer ? TIMER_KINDS[owned.timer.config.kind].label : undefined);
   // O que falta hoje: tarefas do dia e hábitos ainda sem marcação.
   const pending =
     view && tasks
@@ -64,12 +68,12 @@ export function TodayScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
-      {owned?.workout && (
+      {training && (
         <a href="/treinos/treinar" className="sticky-note mb-4 flex items-center justify-between gap-3">
           <span>
             <span className="block font-display text-2xl font-semibold">Treino em andamento</span>
             <span className="font-display text-lg break-words">
-              {owned.workout.name}. Toque para continuar.
+              {training}. Toque para continuar.
             </span>
           </span>
           <ChevronRight aria-hidden className="size-6 shrink-0" />
@@ -117,7 +121,7 @@ export function TodayScreen({ userId }: { userId: string }) {
             <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
           )}
           {shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
-          {shows("workouts") && !owned?.workout && (
+          {shows("workouts") && !training && (
             // Navegação completa: sem rede, o service worker entrega a tela guardada.
             <a href="/treinos/treinar" className="card mb-4 flex items-center justify-between gap-3">
               <span>

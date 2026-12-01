@@ -5,15 +5,22 @@ import {
   formatLoad,
   formatSeconds,
   SHARED_SPACES,
+  describeTimer,
+  formatDistance,
   startWorkout,
+  TIMER_KINDS,
+  timerSummary,
   workoutTotals,
   type DoneSet,
   type SavedWorkout,
+  type TimerConfig,
+  type TimerKind,
+  type TimerRecord,
   type WorkoutData,
 } from "@aurevo/core";
 import { useState, useSyncExternalStore } from "react";
 import { DetailRow, Facts } from "@/components/detail-row";
-import { useModal } from "@/components/modal";
+import { ModalButton, useModal } from "@/components/modal";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { primeAlarm } from "@/lib/alarm";
 import { changeWorkout, enqueue } from "@/lib/offline/store";
@@ -22,6 +29,8 @@ import { formatSavedAt } from "../../hoje/format";
 import { SyncBanner } from "../../hoje/sync-banner";
 import { WorkoutTabs } from "../workout-tabs";
 import { ActiveWorkoutView } from "./active-workout";
+import { TimerSetup } from "./timer-setup";
+import { TimerView } from "./timer-view";
 
 const never = () => () => {};
 /** A ficha pedida no endereço (?ficha=), lida só no aparelho. */
@@ -36,12 +45,26 @@ const setText = (set: DoneSet) =>
   ].join(" com ");
 
 function summary(workout: SavedWorkout) {
+  if (workout.timer) return timerSummary(workout.timer, workout.seconds);
   const totals = workoutTotals(workout);
   return [
     formatClock(workout.seconds),
     sets(totals.sets),
     ...(totals.volumeGrams > 0 ? [`volume ${formatLoad(totals.volumeGrams)}`] : []),
   ].join(" · ");
+}
+
+/** O que um treino por tempo tinha e o que foi feito. */
+function timerFacts({ config, result }: TimerRecord, seconds: number): [string, React.ReactNode][] {
+  return [
+    ["Modelo", describeTimer(config)],
+    ["O que fazer", "note" in config && config.note],
+    ["Resultado", timerSummary({ config, result }, seconds)],
+    ["Tempo em esforço", formatClock(result.work_s)],
+    ["Distância", result.distance_m !== undefined && formatDistance(result.distance_m)],
+    ["Cada tiro", result.splits?.map(formatClock).join(", ")],
+    ["Até o fim", result.completed ? "Sim" : "Não, foi encerrado antes"],
+  ];
 }
 
 function RemoveWorkout({ workout }: { workout: SavedWorkout }) {
@@ -82,10 +105,14 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
               }
             >
               <Facts
-                items={workout.exercises.map((exercise) => [
-                  exercise.name,
-                  exercise.sets.map(setText).join(", "),
-                ])}
+                items={
+                  workout.timer
+                    ? timerFacts(workout.timer, workout.seconds)
+                    : workout.exercises.map((exercise) => [
+                        exercise.name,
+                        exercise.sets.map(setText).join(", "),
+                      ])
+                }
               />
               <RemoveWorkout workout={workout} />
             </DetailRow>
@@ -162,12 +189,40 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
   );
 }
 
+/** Os modelos por tempo: cada um abre a sua configuração. */
+function TimerChoices({ saved }: { saved: Partial<Record<TimerKind, TimerConfig>> }) {
+  return (
+    <section className="card mb-4 py-3">
+      <h2 className="font-display text-2xl font-semibold">Treino por tempo</h2>
+      <p className="text-[13px] text-ink-muted">HIIT, lutas, corrida e cross.</p>
+      <div className="mt-2 grid grid-cols-2 gap-x-2">
+        {(Object.keys(TIMER_KINDS) as TimerKind[]).map((kind) => (
+          <ModalButton
+            key={kind}
+            label={TIMER_KINDS[kind].label}
+            title={TIMER_KINDS[kind].label}
+            variant="ghost"
+            className="w-full"
+          >
+            <TimerSetup kind={kind} saved={saved[kind]} />
+          </ModalButton>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Treinar funciona sem internet: tudo vem do aparelho, e o treino terminado entra na fila. */
 export function TrainScreen({ userId }: { userId: string }) {
   const { view, waiting, loading, owned, banner } = useOfflineData(userId);
   const wanted = useSyncExternalStore(never, askedPlan, () => null);
   const [finished, setFinished] = useState<SavedWorkout>();
   const active = owned?.workout;
+  const timer = owned?.timer;
+  const finishedNow = (saved: SavedWorkout) => {
+    setFinished(saved);
+    window.scrollTo({ top: 0 });
+  };
   const data = view?.workouts;
 
   return (
@@ -175,9 +230,18 @@ export function TrainScreen({ userId }: { userId: string }) {
       <PageHeader title="Treinos" />
       <div className="mx-auto max-w-2xl">
         {/* Durante o treino, as abas saem para dar lugar ao que importa. */}
-        {!active && <WorkoutTabs current="/treinos/treinar" />}
+        {!active && !timer && <WorkoutTabs current="/treinos/treinar" />}
         <SyncBanner {...banner} />
-        {active ? (
+        {timer ? (
+          <>
+            {wanted && (
+              <p role="status" className="mb-3 rounded-md bg-info-soft p-3 text-info">
+                Há um treino em andamento. Termine ou descarte antes de começar outro.
+              </p>
+            )}
+            <TimerView key={timer.id} timer={timer} onSaved={finishedNow} />
+          </>
+        ) : active ? (
           <>
             {wanted && active.planId !== wanted && (
               <p role="status" className="mb-3 rounded-md bg-info-soft p-3 text-info">
@@ -189,10 +253,7 @@ export function TrainScreen({ userId }: { userId: string }) {
               workout={active}
               custom={data?.custom ?? []}
               last={data?.last ?? {}}
-              onFinished={(saved) => {
-                setFinished(saved);
-                window.scrollTo({ top: 0 });
-              }}
+              onFinished={finishedNow}
             />
           </>
         ) : data ? (
@@ -206,6 +267,7 @@ export function TrainScreen({ userId }: { userId: string }) {
               </section>
             )}
             <Choose data={data} wanted={finished ? null : wanted} />
+            <TimerChoices saved={owned?.timerConfigs ?? {}} />
             {data.recent.length > 0 && <Recent workouts={data.recent} waiting={waiting} />}
           </>
         ) : (

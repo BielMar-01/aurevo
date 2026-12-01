@@ -1,4 +1,4 @@
-import type { ActiveWorkout, Operation, TodayData } from "@aurevo/core";
+import type { ActiveTimer, ActiveWorkout, Operation, TimerConfig, TimerKind, TodayData } from "@aurevo/core";
 
 /** Tudo o que a tela Hoje guarda no aparelho, num registro só. */
 export interface LocalState {
@@ -11,6 +11,10 @@ export interface LocalState {
   rejected: string[];
   /** O treino em andamento: só existe neste aparelho até terminar. */
   workout?: ActiveWorkout | null;
+  /** O treino por tempo em andamento. Só um treino por vez. */
+  timer?: ActiveTimer | null;
+  /** Os últimos valores usados em cada modelo, neste aparelho. */
+  timerConfigs?: Partial<Record<TimerKind, TimerConfig>>;
 }
 
 const DATABASE = "aurevo";

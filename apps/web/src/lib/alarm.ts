@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * O aviso do fim do descanso: um som curto e, onde o aparelho permite, vibração. Com a tela
+ * Os avisos dos cronômetros: sons curtos e, onde o aparelho permite, vibração. Com a tela
  * apagada ou o app em segundo plano, o navegador pode não tocar.
  */
 const STORAGE = "aurevo-som-descanso";
@@ -40,18 +40,33 @@ export function primeAlarm() {
   }
 }
 
-export function ringAlarm() {
-  navigator.vibrate?.([200, 100, 200]);
+/** Cada aviso tem o seu desenho: [frequência, começo em segundos, duração]. */
+const CUES = {
+  /** Começa o esforço: agudo e longo. */
+  work: { vibrate: [400], tones: [[1175, 0, 0.5]] },
+  /** Começa a pausa: grave, duas vezes. */
+  rest: { vibrate: [150, 100, 150], tones: [[587, 0, 0.18], [587, 0.25, 0.18]] },
+  /** Os 3 segundos finais. */
+  tick: { vibrate: [], tones: [[880, 0, 0.08]] },
+  /** Falta pouco para acabar o round: três batidas secas. */
+  warn: { vibrate: [80, 80, 80, 80, 80], tones: [[1568, 0, 0.07], [1568, 0.14, 0.07], [1568, 0.28, 0.07]] },
+  /** Acabou. */
+  end: { vibrate: [200, 100, 200, 100, 400], tones: [[880, 0, 0.18], [880, 0.25, 0.18], [1175, 0.5, 0.6]] },
+} satisfies Record<string, { vibrate: number[]; tones: number[][] }>;
+
+export function cue(name: keyof typeof CUES) {
+  const { vibrate, tones } = CUES[name];
+  if (vibrate.length) navigator.vibrate?.(vibrate);
   if (!audio || !soundOn()) return;
   const context = audio;
-  for (const at of [0, 0.25, 0.5]) {
+  for (const [frequency, at, length] of tones as [number, number, number][]) {
     const tone = context.createOscillator();
     const volume = context.createGain();
-    tone.frequency.value = 880;
+    tone.frequency.value = frequency;
     volume.gain.setValueAtTime(0.25, context.currentTime + at);
-    volume.gain.exponentialRampToValueAtTime(0.001, context.currentTime + at + 0.18);
+    volume.gain.exponentialRampToValueAtTime(0.001, context.currentTime + at + length);
     tone.connect(volume).connect(context.destination);
     tone.start(context.currentTime + at);
-    tone.stop(context.currentTime + at + 0.2);
+    tone.stop(context.currentTime + at + length + 0.02);
   }
 }
