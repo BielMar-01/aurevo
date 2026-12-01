@@ -28,7 +28,7 @@ export async function GET() {
   const [personal, shared, profile] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
     loadSharedSpaces(supabase, userId).catch(() => undefined),
-    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id").eq("id", userId).single(),
+    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id, welcomed_at, checklist_hidden").eq("id", userId).single(),
   ]);
   if (personal.error || profile.error || shared === undefined) {
     return json({ error: "temporary" }, 503);
@@ -135,6 +135,9 @@ export async function GET() {
 
   const workouts = await loadWorkoutData(supabase, userId, shared).catch(() => null);
   if (!workouts) return json({ error: "temporary" }, 503);
+  // Só para saber se a pessoa já tem conta no Dinheiro (primeiros passos).
+  const accounts = await supabase.from("accounts").select("id", { count: "exact", head: true }).eq("owner_id", userId);
+  if (accounts.error) return json({ error: "temporary" }, 503);
 
   const sharing = (
     row: { space_id: string; owner_id: string | null },
@@ -246,6 +249,9 @@ export async function GET() {
       };
     }),
     workouts: { ...workouts, habitId: profile.data.workout_habit_id },
+    welcomed: profile.data.welcomed_at !== null,
+    checklistHidden: profile.data.checklist_hidden,
+    hasAccounts: (accounts.count ?? 0) > 0,
     defaultShare: profile.data.default_share,
     hiddenToday: profile.data.hidden_today,
     firstName: firstNameOf(String(profile.data.display_name)),

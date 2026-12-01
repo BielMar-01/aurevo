@@ -1,3 +1,5 @@
+import { Search } from "lucide-react";
+
 const part = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "America/Sao_Paulo" });
 const weekday = part({ weekday: "long" });
@@ -26,6 +28,14 @@ export function HojeHeader({ shown, name, pending }: Props) {
   const now = new Date();
   return (
     <header className="mb-5">
+      {/* Navegação completa: a busca também abre sem rede. */}
+      <a
+        href="/busca"
+        aria-label="Buscar"
+        className="float-right mt-1 flex size-11 items-center justify-center rounded-full border border-line-strong bg-surface-200"
+      >
+        <Search aria-hidden className="size-5" />
+      </a>
       <h1 className="font-display text-[44px] leading-[48px] font-semibold">
         <span className="sr-only">Hoje{shown && ", "}</span>
         {shown ? (

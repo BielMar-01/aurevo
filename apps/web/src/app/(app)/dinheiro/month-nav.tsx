@@ -9,10 +9,19 @@ export const monthName = (month: string) =>
 
 export const shiftMonth = (month: string, by: number) => startOfMonth(month, -by);
 
-export function MonthNav({ month, path }: { month: string; path: string }) {
+export function MonthNav({
+  month,
+  path,
+  keep = {},
+}: {
+  month: string;
+  path: string;
+  /** Filtros que continuam ao mudar de mês. */
+  keep?: Partial<Record<string, string>>;
+}) {
   const link = (by: number, label: string, Icon: typeof ChevronLeft) => (
     <Link
-      href={`${path}?mes=${shiftMonth(month, by).slice(0, 7)}`}
+      href={`${path}?${new URLSearchParams({ mes: shiftMonth(month, by).slice(0, 7), ...(Object.fromEntries(Object.entries(keep).filter(([, value]) => value !== undefined)) as Record<string, string>) })}`}
       aria-label={label}
       className="flex size-11 items-center justify-center rounded-full border border-line-strong"
     >

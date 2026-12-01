@@ -6,6 +6,7 @@ import {
   listTotals,
   LISTS,
   sortHabits,
+  showFirstSteps,
   splitTasks,
   TIMER_KINDS,
   visibleTasks,
@@ -23,6 +24,7 @@ import { sharedSpacesIn } from "./spaces";
 import { habitsForToday, TodayHabits } from "./today-habits";
 import { tasksForToday, TodayTasks } from "./today-tasks";
 import { HojeHeader } from "./hoje-header";
+import { FirstSteps, WelcomeModal } from "./welcome";
 
 function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
   const summary = [
@@ -66,6 +68,9 @@ export function TodayScreen({ userId }: { userId: string }) {
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
       <HojeHeader shown={Boolean(owned)} name={view?.firstName} pending={pending} />
       <SyncBanner {...banner} />
+      {/* Só para quem acabou de chegar. Dados guardados antes da recepção não trazem o aviso. */}
+      {view?.welcomed === false && <WelcomeModal name={view.firstName} />}
+      {view && showFirstSteps(view) && <FirstSteps data={view} />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
       {training && (

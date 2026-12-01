@@ -1,6 +1,9 @@
 "use client";
 
-import { defaultSpace, splitTasks, visibleTasks } from "@aurevo/core";
+import { defaultSpace, filterTasks, splitTasks, TASK_STATUS, visibleTasks, type TaskStatus } from "@aurevo/core";
+import { useState } from "react";
+import { SearchBox } from "@/components/search-box";
+import { SelectField } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { sharedSpacesIn } from "../hoje/spaces";
@@ -11,7 +14,13 @@ import { TaskTabs } from "./task-tabs";
 /** As coisas do dia a dia. Lê do aparelho, como as outras telas offline. */
 export function TasksScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, banner } = useOfflineData(userId);
-  const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState<TaskStatus>("all");
+  const filtering = text.trim() !== "" || status !== "all";
+  const tasks =
+    view &&
+    splitTasks(filterTasks(visibleTasks(view.tasks, today), { text, status }), today);
+  const total = view ? visibleTasks(view.tasks, today).length : 0;
 
   return (
     <>
@@ -20,6 +29,25 @@ export function TasksScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {view && tasks ? (
         <div className="mx-auto max-w-2xl">
+          {total > 0 && (
+            <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+              <SearchBox label="Buscar nas tarefas" value={text} onChange={setText} />
+              <div className="w-44">
+                <SelectField
+                  label="Mostrar"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value as TaskStatus)}
+                  options={Object.entries(TASK_STATUS).map(([value, label]) => ({ value, label }))}
+                  data-no-draft
+                />
+              </div>
+            </div>
+          )}
+          {filtering && tasks.now.length + tasks.later.length === 0 && (
+            <p role="status" className="card mb-3 text-ink-muted">
+              Nenhuma tarefa com esse filtro.
+            </p>
+          )}
           <TaskList
             tasks={tasks.now}
             later={tasks.later}

@@ -32,8 +32,8 @@ export function ExerciseTags({ exercise }: { exercise: Exercise }) {
 }
 
 /** Busca e filtros por músculo e por modalidade. */
-export function useExerciseFilter(exercises: Exercise[]) {
-  const [text, setText] = useState("");
+export function useExerciseFilter(exercises: Exercise[], initialText = "") {
+  const [text, setText] = useState(initialText);
   const [muscle, setMuscle] = useState<Muscle | "">("");
   const [modality, setModality] = useState<Modality | "">("");
   const found = findExercises(exercises, { text, muscle, modality });

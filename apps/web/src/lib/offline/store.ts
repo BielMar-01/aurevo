@@ -265,16 +265,21 @@ export async function hasActiveWorkout() {
   return Boolean(local?.workout || local?.timer);
 }
 
-/** Uma escolha salva em outra tela passa a valer já no que está guardado no aparelho. */
-export async function rememberHiddenToday(hiddenToday: TodayData["hiddenToday"]) {
+/** Uma escolha do perfil passa a valer já no que está guardado no aparelho. */
+export async function rememberProfile(
+  patch: Pick<TodayData, "hiddenToday" | "welcomed" | "checklistHidden">,
+) {
   try {
     await transact((current) =>
-      current?.data ? { ...current, data: { ...current.data, hiddenToday } } : undefined,
+      current?.data ? { ...current, data: { ...current.data, ...patch } } : undefined,
     );
   } catch {
     // Sem armazenamento no aparelho, a escolha chega com a próxima sincronização.
   }
 }
+
+export const rememberHiddenToday = (hiddenToday: TodayData["hiddenToday"]) =>
+  rememberProfile({ hiddenToday });
 
 export async function dismissRejected() {
   await write(mine((current) => ({ ...current, rejected: [] })));

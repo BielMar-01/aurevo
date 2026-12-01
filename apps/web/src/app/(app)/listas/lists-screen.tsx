@@ -5,6 +5,7 @@ import {
   formatBRL,
   isFixedList,
   itemsOfList,
+  matches,
   listTotals,
   LISTS,
   PRICED_LISTS,
@@ -21,6 +22,7 @@ import { Plus, Square, SquareCheck } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
+import { SearchBox } from "@/components/search-box";
 import { Modal, ModalButton } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
@@ -194,10 +196,14 @@ interface ItemsProps {
   spaces: SharedSpace[];
   /** Para registrar a compra; ausente na lista de desejos. */
   purchase?: { userId: string; list: string; listName: string; partnerName?: string | null };
+  /** Texto para filtrar as linhas. */
+  filter?: string;
 }
 
-function Items({ priced, items, waiting, spaces, purchase }: ItemsProps) {
+function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps) {
   const totals = listTotals(items);
+  // O filtro só esconde linhas: os totais e o "limpar marcados" continuam sendo da lista toda.
+  const shown = filter?.trim() ? items.filter((item) => matches(item.title, filter)) : items;
   const checked = items.filter((item) => item.doneAt);
 
   const clearChecked = () =>
@@ -228,8 +234,13 @@ function Items({ priced, items, waiting, spaces, purchase }: ItemsProps) {
             .join(" · ")}
         </p>
       )}
+      {shown.length === 0 && (
+        <p role="status" className="mt-2 text-ink-muted">
+          Nenhum item com esse texto.
+        </p>
+      )}
       <ul className="ruled mt-2">
-        {items.map((item) => (
+        {shown.map((item) => (
           <ItemRow
             key={item.id}
             item={item}
@@ -472,6 +483,7 @@ function ListPicker({
 export function ListsScreen({ userId }: { userId: string }) {
   const [list, setList] = useState<string>("market");
   const [creating, setCreating] = useState(false);
+  const [filter, setFilter] = useState("");
   const fromLink = useSyncExternalStore(subscribeHash, spaceFromLink, () => null);
   const [chosen, setChosen] = useState<SharedSpace | "mine">();
   const { view, waiting, loading, banner } = useOfflineData(userId);
@@ -518,6 +530,7 @@ export function ListsScreen({ userId }: { userId: string }) {
             selected={current}
             onSelect={(key) => {
               setCreating(false);
+              setFilter("");
               setList(key);
             }}
             onNew={() => setCreating(true)}
@@ -550,8 +563,12 @@ export function ListsScreen({ userId }: { userId: string }) {
                   suggest={suggestionsFor(view, current, space)}
                 />
               </ModalButton>
+              {itemsOfList(all, current).length > 3 && (
+                <SearchBox label="Buscar nesta lista" value={filter} onChange={setFilter} />
+              )}
               <Items
                 key={`items-${current}-${space}`}
+                filter={filter}
                 priced={priced}
                 items={itemsOfList(all, current)}
                 waiting={waiting}

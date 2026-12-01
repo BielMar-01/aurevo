@@ -67,11 +67,14 @@ function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id:
 export function ExerciseLibrary({
   exercises,
   plans,
+  initialText,
 }: {
   exercises: Exercise[];
   plans: { id: string; name: string }[];
+  /** Vem da busca geral. */
+  initialText?: string;
 }) {
-  const { found, controls } = useExerciseFilter(exercises);
+  const { found, controls } = useExerciseFilter(exercises, initialText);
   return (
     <>
       <div className="card">{controls}</div>

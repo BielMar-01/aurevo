@@ -7,7 +7,11 @@ import { ExerciseLibrary } from "./exercise-library";
 
 export const metadata: Metadata = { title: "Exercícios" };
 
-export default async function ExercisesPage() {
+export default async function ExercisesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ busca?: string }>;
+}) {
   const session = await pageSession();
   if (!session) {
     return (
@@ -29,6 +33,7 @@ export default async function ExercisesPage() {
         <WorkoutTabs current="/treinos/exercicios" />
         <ExerciseLibrary
           exercises={exercises}
+          initialText={(await searchParams).busca?.slice(0, 60)}
           plans={plans.filter((plan) => plan.mine).map(({ id, name }) => ({ id, name }))}
         />
       </div>
