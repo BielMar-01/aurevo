@@ -39,12 +39,14 @@ Pedido em 2026-11-30: uma área só de treinos, para marcar séries, repetiçõe
 - Corrida começa sem GPS: a distância é anotada. Rastrear por GPS num site é pouco confiável com a tela apagada.
 - O app registra o que a pessoa faz. Não prescreve treino nem dá orientação de saúde. Modelos prontos de ficha só com revisão de um profissional.
 - O Modo Kids fica de fora.
-- Precisa de mudanças no banco. A autorização da senha em 2026-11-30 cobre os blocos A a E: pedir de novo antes de Treinos.
+- Precisa de mudanças no banco. Uso da senha autorizado para Treinos em 2026-12-01; encerra com a área publicada.
 
-## Decisões em aberto
-| Decisão | Opções | Recomendação |
-| --- | --- | --- |
-| Imagens animadas | **Próprias:** figura desenhada no estilo do app, alternando as posições do movimento. Sem custo nem licença, mas com desenho simples; começa com os exercícios mais comuns, e os criados pela pessoa ficam sem animação. **Biblioteca pronta:** mais realista, mas exige conferir licença e custo, e o repositório é público. | Próprias, com um protótipo de 4 exercícios para aprovar antes |
-| Ordem | Logo após o Bloco C, ou depois de D e E | Logo após o C: o primeiro acesso e os gráficos (D) ficam melhores com todas as áreas prontas |
-| Compartilhar | Só você; ou fichas com Casal e Família, cada pessoa com o próprio registro | Nasce "Só você"; a ficha pode ser compartilhada, o registro de quem treina não |
-| Lugar no celular | A barra de baixo está cheia: botão no topo e atalho em Hoje; ou trocar um item da barra | Botão no topo, atalho em Hoje e no "+"; no computador, item no menu |
+## Decisões (2026-12-01)
+| Decisão | Escolha |
+| --- | --- |
+| Imagens animadas | **Próprias:** figura desenhada no estilo do app, alternando as posições do movimento. Sem custo nem licença, com desenho simples; começa com os exercícios mais comuns, e os criados pela pessoa ficam sem animação. Um protótipo de 4 exercícios (agachamento com barra, flexão, kettlebell swing e corrida) precisa ser aprovado antes. |
+| Ordem | Treinos antes dos blocos D e E |
+| Compartilhar | A ficha nasce "Só você" e pode ser compartilhada com Casal ou Família; o registro de quem treina não é compartilhado |
+| Lugar no celular | Botão no topo, atalho em Hoje e no "+"; no computador, item no menu |
+
+Situação: protótipo das animações aguardando aprovação.
