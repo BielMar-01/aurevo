@@ -107,12 +107,14 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
-- Treinos: T1 (exercícios e fichas), T2 (treinar) e T3 (por tempo) publicadas em 2026-12-01; falta a T4. Plano em [treinos.md](treinos.md).
+- Treinos: T1 a T4 publicadas em 2026-12-01 (exercícios e fichas, treinar, por tempo e evolução). Plano em [treinos.md](treinos.md).
+- Evolução: só funciona com internet. Os recordes são os melhores registros, não uma estimativa de força. Um treino excluído sai dos gráficos e dos recordes, mas não desmarca o hábito. Se a pessoa escolher o hábito e treinar sem internet antes de o aparelho sincronizar, a marcação aparece só depois do envio.
+- Animações: 16 de 71 exercícios. Os 12 novos não foram revisados por um profissional e foram conferidos só pelo desenho, num computador.
 - Treinos por tempo: os sons e a vibração foram conferidos só pelo pedido que o app faz, nunca ouvidos num aparelho. Com a tela apagada, os avisos podem não tocar. Não há voz, nem contagem automática de rodadas ou distância (sem GPS e sem sensores). Os modelos não podem ser salvos com nome, e não dá para juntar séries e cronômetro no mesmo treino.
 - Treinar: o alarme, a vibração, a tela acesa e o uso sem internet não foram testados em celular real. Com a tela apagada ou o app em segundo plano, o aviso do fim do descanso pode não tocar.
 - Treinar: o treino em andamento não passa de um aparelho para outro e se perde se os dados do navegador forem apagados. Um treino terminado não pode ser editado, só excluído. A tela mostra os últimos 10, e a carga da última vez olha os últimos 100.
 - Treinar: dentro de um treino de séries, a série por tempo (como a prancha) continua sem cronômetro próprio.
-- Treinos: só 4 exercícios têm animação, todos de perfil; exercícios de frente pedem outro desenho. Nem o catálogo nem os desenhos foram revisados por um profissional. Fichas e Exercícios não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa.
+- Treinos: Fichas e Exercícios não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa. O catálogo de exercícios não foi revisado por um profissional.
 - Treinos: mudar um exercício próprio não é possível, só excluir e criar de novo; o que já está nas fichas guarda o nome antigo.
 - Configurações: o tema e o menu recolhido continuam valendo só para o aparelho. Os blocos de Hoje podem ser escondidos, mas a ordem deles não muda. Esconder o dinheiro tira da vista em Hoje, não protege os valores nas outras telas.
 - Dinheiro livre até a próxima receita: o período curto deixa de fora o que vence depois dela, mesmo que a receita seja pequena. Receitas de outras pessoas e valores a receber não contam. Os orçamentos continuam sendo os do mês atual, ainda que o período passe para o mês seguinte.

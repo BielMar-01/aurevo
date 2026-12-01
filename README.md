@@ -49,11 +49,11 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
 
 ### Treinos
-Exercícios, fichas, treinar e treinos por tempo. Os gráficos de evolução ainda não existem ([plano](docs/planning/treinos.md)).
+Exercícios, fichas, treinar, treinos por tempo e evolução ([plano](docs/planning/treinos.md)).
 - **Exercícios:** o catálogo fica em `packages/core/src/workout.ts`, com busca e filtros por músculo e modalidade. Os exercícios criados pela pessoa (`custom_exercises`) são só dela.
 - **Fichas:** `workout_plans` guarda os exercícios em JSON, com o nome junto, para quem recebe a ficha ler até um exercício próprio. As mesmas regras estão no app (`sheetEntrySchema`) e no banco (`workout_entries_ok`). A coluna `version` impede que dois aparelhos se sobrescrevam.
 - **Compartilhar:** a ficha nasce "Só você". No Casal ou na Família, os outros veem e copiam; só quem criou muda. Se a pessoa sai ou o espaço acaba, a ficha volta para ela.
-- **Animações:** `packages/core/src/exercise-figure.ts` calcula a figura, com comprimentos fixos; `components/exercise-figure.tsx` desenha. São ilustrações sem revisão profissional. Quem pede menos movimento no aparelho começa com a figura parada.
+- **Animações:** `packages/core/src/exercise-figure.ts` calcula a figura, com comprimentos fixos; `components/exercise-figure.tsx` desenha. São 16 de 71 exercícios, de lado, deitados, com banco ou cabo, e três de frente (a figura espelhada, com os ângulos medidos para fora). São ilustrações sem revisão profissional. Quem pede menos movimento no aparelho começa com a figura parada.
 - **Treinar** (`/treinos/treinar`) funciona sem internet. As fichas, os exercícios próprios, a carga da última vez e os últimos 10 treinos vão para o aparelho junto com os dados de Hoje. Sem rede, as outras telas de Treinos levam para ela.
 - **Em andamento:** fica só no aparelho (`workout` no IndexedDB) e é gravado a cada toque. Os tempos saem da hora do relógio (`packages/core/src/workout-session.ts`), então continuam certos com a tela apagada ou o app fechado. Sair da conta pergunta antes de perdê-lo.
 - **Terminado:** só o que foi marcado entra na fila como `logWorkout` e vai para `workout_logs`, que é só de quem treinou, mesmo com a ficha compartilhada.
@@ -62,6 +62,10 @@ Exercícios, fichas, treinar e treinos por tempo. Os gráficos de evolução ain
 - **Por tempo:** intervalado, rounds, tiros, contínuo, EMOM, AMRAP e por tempo. Cada modelo vira uma lista de fases (`packages/core/src/workout-timer.ts`) e a fase atual sai da hora do relógio. Há um som para cada aviso (troca de fase, 3 segundos finais, fim do round e fim). Aviso atrasado em mais de 3 segundos não toca.
 - **Pular** só existe no preparo, no aquecimento, nas pausas e na volta à calma. O esforço com tempo não se pula, para não contar como feito o que não foi; para parar antes há "Encerrar treino", que guarda o que foi feito e marca que não foi até o fim.
 - O registro por tempo fica em `workout_logs.timer` (modelo e resultado), sem exercícios. As regras do app (`timerRecordSchema`) e do banco (`workout_timer_ok`) são comparadas num teste. Os últimos valores usados em cada modelo ficam só no aparelho. Só um treino por vez, de séries ou por tempo.
+- **Evolução** (`/treinos/evolucao`, precisa de internet): treinos, tempo e volume por semana (as semanas começam na segunda), recordes por exercício, recordes por tempo e o histórico por mês. Os cálculos são puros e testados em `packages/core/src/workout-stats.ts`.
+- **Recordes:** o exercício acompanha a maior carga; se nunca houve carga, as repetições; se nem isso, o tempo. Só se compara o que é comparável: o mesmo tiro, o mesmo AMRAP (tempo e tarefa anotada) e o mesmo Por tempo (tarefa anotada, feito até o fim, sem bater no limite). O ritmo só vale de 1 km em diante.
+- **Hábito:** a pessoa pode ligar um hábito aos treinos (`profiles.workout_habit_id`). Guardar um treino marca o hábito no dia do treino, no banco (`mark_workout_habit`) e, sem esperar o envio, no aparelho. Um dia já marcado não muda, excluir um treino não desmarca, e um hábito compartilhado mostra a marcação, não o treino. Se o hábito não puder ser marcado, o treino é guardado do mesmo jeito.
+- **Resumo da semana:** conta os treinos e os minutos dos últimos 7 dias (`workouts.week`, que também sai da fila).
 - Fichas e Exercícios precisam de internet. O "+" cria a ficha de qualquer tela.
 
 ### Perfil, aparência e registro de falhas

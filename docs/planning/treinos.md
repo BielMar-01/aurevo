@@ -1,4 +1,4 @@
-# Treinos (em construção: T1 a T3 entregues)
+# Treinos (T1 a T4 entregues)
 
 Pedido em 2026-11-30: uma área só de treinos, para marcar séries, repetições e descanso, com cronômetro do descanso e do treino inteiro, imagens animadas dos exercícios e organização por grupo muscular ou esporte, incluindo academia, cross, lutas, corrida e kettlebell, com tempos próprios para modalidades como tiro de corrida e HIIT.
 
@@ -32,7 +32,7 @@ Pedido em 2026-11-30: uma área só de treinos, para marcar séries, repetiçõe
 1. **T1 Biblioteca e fichas (entregue em 2026-12-01):** exercícios, filtros, montagem de fichas e as primeiras animações.
 2. **T2 Treinar (entregue em 2026-12-01):** séries, repetições, carga, cronômetros de descanso e do treino, uso sem internet, e os últimos treinos com opção de excluir.
 3. **T3 Modalidades por tempo (entregue em 2026-12-01):** intervalado, tiros, contínuo, EMOM, AMRAP, por tempo e rounds.
-4. **T4 Evolução:** histórico, gráficos, recordes, ligação com hábitos e resumo, e as animações que faltarem.
+4. **T4 Evolução (entregue em 2026-12-01):** histórico, gráficos, recordes, ligação com hábitos e resumo da semana, e mais 12 animações (16 de 71).
 
 ## Limites
 - Com o celular bloqueado ou o app em segundo plano, o navegador pode não tocar o alarme na hora. O tempo continua certo ao voltar, porque é calculado pelo relógio. Durante o treino, o app tentará manter a tela acesa. Som e vibração variam de aparelho; o iPhone não vibra por sites.
@@ -49,4 +49,4 @@ Pedido em 2026-11-30: uma área só de treinos, para marcar séries, repetiçõe
 | Compartilhar | A ficha nasce "Só você" e pode ser compartilhada com Casal ou Família; o registro de quem treina não é compartilhado |
 | Lugar no celular | Botão no topo, atalho em Hoje e no "+"; no computador, item no menu |
 
-Situação: o protótipo das animações foi aprovado em 2026-12-01; T1, T2 e T3 foram publicadas. Falta a T4.
+Situação: o protótipo das animações foi aprovado em 2026-12-01; T1 a T4 foram publicadas. Faltam as animações dos demais exercícios, que podem vir aos poucos.
