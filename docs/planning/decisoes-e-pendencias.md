@@ -107,8 +107,11 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
-- Treinos: T1 (exercícios e fichas) publicada em 2026-12-01; faltam T2 a T4. Plano em [treinos.md](treinos.md).
-- Treinos: só 4 exercícios têm animação, todos de perfil; exercícios de frente pedem outro desenho. Nem o catálogo nem os desenhos foram revisados por um profissional. As telas de Treinos ainda não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa.
+- Treinos: T1 (exercícios e fichas) e T2 (treinar) publicadas em 2026-12-01; faltam T3 e T4. Plano em [treinos.md](treinos.md).
+- Treinar: o alarme, a vibração, a tela acesa e o uso sem internet não foram testados em celular real. Com a tela apagada ou o app em segundo plano, o aviso do fim do descanso pode não tocar.
+- Treinar: o treino em andamento não passa de um aparelho para outro e se perde se os dados do navegador forem apagados. Um treino terminado não pode ser editado, só excluído. A tela mostra os últimos 10, e a carga da última vez olha os últimos 100.
+- Treinar: série por tempo não tem cronômetro próprio; os modelos por tempo são a T3.
+- Treinos: só 4 exercícios têm animação, todos de perfil; exercícios de frente pedem outro desenho. Nem o catálogo nem os desenhos foram revisados por um profissional. Fichas e Exercícios não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa.
 - Treinos: mudar um exercício próprio não é possível, só excluir e criar de novo; o que já está nas fichas guarda o nome antigo.
 - Configurações: o tema e o menu recolhido continuam valendo só para o aparelho. Os blocos de Hoje podem ser escondidos, mas a ordem deles não muda. Esconder o dinheiro tira da vista em Hoje, não protege os valores nas outras telas.
 - Dinheiro livre até a próxima receita: o período curto deixa de fora o que vence depois dela, mesmo que a receita seja pequena. Receitas de outras pessoas e valores a receber não contam. Os orçamentos continuam sendo os do mês atual, ainda que o período passe para o mês seguinte.

@@ -49,12 +49,17 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
 
 ### Treinos
-Primeira entrega: exercícios e fichas. Treinar com cronômetros ainda não existe ([plano](docs/planning/treinos.md)).
+Exercícios, fichas e treinar. Os tempos próprios de HIIT, tiros e rounds e os gráficos de evolução ainda não existem ([plano](docs/planning/treinos.md)).
 - **Exercícios:** o catálogo fica em `packages/core/src/workout.ts`, com busca e filtros por músculo e modalidade. Os exercícios criados pela pessoa (`custom_exercises`) são só dela.
 - **Fichas:** `workout_plans` guarda os exercícios em JSON, com o nome junto, para quem recebe a ficha ler até um exercício próprio. As mesmas regras estão no app (`sheetEntrySchema`) e no banco (`workout_entries_ok`). A coluna `version` impede que dois aparelhos se sobrescrevam.
 - **Compartilhar:** a ficha nasce "Só você". No Casal ou na Família, os outros veem e copiam; só quem criou muda. Se a pessoa sai ou o espaço acaba, a ficha volta para ela.
 - **Animações:** `packages/core/src/exercise-figure.ts` calcula a figura, com comprimentos fixos; `components/exercise-figure.tsx` desenha. São ilustrações sem revisão profissional. Quem pede menos movimento no aparelho começa com a figura parada.
-- Estas telas precisam de internet. O "+" cria a ficha de qualquer tela.
+- **Treinar** (`/treinos/treinar`) funciona sem internet. As fichas, os exercícios próprios, a carga da última vez e os últimos 10 treinos vão para o aparelho junto com os dados de Hoje. Sem rede, as outras telas de Treinos levam para ela.
+- **Em andamento:** fica só no aparelho (`workout` no IndexedDB) e é gravado a cada toque. Os tempos saem da hora do relógio (`packages/core/src/workout-session.ts`), então continuam certos com a tela apagada ou o app fechado. Sair da conta pergunta antes de perdê-lo.
+- **Terminado:** só o que foi marcado entra na fila como `logWorkout` e vai para `workout_logs`, que é só de quem treinou, mesmo com a ficha compartilhada.
+- **Carga:** vem do último treino com o exercício, série por série. Mudar a carga de uma série muda as seguintes que ainda não foram feitas e eram iguais; repetições e tempo valem só para a própria série.
+- **Descanso:** ao acabar com o app na tela, toca um som (dá para desligar) e vibra onde o aparelho permite. Durante o treino o app pede para a tela continuar acesa.
+- Fichas e Exercícios precisam de internet. O "+" cria a ficha de qualquer tela.
 
 ### Perfil, aparência e registro de falhas
 - **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
