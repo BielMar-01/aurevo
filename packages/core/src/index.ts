@@ -26,3 +26,4 @@ export * from "./category-hint";
 export * from "./workout";
 export * from "./exercise-figure";
 export * from "./workout-session";
+export * from "./workout-timer";

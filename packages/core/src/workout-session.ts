@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { MUSCLES, SHEET_LIMITS, type Muscle, type SheetEntry } from "./workout";
+import { timerRecordSchema } from "./workout-timer";
 
 export const MAX_WORKOUT_SECONDS = 86_400;
 export const FREE_WORKOUT = "Treino livre";
@@ -31,7 +32,10 @@ const loggedExercise = z.strictObject({
 });
 export type LoggedExercise = z.infer<typeof loggedExercise>;
 
-/** Um treino terminado: só o que foi marcado como feito. A mesma regra está no banco. */
+/**
+ * Um treino terminado: as séries marcadas como feitas ou o resultado de um treino por tempo.
+ * A mesma regra está no banco.
+ */
 export const workoutLogSchema = z
   .strictObject({
     /** A ficha usada; null num treino livre. */
@@ -43,10 +47,12 @@ export const workoutLogSchema = z
     seconds: z.number().int().min(0).max(MAX_WORKOUT_SECONDS),
     exercises: z
       .array(loggedExercise)
-      .min(1)
       .max(SHEET_LIMITS.entries)
       .refine((list) => new Set(list.map((e) => e.id)).size === list.length, "exercício repetido"),
+    /** Presente num treino por tempo, que não tem exercícios. */
+    timer: timerRecordSchema.optional(),
   })
+  .refine((log) => (log.exercises.length > 0) !== Boolean(log.timer), "séries ou tempo, um dos dois")
   .refine((log) => Date.parse(log.finishedAt) >= Date.parse(log.startedAt), "termina antes de começar");
 export type WorkoutLog = z.infer<typeof workoutLogSchema>;
 export type SavedWorkout = WorkoutLog & { id: string };
