@@ -28,3 +28,4 @@ export * from "./exercise-figure";
 export * from "./workout-session";
 export * from "./workout-timer";
 export * from "./workout-stats";
+export * from "./discover";

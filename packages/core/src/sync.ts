@@ -315,6 +315,12 @@ export interface WorkoutData {
 export const RECENT_WORKOUTS = 10;
 
 export interface TodayData {
+  /** Já passou pela recepção. Ausente no que foi guardado antes dela: vale como já recebida. */
+  welcomed?: boolean;
+  /** Dispensou os primeiros passos. */
+  checklistHidden?: boolean;
+  /** Tem pelo menos uma conta no Dinheiro. */
+  hasAccounts?: boolean;
   /** Ausente no que foi guardado antes dos treinos. */
   workouts?: WorkoutData;
   /** O que a pessoa escolheu não ver em Hoje. Ausente no que foi guardado antes. */
