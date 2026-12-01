@@ -107,7 +107,9 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
-- Treinos: decisões tomadas em 2026-12-01; protótipo das animações aguardando aprovação. Plano em [treinos.md](treinos.md).
+- Treinos: T1 (exercícios e fichas) publicada em 2026-12-01; faltam T2 a T4. Plano em [treinos.md](treinos.md).
+- Treinos: só 4 exercícios têm animação, todos de perfil; exercícios de frente pedem outro desenho. Nem o catálogo nem os desenhos foram revisados por um profissional. As telas de Treinos ainda não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa.
+- Treinos: mudar um exercício próprio não é possível, só excluir e criar de novo; o que já está nas fichas guarda o nome antigo.
 - Configurações: o tema e o menu recolhido continuam valendo só para o aparelho. Os blocos de Hoje podem ser escondidos, mas a ordem deles não muda. Esconder o dinheiro tira da vista em Hoje, não protege os valores nas outras telas.
 - Dinheiro livre até a próxima receita: o período curto deixa de fora o que vence depois dela, mesmo que a receita seja pequena. Receitas de outras pessoas e valores a receber não contam. Os orçamentos continuam sendo os do mês atual, ainda que o período passe para o mês seguinte.
 - Cartões: o app não sabe quais parcelas foram pagas, só quais já entraram na fatura. Uma compra parcelada lançada antes de usar o app precisa ser registrada com a data original.

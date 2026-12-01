@@ -43,10 +43,18 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Linhas curtas:** tarefas e missões abrem um modal com os detalhes e as ações. As ações da Família sobre cada pessoa ficam nos detalhes dela.
 
 ### Criar e modais
-- **"+":** cria tarefa, gasto, receita, item de lista ou hábito de qualquer tela, com a opção mais provável em destaque. Tarefa, item e hábito funcionam sem internet; `/api/session` diz de quem é a sessão e, sem rede, vale o que está no aparelho.
+- **"+":** cria tarefa, gasto, receita, item de lista, hábito ou ficha de treino de qualquer tela, com a opção mais provável em destaque. Tarefa, item e hábito funcionam sem internet; `/api/session` diz de quem é a sessão e, sem rede, vale o que está no aparelho.
 - **Descarte:** X, Esc e voltar perguntam antes de jogar fora o que foi preenchido (`lib/modal-draft.ts`). O que salva na hora ou não salva nada leva `data-no-draft`.
 - **Voltar:** cada modal aberto ocupa uma entrada do histórico no mesmo endereço (`lib/modal-history.ts`), então o voltar fecha só o modal do topo.
 - **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
+
+### Treinos
+Primeira entrega: exercícios e fichas. Treinar com cronômetros ainda não existe ([plano](docs/planning/treinos.md)).
+- **Exercícios:** o catálogo fica em `packages/core/src/workout.ts`, com busca e filtros por músculo e modalidade. Os exercícios criados pela pessoa (`custom_exercises`) são só dela.
+- **Fichas:** `workout_plans` guarda os exercícios em JSON, com o nome junto, para quem recebe a ficha ler até um exercício próprio. As mesmas regras estão no app (`sheetEntrySchema`) e no banco (`workout_entries_ok`). A coluna `version` impede que dois aparelhos se sobrescrevam.
+- **Compartilhar:** a ficha nasce "Só você". No Casal ou na Família, os outros veem e copiam; só quem criou muda. Se a pessoa sai ou o espaço acaba, a ficha volta para ela.
+- **Animações:** `packages/core/src/exercise-figure.ts` calcula a figura, com comprimentos fixos; `components/exercise-figure.tsx` desenha. São ilustrações sem revisão profissional. Quem pede menos movimento no aparelho começa com a figura parada.
+- Estas telas precisam de internet. O "+" cria a ficha de qualquer tela.
 
 ### Perfil, aparência e registro de falhas
 - **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
