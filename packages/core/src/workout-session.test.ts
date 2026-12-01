@@ -90,6 +90,11 @@ describe("os tempos", () => {
     expect(restLeft(run(paused, [300, { type: "resume" }]), at(320))).toBe(40);
   });
 
+  it("com a hora da tela um instante atrasada, o descanso não mostra mais que o marcado", () => {
+    const resting = run(workout, [10, mark(workout, 0, 0)]);
+    expect(restLeft(resting, at(9.8))).toBe(90);
+  });
+
   it("dá para somar, tirar e pular o descanso", () => {
     const resting = run(workout, [0, mark(workout, 0, 0)]);
     expect(restLeft(run(resting, [10, { type: "adjustRest", by: 15 }]), at(10))).toBe(95);

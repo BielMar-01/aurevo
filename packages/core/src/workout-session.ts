@@ -161,7 +161,9 @@ export function elapsedSeconds(workout: ActiveWorkout, now: number): number {
 /** Segundos que faltam do descanso; zero quando acabou; null sem descanso. */
 export function restLeft(workout: ActiveWorkout, now: number): number | null {
   if (!workout.rest) return null;
-  return Math.max(0, Math.ceil((Date.parse(workout.rest.endsAt) - clock(workout, now)) / 1000));
+  const left = Math.ceil((Date.parse(workout.rest.endsAt) - clock(workout, now)) / 1000);
+  // A hora da tela pode estar um instante atrás do toque: nunca mostrar mais que o marcado.
+  return Math.max(0, Math.min(workout.rest.seconds, left));
 }
 
 export type WorkoutAction =
