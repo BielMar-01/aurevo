@@ -22,3 +22,4 @@ export * from "./shopping";
 export * from "./week";
 export * from "./activity";
 export * from "./credit";
+export * from "./category-hint";
