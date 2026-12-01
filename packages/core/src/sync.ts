@@ -2,6 +2,8 @@ import { z } from "zod";
 import { dueAtFromDay, startOfDay, TIME_PATTERN, timeInSaoPaulo, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
 import { ART_KEYS, type ArtKey } from "./art";
+import type { Modality, Muscle, SheetEntry } from "./workout";
+import { lastSets, workoutLogSchema, type LastSets, type SavedWorkout } from "./workout-session";
 import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 import { rememberBought, type BoughtItem } from "./shopping";
@@ -185,6 +187,9 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("renameList"), name: listName }),
   z.object({ ...base, type: z.literal("setListShared"), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("deleteList"), deletedAt: instant }),
+  // Nas operações de treino, itemId é o id do treino terminado.
+  z.object({ ...base, type: z.literal("logWorkout"), log: workoutLogSchema }),
+  z.object({ ...base, type: z.literal("deleteWorkout") }),
 ]);
 
 export type Operation = z.infer<typeof operationSchema>;
@@ -288,12 +293,26 @@ export const TODAY_CARDS = {
   money: { label: "Dinheiro livre", hint: "O valor realmente livre e os alertas. Esconda se não quiser ele à vista." },
   bills: { label: "Contas a vencer", hint: "As atrasadas e as dos próximos 7 dias." },
   lists: { label: "Listas", hint: "Quantos itens faltam em cada uma." },
-  workouts: { label: "Treinos", hint: "O atalho para as suas fichas." },
+  workouts: { label: "Treinos", hint: "O atalho para treinar. Um treino em andamento aparece mesmo assim." },
   week: { label: "Resumo da semana", hint: "O atalho para os últimos e os próximos 7 dias." },
 } as const;
 export type TodayCard = keyof typeof TODAY_CARDS;
 
+/** O que é preciso para treinar sem internet. */
+export interface WorkoutData {
+  plans: { id: string; name: string; entries: SheetEntry[]; space?: SharedSpace | null; author?: string | null }[];
+  custom: { id: string; name: string; muscle: Muscle; modality: Modality }[];
+  /** A última vez de cada exercício, para já vir com a carga. */
+  last: LastSets;
+  /** Os treinos mais recentes da própria pessoa, do mais novo para o mais antigo. */
+  recent: SavedWorkout[];
+}
+
+export const RECENT_WORKOUTS = 10;
+
 export interface TodayData {
+  /** Ausente no que foi guardado antes dos treinos. */
+  workouts?: WorkoutData;
   /** O que a pessoa escolheu não ver em Hoje. Ausente no que foi guardado antes. */
   hiddenToday?: TodayCard[];
   tasks: Task[];
@@ -425,6 +444,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   const listItems = new Map((data.listItems ?? []).map((item) => [item.id, item]));
   const lists = new Map((data.lists ?? []).map((list) => [list.id, list]));
   let bought = data.bought;
+  let workouts = data.workouts;
 
   for (const op of withoutUndone(operations)) {
     switch (op.type) {
@@ -505,6 +525,23 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         }
         break;
       }
+      case "logWorkout": {
+        if (!workouts || workouts.recent.some((w) => w.id === op.itemId)) break;
+        const saved = { id: op.itemId, ...op.log };
+        workouts = {
+          ...workouts,
+          recent: [saved, ...workouts.recent]
+            .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+            .slice(0, RECENT_WORKOUTS),
+          last: { ...workouts.last, ...lastSets([saved]) },
+        };
+        break;
+      }
+      case "deleteWorkout":
+        if (workouts) {
+          workouts = { ...workouts, recent: workouts.recent.filter((w) => w.id !== op.itemId) };
+        }
+        break;
       case "createList": {
         if (lists.has(op.itemId)) break;
         const { itemId: id, name, priced, createdAt } = op;
@@ -615,6 +652,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     habits: [...habits.values()],
     listItems: [...listItems.values()],
     ...(bought ? { bought } : {}),
+    ...(workouts ? { workouts } : {}),
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
   };
 }
