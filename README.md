@@ -42,6 +42,12 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Tela Hoje:** os blocos escondidos ficam em `profiles.hidden_today` (valem em todos os aparelhos e sem internet). Com dinheiro e contas escondidos, Hoje nem busca `/api/money`. Aparecem até 3 contas e 2 alertas.
 - **Linhas curtas:** tarefas e missões abrem um modal com os detalhes e as ações. As ações da Família sobre cada pessoa ficam nos detalhes dela.
 
+### Criar e modais
+- **"+":** cria tarefa, gasto, receita, item de lista ou hábito de qualquer tela, com a opção mais provável em destaque. Tarefa, item e hábito funcionam sem internet; `/api/session` diz de quem é a sessão e, sem rede, vale o que está no aparelho.
+- **Descarte:** X, Esc e voltar perguntam antes de jogar fora o que foi preenchido (`lib/modal-draft.ts`). O que salva na hora ou não salva nada leva `data-no-draft`.
+- **Voltar:** cada modal aberto ocupa uma entrada do histórico no mesmo endereço (`lib/modal-history.ts`), então o voltar fecha só o modal do topo.
+- **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
+
 ### Perfil, aparência e registro de falhas
 - **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
 - **Foto:** o aparelho recorta e reduz para 512 px antes de enviar, o que também tira os dados escondidos da imagem. Fica no bucket privado `avatars`, na pasta da pessoa; só ela acessa, por `/api/profile/photo`. Excluir a conta apaga a foto.

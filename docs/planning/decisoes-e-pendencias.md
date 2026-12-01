@@ -107,10 +107,12 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
+- Treinos: planejado e ainda não construído. Plano e decisões em aberto em [treinos.md](treinos.md).
 - Configurações: o tema e o menu recolhido continuam valendo só para o aparelho. Os blocos de Hoje podem ser escondidos, mas a ordem deles não muda. Esconder o dinheiro tira da vista em Hoje, não protege os valores nas outras telas.
 - Dinheiro livre até a próxima receita: o período curto deixa de fora o que vence depois dela, mesmo que a receita seja pequena. Receitas de outras pessoas e valores a receber não contam. Os orçamentos continuam sendo os do mês atual, ainda que o período passe para o mês seguinte.
 - Cartões: o app não sabe quais parcelas foram pagas, só quais já entraram na fatura. Uma compra parcelada lançada antes de usar o app precisa ser registrada com a data original.
-- Fechar um modal (no X ou com Esc) descarta o que não foi salvo, sem perguntar. No celular, o botão "voltar" não fecha o modal em todos os navegadores.
+- "Cancelar" dentro de um formulário descarta sem perguntar, por ser uma escolha explícita. O voltar fechando modais foi testado no Edge do computador; falta conferir o gesto em Android e iPhone reais.
+- A última conta usada fica só no aparelho. A sugestão de categoria usa os últimos 300 lançamentos com descrição da própria pessoa.
 - Se a conexão cair depois de o banco gravar um lançamento e antes da resposta, tentar de novo no mesmo modal não duplica; fechar o modal e lançar outra vez pode duplicar.
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
 - "Desfazer" fica na tela por 10 segundos e vale só para a última ação. Não há lixeira: depois disso, o app não traz o item de volta. Excluir uma lista inteira continua só com confirmação.
