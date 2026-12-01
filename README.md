@@ -37,6 +37,11 @@ Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db
 ### Modo offline
 Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
+### Configurações e telas curtas
+- **Configurações** (`/configuracoes`; no menu do computador, "Ajustes"): uma página curta para cada assunto: Tela Hoje, Aparência, Itens novos, Dinheiro (cálculo do dinheiro livre, alertas e categorias), Avisos, Perfil e Conta e dados (exportar, falhas e excluir a conta).
+- **Tela Hoje:** os blocos escondidos ficam em `profiles.hidden_today` (valem em todos os aparelhos e sem internet). Com dinheiro e contas escondidos, Hoje nem busca `/api/money`. Aparecem até 3 contas e 2 alertas.
+- **Linhas curtas:** tarefas e missões abrem um modal com os detalhes e as ações. As ações da Família sobre cada pessoa ficam nos detalhes dela.
+
 ### Perfil, aparência e registro de falhas
 - **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
 - **Foto:** o aparelho recorta e reduz para 512 px antes de enviar, o que também tira os dados escondidos da imagem. Fica no bucket privado `avatars`, na pasta da pessoa; só ela acessa, por `/api/profile/photo`. Excluir a conta apaga a foto.
