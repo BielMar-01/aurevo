@@ -48,6 +48,13 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Voltar:** cada modal aberto ocupa uma entrada do histórico no mesmo endereço (`lib/modal-history.ts`), então o voltar fecha só o modal do topo.
 - **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
 
+### Primeiro acesso, busca e gráficos
+- **Recepção:** quem chega vê uma vez a pergunta "o que você quer acompanhar?" (`WelcomeModal`). O que não for escolhido some de Hoje (`profiles.hidden_today`); fechar sem escolher deixa tudo à mostra. `profiles.welcomed_at` guarda que passou; quem já usava o app foi marcado como recebido pela migração, então não vê nada. A resposta também é gravada no aparelho na hora, para não voltar a perguntar se a pessoa recarregar antes da sincronização.
+- **Primeiros passos:** um cartão em Hoje (`firstSteps`, em `packages/core/src/discover.ts`) com só os passos do que foi escolhido. Cada um se marca sozinho pelo que já existe no aparelho; "Dispensar" grava `profiles.checklist_hidden`. Some quando tudo está feito.
+- **Busca geral** (`/busca`, abre sem internet): procura nas tarefas, hábitos, itens e listas, fichas e exercícios de treino e nos últimos treinos, tudo do aparelho (`searchLocal`). Os lançamentos vêm de `/api/search`, só com internet: lê os 3000 mais recentes e mostra 30. Começa com 2 letras, ignora acento e maiúscula, e todas as palavras precisam aparecer. O atalho fica no cabeçalho de Hoje e, no computador, no menu.
+- **Filtros:** Tarefas (texto e situação; "feitas" são as de hoje, porque a tela só guarda essas), cada lista (texto, com mais de 3 itens; os totais e "Limpar marcados" continuam da lista toda) e Lançamentos (texto, tipo, categoria e conta, pelo endereço, e continuam ao trocar de mês).
+- **Gráficos de gastos** (topo de Lançamentos): gastos por categoria do mês (6 maiores e "Outras", com a parte de cada uma) e gastos dos últimos 6 meses. Usam a mesma conta do resumo do mês (`monthSummary`: estorno abate, parte dividida não entra). Não mostram receitas. Os gráficos de barras (`components/bar-chart.tsx`) têm uma série só, eixo no zero, valor ao tocar e tabela.
+
 ### Treinos
 Exercícios, fichas, treinar, treinos por tempo e evolução ([plano](docs/planning/treinos.md)).
 - **Exercícios:** o catálogo fica em `packages/core/src/workout.ts`, com busca e filtros por músculo e modalidade. Os exercícios criados pela pessoa (`custom_exercises`) são só dela.

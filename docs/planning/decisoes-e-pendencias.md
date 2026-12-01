@@ -107,6 +107,7 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
+- Bloco D (primeiro acesso, busca e gráficos) publicado em 2026-12-01. A busca de tarefas só enxerga o que está no aparelho: as abertas e as feitas nos últimos 7 dias; uma tarefa antiga já concluída não aparece. A busca de lançamentos olha os 3000 mais recentes. A recepção precisa de internet para salvar a escolha. Os gráficos de gastos não incluem receitas nem o planejado, e o mês futuro só tem as parcelas já assumidas. Ainda não há gráficos em Hábitos além do que já existia, nem busca dentro de Hábitos e de Contas.
 - Treinos: T1 a T4 publicadas em 2026-12-01 (exercícios e fichas, treinar, por tempo e evolução). Plano em [treinos.md](treinos.md).
 - Evolução: só funciona com internet. Os recordes são os melhores registros, não uma estimativa de força. Um treino excluído sai dos gráficos e dos recordes, mas não desmarca o hábito. Se a pessoa escolher o hábito e treinar sem internet antes de o aparelho sincronizar, a marcação aparece só depois do envio.
 - Animações: 16 de 71 exercícios. Os 12 novos não foram revisados por um profissional e foram conferidos só pelo desenho, num computador.
