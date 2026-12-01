@@ -1,21 +1,12 @@
 "use client";
 
 import {
-  formatClock,
-  formatLoad,
-  formatSeconds,
   SHARED_SPACES,
-  describeTimer,
-  formatDistance,
   startWorkout,
   TIMER_KINDS,
-  timerSummary,
-  workoutTotals,
-  type DoneSet,
   type SavedWorkout,
   type TimerConfig,
   type TimerKind,
-  type TimerRecord,
   type WorkoutData,
 } from "@aurevo/core";
 import { useState, useSyncExternalStore } from "react";
@@ -27,6 +18,7 @@ import { changeWorkout, enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { formatSavedAt } from "../../hoje/format";
 import { SyncBanner } from "../../hoje/sync-banner";
+import { workoutFacts, workoutSummary } from "../log-text";
 import { WorkoutTabs } from "../workout-tabs";
 import { ActiveWorkoutView } from "./active-workout";
 import { TimerSetup } from "./timer-setup";
@@ -35,37 +27,6 @@ import { TimerView } from "./timer-view";
 const never = () => () => {};
 /** A ficha pedida no endereço (?ficha=), lida só no aparelho. */
 const askedPlan = () => new URLSearchParams(window.location.search).get("ficha");
-
-const sets = (n: number) => `${n} ${n === 1 ? "série" : "séries"}`;
-
-const setText = (set: DoneSet) =>
-  [
-    set.reps !== undefined ? `${set.reps} rep.` : formatSeconds(set.seconds!),
-    ...(set.load_g ? [formatLoad(set.load_g)] : []),
-  ].join(" com ");
-
-function summary(workout: SavedWorkout) {
-  if (workout.timer) return timerSummary(workout.timer, workout.seconds);
-  const totals = workoutTotals(workout);
-  return [
-    formatClock(workout.seconds),
-    sets(totals.sets),
-    ...(totals.volumeGrams > 0 ? [`volume ${formatLoad(totals.volumeGrams)}`] : []),
-  ].join(" · ");
-}
-
-/** O que um treino por tempo tinha e o que foi feito. */
-function timerFacts({ config, result }: TimerRecord, seconds: number): [string, React.ReactNode][] {
-  return [
-    ["Modelo", describeTimer(config)],
-    ["O que fazer", "note" in config && config.note],
-    ["Resultado", timerSummary({ config, result }, seconds)],
-    ["Tempo em esforço", formatClock(result.work_s)],
-    ["Distância", result.distance_m !== undefined && formatDistance(result.distance_m)],
-    ["Cada tiro", result.splits?.map(formatClock).join(", ")],
-    ["Até o fim", result.completed ? "Sim" : "Não, foi encerrado antes"],
-  ];
-}
 
 function RemoveWorkout({ workout }: { workout: SavedWorkout }) {
   const modal = useModal();
@@ -88,7 +49,13 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
   return (
     <section className="card mb-4 py-3">
       <h2 className="font-display text-2xl font-semibold">Últimos treinos</h2>
-      <p className="text-[13px] text-ink-muted">Só você vê.</p>
+      <p className="text-[13px] text-ink-muted">
+        Só você vê.{" "}
+        {/* Navegação completa: o histórico inteiro precisa de internet. */}
+        <a href="/treinos/evolucao" className="font-semibold text-brand">
+          Ver histórico completo
+        </a>
+      </p>
       <ul aria-label="Últimos treinos" className="ruled">
         {workouts.map((workout) => (
           <li key={workout.id} className="py-2">
@@ -98,22 +65,13 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
                 <span className="block min-w-0">
                   <span className="block font-semibold break-words">{workout.name}</span>
                   <span className="block text-[13px] text-ink-muted">
-                    {formatSavedAt(workout.startedAt)} · {summary(workout)}
+                    {formatSavedAt(workout.startedAt)} · {workoutSummary(workout)}
                     {waiting.has(workout.id) && " · aguardando envio"}
                   </span>
                 </span>
               }
             >
-              <Facts
-                items={
-                  workout.timer
-                    ? timerFacts(workout.timer, workout.seconds)
-                    : workout.exercises.map((exercise) => [
-                        exercise.name,
-                        exercise.sets.map(setText).join(", "),
-                      ])
-                }
-              />
+              <Facts items={workoutFacts(workout)} />
               <RemoveWorkout workout={workout} />
             </DetailRow>
           </li>
@@ -262,7 +220,7 @@ export function TrainScreen({ userId }: { userId: string }) {
               <section role="status" className="sticky-note mb-4">
                 <h2 className="font-display text-2xl font-semibold">Treino guardado</h2>
                 <p className="font-display text-lg break-words">
-                  {finished.name}: {summary(finished)}
+                  {finished.name}: {workoutSummary(finished)}
                 </p>
               </section>
             )}

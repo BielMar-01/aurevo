@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
 
     const results = await Promise.all(TABLES.map(read));
     const [profile, spaces, settlements] = await Promise.all([
-      supabase.from("profiles").select("display_name, default_share, avatar_path, created_at").eq("id", userId).single(),
+      supabase.from("profiles").select("display_name, default_share, avatar_path, workout_habit_id, created_at").eq("id", userId).single(),
       supabase.from("space_members").select("space_id, display_name, role, joined_at, left_at").eq("user_id", userId),
       supabase.rpc("my_settlements"),
     ]);

@@ -35,10 +35,24 @@ function Dot({ at, radius, color }: { at: Point; radius: number; color: string }
   return <circle cx={at[0].toFixed(1)} cy={at[1].toFixed(1)} r={radius} fill={color} />;
 }
 
+function Plate({ at, radius }: { at: Point; radius: number }) {
+  return (
+    <>
+      <circle cx={at[0]} cy={at[1]} r={radius} fill="var(--aura)" fillOpacity={0.65} stroke={GEAR} strokeWidth={3} />
+      <Dot at={at} radius={Math.min(3.5, radius / 2)} color={GEAR} />
+    </>
+  );
+}
+
 function Drawing({ figure, label }: { figure: Figure; label: string }) {
+  const front = figure.view === "front";
   const works = (part: FigurePart) => figure.work.includes(part);
-  const paint = (part: FigurePart, far: boolean) =>
-    works(part) ? (far ? WORK_FAR : WORK) : far ? BODY_FAR : BODY;
+  // De frente, os dois lados estão à mesma distância: nenhum é esmaecido.
+  const paint = (part: FigurePart, behind: boolean) => {
+    const far = behind && !front;
+    return works(part) ? (far ? WORK_FAR : WORK) : far ? BODY_FAR : BODY;
+  };
+  const tone = (behind: boolean) => (behind && !front ? BODY_FAR : BODY);
 
   const leg = (far: boolean) => {
     const side = far ? figure.far : figure.near;
@@ -46,7 +60,7 @@ function Drawing({ figure, label }: { figure: Figure; label: string }) {
       <>
         <Line points={[side.hip, side.knee]} color={paint("thigh", far)} width={13} />
         <Line points={[side.knee, side.ankle]} color={paint("shin", far)} width={9} />
-        <Line points={[side.ankle, side.toe]} color={far ? BODY_FAR : BODY} width={7} />
+        <Line points={[side.ankle, side.toe]} color={tone(far)} width={7} />
       </>
     );
   };
@@ -55,12 +69,12 @@ function Drawing({ figure, label }: { figure: Figure; label: string }) {
     return (
       <>
         {/* Contorno na cor do fundo: separa o braço da frente do tronco. */}
-        {!far && (
+        {(!far || front) && (
           <Line points={[side.shoulder, side.elbow, side.hand]} color="var(--surface-300)" width={12} />
         )}
         <Line points={[side.shoulder, side.elbow]} color={paint("upper", far)} width={9} />
         <Line points={[side.elbow, side.hand]} color={paint("fore", far)} width={7} />
-        <Dot at={side.hand} radius={4} color={far ? BODY_FAR : BODY} />
+        <Dot at={side.hand} radius={4} color={tone(far)} />
       </>
     );
   };
@@ -79,13 +93,25 @@ function Drawing({ figure, label }: { figure: Figure; label: string }) {
     </>
   );
 
+  const gear = (
+    <>
+      {figure.bar && <Line points={figure.bar} color={GEAR} width={5} />}
+      {figure.plates?.map((plate, i) => <Plate key={i} {...plate} />)}
+    </>
+  );
+
   return (
+    // A folga acima é para o que passa da cabeça, como os halteres no alto.
     <svg
-      viewBox="0 0 200 196"
+      viewBox="0 -12 200 208"
       role="img"
       aria-label={label}
       className="block h-auto w-full rounded-lg bg-surface-300"
     >
+      {figure.scenery?.map(([x, y, width, height], i) => (
+        <rect key={i} x={x} y={y} width={width} height={height} rx={2} fill="var(--line-strong)" fillOpacity={0.55} />
+      ))}
+      {figure.cable && <Line points={figure.cable} color="var(--line-strong)" width={2} />}
       <line x1={0} x2={200} y1={FLOOR + 3} y2={FLOOR + 3} stroke="var(--line-strong)" strokeWidth={2} />
       {figure.groundShift !== undefined &&
         [0, 40, 80, 120, 160, 200].map((x) => (
@@ -99,18 +125,46 @@ function Drawing({ figure, label }: { figure: Figure; label: string }) {
             strokeWidth={2}
           />
         ))}
-      {arm(true)}
-      {leg(true)}
-      <Line points={[figure.hip, figure.shoulder]} color={paint("torso", false)} width={19} />
-      <Dot
-        at={figure.hip}
-        radius={works("glute") ? 11.5 : 9.5}
-        color={works("glute") || works("torso") ? WORK : BODY}
-      />
-      <Dot at={figure.head} radius={11} color={BODY} />
-      {leg(false)}
-      {barbell}
-      {arm(false)}
+      {front ? (
+        <>
+          {leg(true)}
+          {leg(false)}
+          <polygon
+            points={[figure.far.shoulder, figure.near.shoulder, figure.near.hip, figure.far.hip]
+              .map(([x, y]) => `${x},${y}`)
+              .join(" ")}
+            fill={paint("torso", false)}
+            stroke={paint("torso", false)}
+            strokeWidth={9}
+            strokeLinejoin="round"
+          />
+          <Dot at={figure.head} radius={11} color={BODY} />
+          {arm(true)}
+          {arm(false)}
+          {works("shoulder") && (
+            <>
+              <Dot at={figure.far.shoulder} radius={7} color={WORK} />
+              <Dot at={figure.near.shoulder} radius={7} color={WORK} />
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          {arm(true)}
+          {leg(true)}
+          <Line points={[figure.hip, figure.shoulder]} color={paint("torso", false)} width={19} />
+          <Dot
+            at={figure.hip}
+            radius={works("glute") ? 11.5 : 9.5}
+            color={works("glute") || works("torso") ? WORK : BODY}
+          />
+          <Dot at={figure.head} radius={11} color={BODY} />
+          {leg(false)}
+          {barbell}
+          {arm(false)}
+        </>
+      )}
+      {gear}
       {figure.kettlebell && (
         <>
           <Line points={[figure.near.hand, figure.kettlebell]} color={GEAR} width={5} />

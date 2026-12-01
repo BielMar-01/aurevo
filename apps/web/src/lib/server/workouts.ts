@@ -97,6 +97,78 @@ const loadCustom = (supabase: SupabaseClient, userId: string) =>
 
 /** Quantos treinos são lidos para saber a carga da última vez de cada exercício. */
 const LOGS_FOR_LAST = 100;
+/** Um dia de folga sobre os 7 do resumo, por causa do fuso. */
+const WEEK_DAYS = 8;
+
+const LOG_COLUMNS = "id, plan_id, name, started_at, finished_at, seconds, exercises, timer";
+
+interface LogRow {
+  id: string;
+  plan_id: string | null;
+  name: string;
+  started_at: string;
+  finished_at: string;
+  seconds: number;
+  exercises: unknown;
+  timer: unknown;
+}
+
+const toWorkouts = (rows: LogRow[]) =>
+  rows.flatMap((row): SavedWorkout[] => {
+    const parsed = workoutLogSchema.safeParse({
+      planId: row.plan_id,
+      name: row.name,
+      startedAt: row.started_at,
+      finishedAt: row.finished_at,
+      seconds: row.seconds,
+      exercises: row.exercises,
+      ...(row.timer ? { timer: row.timer } : {}),
+    });
+    return parsed.success ? [{ id: row.id, ...parsed.data }] : [];
+  });
+
+/** Todos os treinos da própria pessoa, do mais novo para o mais antigo. */
+export async function loadWorkoutHistory(supabase: SupabaseClient, userId: string) {
+  return toWorkouts(
+    await fetchAll<LogRow>((from, to) =>
+      supabase
+        .from("workout_logs")
+        .select(LOG_COLUMNS)
+        .eq("owner_id", userId)
+        .order("started_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+  );
+}
+
+/** Os hábitos que dá para ligar aos treinos e o que está ligado. */
+export async function loadHabitLink(supabase: SupabaseClient, userId: string, spaces: SharedSpaces) {
+  const [personal, profile] = await Promise.all([
+    supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
+    supabase.from("profiles").select("workout_habit_id").eq("id", userId).single(),
+  ]);
+  if (personal.error || profile.error) throw new Error("data_unavailable");
+  const ids = [personal.data.id, spaces.couple?.spaceId, spaces.family?.spaceId].filter(Boolean) as string[];
+  // A RLS esconde o que é só de outras pessoas.
+  const habits = await supabase
+    .from("items")
+    .select("id, title, visibility")
+    .eq("kind", "habit")
+    .in("space_id", ids)
+    .is("deleted_at", null)
+    .order("created_at")
+    .limit(100);
+  if (habits.error) throw new Error("data_unavailable");
+  return {
+    habits: habits.data.map((row) => ({
+      id: row.id as string,
+      title: row.title as string,
+      shared: row.visibility === "shared",
+    })),
+    habitId: (profile.data.workout_habit_id as string | null) ?? null,
+  };
+}
 
 /** O que o aparelho guarda para treinar sem internet. */
 export async function loadWorkoutData(
@@ -109,25 +181,15 @@ export async function loadWorkoutData(
     loadCustom(supabase, userId),
     supabase
       .from("workout_logs")
-      .select("id, plan_id, name, started_at, finished_at, seconds, exercises, timer")
+      .select(LOG_COLUMNS)
       .eq("owner_id", userId)
       .order("started_at", { ascending: false })
       .order("id")
       .limit(LOGS_FOR_LAST),
   ]);
   if (logs.error) throw new Error("data_unavailable");
-  const workouts = logs.data.flatMap((row): SavedWorkout[] => {
-    const parsed = workoutLogSchema.safeParse({
-      planId: row.plan_id,
-      name: row.name,
-      startedAt: row.started_at,
-      finishedAt: row.finished_at,
-      seconds: row.seconds,
-      exercises: row.exercises,
-      ...(row.timer ? { timer: row.timer } : {}),
-    });
-    return parsed.success ? [{ id: row.id, ...parsed.data }] : [];
-  });
+  const workouts = toWorkouts(logs.data as LogRow[]);
+  const since = Date.now() - WEEK_DAYS * 86_400_000;
   return {
     plans: plans.map(({ id, name, entries, space, author }) => ({
       id,
@@ -139,6 +201,9 @@ export async function loadWorkoutData(
     custom,
     last: lastSets(workouts),
     recent: workouts.slice(0, RECENT_WORKOUTS),
+    week: workouts
+      .filter((w) => Date.parse(w.startedAt) >= since)
+      .map(({ id, startedAt, seconds }) => ({ id, startedAt, seconds })),
   };
 }
 

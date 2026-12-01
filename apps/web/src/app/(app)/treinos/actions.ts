@@ -158,6 +158,31 @@ export async function changePlan(planId: string, requested: SheetChange): Promis
   return { error: GENERIC };
 }
 
+export async function deleteWorkoutLog(logId: string): Promise<Result> {
+  if (!isUuid(logId)) return INVALID;
+  const { supabase } = await session();
+  // A RLS só alcança os treinos da própria pessoa.
+  const { error } = await supabase.from("workout_logs").delete().eq("id", logId);
+  if (error) return { error: GENERIC };
+  refresh();
+  return {};
+}
+
+export async function setWorkoutHabit(form: FormData): Promise<Result> {
+  const habit = text(form, "habit");
+  if (habit && !isUuid(habit)) return INVALID;
+  const { supabase, userId } = await session();
+  // Se não puder marcar o hábito escolhido, o banco simplesmente não marca.
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ workout_habit_id: habit || null })
+    .eq("id", userId)
+    .select("id");
+  if (error || data.length === 0) return { error: GENERIC };
+  refresh();
+  return {};
+}
+
 export async function createExercise(form: FormData): Promise<Result> {
   const exerciseId = text(form, "operationId");
   const name = text(form, "name");

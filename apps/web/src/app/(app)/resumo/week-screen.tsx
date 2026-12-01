@@ -99,6 +99,20 @@ export function WeekScreen({ userId }: { userId: string }) {
             </p>
           </section>
 
+          {review.workouts.count > 0 && (
+            // Navegação completa: a evolução precisa de internet.
+            <a href="/treinos/evolucao" className="card flex items-center justify-between gap-3">
+              <span>
+                <span className="block font-display text-2xl font-semibold">Treinos</span>
+                <span className="text-ink-muted">
+                  {plural(review.workouts.count, "treino", "treinos")} em 7 dias,{" "}
+                  {Math.max(1, Math.round(review.workouts.seconds / 60))} min no total.
+                </span>
+              </span>
+              <span aria-hidden className="text-brand">›</span>
+            </a>
+          )}
+
           <section className="card">
             <h2 className="font-display text-2xl font-semibold">Feito</h2>
             {review.done.length === 0 && review.habits.length === 0 && (
