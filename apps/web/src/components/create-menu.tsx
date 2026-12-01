@@ -13,6 +13,7 @@ import {
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Dumbbell,
   ListTodo,
   ShoppingBasket,
   Target,
@@ -21,6 +22,7 @@ import {
 import { useEffect, useState } from "react";
 import { NewItemForm } from "@/app/(app)/hoje/new-item-form";
 import { sharedSpacesIn } from "@/app/(app)/hoje/spaces";
+import { NewPlanForm } from "@/app/(app)/treinos/plan-form";
 import { AddItemForm, suggestionsFor } from "@/app/(app)/listas/add-item-form";
 import { openEntry } from "@/lib/entry-modal";
 import { transact } from "@/lib/offline/db";
@@ -28,7 +30,7 @@ import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { SelectField } from "./fields";
 import { Modal } from "./modal";
 
-type Kind = "task" | "expense" | "income" | "item" | "habit";
+type Kind = "task" | "expense" | "income" | "item" | "habit" | "plan";
 type Local = Exclude<Kind, "expense" | "income">;
 
 const KINDS: { key: Kind; label: string; icon: LucideIcon }[] = [
@@ -37,12 +39,14 @@ const KINDS: { key: Kind; label: string; icon: LucideIcon }[] = [
   { key: "income", label: "Receita", icon: ArrowDownLeft },
   { key: "item", label: "Item de lista", icon: ShoppingBasket },
   { key: "habit", label: "Hábito ou meta", icon: Target },
+  { key: "plan", label: "Ficha de treino", icon: Dumbbell },
 ];
 
 const TITLES: Record<Local, string> = {
   task: "Nova tarefa",
   habit: "Novo hábito ou meta",
   item: "Novo item de lista",
+  plan: "Nova ficha",
 };
 
 /** O que a pessoa mais provavelmente quer criar, conforme a tela em que está. */
@@ -50,6 +54,7 @@ function likely(path: string): Kind {
   if (path.startsWith("/dinheiro")) return "expense";
   if (path === "/listas") return "item";
   if (path.startsWith("/habitos")) return "habit";
+  if (path.startsWith("/treinos")) return "plan";
   return "task";
 }
 
@@ -71,8 +76,16 @@ export function CreateMenu({ path, onClose }: { path: string; onClose: () => voi
   return (
     <Modal key="menu" title="O que você quer criar?" onClose={onClose}>
       <ul className="grid grid-cols-2 gap-2">
-        {options.map(({ key, label, icon: Icon }) => (
-          <li key={key} className={key === first ? "col-span-2" : undefined}>
+        {options.map(({ key, label, icon: Icon }, index) => (
+          // A provável ocupa a linha de cima; se sobrar uma sozinha no fim, ela também.
+          <li
+            key={key}
+            className={
+              key === first || (index === options.length - 1 && index % 2 === 1)
+                ? "col-span-2"
+                : undefined
+            }
+          >
             <button
               type="button"
               onClick={() => {
@@ -109,7 +122,10 @@ async function currentUser(): Promise<string | null> {
 
 const NEEDS_LOGIN = "Não consegui abrir os seus dados. Entre na sua conta e tente de novo.";
 
-/** Tarefas, hábitos e itens são gravados primeiro no aparelho: funcionam sem rede. */
+/**
+ * Tarefas, hábitos e itens são gravados primeiro no aparelho: funcionam sem rede. A ficha de
+ * treino ainda precisa de internet para salvar.
+ */
 function LocalContent({ kind }: { kind: Local }) {
   const [userId, setUserId] = useState<string | null>();
 
@@ -140,6 +156,8 @@ function LocalForm({ kind, userId }: { kind: Local; userId: string }) {
   }
 
   const spaces = sharedSpacesIn(view);
+
+  if (kind === "plan") return <NewPlanForm spaces={spaces} />;
 
   if (kind !== "item") {
     return (

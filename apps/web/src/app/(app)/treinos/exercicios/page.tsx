@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { loadExercises, loadPlans } from "@/lib/server/workouts";
+import { pageSession } from "../../dinheiro/money-session";
+import { WorkoutTabs } from "../workout-tabs";
+import { ExerciseLibrary } from "./exercise-library";
+
+export const metadata: Metadata = { title: "Exercícios" };
+
+export default async function ExercisesPage() {
+  const session = await pageSession();
+  if (!session) {
+    return (
+      <>
+        <PageHeader title="Treinos" />
+        <EmptyState>Os exercícios aparecem aqui quando as contas estiverem ativadas.</EmptyState>
+      </>
+    );
+  }
+  const [exercises, { plans }] = await Promise.all([
+    loadExercises(session.supabase),
+    loadPlans(session.supabase, session.userId),
+  ]);
+
+  return (
+    <>
+      <PageHeader title="Treinos" />
+      <div className="mx-auto max-w-2xl">
+        <WorkoutTabs current="/treinos/exercicios" />
+        <ExerciseLibrary
+          exercises={exercises}
+          plans={plans.filter((plan) => plan.mine).map(({ id, name }) => ({ id, name }))}
+        />
+      </div>
+    </>
+  );
+}

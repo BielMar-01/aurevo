@@ -1,4 +1,4 @@
-import { Settings, Users } from "lucide-react";
+import { Dumbbell, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
@@ -26,11 +26,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             Modo demonstração: os dados são de exemplo e nada é salvo.
           </p>
         )}
-        {/* No celular, a barra de baixo não tem lugar para Espaços, Configurações nem Perfil. */}
-        <div className="flex justify-end gap-2 px-4 pt-3 sm:hidden">
+        {/* No celular, a barra de baixo não tem lugar para Treinos, Espaços, Configurações nem Perfil. */}
+        <div className="flex flex-wrap justify-end gap-1.5 px-4 pt-3 sm:hidden">
+          <Link
+            href="/treinos"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-200 px-3 font-semibold shadow-sm"
+          >
+            <Dumbbell aria-hidden className="size-5" strokeWidth={1.75} />
+            Treinos
+          </Link>
           <Link
             href="/espacos"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-200 px-4 font-semibold shadow-sm"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-200 px-3 font-semibold shadow-sm"
           >
             <Users aria-hidden className="size-5" strokeWidth={1.75} />
             Espaços

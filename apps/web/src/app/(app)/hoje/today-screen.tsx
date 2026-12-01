@@ -105,6 +105,16 @@ export function TodayScreen({ userId }: { userId: string }) {
             <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
           )}
           {shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
+          {shows("workouts") && (
+            // Navegação completa: sem rede, o service worker avisa que esta tela precisa de internet.
+            <a href="/treinos" className="card mb-4 flex items-center justify-between gap-3">
+              <span>
+                <span className="block font-display text-2xl font-semibold">Treinos</span>
+                <span className="text-ink-muted">Suas fichas e os exercícios.</span>
+              </span>
+              <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+            </a>
+          )}
           {shows("week") && (
             // Navegação completa: sem rede, o service worker entrega a tela guardada.
             <a href="/resumo" className="card mb-4 flex items-center justify-between gap-3">

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Dumbbell,
   House,
   ListTodo,
   PanelLeftClose,
@@ -20,7 +21,7 @@ import { CreateMenu } from "./create-menu";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
-// Ordem da barra inferior: o "+" fica no centro. Espaços e Perfil, no celular, no topo.
+// Ordem da barra inferior: o "+" fica no centro. Treinos, Espaços e Perfil, no celular, no topo.
 const ITEMS = [
   { href: "/hoje", label: "Hoje", icon: House },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
@@ -28,6 +29,7 @@ const ITEMS = [
   { href: "/lancar", label: "Criar", icon: Plus, launch: true },
   { href: "/habitos", label: "Hábitos", icon: Target },
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
+  { href: "/treinos", label: "Treinos", icon: Dumbbell, wide: true },
   { href: "/espacos", label: "Espaços", icon: Users, wide: true },
   { href: "/perfil", label: "Perfil", icon: UserRound, wide: true },
   { href: "/configuracoes", label: "Ajustes", icon: Settings, wide: true },

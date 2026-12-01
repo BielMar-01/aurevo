@@ -1,0 +1,102 @@
+"use client";
+
+import { hasAnimation, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
+import { useState } from "react";
+import { ActionForm } from "@/components/action-form";
+import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow, Facts } from "@/components/detail-row";
+import { ExerciseAnimation } from "@/components/exercise-figure";
+import { Field, SelectField } from "@/components/fields";
+import { ModalButton } from "@/components/modal";
+import { createExercise, deleteExercise } from "../actions";
+import { EntryForm } from "../entry-form";
+import { ExerciseTags, useExerciseFilter } from "../exercise-filter";
+
+const options = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+function NewExerciseForm() {
+  const [firstId] = useState(() => crypto.randomUUID());
+  return (
+    <ActionForm
+      action={createExercise}
+      initialOperationId={firstId}
+      submitLabel="Criar exercício"
+      successMessage="Exercício criado."
+    >
+      <Field label="Nome do exercício" name="name" maxLength={SHEET_LIMITS.name} autoComplete="off" required />
+      <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} />
+      <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} />
+      <p className="text-[13px] text-ink-muted">
+        Só você vê os exercícios que criar. Eles não têm animação.
+      </p>
+    </ActionForm>
+  );
+}
+
+function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id: string; name: string }[] }) {
+  return (
+    <>
+      {hasAnimation(exercise.id) && <ExerciseAnimation exercise={exercise.id} name={exercise.name} />}
+      <Facts
+        items={[
+          ["Trabalha mais", MUSCLES[exercise.muscles[0]!]],
+          ["Também", exercise.muscles.slice(1).map((m) => MUSCLES[m]).join(", ")],
+          ["Modalidade", exercise.modalities.map((m) => MODALITIES[m]).join(", ")],
+        ]}
+      />
+      {plans.length > 0 ? (
+        <ModalButton label="Adicionar a uma ficha" title={exercise.name} variant="primary">
+          <EntryForm planId={plans[0]!.id} plans={plans} target={{ type: "add", exercise }} />
+        </ModalButton>
+      ) : (
+        <p className="text-ink-muted">Crie uma ficha para guardar este exercício nela.</p>
+      )}
+      {exercise.custom && (
+        <ConfirmDeleteButton
+          action={() => deleteExercise(exercise.id)}
+          label={`Excluir o exercício ${exercise.name}`}
+          question={`Excluir "${exercise.name}"? Ele continua nas fichas em que já está.`}
+          text="Excluir exercício"
+        />
+      )}
+    </>
+  );
+}
+
+export function ExerciseLibrary({
+  exercises,
+  plans,
+}: {
+  exercises: Exercise[];
+  plans: { id: string; name: string }[];
+}) {
+  const { found, controls } = useExerciseFilter(exercises);
+  return (
+    <>
+      <div className="card">{controls}</div>
+      {found.length > 0 && (
+        <ul aria-label="Exercícios" className="card ruled mt-4 py-1 [&>li:first-child]:border-0">
+          {found.map((exercise) => (
+            <li key={exercise.id} className="py-2">
+              <DetailRow
+                title={exercise.name}
+                summary={
+                  <span className="block min-w-0">
+                    <span className="block font-semibold break-words">{exercise.name}</span>
+                    <ExerciseTags exercise={exercise} />
+                  </span>
+                }
+              >
+                <ExerciseDetails exercise={exercise} plans={plans} />
+              </DetailRow>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ModalButton label="Criar exercício" title="Novo exercício" variant="primary">
+        <NewExerciseForm />
+      </ModalButton>
+    </>
+  );
+}
