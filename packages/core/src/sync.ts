@@ -281,7 +281,20 @@ export interface Habit extends HabitGoal, Sharing {
   createdAt: string;
 }
 
+/** Os blocos de Hoje que dá para esconder. */
+export const TODAY_CARDS = {
+  tasks: { label: "Tarefas de hoje", hint: "O atrasado, o do dia e o que não tem data." },
+  habits: { label: "Hábitos de hoje", hint: "O que vale marcar hoje e as metas em andamento." },
+  money: { label: "Dinheiro livre", hint: "O valor realmente livre e os alertas. Esconda se não quiser ele à vista." },
+  bills: { label: "Contas a vencer", hint: "As atrasadas e as dos próximos 7 dias." },
+  lists: { label: "Listas", hint: "Quantos itens faltam em cada uma." },
+  week: { label: "Resumo da semana", hint: "O atalho para os últimos e os próximos 7 dias." },
+} as const;
+export type TodayCard = keyof typeof TODAY_CARDS;
+
 export interface TodayData {
+  /** O que a pessoa escolheu não ver em Hoje. Ausente no que foi guardado antes. */
+  hiddenToday?: TodayCard[];
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
