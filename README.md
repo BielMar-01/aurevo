@@ -49,7 +49,7 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Lançamento rápido:** abre no valor, lembra a última conta usada no aparelho e sugere a categoria pela descrição (`packages/core/src/category-hint.ts`). A escolha da pessoa vale mais que a sugestão.
 
 ### Treinos
-Exercícios, fichas e treinar. Os tempos próprios de HIIT, tiros e rounds e os gráficos de evolução ainda não existem ([plano](docs/planning/treinos.md)).
+Exercícios, fichas, treinar e treinos por tempo. Os gráficos de evolução ainda não existem ([plano](docs/planning/treinos.md)).
 - **Exercícios:** o catálogo fica em `packages/core/src/workout.ts`, com busca e filtros por músculo e modalidade. Os exercícios criados pela pessoa (`custom_exercises`) são só dela.
 - **Fichas:** `workout_plans` guarda os exercícios em JSON, com o nome junto, para quem recebe a ficha ler até um exercício próprio. As mesmas regras estão no app (`sheetEntrySchema`) e no banco (`workout_entries_ok`). A coluna `version` impede que dois aparelhos se sobrescrevam.
 - **Compartilhar:** a ficha nasce "Só você". No Casal ou na Família, os outros veem e copiam; só quem criou muda. Se a pessoa sai ou o espaço acaba, a ficha volta para ela.
@@ -59,6 +59,9 @@ Exercícios, fichas e treinar. Os tempos próprios de HIIT, tiros e rounds e os 
 - **Terminado:** só o que foi marcado entra na fila como `logWorkout` e vai para `workout_logs`, que é só de quem treinou, mesmo com a ficha compartilhada.
 - **Carga:** vem do último treino com o exercício, série por série. Mudar a carga de uma série muda as seguintes que ainda não foram feitas e eram iguais; repetições e tempo valem só para a própria série.
 - **Descanso:** ao acabar com o app na tela, toca um som (dá para desligar) e vibra onde o aparelho permite. Durante o treino o app pede para a tela continuar acesa.
+- **Por tempo:** intervalado, rounds, tiros, contínuo, EMOM, AMRAP e por tempo. Cada modelo vira uma lista de fases (`packages/core/src/workout-timer.ts`) e a fase atual sai da hora do relógio. Há um som para cada aviso (troca de fase, 3 segundos finais, fim do round e fim). Aviso atrasado em mais de 3 segundos não toca.
+- **Pular** só existe no preparo, no aquecimento, nas pausas e na volta à calma. O esforço com tempo não se pula, para não contar como feito o que não foi; para parar antes há "Encerrar treino", que guarda o que foi feito e marca que não foi até o fim.
+- O registro por tempo fica em `workout_logs.timer` (modelo e resultado), sem exercícios. As regras do app (`timerRecordSchema`) e do banco (`workout_timer_ok`) são comparadas num teste. Os últimos valores usados em cada modelo ficam só no aparelho. Só um treino por vez, de séries ou por tempo.
 - Fichas e Exercícios precisam de internet. O "+" cria a ficha de qualquer tela.
 
 ### Perfil, aparência e registro de falhas
@@ -125,6 +128,9 @@ Funciona só com internet. Saldos vêm das movimentações (view `account_balanc
 - **Em Hoje:** o dinheiro livre e as contas atrasadas ou dos próximos 7 dias vêm de `/api/money`. Não são guardados no aparelho: sem internet, a tela mostra um aviso no lugar.
 
 O padrão de commits está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Windows com Controle de Aplicativo Inteligente
+Se `pnpm check` falhar com `spawn UNKNOWN`, o Windows pode ter bloqueado o `turbo.exe`, que não é assinado. As mesmas tarefas rodam sem o Turbo: `pnpm -r --workspace-concurrency=1 run lint`, depois `typecheck`, `test` e `build` no lugar de `lint`.
 
 ## Deploy na Vercel
 1. Importe o repositório e defina **Root Directory** como `apps/web`.
