@@ -6,7 +6,7 @@ import { enqueue } from "@/lib/offline/store";
 import { deleteItems } from "@/lib/undo";
 
 /** Quem vê o item, e quem o criou quando não foi a própria pessoa. */
-export function VisibilityLabel(item: Sharing) {
+export function VisibilityLabel({ short, ...item }: Sharing & { short?: boolean }) {
   const space = spaceOf(item);
   const Icon = space ? Users : Lock;
   return (
@@ -18,10 +18,13 @@ export function VisibilityLabel(item: Sharing) {
           {SHARED_SPACES[space]}
         </span>
       )}
-      <span className="inline-flex items-center gap-1">
-        <Icon aria-hidden className="size-4" />
-        {space ? (item.author ? `por ${item.author}` : "Compartilhado") : "Só você"}
-      </span>
+      {/* Na linha curta, a etiqueta do espaço já diz que é compartilhado: falta só quem criou. */}
+      {!(short && space && !item.author) && (
+        <span className="inline-flex items-center gap-1">
+          <Icon aria-hidden className="size-4" />
+          {space ? (item.author ? `por ${item.author}` : "Compartilhado") : "Só você"}
+        </span>
+      )}
     </>
   );
 }
@@ -101,9 +104,11 @@ interface DeleteProps {
   done: string;
   /** Pergunta antes de apagar, quando o que sai é mais do que uma linha. */
   question?: string;
+  /** Nos detalhes, o botão diz o que faz em vez de mostrar só a lixeira. */
+  text?: string;
 }
 
-export function DeleteButton({ itemId, label, done, question }: DeleteProps) {
+export function DeleteButton({ itemId, label, done, question, text }: DeleteProps) {
   return (
     <button
       type="button"
@@ -113,9 +118,14 @@ export function DeleteButton({ itemId, label, done, question }: DeleteProps) {
         if (question && !window.confirm(question)) return;
         void deleteItems([itemId], done);
       }}
-      className="flex size-11 items-center justify-center rounded-full text-ink-muted"
+      className={
+        text
+          ? "button-ghost gap-2 self-start"
+          : "flex size-11 items-center justify-center rounded-full text-ink-muted"
+      }
     >
       <Trash2 aria-hidden className="size-5" strokeWidth={1.75} />
+      {text}
     </button>
   );
 }

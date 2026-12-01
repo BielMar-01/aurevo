@@ -211,6 +211,17 @@ export async function enqueue(op: Operation) {
   return true;
 }
 
+/** Uma escolha salva em outra tela passa a valer já no que está guardado no aparelho. */
+export async function rememberHiddenToday(hiddenToday: TodayData["hiddenToday"]) {
+  try {
+    await transact((current) =>
+      current?.data ? { ...current, data: { ...current.data, hiddenToday } } : undefined,
+    );
+  } catch {
+    // Sem armazenamento no aparelho, a escolha chega com a próxima sincronização.
+  }
+}
+
 export async function dismissRejected() {
   await write(mine((current) => ({ ...current, rejected: [] })));
 }

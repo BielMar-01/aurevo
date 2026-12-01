@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
+import { DetailRow } from "@/components/detail-row";
 import { CheckField, Field, SelectField } from "@/components/fields";
 import { PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
@@ -126,29 +127,36 @@ export default async function GuardianKidsPage() {
               <ul className="mt-2 divide-y divide-line">
                 {missions.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-center gap-2 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold break-words">{m.title}</p>
-                      <p className="text-[13px] text-ink-muted">
-                        {m.points === 0 ? "Obrigação" : `Extra, ${m.points} pontos`} ·{" "}
-                        {MISSION_RECURRENCES[m.recurrence]} · {STATE_LABEL[m.state]}
-                        {m.state === "approved" && m.granted > 0 && ` (+${m.granted})`}
-                        {m.state === "approved" && m.granted < m.points && " (teto do dia)"}
-                      </p>
-                    </div>
-                    <ConfirmDeleteButton
-                      action={deleteMission.bind(null, m.id)}
-                      label={`Excluir missão: ${m.title}`}
-                      question={`Excluir a missão "${m.title}"? Os pontos já dados continuam.`}
-                    />
                     <div className="w-full">
-                      <ModalButton label={`Editar missão ${m.title}`}>
-                        <MissionForm
-                          // Depois de salvar, o formulário volta com os valores novos.
-                          key={`${m.title}-${m.points}-${m.recurrence}`}
-                          child={child.memberId}
-                          mission={m}
+                      <DetailRow
+                        title={m.title}
+                        summary={
+                          <span className="block w-full">
+                            <span className="block font-semibold break-words">{m.title}</span>
+                            <span className="block text-[13px] text-ink-muted">
+                              {m.points === 0 ? "Obrigação" : `Extra, ${m.points} pontos`} ·{" "}
+                              {MISSION_RECURRENCES[m.recurrence]} · {STATE_LABEL[m.state]}
+                              {m.state === "approved" && m.granted > 0 && ` (+${m.granted})`}
+                              {m.state === "approved" && m.granted < m.points && " (teto do dia)"}
+                            </span>
+                          </span>
+                        }
+                      >
+                        <ModalButton label={`Editar missão ${m.title}`} variant="ghost">
+                          <MissionForm
+                            // Depois de salvar, o formulário volta com os valores novos.
+                            key={`${m.title}-${m.points}-${m.recurrence}`}
+                            child={child.memberId}
+                            mission={m}
+                          />
+                        </ModalButton>
+                        <ConfirmDeleteButton
+                          action={deleteMission.bind(null, m.id)}
+                          label={`Excluir missão: ${m.title}`}
+                          question={`Excluir a missão "${m.title}"? Os pontos já dados continuam.`}
+                          text="Excluir missão"
                         />
-                      </ModalButton>
+                      </DetailRow>
                     </div>
                     {m.state === "pending" && (
                       <Decide

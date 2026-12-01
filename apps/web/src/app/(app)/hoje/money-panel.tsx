@@ -75,7 +75,17 @@ function useMoneySummary(userId: string) {
   return { state, refresh };
 }
 
-export function MoneyPanel({ userId }: { userId: string }) {
+/** Em Hoje cabem poucas linhas: o resto está em Dinheiro. */
+const BILLS_SHOWN = 3;
+const ALERTS_SHOWN = 2;
+
+interface PanelProps {
+  userId: string;
+  showMoney: boolean;
+  showBills: boolean;
+}
+
+export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
   const { state, refresh } = useMoneySummary(userId);
 
   if (state.kind === "loading" || state.kind === "hidden") return null;
@@ -100,12 +110,17 @@ export function MoneyPanel({ userId }: { userId: string }) {
 
   return (
     <div className="mb-4 grid items-start gap-4 lg:grid-cols-2">
-      {alerts.length > 0 && (
+      {showMoney && alerts.length > 0 && (
         <div className="lg:col-span-2">
-          <AlertList alerts={alerts} />
+          <AlertList alerts={alerts.slice(0, ALERTS_SHOWN)} />
+          {alerts.length > ALERTS_SHOWN && (
+            <Link href="/dinheiro" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-brand">
+              Mais {alerts.length - ALERTS_SHOWN} em Dinheiro
+            </Link>
+          )}
         </div>
       )}
-      {hasAccounts ? (
+      {!showMoney ? null : hasAccounts ? (
         <FreeMoneyCard result={overview} note={`${receivable}${horizonText(overview.horizon)}`} />
       ) : (
         <p className="card">
@@ -115,13 +130,14 @@ export function MoneyPanel({ userId }: { userId: string }) {
           para ver o seu dinheiro livre aqui.
         </p>
       )}
+      {showBills && (
       <section className="card">
         <h2 className="font-display text-2xl font-semibold">Contas a vencer</h2>
         {bills.length === 0 && (
           <p className="mt-3 text-ink-muted">Nada atrasado nem vencendo nos próximos 7 dias.</p>
         )}
         <ul className="divide-y divide-line">
-          {bills.map((bill) => {
+          {bills.slice(0, BILLS_SHOWN).map((bill) => {
             const status = dueStatus(dueAtFromDay(bill.dueDay)!, new Date(`${today}T15:00:00Z`));
             return (
               <li key={bill.id} className="py-3">
@@ -172,9 +188,12 @@ export function MoneyPanel({ userId }: { userId: string }) {
           })}
         </ul>
         <Link href="/dinheiro" className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand">
-          Ver tudo em Dinheiro
+          {bills.length > BILLS_SHOWN
+            ? `Ver tudo em Dinheiro (mais ${bills.length - BILLS_SHOWN})`
+            : "Ver tudo em Dinheiro"}
         </Link>
       </section>
+      )}
     </div>
   );
 }

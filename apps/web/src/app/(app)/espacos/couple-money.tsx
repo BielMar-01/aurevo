@@ -82,8 +82,12 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
           Nenhuma despesa do casal ainda. Em Lançar, marque “Despesa do casal”.
         </p>
       )}
+      {months.length > 0 && months.every((m) => Number(m.pending_cents) === 0) && (
+        <p className="mt-2 font-semibold">Está tudo em dia.</p>
+      )}
       <ul className="divide-y divide-line">
-        {months.map((m) => {
+        {/* O mês atual e os que têm algo a acertar; os outros ficam logo abaixo. */}
+        {months.filter((m, i) => i === 0 || Number(m.pending_cents) !== 0).map((m) => {
           const pending = Number(m.pending_cents);
           const amount = formatBRL(Math.abs(pending));
           // Em minúscula para continuar a frase; sozinha, ganha a maiúscula.
@@ -140,6 +144,27 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
           );
         })}
       </ul>
+
+      {months.some((m, i) => i > 0 && Number(m.pending_cents) === 0) && (
+        <details className="mt-2">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
+            Meses em dia ({months.filter((m, i) => i > 0 && Number(m.pending_cents) === 0).length})
+          </summary>
+          <ul className="divide-y divide-line">
+            {months
+              .filter((m, i) => i > 0 && Number(m.pending_cents) === 0)
+              .map((m) => (
+                <li key={m.month} className="py-2">
+                  <p className="font-semibold first-letter:uppercase">{monthName(m.month)}</p>
+                  <p className="text-[13px] text-ink-muted">
+                    Você pagou {formatBRL(Number(m.my_cents))} e {partner} pagou{" "}
+                    {formatBRL(Number(m.partner_cents))}.
+                  </p>
+                </li>
+              ))}
+          </ul>
+        </details>
+      )}
 
       {done.length > 0 && (
         <details className="mt-2">

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
+import { DetailRow } from "@/components/detail-row";
 import type { SharedSpaceInfo } from "@/lib/server/couple";
 import {
   createFamilySpace,
@@ -60,16 +61,20 @@ export function FamilySection({
       <h2 className="font-display text-2xl font-semibold">Família</h2>
       <ul aria-label="Pessoas da Família" className="divide-y divide-line">
         <li className="py-2 font-semibold">Você</li>
-        {family.others.map((member) => (
-          <li key={member.memberId} className="flex flex-wrap items-center gap-2 py-2">
-            <p className="min-w-0 flex-1 font-semibold break-words">
+        {family.others.map((member) => {
+          const identity = (
+            <span className="block min-w-0 font-semibold break-words">
               {member.name}
               <span className="block text-[13px] font-normal text-ink-muted">
                 {ROLE_LABEL[member.role]}
               </span>
-            </p>
-            {family.isOwner && (
-              <div className="flex w-full flex-wrap gap-x-3">
+            </span>
+          );
+          return (
+            <li key={member.memberId} className="py-2">
+              {family.isOwner ? (
+                <DetailRow title={member.name} summary={identity}>
+              <div className="flex flex-col items-start">
                 <ActionButton
                   action={setFamilyRole.bind(null, member.memberId, member.role === "guardian" ? "member" : "guardian")}
                   question={
@@ -96,9 +101,13 @@ export function FamilySection({
                   Remover {member.name}
                 </ActionButton>
               </div>
-            )}
-          </li>
-        ))}
+                </DetailRow>
+              ) : (
+                identity
+              )}
+            </li>
+          );
+        })}
         {family.children.map((child) => (
           <li key={child.memberId} className="py-2 font-semibold break-words">
             {child.name}

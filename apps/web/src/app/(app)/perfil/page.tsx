@@ -9,7 +9,6 @@ import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { SignOutButton } from "@/components/sign-out-button";
-import { ThemeChooser } from "@/components/theme-chooser";
 import { fetchAll } from "@/lib/server/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import { saveName } from "./actions";
@@ -24,9 +23,11 @@ const longDate = new Intl.DateTimeFormat("pt-BR", {
 });
 
 const LINKS = [
-  { href: "/espacos", title: "Espaços", text: "Casal, Família e onde nasce o que é novo." },
-  { href: "/avisos", title: "Avisos", text: "Lembretes e horário de silêncio." },
-  { href: "/perfil/falhas", title: "Registro de falhas", text: "O que deu errado no app, sem o seu conteúdo." },
+  {
+    href: "/configuracoes",
+    title: "Configurações",
+    text: "Tela Hoje, aparência, Dinheiro, avisos, seus dados e a conta.",
+  },
 ];
 
 export default async function ProfilePage() {
@@ -37,10 +38,6 @@ export default async function ProfilePage() {
       <>
         <PageHeader title="Perfil" />
         <EmptyState>Entre com uma conta para ver o seu perfil.</EmptyState>
-        <section className="card mt-4">
-          <h2 className="mb-3 font-display text-2xl font-semibold">Tema</h2>
-          <ThemeChooser />
-        </section>
       </>
     );
   }
@@ -91,14 +88,6 @@ export default async function ProfilePage() {
           <EmptyState>Não consegui carregar os dias ativos agora.</EmptyState>
         )}
 
-        <section className="card">
-          <h2 className="font-display text-2xl font-semibold">Aparência</h2>
-          <p className="mt-1 mb-3 text-ink-muted">
-            Vale para este aparelho. Automático acompanha o tema do celular ou do computador.
-          </p>
-          <ThemeChooser />
-        </section>
-
         {LINKS.map((link) => (
           <Link key={link.href} href={link.href} className="card flex items-center justify-between gap-3">
             <span>
@@ -109,11 +98,7 @@ export default async function ProfilePage() {
           </Link>
         ))}
 
-        <div className="flex flex-wrap items-start gap-3">
-          {/* Download de arquivo, não navegação entre telas. */}
-          <a href="/api/export" download className="button-ghost">
-            Baixar meus dados
-          </a>
+        <div>
           <SignOutButton />
         </div>
       </div>

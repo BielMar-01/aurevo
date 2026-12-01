@@ -10,8 +10,9 @@ import {
   visibleTasks,
   type ListItem,
   type ListKey,
+  type TodayCard,
 } from "@aurevo/core";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { MoneyPanel } from "./money-panel";
@@ -46,11 +47,14 @@ export function TodayScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
   // As repetidas que só vencem depois ficam em Tarefas.
   const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
+  const shows = (card: TodayCard) => !view?.hiddenToday?.includes(card);
   // O que falta hoje: tarefas do dia e hábitos ainda sem marcação.
   const pending =
     view && tasks
-      ? tasksForToday(tasks.now, today).filter((task) => !task.doneAt).length +
-        habitsForToday(view.habits, today).filter((habit) => !habit.days.includes(today)).length
+      ? (shows("tasks") ? tasksForToday(tasks.now, today).filter((task) => !task.doneAt).length : 0) +
+        (shows("habits")
+          ? habitsForToday(view.habits, today).filter((habit) => !habit.days.includes(today)).length
+          : 0)
       : null;
 
   return (
@@ -58,7 +62,6 @@ export function TodayScreen({ userId }: { userId: string }) {
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
       <HojeHeader shown={Boolean(owned)} name={view?.firstName} pending={pending} />
       <SyncBanner {...banner} />
-      <MoneyPanel userId={userId} />
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
@@ -74,35 +77,52 @@ export function TodayScreen({ userId }: { userId: string }) {
           <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
         </a>
       ) : null}
-      {/* Antes das tarefas: no mercado, a lista precisa estar à mão. */}
-      {view && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
       {view && tasks ? (
-        <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-          <TodayTasks
-            tasks={tasks.now}
-            today={today}
-            waiting={waiting}
-            spaces={sharedSpacesIn(view)}
-            people={{ couple: view.couple?.people, family: view.family?.people }}
-            userId={userId}
-            initial={defaultSpace(view)}
-          />
-          <TodayHabits
-            habits={sortHabits(view.habits)}
-            today={today}
-            waiting={waiting}
-            spaces={sharedSpacesIn(view)}
-            initial={defaultSpace(view)}
-          />
-          {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
-          <a href="/resumo" className="card flex items-center justify-between gap-3 lg:col-span-2">
-            <span>
-              <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
-              <span className="text-ink-muted">O que foi feito, as metas e o que vem pela frente.</span>
-            </span>
-            <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+        <>
+          <div className="mb-4 grid items-start gap-4 empty:hidden lg:grid-cols-[3fr_2fr]">
+            {shows("tasks") && (
+              <TodayTasks
+                tasks={tasks.now}
+                today={today}
+                waiting={waiting}
+                spaces={sharedSpacesIn(view)}
+                people={{ couple: view.couple?.people, family: view.family?.people }}
+                userId={userId}
+                initial={defaultSpace(view)}
+              />
+            )}
+            {shows("habits") && (
+              <TodayHabits
+                habits={sortHabits(view.habits)}
+                today={today}
+                waiting={waiting}
+                spaces={sharedSpacesIn(view)}
+                initial={defaultSpace(view)}
+              />
+            )}
+          </div>
+          {(shows("money") || shows("bills")) && (
+            <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
+          )}
+          {shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
+          {shows("week") && (
+            // Navegação completa: sem rede, o service worker entrega a tela guardada.
+            <a href="/resumo" className="card mb-4 flex items-center justify-between gap-3">
+              <span>
+                <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
+                <span className="text-ink-muted">O que foi feito, as metas e o que vem pela frente.</span>
+              </span>
+              <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+            </a>
+          )}
+          <a
+            href="/configuracoes/hoje"
+            className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-brand"
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            Escolher o que aparece em Hoje
           </a>
-        </div>
+        </>
       ) : (
         <EmptyState>
           {loading

@@ -6,6 +6,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Settings,
   Target,
   UserRound,
   Users,
@@ -29,6 +30,7 @@ const ITEMS = [
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
   { href: "/espacos", label: "Espaços", icon: Users, wide: true },
   { href: "/perfil", label: "Perfil", icon: UserRound, wide: true },
+  { href: "/configuracoes", label: "Ajustes", icon: Settings, wide: true },
 ];
 
 /** Barra inferior no celular; menu lateral, que pode ser recolhido, nas telas maiores. */

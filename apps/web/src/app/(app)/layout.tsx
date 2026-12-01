@@ -1,4 +1,4 @@
-import { Users } from "lucide-react";
+import { Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             Modo demonstração: os dados são de exemplo e nada é salvo.
           </p>
         )}
-        {/* No celular, a barra de baixo não tem lugar para Espaços nem Perfil. */}
+        {/* No celular, a barra de baixo não tem lugar para Espaços, Configurações nem Perfil. */}
         <div className="flex justify-end gap-2 px-4 pt-3 sm:hidden">
           <Link
             href="/espacos"
@@ -34,6 +34,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <Users aria-hidden className="size-5" strokeWidth={1.75} />
             Espaços
+          </Link>
+          <Link
+            href="/configuracoes"
+            aria-label="Configurações"
+            className="flex size-11 items-center justify-center rounded-md border border-line bg-surface-200 shadow-sm"
+          >
+            <Settings aria-hidden className="size-5" strokeWidth={1.75} />
           </Link>
           <Link href="/perfil" aria-label="Perfil" className="rounded-full">
             <Avatar />

@@ -12,11 +12,12 @@ import {
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { AlarmClock, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
+import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 import { offerUndo } from "@/lib/undo";
-import { EditButton, EditPanel } from "./edit-panel";
+import { EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
 import { readTask, TaskFields } from "./item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
@@ -45,41 +46,33 @@ const setDue = (itemId: string, day: string) =>
   enqueue({ id: crypto.randomUUID(), itemId, type: "setDue", day });
 
 /** Empurra para amanhã ou para a semana que vem, sem abrir o formulário. */
-function Snooze({ task }: { task: Task }) {
-  const [open, setOpen] = useState(false);
+function Snooze({ task, onDone }: { task: Task; onDone: () => void }) {
   const today = todayInSaoPaulo();
   const dueDay = todayInSaoPaulo(new Date(task.dueAt!));
 
   async function snooze(label: string, day: string) {
-    setOpen(false);
+    onDone();
     if (await setDue(task.id, day)) {
       offerUndo(`Adiada para ${label.toLowerCase()}: ${task.title}`, () => void setDue(task.id, dueDay));
     }
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 pl-12">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={`Adiar: ${task.title}`}
-        onClick={() => setOpen(!open)}
-        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-semibold text-brand"
-      >
+    <div role="group" aria-label={`Adiar: ${task.title}`} className="flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1 font-semibold">
         <AlarmClock aria-hidden className="size-4" />
-        Adiar
-      </button>
-      {open &&
-        snoozeOptions(today).map((option) => (
-          <button
-            key={option.day}
-            type="button"
-            className="button-ghost text-[13px]!"
-            onClick={() => void snooze(option.label, option.day)}
-          >
-            {option.label}
-          </button>
-        ))}
+        Adiar para
+      </span>
+      {snoozeOptions(today).map((option) => (
+        <button
+          key={option.day}
+          type="button"
+          className="button-ghost"
+          onClick={() => void snooze(option.label, option.day)}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -103,7 +96,9 @@ interface RowProps {
   userId: string;
 }
 
+/** Na linha, só o que ajuda a decidir; o resto e as ações ficam nos detalhes. */
 function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const isDone = Boolean(task.doneAt);
   const StateIcon = isDone ? SquareCheck : Square;
@@ -113,67 +108,98 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
   const assigned = assigneeLabel(task, members, userId);
   // Quem não criou também edita o que é compartilhado (RN-034); só quem criou muda quem vê.
   const canShare = spaces.length > 0 && !task.author;
+  const canSnooze = !isDone && Boolean(task.dueAt) && todayInSaoPaulo(new Date(task.dueAt!)) <= todayInSaoPaulo();
+  const meta = (
+    <>
+      {dueLabel(task)}
+      {rule && (
+        <span className="inline-flex items-center gap-1">
+          <Repeat aria-hidden className="size-4" />
+          {describeRepeat(rule)}
+        </span>
+      )}
+      {assigned && (
+        <span className="inline-flex items-center gap-1 font-semibold text-ink">
+          <UserCheck aria-hidden className="size-4" />
+          {assigned}
+        </span>
+      )}
+    </>
+  );
 
   return (
-    <li className="py-2">
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
-          onClick={() => {
-            setEditing(false);
-            void enqueue({
-              id: crypto.randomUUID(),
-              itemId: task.id,
-              type: "setDone",
-              doneAt: isDone ? null : new Date().toISOString(),
-              ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
-            });
-          }}
-          className={`flex size-11 shrink-0 items-center justify-center rounded-md text-brand`}
-        >
-          <StateIcon aria-hidden className={`size-6 ${isDone ? "animate-pop" : ""}`} />
-        </button>
-        <div className="min-w-0 flex-1">
-          <p className={`break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
+    <li className="flex items-center gap-1 py-1">
+      <button
+        type="button"
+        aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
+        onClick={() => {
+          void enqueue({
+            id: crypto.randomUUID(),
+            itemId: task.id,
+            type: "setDone",
+            doneAt: isDone ? null : new Date().toISOString(),
+            ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
+          });
+        }}
+        className="flex size-11 shrink-0 items-center justify-center rounded-md text-brand"
+      >
+        <StateIcon aria-hidden className={`size-6 ${isDone ? "animate-pop" : ""}`} />
+      </button>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-md text-left"
+      >
+        <span className="sr-only">Detalhes de {task.title}. </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
             {task.title}
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
-            {dueLabel(task)}
-            {rule && (
-              <span className="inline-flex items-center gap-1">
-                <Repeat aria-hidden className="size-4" />
-                {describeRepeat(rule)}
-              </span>
-            )}
-            {assigned && (
-              <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                <UserCheck aria-hidden className="size-4" />
-                {assigned}
-              </span>
-            )}
-            <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
+          </span>
+          <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-muted empty:hidden">
+            {meta}
+            {/* "Só você" é o comum: só o que é compartilhado ganha etiqueta. */}
+            {space && <VisibilityLabel short shared={task.shared} space={task.space} author={task.author} />}
             {waiting && <WaitingChip />}
-          </p>
-        </div>
-        {!isDone && (
-          <EditButton label={`Editar: ${task.title}`} open={editing} onClick={() => setEditing(!editing)} />
-        )}
-        {task.canDelete !== false && (
-          <DeleteButton
-            itemId={task.id}
-            label={`Excluir: ${task.title}`}
-            done={
-              task.repeat && !isDone
-                ? `Excluída, e a repetição também: ${task.title}`
-                : `Excluída: ${task.title}`
-            }
-          />
-        )}
-      </div>
-      {/* Só o que já venceu ou vence hoje: o resto muda em Editar. */}
-      {!isDone && task.dueAt && todayInSaoPaulo(new Date(task.dueAt)) <= todayInSaoPaulo() && (
-        <Snooze task={task} />
+          </span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted" />
+      </button>
+      {open && (
+        <Modal title={task.title} onClose={() => setOpen(false)}>
+          <div className="flex flex-col gap-3">
+            <p className="flex flex-wrap items-center gap-2 text-ink-muted">
+              {task.dueAt ? null : <span>Sem data</span>}
+              {meta}
+              <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
+              {waiting && <WaitingChip />}
+            </p>
+            {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
+            {!isDone && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`Editar: ${task.title}`}
+                className="button-ghost self-start"
+                onClick={() => setEditing(true)}
+              >
+                Editar
+              </button>
+            )}
+            {task.canDelete !== false && (
+              <DeleteButton
+                itemId={task.id}
+                label={`Excluir: ${task.title}`}
+                text="Excluir"
+                done={
+                  task.repeat && !isDone
+                    ? `Excluída, e a repetição também: ${task.title}`
+                    : `Excluída: ${task.title}`
+                }
+              />
+            )}
+          </div>
+        </Modal>
       )}
       {editing && !isDone && (
         <EditPanel
