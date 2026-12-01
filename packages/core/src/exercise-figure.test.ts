@@ -70,9 +70,38 @@ describe("figura animada", () => {
     }
   });
 
+  it("de frente, os dois lados são iguais, espelhados", () => {
+    const fronts = KEYS.filter((key) => figureAt(key, 0).view === "front");
+    expect(fronts).toEqual(["desenvolvimento", "elevacao-lateral", "puxada-frontal"]);
+    for (const key of fronts) {
+      for (const figure of moments(key)) {
+        for (const part of ["shoulder", "elbow", "hand", "knee", "ankle"] as const) {
+          expect(figure.near[part][0] - 100).toBeCloseTo(100 - figure.far[part][0], 6);
+          expect(figure.near[part][1]).toBeCloseTo(figure.far[part][1], 6);
+        }
+      }
+    }
+  });
+
+  it("os equipamentos acompanham as mãos", () => {
+    for (const key of KEYS) {
+      for (const figure of moments(key)) {
+        for (const plate of figure.plates ?? []) {
+          expect([figure.near.hand, figure.far.hand]).toContainEqual(plate.at);
+        }
+        if (figure.bar) expect(figure.bar[0][1]).toBeCloseTo(figure.near.hand[1], 6);
+        if (figure.cable && figure.view === "side") expect(figure.cable[1]).toEqual(figure.near.hand);
+      }
+    }
+  });
+
+  it("há 16 exercícios animados", () => {
+    expect(KEYS).toHaveLength(16);
+  });
+
   it("só diz que há animação para o que tem", () => {
     expect(hasAnimation("flexao")).toBe(true);
-    expect(hasAnimation("supino-reto")).toBe(false);
+    expect(hasAnimation("leg-press")).toBe(false);
     expect(hasAnimation("toString")).toBe(false);
   });
 });

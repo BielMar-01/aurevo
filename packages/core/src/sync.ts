@@ -306,6 +306,10 @@ export interface WorkoutData {
   last: LastSets;
   /** Os treinos mais recentes da própria pessoa, do mais novo para o mais antigo. */
   recent: SavedWorkout[];
+  /** Os treinos dos últimos dias, para o resumo da semana. Ausente no que foi guardado antes. */
+  week?: { id: string; startedAt: string; seconds: number }[];
+  /** O hábito marcado ao guardar um treino; null ou ausente: nenhum. */
+  habitId?: string | null;
 }
 
 export const RECENT_WORKOUTS = 10;
@@ -528,8 +532,24 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       case "logWorkout": {
         if (!workouts || workouts.recent.some((w) => w.id === op.itemId)) break;
         const saved = { id: op.itemId, ...op.log };
+        // O banco faz a mesma marcação quando o treino sobe (mark_workout_habit).
+        const linked = workouts.habitId ? habits.get(workouts.habitId) : undefined;
+        if (linked) {
+          const day = todayInSaoPaulo(new Date(op.log.startedAt));
+          if (!linked.days.includes(day)) {
+            habits.set(linked.id, {
+              ...linked,
+              days: [...linked.days, day],
+              amounts: { ...linked.amounts, [day]: 1 },
+            });
+          }
+        }
         workouts = {
           ...workouts,
+          week: [
+            { id: saved.id, startedAt: saved.startedAt, seconds: saved.seconds },
+            ...(workouts.week ?? []),
+          ],
           recent: [saved, ...workouts.recent]
             .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
             .slice(0, RECENT_WORKOUTS),
@@ -539,7 +559,11 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       }
       case "deleteWorkout":
         if (workouts) {
-          workouts = { ...workouts, recent: workouts.recent.filter((w) => w.id !== op.itemId) };
+          workouts = {
+            ...workouts,
+            recent: workouts.recent.filter((w) => w.id !== op.itemId),
+            week: (workouts.week ?? []).filter((w) => w.id !== op.itemId),
+          };
         }
         break;
       case "createList": {

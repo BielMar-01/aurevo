@@ -31,6 +31,8 @@ export interface WeekReview {
   goals: WeekGoal[];
   /** Atrasadas e as dos próximos 7 dias que são com a pessoa. */
   upcoming: Task[];
+  /** Os treinos da própria pessoa nesses 7 dias. */
+  workouts: { count: number; seconds: number };
 }
 
 export function weekReview(data: TodayData, today: string, userId: string): WeekReview {
@@ -69,5 +71,11 @@ export function weekReview(data: TodayData, today: string, userId: string): Week
       (!task.assignee || task.assignee === userId),
   );
 
-  return { from, done, habits, goals, upcoming };
+  const trained = (data.workouts?.week ?? []).filter((w) => inWeek(dayOf(w.startedAt)));
+  const workouts = {
+    count: trained.length,
+    seconds: trained.reduce((sum, w) => sum + w.seconds, 0),
+  };
+
+  return { from, done, habits, goals, upcoming, workouts };
 }
