@@ -70,6 +70,8 @@ const details = {
   timesPerWeek: z.number().int().min(1).max(6).optional(),
   /** Meta com quantidade e período. Não combina com a frequência acima. */
   tracker: tracker.optional(),
+  /** Horário do lembrete do hábito ("HH:MM"). */
+  reminder: z.string().regex(TIME_PATTERN).optional(),
   /** Período do dia, só em tarefa e hábito. */
   period: z.enum(DAY_PERIOD_KEYS as [DayPeriod, ...DayPeriod[]]).optional(),
 };
@@ -97,6 +99,7 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   }
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
   if (op.period && op.kind === "list_item") fail("período só em tarefa e hábito");
+  if (op.reminder && op.kind !== "habit") fail("lembrete só em hábito");
   if ((op.habitDays || op.timesPerWeek) && op.kind !== "habit") fail("meta só em hábito");
   if (op.habitDays && op.timesPerWeek) fail("escolha um tipo de meta");
   if (op.tracker) {
@@ -279,6 +282,8 @@ export interface Habit extends HabitGoal, Sharing {
   tracker?: Tracker | null;
   /** Período do dia escolhido. */
   period?: DayPeriod | null;
+  /** Horário do lembrete ("HH:MM"). */
+  reminder?: string | null;
   /** "art:nome" ou "photo:caminho". */
   image?: string | null;
   /** Anotações da própria pessoa, por dia. */
@@ -510,6 +515,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
             period: op.period ?? null,
+            reminder: op.reminder ?? null,
             image: op.art ? `art:${op.art}` : null,
             notes: {},
             ...sharingFor(targetOf(op)),
@@ -544,6 +550,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
             period: op.period ?? null,
+            reminder: op.reminder ?? null,
           });
         }
         break;

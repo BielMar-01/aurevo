@@ -120,3 +120,25 @@ describe("operationSchema", () => {
     expect(operationSchema.safeParse(value).success).toBe(false);
   });
 });
+
+describe("lembrete do hábito", () => {
+  it("guarda o horário na criação e a edição o troca ou limpa", () => {
+    const made = applyOperations(empty, [{ ...createHabit, reminder: "07:30" }]);
+    expect(made.habits[0]!.reminder).toBe("07:30");
+    const changed = applyOperations(made, [
+      { id: OP, itemId: HABIT, type: "edit", kind: "habit", title: "Ler", reminder: "21:00" },
+    ]);
+    expect(changed.habits[0]!.reminder).toBe("21:00");
+    const cleared = applyOperations(changed, [{ id: OP, itemId: HABIT, type: "edit", kind: "habit", title: "Ler" }]);
+    expect(cleared.habits[0]!.reminder).toBeNull();
+  });
+
+  it("a validação aceita HH:MM só em hábito", () => {
+    const ok = (reminder: string, kind = "habit") =>
+      operationSchema.safeParse({ ...createTask, kind, reminder }).success;
+    expect(ok("07:30")).toBe(true);
+    expect(ok("7:30")).toBe(false);
+    expect(ok("25:00")).toBe(false);
+    expect(ok("07:30", "task")).toBe(false);
+  });
+});
