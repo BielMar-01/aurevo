@@ -9,8 +9,9 @@ const BIA = "00000000-0000-0000-0000-0000000002a2";
 let h: Awaited<ReturnType<typeof createDatabase>>;
 const rows = async <T = Record<string, unknown>>(user: string | null, sql: string, params: unknown[] = []) =>
   (await h.as<T>(user, sql, params)).rows;
+/** O administrador chama como quem já passou pela verificação em duas etapas. */
 const call = async <T>(user: string | null, sql: string, params: unknown[] = []) =>
-  Object.values((await rows<Record<string, T>>(user, sql, params))[0] ?? {})[0] as T;
+  Object.values((await h.as<Record<string, T>>(user, sql, params, user === ADM ? "aal2" : "aal1")).rows[0] ?? {})[0] as T;
 const fails = (user: string | null, sql: string, params: unknown[] = []) =>
   rows(user, sql, params).then(
     () => undefined,
@@ -35,6 +36,14 @@ describe("quem é administrador", () => {
   it("is_admin só é verdadeiro para quem tem o papel", async () => {
     expect(await call(ADM, "select is_admin()")).toBe(true);
     expect(await call(ANA, "select is_admin()")).toBe(false);
+  });
+
+  it("sem a verificação em duas etapas, nem o administrador entra", async () => {
+    for (const sql of ["select admin_overview()", "select admin_accounts()", "select admin_plans()", "select admin_errors()"]) {
+      expect(await fails(ADM, sql), sql).toMatch(/not_admin/);
+    }
+    // is_admin continua verdadeiro: serve só para mostrar o atalho; quem decide é o segundo fator.
+    expect(await call(ADM, "select is_admin()")).toBe(true);
   });
 
   it("as funções do painel recusam quem não é administrador e quem não entrou", async () => {
@@ -107,6 +116,18 @@ describe("o que o administrador vê", () => {
     expect(bia).toMatchObject({ plan: "Pessoal", status: "trial" });
     const plans = await call<Array<{ id: string; accounts: number }>>(ADM, "select admin_plans()");
     expect(plans.map((p) => [p.id, Number(p.accounts)])).toEqual([["free", 2], ["pro", 1]]);
+  });
+
+  it("as falhas do app aparecem agrupadas, sem quem foi nem o detalhe", async () => {
+    for (const [user, message] of [[ANA, "Falhou ao salvar"], [BIA, "Falhou ao salvar"], [ANA, "Outra falha"]] as const) {
+      await h.db.query("insert into app_errors (user_id, source, screen, message, detail) values ($1,'screen','/hoje',$2,'pilha secreta')", [user, message]);
+    }
+    const errors = await call<Array<{ message: string; occurrences: number; people: number }>>(ADM, "select admin_errors()");
+    const saved = errors.find((e) => e.message === "Falhou ao salvar")!;
+    expect([Number(saved.occurrences), Number(saved.people)]).toEqual([2, 2]);
+    expect(JSON.stringify(errors)).not.toMatch(/pilha secreta|user_id|detail/);
+    expect(Number((await call<{ errors_24h: number }>(ADM, "select admin_overview()")).errors_24h)).toBe(3);
+    expect(await fails(ANA, "select admin_errors()")).toMatch(/not_admin/);
   });
 
   it("a consulta de contas fica registrada, com o termo buscado", async () => {

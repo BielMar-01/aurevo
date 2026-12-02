@@ -11,6 +11,9 @@ const SUPABASE_STUB = `
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
+  create function auth.jwt() returns jsonb language sql stable as $$
+    select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+  $$;
   grant usage on schema auth, public to anon, authenticated;
   -- Reproduz os privilégios amplos que o Supabase concede por padrão,
   -- para os testes provarem que as migrações os removem.
@@ -40,8 +43,11 @@ export async function createDatabase() {
     userId: string | null,
     sql: string,
     params: unknown[] = [],
+    /** O nível da sessão: aal2 é quem passou pela verificação em duas etapas. */
+    aal: "aal1" | "aal2" = "aal1",
   ) {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [userId ?? ""]);
+    await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: userId, aal })]);
     await db.exec(`set role ${userId ? "authenticated" : "anon"}`);
     try {
       return await db.query<T>(sql, params);
