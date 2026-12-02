@@ -61,6 +61,10 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Convite por WhatsApp:** o convite (Casal, Família e Grupo) ganhou o botão "Enviar pelo WhatsApp", que abre a conversa com uma mensagem curta e o link. Nada de dado pessoal na mensagem.
 - **Capturas reais** da apresentação: `apps/web/public/capturas/*.jpg`, tiradas da conta de demonstração da Ana (dados fictícios) com um script local; aparecem no Início e em cada área. **Perguntas** (`/perguntas`): textos em `lib/marketing.ts`, com dados estruturados para os buscadores.
 
+### Segurança da conta
+- **Configurações → Segurança:** trocar a senha (pede a de agora), trocar o e-mail (link no endereço novo) e a **verificação em duas etapas** por aplicativo de códigos. Com ela ligada, o login e o proxy mandam para `/verificar` enquanto a sessão for só de senha; o painel de administração a **exige no banco** (`require_admin` só aceita `aal2`). Análise de limites e do que falta em `docs/tech/seguranca.md`; roteiro de backup em `docs/tech/backup-e-restauracao.md`.
+- **Falhas do aplicativo para o administrador:** `/admin/falhas` (agrupadas, sem nome de ninguém).
+
 ### Administração (só leitura)
 - **Papel:** a tabela `admins` (níveis `admin` e `owner`) só é lida pelas funções `is_admin`, `admin_overview`, `admin_accounts` e `admin_plans`; as tabelas `admins`, `plans`, `subscriptions` e `admin_log` ficam fechadas para todos. Quem não é administrador recebe "não encontrado" em `/admin`. O administrador vê só metadados (e-mail, nome, datas, plano), nunca conteúdo; cada consulta de contas fica em `admin_log`.
 - **Telas:** `/admin` (visão geral), `/admin/contas` (busca e páginas) e `/admin/planos`; atalho em Configurações só para administradores. Ainda sem cobrança (veja `docs/product/administracao-e-assinaturas.md`).
