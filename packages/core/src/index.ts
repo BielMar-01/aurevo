@@ -31,3 +31,4 @@ export * from "./workout-stats";
 export * from "./discover";
 export * from "./statement";
 export * from "./agenda";
+export * from "./group";
