@@ -68,3 +68,38 @@ export function effectiveCategories(
   names.delete("Outros");
   return [...names, "Outros"];
 }
+
+export interface BudgetLine {
+  category: string;
+  budgetCents: number;
+  spentCents: number;
+  /** Quanto ainda cabe; negativo quando passou. */
+  leftCents: number;
+  /** Quanto do orçamento já foi usado, de 0 a 100 (passou de 100 vira 100). */
+  percent: number;
+  over: boolean;
+}
+
+/**
+ * Orçamento do mês por categoria, do mais apertado para o mais folgado (RN-065). Categoria sem
+ * valor definido fica de fora.
+ */
+export function budgetLines(
+  budgets: Budget[],
+  spentByCategory: ReadonlyMap<string, number>,
+): BudgetLine[] {
+  return budgets
+    .filter((b) => b.monthlyCents > 0)
+    .map((b) => {
+      const spentCents = Math.max(0, spentByCategory.get(b.category) ?? 0);
+      return {
+        category: b.category,
+        budgetCents: b.monthlyCents,
+        spentCents,
+        leftCents: b.monthlyCents - spentCents,
+        percent: Math.min(100, Math.round((spentCents / b.monthlyCents) * 100)),
+        over: spentCents > b.monthlyCents,
+      };
+    })
+    .sort((a, b) => b.spentCents / b.budgetCents - a.spentCents / a.budgetCents || a.category.localeCompare(b.category, "pt-BR"));
+}
