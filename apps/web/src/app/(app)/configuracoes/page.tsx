@@ -1,7 +1,10 @@
-import { Bell, Database, House, ListPlus, Palette, SunMoon, UserRound, Wallet } from "lucide-react";
+import { Bell, Database, House, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { SignOutButton } from "@/components/sign-out-button";
+import { isAdmin } from "@/lib/server/admin";
+import { createClient } from "@/lib/supabase/server";
 import { SettingsLinks } from "./parts";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -32,7 +35,10 @@ const GROUPS = [
   },
 ];
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  await connection();
+  const supabase = await createClient();
+  const admin = supabase ? await isAdmin(supabase) : false;
   return (
     <>
       <PageHeader title="Configurações" />
@@ -42,6 +48,11 @@ export default function SettingsPage() {
             <SettingsLinks links={group.links} />
           </section>
         ))}
+        {admin && (
+          <section aria-label="Administração" className="card py-2">
+            <SettingsLinks links={[{ href: "/admin", title: "Administração", text: "Contas e planos (só leitura).", icon: ShieldCheck }]} />
+          </section>
+        )}
         <SignOutButton />
       </div>
     </>
