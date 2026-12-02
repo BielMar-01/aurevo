@@ -56,6 +56,11 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Categoria:** sugerida pelo histórico (`suggestCategory`), senão "Outros", e dá para trocar linha a linha. Linhas com problema não impedem as outras; o lote é de até 200.
 - **Agenda** (`/agenda`, aba de Tarefas; abre sem internet): um compromisso é uma tarefa com data e, se tiver, horário. Por isso o lembrete, a repetição e o compartilhamento são os de sempre. Mostra os próximos 30 dias, as atrasadas, o fim das metas e, com internet, as contas a vencer; e um mês em semanas de domingo a sábado, com o dia aberto e o botão de criar já no dia escolhido (`packages/core/src/agenda.ts`).
 
+### Texto, convite e perguntas
+- **Tamanho do texto** (Configurações → Aparência): Padrão, Grande (112,5%) e Muito grande (125%), por aparelho (`data-text` no `<html>`, como o tema). O corpo e os textos pequenos usam `rem` e acompanham a escala; os títulos grandes continuam em pixels.
+- **Convite por WhatsApp:** o convite (Casal, Família e Grupo) ganhou o botão "Enviar pelo WhatsApp", que abre a conversa com uma mensagem curta e o link. Nada de dado pessoal na mensagem.
+- **Capturas reais** da apresentação: `apps/web/public/capturas/*.jpg`, tiradas da conta de demonstração da Ana (dados fictícios) com um script local; aparecem no Início e em cada área. **Perguntas** (`/perguntas`): textos em `lib/marketing.ts`, com dados estruturados para os buscadores.
+
 ### Administração (só leitura)
 - **Papel:** a tabela `admins` (níveis `admin` e `owner`) só é lida pelas funções `is_admin`, `admin_overview`, `admin_accounts` e `admin_plans`; as tabelas `admins`, `plans`, `subscriptions` e `admin_log` ficam fechadas para todos. Quem não é administrador recebe "não encontrado" em `/admin`. O administrador vê só metadados (e-mail, nome, datas, plano), nunca conteúdo; cada consulta de contas fica em `admin_log`.
 - **Telas:** `/admin` (visão geral), `/admin/contas` (busca e páginas) e `/admin/planos`; atalho em Configurações só para administradores. Ainda sem cobrança (veja `docs/product/administracao-e-assinaturas.md`).
