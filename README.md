@@ -56,6 +56,10 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Categoria:** sugerida pelo histórico (`suggestCategory`), senão "Outros", e dá para trocar linha a linha. Linhas com problema não impedem as outras; o lote é de até 200.
 - **Agenda** (`/agenda`, aba de Tarefas; abre sem internet): um compromisso é uma tarefa com data e, se tiver, horário. Por isso o lembrete, a repetição e o compartilhamento são os de sempre. Mostra os próximos 30 dias, as atrasadas, o fim das metas e, com internet, as contas a vencer; e um mês em semanas de domingo a sábado, com o dia aberto e o botão de criar já no dia escolhido (`packages/core/src/agenda.ts`).
 
+### Área pública (apresentação)
+- Páginas abertas a quem não tem conta: `/` (Início), `/o-que-faz` e uma por área (`/o-que-faz/tarefas`, `habitos`, `dinheiro`, `treinos`, `agenda`, `casal-e-familia`, `grupos`), `/para-quem-e` e `/planos` (esboço, sem preços). Todo o texto, em linguagem sem termos técnicos, está em `apps/web/src/lib/marketing.ts`; o mapa, o tom e as palavras a evitar, em `docs/product/area-publica.md`. Um teste (`publico.mjs`) falha se um termo técnico aparecer.
+- O `sitemap.xml` e o `robots.txt` listam só essas páginas; o aplicativo continua fora das buscas.
+
 ### Períodos do dia
 - **Opção:** Configurações → Períodos do dia. Padrão: "do jeito de sempre", sem mudar nada. Ligada, tarefas e hábitos se separam em Manhã (até 11h59), Tarde (12h às 17h59) e Noite (a partir das 18h), com "Sem período" por último, em Hoje, Tarefas e Hábitos. Vale em todos os aparelhos (`profiles.day_periods`) e também sem internet (vai para o aparelho junto com os dados).
 - **Item:** o campo "Período do dia" só aparece com a opção ligada. A tarefa com horário cai sozinha no período certo quando nenhum é escolhido; o escolhido vale mais. O período fica em `items.data.period` (só tarefa e hábito, com checagem no banco) e passa pelas mesmas operações offline. Desligar a opção não apaga nada e a edição preserva o que já estava escolhido.
