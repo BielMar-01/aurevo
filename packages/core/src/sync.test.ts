@@ -18,6 +18,32 @@ const createTask: Operation = {
 };
 const createHabit: Operation = { ...createTask, itemId: HABIT, kind: "habit", title: "Ler" };
 
+describe("período do dia", () => {
+  it("a tarefa e o hábito guardam o período escolhido e a edição o troca ou limpa", () => {
+    const made = applyOperations(empty, [
+      { ...createTask, period: "evening" },
+      { ...createHabit, period: "morning" },
+    ]);
+    expect(made.tasks[0]!.period).toBe("evening");
+    expect(made.habits[0]!.period).toBe("morning");
+    const edited = applyOperations(made, [
+      { id: OP, itemId: TASK, type: "edit", kind: "task", title: "Pagar luz", dueAt: null, period: "afternoon" },
+      { id: OP, itemId: HABIT, type: "edit", kind: "habit", title: "Ler" },
+    ]);
+    expect(edited.tasks[0]!.period).toBe("afternoon");
+    expect(edited.habits[0]!.period).toBeNull();
+  });
+
+  it("a validação aceita os três períodos e recusa o resto e o item de lista", () => {
+    const ok = (period: string, kind = "task") =>
+      operationSchema.safeParse({ ...createTask, kind, period, ...(kind === "list_item" ? { list: "market" } : {}) }).success;
+    for (const p of ["morning", "afternoon", "evening"]) expect(ok(p)).toBe(true);
+    expect(ok("night")).toBe(false);
+    expect(ok("morning", "habit")).toBe(true);
+    expect(ok("morning", "list_item")).toBe(false);
+  });
+});
+
 describe("applyOperations", () => {
   it("aplicar a fila duas vezes dá o mesmo resultado", () => {
     const queue: Operation[] = [

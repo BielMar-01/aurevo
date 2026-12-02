@@ -5,6 +5,7 @@ import { ART_KEYS, type ArtKey } from "./art";
 import type { Modality, Muscle, SheetEntry } from "./workout";
 import { lastSets, workoutLogSchema, type LastSets, type SavedWorkout } from "./workout-session";
 import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
+import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 import { rememberBought, type BoughtItem } from "./shopping";
 
@@ -69,6 +70,8 @@ const details = {
   timesPerWeek: z.number().int().min(1).max(6).optional(),
   /** Meta com quantidade e período. Não combina com a frequência acima. */
   tracker: tracker.optional(),
+  /** Período do dia, só em tarefa e hábito. */
+  period: z.enum(DAY_PERIOD_KEYS as [DayPeriod, ...DayPeriod[]]).optional(),
 };
 
 type Details = z.infer<z.ZodObject<typeof details>> & {
@@ -93,6 +96,7 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
     fail("a vez precisa ser de alguém do rodízio");
   }
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
+  if (op.period && op.kind === "list_item") fail("período só em tarefa e hábito");
   if ((op.habitDays || op.timesPerWeek) && op.kind !== "habit") fail("meta só em hábito");
   if (op.habitDays && op.timesPerWeek) fail("escolha um tipo de meta");
   if (op.tracker) {
@@ -235,6 +239,8 @@ export interface Task extends Sharing {
   rotation?: string[] | null;
   /** Dia combinado de uma repetição mensal. */
   repeatDay?: number | null;
+  /** Período do dia escolhido; sem ele, vale o do horário. */
+  period?: DayPeriod | null;
   /** A tarefa que gerou esta. */
   previousId?: string | null;
 }
@@ -271,6 +277,8 @@ export interface Habit extends HabitGoal, Sharing {
   /** Os dias que a própria pessoa marcou. */
   days: string[];
   tracker?: Tracker | null;
+  /** Período do dia escolhido. */
+  period?: DayPeriod | null;
   /** "art:nome" ou "photo:caminho". */
   image?: string | null;
   /** Anotações da própria pessoa, por dia. */
@@ -325,6 +333,8 @@ export interface TodayData {
   workouts?: WorkoutData;
   /** O que a pessoa escolheu não ver em Hoje. Ausente no que foi guardado antes. */
   hiddenToday?: TodayCard[];
+  /** Separar tarefas e hábitos por manhã, tarde e noite. Ausente no que foi guardado antes: desligado. */
+  dayPeriods?: boolean;
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
@@ -395,6 +405,7 @@ function taskDetails(op: DetailedOp, dueAt: string | null, anchorDay: number | n
     repeatDay: op.repeat === "monthly" && dueAt ? (anchorDay ?? repeatDayOf(dueAt)) : null,
     assignee: op.assignee ?? null,
     rotation: op.rotation ?? null,
+    period: op.period ?? null,
   };
 }
 
@@ -498,6 +509,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
+            period: op.period ?? null,
             image: op.art ? `art:${op.art}` : null,
             notes: {},
             ...sharingFor(targetOf(op)),
@@ -531,6 +543,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             weekdays: op.habitDays ?? null,
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
+            period: op.period ?? null,
           });
         }
         break;
