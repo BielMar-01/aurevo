@@ -45,7 +45,7 @@ type Edit = Extract<Operation, { type: "edit" }>;
 /** Campos de `data` que a pessoa escolhe, por tipo de item. */
 const EDITABLE = {
   task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation", "period"],
-  habit: ["weekdays", "times_per_week", "tracker", "period", "reminder"],
+  habit: ["weekdays", "times_per_week", "tracker", "period", "reminder", "pause"],
   list_item: ["quantity"],
 } as const;
 
@@ -62,6 +62,7 @@ function chosenData(op: Create | Edit, anchorDay?: number) {
       tracker: op.tracker && withoutEmpty(op.tracker),
       period: op.period,
       reminder: op.reminder,
+      pause: op.pause,
     });
   }
   if (op.kind === "list_item") return withoutEmpty({ quantity: op.quantity });

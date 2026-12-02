@@ -7,6 +7,7 @@ import {
   dueAtFromDay,
   firstTaskDay,
   isDayPeriod,
+  MAX_PAUSE_DAYS,
   MAX_TRACKER_DAYS,
   TIME_PATTERN,
   todayInSaoPaulo,
@@ -96,6 +97,22 @@ function ReminderField({ value }: { value?: string | null }) {
         , chega um lembrete nesse horário, nos dias em que o hábito vale e ainda não foi marcado.
       </p>
     </div>
+  );
+}
+
+/** Pausa do hábito (férias, doença): nesses dias ele não vale e a sequência não quebra. */
+function PauseField({ value }: { value?: { from: string; to: string } | null }) {
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="text-sm font-semibold text-ink">Pausar o hábito (opcional)</legend>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="De" type="date" name="pause_from" defaultValue={value?.from ?? ""} />
+        <Field label="Até" type="date" name="pause_to" defaultValue={value?.to ?? ""} />
+      </div>
+      <p className="text-[0.8125rem] text-ink-muted">
+        Nesses dias o hábito some de Hoje, não avisa e a sequência continua de onde parou.
+      </p>
+    </fieldset>
   );
 }
 
@@ -364,6 +381,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
       {choice}
       <PeriodField value={habit?.period} />
       <ReminderField value={habit?.reminder} />
+      <PauseField value={habit?.pause} />
       <SelectField
         label="Frequência"
         name="frequency"
@@ -421,7 +439,12 @@ export function readHabit(values: FormData) {
   // Alguns navegadores mandam os segundos.
   const reminder = String(values.get("reminder") ?? "").slice(0, 5);
   if (reminder && !TIME_PATTERN.test(reminder)) return { error: "Escreva o horário assim: 07:30." };
-  return { ...goal, ...readPeriod(values), ...(reminder ? { reminder } : {}) };
+  const from = String(values.get("pause_from") ?? "");
+  const to = String(values.get("pause_to") ?? "");
+  if (Boolean(from) !== Boolean(to)) return { error: "Para pausar, escolha o primeiro e o último dia." };
+  if (from && to < from) return { error: "O fim da pausa vem antes do começo." };
+  if (from && daysBetween(from, to) > MAX_PAUSE_DAYS) return { error: `A pausa pode durar até ${MAX_PAUSE_DAYS} dias.` };
+  return { ...goal, ...readPeriod(values), ...(reminder ? { reminder } : {}), ...(from ? { pause: { from, to } } : {}) };
 }
 
 function readHabitGoal(values: FormData) {

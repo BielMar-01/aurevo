@@ -4,6 +4,7 @@ import {
   checksInWeek,
   habitStreak,
   isHabitDay,
+  isPaused,
   HABIT_ARTS,
   spaceOf,
   WEEKDAYS,
@@ -39,7 +40,10 @@ function status(habit: Habit, today: string): string {
   const plural = (one: string, many: string) => `${streak} ${streak === 1 ? one : many}`;
   const parts: string[] = [];
 
-  if (habit.timesPerWeek) {
+  if (isPaused(today, habit.pause)) {
+    parts.push(`Em pausa até ${habit.pause!.to.slice(8)}/${habit.pause!.to.slice(5, 7)}`);
+    if (streak > 0) parts.push(habit.timesPerWeek ? plural("semana seguida", "semanas seguidas") : plural("dia seguido", "dias seguidos"));
+  } else if (habit.timesPerWeek) {
     parts.push(`${checksInWeek(habit.days, today)} de ${habit.timesPerWeek} nesta semana`);
     if (streak > 0) parts.push(plural("semana seguida", "semanas seguidas"));
   } else {

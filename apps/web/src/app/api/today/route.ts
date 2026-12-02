@@ -248,6 +248,7 @@ export async function GET() {
         timesPerWeek: row.data.times_per_week ?? null,
         period: row.data.period ?? null,
         reminder: row.data.reminder ?? null,
+        pause: row.data.pause ?? null,
         ...sharing(row, "habit"),
       };
     }),
