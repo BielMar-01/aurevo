@@ -28,7 +28,7 @@ export async function GET() {
   const [personal, shared, profile] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
     loadSharedSpaces(supabase, userId).catch(() => undefined),
-    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id, welcomed_at, checklist_hidden").eq("id", userId).single(),
+    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id, welcomed_at, checklist_hidden, day_periods").eq("id", userId).single(),
   ]);
   if (personal.error || profile.error || shared === undefined) {
     return json({ error: "temporary" }, 503);
@@ -187,6 +187,7 @@ export async function GET() {
       assignee: row.data.assignee ?? null,
       rotation: row.data.rotation ?? null,
       previousId: row.previous_task_id,
+      period: row.data.period ?? null,
       ...sharing(row, "task"),
     })),
     listItems: listItems.data.map((row) => ({
@@ -245,6 +246,7 @@ export async function GET() {
           : [],
         weekdays: row.data.weekdays ?? null,
         timesPerWeek: row.data.times_per_week ?? null,
+        period: row.data.period ?? null,
         ...sharing(row, "habit"),
       };
     }),
@@ -254,6 +256,7 @@ export async function GET() {
     hasAccounts: (accounts.count ?? 0) > 0,
     defaultShare: profile.data.default_share,
     hiddenToday: profile.data.hidden_today,
+    dayPeriods: profile.data.day_periods,
     firstName: firstNameOf(String(profile.data.display_name)),
   };
 

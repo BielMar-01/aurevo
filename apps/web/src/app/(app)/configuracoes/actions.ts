@@ -5,6 +5,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+/** Separar tarefas e hábitos por manhã, tarde e noite. Vale em todos os aparelhos. */
+export async function saveDayPeriods(form: FormData): Promise<{ error?: string }> {
+  const on = form.get("dayPeriods") === "on";
+  const supabase = await createClient();
+  if (!supabase) redirect("/hoje");
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/entrar");
+  const { error } = await supabase.from("profiles").update({ day_periods: on }).eq("id", data.claims.sub);
+  revalidatePath("/configuracoes/periodos");
+  return error ? { error: "Não consegui salvar. Tente de novo." } : {};
+}
+
 /** O formulário manda o que fica à vista; o banco guarda o que fica escondido. */
 export async function saveTodayCards(form: FormData): Promise<{ error?: string }> {
   const shown = new Set(form.getAll("card").map(String));

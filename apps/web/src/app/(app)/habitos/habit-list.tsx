@@ -12,6 +12,7 @@ import {
 } from "@aurevo/core";
 import { Circle, CircleCheck } from "lucide-react";
 import { useState } from "react";
+import { PeriodSections } from "@/components/period-sections";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { HabitFields, readHabit } from "../hoje/item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "../hoje/item-parts";
@@ -152,17 +153,22 @@ export function HabitList({ habits, today, waiting, spaces }: Props) {
   return (
     <section className="card">
       <h2 className="font-display text-2xl font-semibold">Rotina</h2>
-      <ul className="mt-2 divide-y divide-line">
-        {habits.map((habit) => (
-          <HabitRow
-            key={habit.id}
-            habit={habit}
-            today={today}
-            waiting={waiting.has(habit.id)}
-            spaces={spaces}
-          />
-        ))}
-      </ul>
+      <PeriodSections
+        items={habits}
+        render={(list) => (
+          <ul className="mt-2 divide-y divide-line">
+            {list.map((habit) => (
+              <HabitRow
+                key={habit.id}
+                habit={habit}
+                today={today}
+                waiting={waiting.has(habit.id)}
+                spaces={spaces}
+              />
+            ))}
+          </ul>
+        )}
+      />
     </section>
   );
 }

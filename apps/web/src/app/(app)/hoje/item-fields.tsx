@@ -1,13 +1,17 @@
 "use client";
 
 import {
+  DAY_PERIODS,
+  DAY_PERIOD_KEYS,
   daysBetween,
   dueAtFromDay,
   firstTaskDay,
+  isDayPeriod,
   MAX_TRACKER_DAYS,
   TIME_PATTERN,
   todayInSaoPaulo,
   WEEKDAYS,
+  type DayPeriod,
   type Habit,
   type Person,
   type RepeatRule,
@@ -16,6 +20,7 @@ import {
 } from "@aurevo/core";
 import { useState } from "react";
 import { CheckField, Field, SelectField } from "@/components/fields";
+import { useDayPeriods } from "@/lib/offline/use-day-periods";
 
 const REPEAT_OPTIONS = [
   { value: "", label: "Não repete" },
@@ -57,6 +62,32 @@ function DayPicker({ legend, selected }: { legend: string; selected: number[] })
 }
 
 const chosenDays = (values: FormData) => values.getAll("weekday").map(Number);
+
+/**
+ * O período do dia, quando a pessoa escolheu separar por períodos. Com a opção desligada o campo
+ * some, mas o que já estava escolhido é mantido para a edição não apagá-lo sem querer.
+ */
+function PeriodField({ value, timed }: { value?: DayPeriod | null; timed?: boolean }) {
+  const on = useDayPeriods();
+  if (!on) return value ? <input type="hidden" name="period" value={value} /> : null;
+  return (
+    <SelectField
+      label="Período do dia"
+      name="period"
+      defaultValue={value ?? ""}
+      options={[
+        { value: "", label: timed ? "Pelo horário, se tiver" : "Sem período" },
+        ...DAY_PERIOD_KEYS.map((key) => ({ value: key, label: `${DAY_PERIODS[key].label} (${DAY_PERIODS[key].hint})` })),
+      ]}
+    />
+  );
+}
+
+/** O período escolhido no formulário, no formato das operações. */
+const readPeriod = (values: FormData) => {
+  const period = values.get("period");
+  return isDayPeriod(period) ? { period } : {};
+};
 
 interface TaskFieldsProps {
   task?: Task;
@@ -106,6 +137,7 @@ export function TaskFields({ task, people = [], defaultDay }: TaskFieldsProps) {
           />
         </div>
       </div>
+      <PeriodField value={task?.period} timed />
       {timed && (
         <p className="text-[13px] text-ink-muted">
           Com os{" "}
@@ -218,6 +250,7 @@ export function readTask(values: FormData) {
     ...(until ? { until } : {}),
     ...(assignee ? { assignee } : {}),
     ...(rotation.length ? { rotation } : {}),
+    ...readPeriod(values),
   };
 }
 
@@ -304,6 +337,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
     return (
       <>
         {choice}
+        <PeriodField value={habit?.period} />
         <TrackerFields habit={habit} shared={shared} />
       </>
     );
@@ -311,6 +345,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
   return (
     <>
       {choice}
+      <PeriodField value={habit?.period} />
       <SelectField
         label="Frequência"
         name="frequency"
@@ -363,6 +398,11 @@ function readTracker(values: FormData) {
 }
 
 export function readHabit(values: FormData) {
+  const goal = readHabitGoal(values);
+  return "error" in goal ? goal : { ...goal, ...readPeriod(values) };
+}
+
+function readHabitGoal(values: FormData) {
   if (values.get("style") === "tracker") return readTracker(values);
   const frequency = values.get("frequency") as Frequency | null;
   if (frequency === "weekdays") {

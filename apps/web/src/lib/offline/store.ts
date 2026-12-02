@@ -53,6 +53,14 @@ function publish(patch: Partial<StoreState>) {
 
 export const getState = () => state;
 
+/** Para quem só precisa saber o que está guardado, sem puxar a sincronização. */
+export function watchState(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 /** O aviso de envio dura alguns segundos: uma nova sincronização sem novidade não o apaga. */
 function announce(delivered: number) {
   clearTimeout(noticeTimer);
@@ -267,7 +275,7 @@ export async function hasActiveWorkout() {
 
 /** Uma escolha do perfil passa a valer já no que está guardado no aparelho. */
 export async function rememberProfile(
-  patch: Pick<TodayData, "hiddenToday" | "welcomed" | "checklistHidden">,
+  patch: Pick<TodayData, "hiddenToday" | "welcomed" | "checklistHidden" | "dayPeriods">,
 ) {
   try {
     await transact((current) =>
@@ -277,6 +285,8 @@ export async function rememberProfile(
     // Sem armazenamento no aparelho, a escolha chega com a próxima sincronização.
   }
 }
+
+export const rememberDayPeriods = (dayPeriods: boolean) => rememberProfile({ dayPeriods });
 
 export const rememberHiddenToday = (hiddenToday: TodayData["hiddenToday"]) =>
   rememberProfile({ hiddenToday });

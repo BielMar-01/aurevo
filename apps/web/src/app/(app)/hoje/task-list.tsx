@@ -1,5 +1,7 @@
 "use client";
 
+import { PeriodSections } from "@/components/period-sections";
+
 import {
   describeRepeat,
   dueStatus,
@@ -241,18 +243,23 @@ type RowsProps = Pick<Props, "tasks" | "waiting" | "spaces" | "people" | "userId
 
 export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) {
   return (
-    <ul className="ruled mt-2">
-      {tasks.map((task) => (
-        <TaskRow
-          key={task.id}
-          task={task}
-          waiting={waiting.has(task.id)}
-          spaces={spaces}
-          people={people}
-          userId={userId}
-        />
-      ))}
-    </ul>
+    <PeriodSections
+      items={tasks}
+      render={(list) => (
+        <ul className="ruled mt-2">
+          {list.map((task) => (
+            <TaskRow
+              key={task.id}
+              task={task}
+              waiting={waiting.has(task.id)}
+              spaces={spaces}
+              people={people}
+              userId={userId}
+            />
+          ))}
+        </ul>
+      )}
+    />
   );
 }
 

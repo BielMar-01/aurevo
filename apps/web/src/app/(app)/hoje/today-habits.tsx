@@ -2,6 +2,7 @@
 
 import { checksInWeek, isHabitDay, type Habit, type SharedSpace, type Tracker } from "@aurevo/core";
 import { Circle, CircleCheck, Plus } from "lucide-react";
+import { PeriodSections } from "@/components/period-sections";
 import { setDay } from "../habitos/check";
 import { HabitImage } from "../habitos/habit-image";
 import { progressOf, unitOf } from "../habitos/tracker-card";
@@ -65,8 +66,11 @@ export function TodayHabits({ habits, today, waiting, spaces, initial }: Props) 
           {habits.length === 0 ? "Nenhum hábito ainda." : "Nada para marcar hoje."}
         </p>
       ) : (
+        <PeriodSections
+          items={due}
+          render={(list) => (
         <ul className="mt-2 divide-y divide-line">
-          {due.map((habit) => {
+          {list.map((habit) => {
             const checked = habit.days.includes(today);
             const Icon = checked ? CircleCheck : Circle;
             const { tracker } = habit;
@@ -99,6 +103,8 @@ export function TodayHabits({ habits, today, waiting, spaces, initial }: Props) 
             );
           })}
         </ul>
+          )}
+        />
       )}
       <NewItemButton kind="habit" spaces={spaces} initial={initial} />
       {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
