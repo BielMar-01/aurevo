@@ -141,7 +141,7 @@ export function EntryForm({
               onChange={(e) => setInstallments(e.target.value)}
             />
             {split && (
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 O valor acima é o total. Cada parcela pesa no dinheiro livre no mês dela.
               </p>
             )}
@@ -150,7 +150,7 @@ export function EntryForm({
         {type === "transfer" ? (
           <>
             <SelectField label="Para" name="to" options={options} defaultValue={accounts[1]?.id} />
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               Para pagar a fatura, transfira da sua conta para o cartão.
             </p>
           </>
@@ -174,7 +174,7 @@ export function EntryForm({
                 ...categories.map((value) => ({ value, label: value })),
               ]}
             />
-            <p role="status" className="text-[13px] text-ink-muted empty:hidden">
+            <p role="status" className="text-[0.8125rem] text-ink-muted empty:hidden">
               {picked === null && suggested && "Categoria sugerida pelo que você já lançou."}
             </p>
           </>
@@ -183,7 +183,7 @@ export function EntryForm({
         {type === "expense" && partnerName && (
           <div>
             <CheckField label="Despesa do casal" name="couple" />
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               Entra no acerto. {partnerName} vê valor, data, categoria e descrição, nunca a sua conta.
             </p>
           </div>
@@ -196,7 +196,7 @@ export function EntryForm({
             <div className="mt-2 flex flex-col gap-3">
               <Field label="Com quem" name="debtor" maxLength={80} />
               <MoneyField label="Parte dessa pessoa (R$)" name="other" />
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 O valor todo sai da sua conta. A parte dela fica em “Quem me deve” até você receber.
               </p>
             </div>

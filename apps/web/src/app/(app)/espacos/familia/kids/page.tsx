@@ -120,7 +120,7 @@ export default async function GuardianKidsPage() {
                   <Star aria-hidden className="size-5" />
                   {balance} pontos
                 </span>
-                <span className="text-[13px] text-ink-muted">
+                <span className="text-[0.8125rem] text-ink-muted">
                   Hoje: {earned} de {kids.dailyCap} pontos do teto diário.
                 </span>
               </p>
@@ -133,7 +133,7 @@ export default async function GuardianKidsPage() {
                         summary={
                           <span className="block w-full">
                             <span className="block font-semibold break-words">{m.title}</span>
-                            <span className="block text-[13px] text-ink-muted">
+                            <span className="block text-[0.8125rem] text-ink-muted">
                               {m.points === 0 ? "Obrigação" : `Extra, ${m.points} pontos`} ·{" "}
                               {MISSION_RECURRENCES[m.recurrence]} · {STATE_LABEL[m.state]}
                               {m.state === "approved" && m.granted > 0 && ` (+${m.granted})`}
@@ -199,7 +199,7 @@ export default async function GuardianKidsPage() {
                 </ModalButton>
               )}
               <Disclosure label={`Aparelho próprio de ${child.name}${own.length > 0 ? ` (${own.length})` : ""}`}>
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-[0.8125rem] text-ink-muted">
                   Em teste: use só com crianças da sua família. O aparelho conectado mostra apenas o
                   nome, as missões, os pontos e as recompensas de {child.name}, sem conta e sem nada
                   dos adultos. Você pode desligar quando quiser.
@@ -209,7 +209,7 @@ export default async function GuardianKidsPage() {
                     <li key={d.id} className="flex flex-wrap items-center gap-2 py-2">
                       <p className="min-w-0 flex-1 font-semibold">
                         Aparelho {index + 1}
-                        <span className="block text-[13px] font-normal text-ink-muted">
+                        <span className="block text-[0.8125rem] font-normal text-ink-muted">
                           Conectado em {dayOf(d.paired_at)} · usado pela última vez em {dayOf(d.last_seen_at)}
                         </span>
                       </p>
@@ -230,7 +230,7 @@ export default async function GuardianKidsPage() {
                 <ActionButton
                   action={removeChild.bind(null, child.memberId)}
                   question={`Remover o perfil de ${child.name}? As missões, os pontos e o histórico serão apagados de vez.`}
-                  className="min-h-11 px-3 text-[13px] font-semibold text-ink-muted underline"
+                  className="min-h-11 px-3 text-[0.8125rem] font-semibold text-ink-muted underline"
                 >
                   Remover perfil de {child.name}
                 </ActionButton>
@@ -258,7 +258,7 @@ export default async function GuardianKidsPage() {
               <li key={r.id} className="flex items-center gap-2 py-2">
                 <p className="min-w-0 flex-1 font-semibold break-words">
                   {r.title}
-                  <span className="block text-[13px] font-normal text-ink-muted">
+                  <span className="block text-[0.8125rem] font-normal text-ink-muted">
                     {r.cost} pontos
                     {r.moneyCents > 0 && ` · crédito de ${formatBRL(r.moneyCents)}`}
                   </span>
@@ -286,7 +286,7 @@ export default async function GuardianKidsPage() {
                 <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
                   <p className="min-w-0 flex-1 font-semibold break-words">
                     {childName.get(c.memberId)}: {formatBRL(c.moneyCents)}
-                    <span className="block text-[13px] font-normal text-ink-muted">
+                    <span className="block text-[0.8125rem] font-normal text-ink-muted">
                       {c.reason} · {shortDay(c.day)}
                     </span>
                   </p>
@@ -304,7 +304,7 @@ export default async function GuardianKidsPage() {
             <ActionForm action={addChild} submitLabel="Criar perfil" successMessage="Perfil criado.">
               <input type="hidden" name="space" value={family.spaceId} />
               <Field label="Nome ou apelido" name="name" maxLength={40} required />
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 Guardamos só este nome, as missões e os pontos. Não pedimos idade, e-mail nem foto,
                 não há anúncios nem criação de perfil de consumo. Os adultos da Família veem esses
                 dados. Você pode apagar tudo quando quiser.

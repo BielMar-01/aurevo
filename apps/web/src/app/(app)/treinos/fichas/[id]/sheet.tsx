@@ -105,7 +105,7 @@ export function Sheet({ planId, entries, mine, exercises }: Props) {
                     </span>
                     <span className="block min-w-0">
                       <span className="block font-semibold break-words">{entry.name}</span>
-                      <span className="block text-[13px] text-ink-muted">{entrySummary(entry)}</span>
+                      <span className="block text-[0.8125rem] text-ink-muted">{entrySummary(entry)}</span>
                     </span>
                   </span>
                 }

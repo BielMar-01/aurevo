@@ -18,6 +18,24 @@ export interface Area {
   audiences: string[];
 }
 
+/** Capturas reais das telas, tiradas de uma conta de demonstração (dados fictícios). */
+export interface Shot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+export const SHOTS: Record<string, Shot> = {
+  hoje: { src: "/capturas/hoje.jpg", alt: "Tela Hoje do Aurevo: as tarefas do dia, os hábitos e o dinheiro livre.", width: 780, height: 1560 },
+  tarefas: { src: "/capturas/tarefas.jpg", alt: "Tela de Tarefas do Aurevo, com a lista do dia e o botão de nova tarefa.", width: 780, height: 1560 },
+  habitos: { src: "/capturas/habitos.jpg", alt: "Tela de Hábitos e metas do Aurevo, com a sequência e o progresso de cada meta.", width: 780, height: 1560 },
+  dinheiro: { src: "/capturas/dinheiro.jpg", alt: "Tela de Dinheiro do Aurevo, mostrando quanto está realmente livre depois das contas.", width: 780, height: 1560 },
+  treinos: { src: "/capturas/treinos.jpg", alt: "Tela de Treinos do Aurevo, com as fichas prontas para começar.", width: 780, height: 880 },
+  agenda: { src: "/capturas/agenda.jpg", alt: "Tela de Agenda do Aurevo, com os compromissos e prazos dos próximos dias.", width: 780, height: 1560 },
+  "casal-e-familia": { src: "/capturas/casal-e-familia.jpg", alt: "Tela de Espaços do Aurevo, com o Casal, a Família e os grupos.", width: 780, height: 1560 },
+  grupos: { src: "/capturas/grupo.jpg", alt: "Tela de um grupo no Aurevo, com a sequência e as metas de cada pessoa.", width: 780, height: 1560 },
+};
+
 export const AREAS: Area[] = [
   {
     slug: "tarefas",
@@ -219,10 +237,59 @@ export const AUDIENCES: Audience[] = [
   },
 ];
 
+export const FAQ: { question: string; answer: string }[] = [
+  {
+    question: "O Aurevo funciona sem internet?",
+    answer:
+      "Sim, em boa parte. Tarefas, listas, hábitos e treinos abrem e salvam sem sinal e se atualizam quando a internet volta. O que depende de conexão, como convidar alguém ou ver o dinheiro atualizado, espera o sinal.",
+  },
+  {
+    question: "Quem vê o que eu guardo?",
+    answer:
+      "Só você. Tudo começa privado, e compartilhar é uma escolha sua, item por item. A equipe que cuida do sistema vê dados de cadastro, como e-mail e plano, e nunca o que você guarda.",
+  },
+  {
+    question: "Posso usar com a minha esposa, marido ou família?",
+    answer:
+      "Pode. No Casal e na Família vocês compartilham tarefas, listas e contas escolhidas. O resto continua só de cada um. Quem sai leva o que é seu.",
+  },
+  {
+    question: "As crianças podem usar?",
+    answer:
+      "Sim, pelo Modo Kids da Família: missões, pontos e recompensas, sempre sob o cuidado dos responsáveis. A criança não precisa ter conta própria.",
+  },
+  {
+    question: "O Aurevo mexe no meu dinheiro ou no meu banco?",
+    answer:
+      "Não. Ele só organiza: você registra os gastos ou traz o extrato do banco em arquivo. Nada é movimentado e o aplicativo não tem acesso à sua conta no banco.",
+  },
+  {
+    question: "Funciona no iPhone e no Android?",
+    answer:
+      "Funciona em qualquer navegador moderno, no celular e no computador. Para ficar na tela inicial, use a opção de adicionar à tela inicial do navegador. No iPhone, os avisos só chegam depois de adicionar à tela inicial.",
+  },
+  {
+    question: "Posso levar meus dados embora ou excluir a conta?",
+    answer:
+      "Pode, a qualquer momento, em Configurações. Você baixa tudo em arquivo e, se quiser, exclui a conta e os seus dados.",
+  },
+  {
+    question: "Quantas pessoas cabem num grupo?",
+    answer:
+      "Até 20. Cada pessoa escolhe o que mostrar ao grupo; nos treinos, o grupo vê só o dia, o tempo e o número de séries.",
+  },
+  {
+    question: "Quanto custa?",
+    answer:
+      "Os planos ainda estão sendo definidos. Na página de Planos você acompanha o que será anunciado.",
+  },
+];
+
 export const NAV = [
   { href: "/o-que-faz", label: "O que faz" },
   { href: "/para-quem-e", label: "Para quem é" },
   { href: "/planos", label: "Planos" },
+  { href: "/perguntas", label: "Perguntas" },
 ] as const;
 
 /** Os endereços públicos, para o mapa do site e os buscadores. */
@@ -232,6 +299,7 @@ export const PUBLIC_PATHS = [
   ...AREAS.map((area) => `/o-que-faz/${area.slug}`),
   "/para-quem-e",
   "/planos",
+  "/perguntas",
   "/cadastrar",
 ] as const;
 

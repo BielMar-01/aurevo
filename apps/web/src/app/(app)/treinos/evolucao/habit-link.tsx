@@ -50,7 +50,7 @@ export function HabitLink({ habits, current }: { habits: Habit[]; current: strin
                 })),
               ]}
             />
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               Num hábito compartilhado, as outras pessoas veem a marcação, mas não o treino. Excluir um
               treino não desmarca o dia.
             </p>

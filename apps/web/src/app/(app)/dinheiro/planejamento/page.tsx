@@ -30,7 +30,7 @@ function BudgetsSection({ budgets, spent, categories }: Money) {
           return (
             <li key={budget.category} className="py-2">
               <p className="font-semibold break-words">{budget.category}</p>
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 Gasto {formatBRL(used)} de {formatBRL(budget.monthlyCents)} ·{" "}
                 {left >= 0 ? `ainda previsto ${formatBRL(left)}` : `passou ${formatBRL(-left)}`}
               </p>

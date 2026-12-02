@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Dumbbell, ListTodo, Lock, Target, UserRoundPlus, Users, UsersRound, Wallet, WifiOff } from "lucide-react";
 import Link from "next/link";
-import { AREAS, AUDIENCES } from "@/lib/marketing";
+import { PhoneShot } from "@/components/phone-shot";
+import { AREAS, AUDIENCES, SHOTS } from "@/lib/marketing";
 import { SITE } from "@/lib/site";
 
 const ICONS = {
@@ -32,42 +33,6 @@ const structuredData = {
   image: `${SITE.url}/og-aurevo.png`,
 };
 
-/** Um exemplo ilustrativo da tela Hoje, só para dar uma ideia. */
-function Sample() {
-  return (
-    <div aria-hidden className="page-in relative mx-auto w-full max-w-sm select-none [animation-delay:200ms]">
-      <div className="card -rotate-1">
-        <p className="text-[13px] text-ink-muted">terça-feira</p>
-        <p className="font-display text-4xl font-semibold">
-          2 de <em className="font-normal">dezembro</em>
-        </p>
-        <p className="mb-3 font-display text-lg text-ink-muted italic">Bom dia. 3 coisas para hoje.</p>
-        <ul className="ruled text-[15px]">
-          {[
-            ["Mandar o e-mail para o contador", "9h"],
-            ["Comprar o presente", ""],
-          ].map(([title, time]) => (
-            <li key={title} className="flex items-center gap-3 py-2">
-              <span className="size-5 shrink-0 rounded-sm border-2 border-brand" />
-              <span className="min-w-0 flex-1">{title}</span>
-              {time && <span className="text-[13px] text-ink-muted">{time}</span>}
-            </li>
-          ))}
-          <li className="flex items-center gap-3 py-2">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-brand text-on-brand">✓</span>
-            <span className="min-w-0 flex-1">Ler um capítulo</span>
-            <span className="text-[13px] text-ink-muted">12 de 156</span>
-          </li>
-        </ul>
-      </div>
-      <div className="sticky-note animate-float absolute -right-2 -bottom-6 w-44 rotate-3 text-[15px]">
-        <p className="font-display text-lg font-semibold">Dinheiro livre</p>
-        <p className="font-display text-2xl">R$ 1.280,00</p>
-      </div>
-    </div>
-  );
-}
-
 export function Landing() {
   return (
     <>
@@ -94,7 +59,9 @@ export function Landing() {
             </Link>
           </div>
         </div>
-        <Sample />
+        <div className="page-in [animation-delay:200ms]">
+          <PhoneShot shot={SHOTS.hoje!} priority />
+        </div>
       </section>
 
       <section aria-labelledby="tudo" className="mx-auto w-full max-w-5xl px-4 py-10">

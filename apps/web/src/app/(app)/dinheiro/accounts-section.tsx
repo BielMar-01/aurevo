@@ -23,7 +23,7 @@ export function CardDetails({ card }: { card: CardAccount }) {
   const { invoices, limitCents } = card;
   const later = invoices?.laterCents ?? -card.totalCents - card.dueThisMonthCents;
   return (
-    <div className="w-full text-[13px] text-ink-muted">
+    <div className="w-full text-[0.8125rem] text-ink-muted">
       {invoices && invoices.closedCents > 0 && (
         <p className={invoices.overdue ? "font-semibold text-negative" : undefined}>
           Fatura fechada: {formatBRL(invoices.closedCents)}
@@ -57,14 +57,14 @@ export function Forecast({ card }: { card: CardAccount }) {
             <span>
               Fecha {withYear(invoice.closesOn)}
               {invoice.dueDay && (
-                <span className="block text-[13px] text-ink-muted">vence {shortDay(invoice.dueDay)}</span>
+                <span className="block text-[0.8125rem] text-ink-muted">vence {shortDay(invoice.dueDay)}</span>
               )}
             </span>
             <span className={amountClass}>{formatBRL(invoice.cents)}</span>
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-muted">Só o que já foi lançado, como as parcelas.</p>
+      <p className="text-[0.8125rem] text-ink-muted">Só o que já foi lançado, como as parcelas.</p>
     </Disclosure>
   );
 }
@@ -90,7 +90,7 @@ export function PayInvoice({ card, sources }: { card: CardAccount; sources: Acco
         />
         <SelectField label="Pagar com" name="from" options={sources.map((a) => ({ value: a.id, label: a.name }))} />
         <MoneyField label="Juros e encargos cobrados (opcional)" name="fees" />
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Pode pagar só uma parte: o resto continua na fatura. Os juros que o banco cobrar entram
           como gasto no cartão. A Aurevo só registra, não paga nada.
         </p>
@@ -121,7 +121,7 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
           <>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold break-words">{account.name}</span>
-              <span className="block text-[13px] text-ink-muted">
+              <span className="block text-[0.8125rem] text-ink-muted">
                 {parent ? `Cartão adicional de ${parent.name}` : ACCOUNT_KINDS[account.kind]}
                 {account.kind === "savings" && " · não entra no dinheiro livre"}
                 {account.archived && " · arquivada, mas voltou a ter saldo"}
@@ -157,7 +157,7 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
             >
               Arquivar
             </ActionButton>
-            <span className="text-[13px] text-ink-muted">Para contas encerradas, com saldo zero.</span>
+            <span className="text-[0.8125rem] text-ink-muted">Para contas encerradas, com saldo zero.</span>
           </div>
         )}
         <ConfirmDeleteButton
@@ -169,7 +169,7 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
       </DetailRow>
       {/* O essencial da fatura continua à vista. */}
       {card?.invoices && card.invoices.closedCents > 0 && (
-        <p className={`text-[13px] ${card.invoices.overdue ? "font-semibold text-negative" : "text-ink-muted"}`}>
+        <p className={`text-[0.8125rem] ${card.invoices.overdue ? "font-semibold text-negative" : "text-ink-muted"}`}>
           Fatura fechada: {formatBRL(card.invoices.closedCents)}
           {card.invoices.closedDueDay &&
             ` · ${card.invoices.overdue ? "atrasada, venceu" : "vence"} ${shortDay(card.invoices.closedDueDay)}`}

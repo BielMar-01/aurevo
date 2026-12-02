@@ -35,7 +35,7 @@ function HabitRow({ habit }: { habit: HabitSummary }) {
     <li className="flex flex-col gap-1 py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="min-w-0 font-semibold break-words">{habit.title}</span>
-        {streak && <span className="text-[13px] font-semibold text-brand">{streak}</span>}
+        {streak && <span className="text-[0.8125rem] font-semibold text-brand">{streak}</span>}
       </div>
       {habit.goal ? (
         <div className="flex flex-col gap-1">
@@ -49,7 +49,7 @@ function HabitRow({ habit }: { habit: HabitSummary }) {
           >
             <div className="bar-x h-full rounded-full bg-brand" style={{ width: `${habit.goal.percent}%` }} />
           </div>
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             {habit.goal.done} de {habit.goal.target}
             {habit.goal.unit ? ` ${habit.goal.unit}` : ""}
             {habit.goal.complete
@@ -62,7 +62,7 @@ function HabitRow({ habit }: { habit: HabitSummary }) {
       ) : (
         <div className="flex items-center gap-3">
           <Strip days={habit.strip} label={habit.title} />
-          <span className="text-[13px] text-ink-muted">{plural(habit.week, "dia", "dias")} na semana</span>
+          <span className="text-[0.8125rem] text-ink-muted">{plural(habit.week, "dia", "dias")} na semana</span>
         </div>
       )}
     </li>
@@ -75,8 +75,8 @@ function MemberCard({ member }: { member: MemberSummary }) {
     <article aria-label={member.name} className="card flex flex-col gap-2">
       <h3 className="font-display text-2xl font-semibold break-words">
         {member.name}
-        {member.isMe && <span className="ml-2 text-[13px] font-normal text-ink-muted">você</span>}
-        {member.isOwner && <span className="ml-2 text-[13px] font-normal text-ink-muted">criou o grupo</span>}
+        {member.isMe && <span className="ml-2 text-[0.8125rem] font-normal text-ink-muted">você</span>}
+        {member.isOwner && <span className="ml-2 text-[0.8125rem] font-normal text-ink-muted">criou o grupo</span>}
       </h3>
       {member.sharesNothing && <p className="text-ink-muted">Ainda não compartilha nada.</p>}
       {member.habits.length > 0 && <ul className="ruled">{member.habits.map((h) => <HabitRow key={h.id} habit={h} />)}</ul>}
@@ -85,7 +85,7 @@ function MemberCard({ member }: { member: MemberSummary }) {
           <span className="font-semibold">Treinos</span>
           <div className="flex flex-wrap items-center gap-3">
             <Strip days={member.workouts.strip} label="Treinos" />
-            <span className="text-[13px] text-ink-muted">
+            <span className="text-[0.8125rem] text-ink-muted">
               {week.count === 0
                 ? "Nenhum treino na semana"
                 : `${plural(week.count, "treino", "treinos")} · ${formatWorkoutTime(week.seconds)} · ${plural(week.sets, "série", "séries")}`}

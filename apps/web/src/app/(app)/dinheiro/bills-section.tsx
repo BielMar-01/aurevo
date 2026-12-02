@@ -106,7 +106,7 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
             <span className="min-w-0 flex-1">
               <span className="block font-semibold break-words">{bill.title}</span>
               <span
-                className={`block text-[13px] ${late && !bill.income ? "font-semibold text-negative" : "text-ink-muted"}`}
+                className={`block text-[0.8125rem] ${late && !bill.income ? "font-semibold text-negative" : "text-ink-muted"}`}
               >
                 {bill.paused && "pausada · "}
                 {late ? lateLabel : verb}
@@ -114,12 +114,12 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
                 {bill.rule && ` · ${describeBillRule(bill.rule).toLowerCase()}`}
               </span>
               {bill.space && (
-                <span className="block text-[13px] text-ink-muted">
+                <span className="block text-[0.8125rem] text-ink-muted">
                   {HOUSE[bill.space]} · quem paga: {payerName(bill, homes, myUserId)}
                 </span>
               )}
               {bill.timesInPeriod > 1 && !bill.paused && !bill.income && (
-                <span className="block text-[13px] text-ink-muted">
+                <span className="block text-[0.8125rem] text-ink-muted">
                   {bill.timesInPeriod} vencimentos no período entram no cálculo.
                 </span>
               )}
@@ -156,7 +156,7 @@ function BillRow({ bill, accounts, today, homes = [], myUserId }: RowProps) {
           <ActionButton action={setBillPaused.bind(null, bill.id, !bill.paused)} className="button-ghost">
             {bill.paused ? "Retomar" : "Pausar"}
           </ActionButton>
-          <span className="text-[13px] text-ink-muted">
+          <span className="text-[0.8125rem] text-ink-muted">
             {bill.paused
               ? "Volta a entrar no cálculo e nos alertas."
               : "Pausada, fica fora do cálculo e dos alertas."}
@@ -264,7 +264,7 @@ export function BillsSection({
       </ul>
       {paidByOthers.length > 0 && (
         <Disclosure label={`Da casa, pagas por ${paidBy} (${paidByOthers.length})`}>
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             Não pesam no seu dinheiro livre.
             {paidByOthers.some((b) => b.space === "couple") && " Se você pagar uma do casal, entra no acerto."}
           </p>

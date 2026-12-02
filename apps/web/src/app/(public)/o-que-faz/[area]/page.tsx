@@ -2,7 +2,8 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AREAS, AUDIENCES, areaBySlug } from "@/lib/marketing";
+import { PhoneShot } from "@/components/phone-shot";
+import { AREAS, AUDIENCES, areaBySlug, SHOTS } from "@/lib/marketing";
 
 export function generateStaticParams() {
   return AREAS.map((area) => ({ area: area.slug }));
@@ -28,22 +29,30 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
   const audiences = AUDIENCES.filter((audience) => area.audiences.includes(audience.slug));
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <Link href="/o-que-faz" className="mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-brand">
         <ChevronLeft aria-hidden className="size-5" />O que o Aurevo faz
       </Link>
-      <p className="font-semibold text-brand">{area.name}</p>
-      <h1 className="font-display text-[38px] leading-[42px] font-semibold text-balance sm:text-5xl sm:leading-[52px]">{area.headline}</h1>
-      <p className="mt-3 text-lg text-ink-muted text-pretty">{area.intro}</p>
-
-      <ul className="stagger mt-6 grid gap-3">
-        {area.points.map((point) => (
-          <li key={point.title} className="card">
-            <h2 className="font-display text-xl font-semibold">{point.title}</h2>
-            <p className="mt-1 text-ink-muted">{point.text}</p>
-          </li>
-        ))}
-      </ul>
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_17.5rem]">
+        <div>
+          <p className="font-semibold text-brand">{area.name}</p>
+          <h1 className="font-display text-[38px] leading-[42px] font-semibold text-balance sm:text-5xl sm:leading-[52px]">{area.headline}</h1>
+          <p className="mt-3 text-lg text-ink-muted text-pretty">{area.intro}</p>
+          <ul className="stagger mt-6 grid gap-3">
+            {area.points.map((point) => (
+              <li key={point.title} className="card">
+                <h2 className="font-display text-xl font-semibold">{point.title}</h2>
+                <p className="mt-1 text-ink-muted">{point.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {SHOTS[area.slug] && (
+          <div className="lg:sticky lg:top-4">
+            <PhoneShot shot={SHOTS[area.slug]!} priority />
+          </div>
+        )}
+      </div>
 
       <p className="sticky-note mt-6">
         <span className="block font-display text-xl font-semibold">Na prática</span>

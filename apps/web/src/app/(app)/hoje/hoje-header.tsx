@@ -40,7 +40,7 @@ export function HojeHeader({ shown, name, pending }: Props) {
         <span className="sr-only">Hoje{shown && ", "}</span>
         {shown ? (
           <>
-            <span aria-hidden className="block font-sans text-[13px] leading-5 font-normal text-ink-muted">
+            <span aria-hidden className="block font-sans text-[0.8125rem] leading-5 font-normal text-ink-muted">
               {weekday.format(now)}
             </span>
             {day.format(now)} de <em className="font-normal">{month.format(now)}</em>

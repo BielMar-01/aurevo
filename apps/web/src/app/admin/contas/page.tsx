@@ -52,14 +52,14 @@ export default async function AdminAccountsPage({
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <h2 className="min-w-0 font-display text-xl font-semibold break-words">
                   {account.name}
-                  {account.is_admin && <span className="ml-2 rounded-full bg-aura px-2 py-0.5 text-[11px] font-semibold text-on-aura">admin</span>}
+                  {account.is_admin && <span className="ml-2 rounded-full bg-aura px-2 py-0.5 text-[0.6875rem] font-semibold text-on-aura">admin</span>}
                 </h2>
-                <span className="text-[13px] font-semibold text-brand">
+                <span className="text-[0.8125rem] font-semibold text-brand">
                   {account.plan} · {STATUS_LABEL[account.status] ?? account.status}
                 </span>
               </div>
               <p className="break-all text-ink-muted">{account.email}</p>
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 Criada em {formatDate(account.created_at)}
                 {" · "}
                 {account.last_sign_in_at ? `último acesso ${formatDateTime(account.last_sign_in_at)}` : "ainda não acessou"}

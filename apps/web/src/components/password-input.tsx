@@ -43,7 +43,7 @@ export function PasswordInput({ label, name, autoComplete, value, onChange }: Pr
           <Icon aria-hidden className="size-5" strokeWidth={1.75} />
         </button>
       </div>
-      {capsLock && <p className="text-[13px] text-warning">Caps Lock está ligado.</p>}
+      {capsLock && <p className="text-[0.8125rem] text-warning">Caps Lock está ligado.</p>}
     </div>
   );
 }

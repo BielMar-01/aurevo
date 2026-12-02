@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-3">
         <div className="flex items-center gap-3">
           <Logo />
-          <span className="rounded-full bg-aura px-3 py-1 text-[13px] font-semibold text-on-aura">Administração</span>
+          <span className="rounded-full bg-aura px-3 py-1 text-[0.8125rem] font-semibold text-on-aura">Administração</span>
         </div>
         <Link href="/hoje" className="flex min-h-11 items-center font-semibold text-brand underline">
           Voltar ao aplicativo
@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
       </header>
       <main className="mx-auto w-full max-w-5xl px-4 pb-16">
-        <p className="mb-4 rounded-md bg-info-soft p-3 text-[13px] text-info">
+        <p className="mb-4 rounded-md bg-info-soft p-3 text-[0.8125rem] text-info">
           Só leitura. Aqui aparecem dados das contas (e-mail, datas e plano), nunca o que cada pessoa guarda no
           aplicativo. Cada consulta fica registrada.
         </p>

@@ -11,7 +11,7 @@ export function Section({ title, children }: { title: string; children: React.Re
 export { ModalButton } from "@/components/modal";
 export { Disclosure } from "./disclosure";
 
-export const amountClass = "shrink-0 font-display text-[17px] font-bold tabular-nums";
+export const amountClass = "shrink-0 font-display text-[1.0625rem] font-bold tabular-nums";
 
 export const toOptions = (values: readonly string[]) =>
   values.map((value) => ({ value, label: value }));

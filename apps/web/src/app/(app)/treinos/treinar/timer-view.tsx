@@ -219,7 +219,7 @@ export function TimerView({ timer, onSaved }: { timer: ActiveTimer; onSaved: (sa
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-[26px] leading-8 font-semibold">{TIMER_KINDS[config.kind].label}</h2>
-          <p className="text-[13px] text-ink-muted">{describeTimer(config)}</p>
+          <p className="text-[0.8125rem] text-ink-muted">{describeTimer(config)}</p>
         </div>
         <SoundButton />
       </div>
@@ -257,7 +257,7 @@ export function TimerView({ timer, onSaved }: { timer: ActiveTimer; onSaved: (sa
                 {next.seconds !== null && ` · ${formatSeconds(next.seconds)}`}
               </p>
             )}
-            {config.kind !== "continuous" && <p className="mt-1 text-[13px]">Tempo total {formatClock(state.elapsed)}</p>}
+            {config.kind !== "continuous" && <p className="mt-1 text-[0.8125rem]">Tempo total {formatClock(state.elapsed)}</p>}
           </section>
 
           {countsByHand(config.kind) && phase.type === "work" && <Counter count={timer.count} act={act} />}
@@ -304,7 +304,7 @@ export function TimerView({ timer, onSaved }: { timer: ActiveTimer; onSaved: (sa
               Descartar
             </button>
           </div>
-          <p className="mt-3 text-[13px] text-ink-muted">
+          <p className="mt-3 text-[0.8125rem] text-ink-muted">
             {timerPhases(config).length > 1
               ? "Deixe a tela acesa para ouvir os avisos."
               : "O tempo continua certo mesmo com a tela apagada."}

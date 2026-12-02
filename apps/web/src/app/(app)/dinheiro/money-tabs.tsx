@@ -23,7 +23,7 @@ export function MoneyTabs() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             // No celular são três em cima e dois embaixo.
-            className={`flex min-h-11 items-center justify-center rounded-full px-2 text-[15px] font-semibold sm:col-span-1 ${index < 3 ? "col-span-2" : "col-span-3"} ${active ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
+            className={`flex min-h-11 items-center justify-center rounded-full px-2 text-[0.9375rem] font-semibold sm:col-span-1 ${index < 3 ? "col-span-2" : "col-span-3"} ${active ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
           >
             {tab.label}
           </Link>

@@ -14,11 +14,11 @@ export default async function AdminPlansPage() {
           <li key={plan.id} className="card flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl font-semibold">{plan.name}</h2>
-              <p className="text-[13px] text-ink-muted">{plan.active ? "Disponível" : "Fora de venda"}</p>
+              <p className="text-[0.8125rem] text-ink-muted">{plan.active ? "Disponível" : "Fora de venda"}</p>
             </div>
             <p className="text-right">
               <span className="block font-display text-3xl font-semibold tabular-nums">{Number(plan.accounts)}</span>
-              <span className="text-[13px] text-ink-muted">contas</span>
+              <span className="text-[0.8125rem] text-ink-muted">contas</span>
             </p>
           </li>
         ))}

@@ -49,7 +49,7 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
   return (
     <section className="card mb-4 py-3">
       <h2 className="font-display text-2xl font-semibold">Últimos treinos</h2>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         Só você vê.{" "}
         {/* Navegação completa: o histórico inteiro precisa de internet. */}
         <a href="/treinos/evolucao" className="font-semibold text-brand">
@@ -64,7 +64,7 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
               summary={
                 <span className="block min-w-0">
                   <span className="block font-semibold break-words">{workout.name}</span>
-                  <span className="block text-[13px] text-ink-muted">
+                  <span className="block text-[0.8125rem] text-ink-muted">
                     {formatSavedAt(workout.startedAt)} · {workoutSummary(workout)}
                     {waiting.has(workout.id) && " · aguardando envio"}
                   </span>
@@ -118,7 +118,7 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
           <li key={plan.id} className="flex items-center gap-3 py-2">
             <span className="min-w-0 flex-1">
               <span className="block font-semibold break-words">{plan.name}</span>
-              <span className="block text-[13px] text-ink-muted">
+              <span className="block text-[0.8125rem] text-ink-muted">
                 {plan.entries.length === 0
                   ? "Sem exercícios ainda"
                   : `${plan.entries.length} ${plan.entries.length === 1 ? "exercício" : "exercícios"}`}
@@ -152,7 +152,7 @@ function TimerChoices({ saved }: { saved: Partial<Record<TimerKind, TimerConfig>
   return (
     <section className="card mb-4 py-3">
       <h2 className="font-display text-2xl font-semibold">Treino por tempo</h2>
-      <p className="text-[13px] text-ink-muted">HIIT, lutas, corrida e cross.</p>
+      <p className="text-[0.8125rem] text-ink-muted">HIIT, lutas, corrida e cross.</p>
       <div className="mt-2 grid grid-cols-2 gap-x-2">
         {(Object.keys(TIMER_KINDS) as TimerKind[]).map((kind) => (
           <ModalButton

@@ -166,8 +166,8 @@ body {
   background-size: 18px 18px;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 0.9375rem;
+  line-height: 1.4667;
 }
 
 :focus-visible {
@@ -310,6 +310,14 @@ html:has(dialog.modal[open]) {
   :root[data-menu="closed"] {
     --menu-width: 76px;
   }
+}
+
+/* Tamanho do texto: a escala vem da raiz, e tudo o que é medido em rem acompanha. */
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+:root[data-text="larger"] {
+  font-size: 125%;
 }
 
 /* Cores, bordas e sombras mudam suave; só isso, para não pesar nos botões que já têm o seu. */

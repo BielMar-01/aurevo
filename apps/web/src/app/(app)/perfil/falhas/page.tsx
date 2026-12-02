@@ -57,21 +57,21 @@ export default async function ErrorsPage() {
           <ul aria-label="Falhas" className="flex flex-col gap-3">
             {errors.data.map((entry) => (
               <li key={entry.id} className="card">
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-[0.8125rem] text-ink-muted">
                   {when.format(new Date(entry.at))} · {SOURCES[entry.source] ?? entry.source} ·{" "}
                   {entry.screen}
                   {admin.data && entry.user_id !== data.claims.sub && " · outra conta"}
                 </p>
                 <p className="mt-1 font-semibold break-words">{entry.message}</p>
                 <details className="mt-1">
-                  <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-brand">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-[0.8125rem] font-semibold text-brand">
                     Detalhes
                   </summary>
-                  <p className="text-[13px] text-ink-muted">
+                  <p className="text-[0.8125rem] text-ink-muted">
                     {entry.device} · versão {entry.release}
                   </p>
                   {entry.detail && (
-                    <pre className="mt-2 overflow-x-auto rounded-md bg-surface-300 p-3 text-[12px] whitespace-pre-wrap">
+                    <pre className="mt-2 overflow-x-auto rounded-md bg-surface-300 p-3 text-[0.75rem] whitespace-pre-wrap">
                       {entry.detail}
                     </pre>
                   )}

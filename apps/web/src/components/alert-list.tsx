@@ -17,7 +17,7 @@ export function AlertList({ alerts }: { alerts: Alert[] }) {
       </ul>
       <Link
         href="/configuracoes/dinheiro#alertas"
-        className="mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold underline"
+        className="mt-1 inline-flex min-h-11 items-center text-[0.8125rem] font-semibold underline"
       >
         Escolher quais alertas aparecem
       </Link>

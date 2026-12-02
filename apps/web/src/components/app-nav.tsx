@@ -90,7 +90,7 @@ export function AppNav() {
                 href={href}
                 title={closed ? name : undefined}
                 aria-current={active ? (pathname === href ? "page" : "true") : undefined}
-                className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[17px] sm:text-[13px] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
+                className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[1.0625rem] sm:text-[0.8125rem] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
                   active ? "font-semibold text-aura" : "text-on-brand-deep-muted"
                 }`}
               >

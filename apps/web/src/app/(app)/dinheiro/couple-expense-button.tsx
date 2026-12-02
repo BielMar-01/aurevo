@@ -28,12 +28,12 @@ export function CoupleExpenseButton({ id, title, couple }: { id: string; title: 
         disabled={pending}
         aria-pressed={couple}
         aria-label={`Despesa do casal: ${title}`}
-        className={`mt-1 min-h-11 rounded-full px-3 text-[13px] font-semibold disabled:opacity-50 ${couple ? "bg-space-couple-soft text-space-couple" : "border border-line-strong text-ink-muted"}`}
+        className={`mt-1 min-h-11 rounded-full px-3 text-[0.8125rem] font-semibold disabled:opacity-50 ${couple ? "bg-space-couple-soft text-space-couple" : "border border-line-strong text-ink-muted"}`}
       >
         {couple ? "Do casal ✓" : "Marcar do casal"}
       </button>
       {error && (
-        <p role="alert" className="text-[13px] text-negative">
+        <p role="alert" className="text-[0.8125rem] text-negative">
           {error}
         </p>
       )}

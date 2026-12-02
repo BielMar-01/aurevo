@@ -8,7 +8,7 @@ import { shrinkPhoto } from "@/lib/shrink-photo";
 import { enqueue, sync } from "@/lib/offline/store";
 
 const TILE =
-  "flex cursor-pointer flex-col items-center gap-1 rounded-md border border-transparent p-1 text-center text-[11px] leading-3 has-checked:border-ink has-checked:bg-note has-focus-visible:outline-2";
+  "flex cursor-pointer flex-col items-center gap-1 rounded-md border border-transparent p-1 text-center text-[0.6875rem] leading-3 has-checked:border-ink has-checked:bg-note has-focus-visible:outline-2";
 
 interface GridProps {
   /** Nome do grupo: um por formulário na tela. */
@@ -70,7 +70,7 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
   const mine = !item.author;
   // A foto de outra pessoa não é trocada nem retirada.
   if (photo && !mine) {
-    return <p className="text-[13px] text-ink-muted">A foto é de quem criou o {noun}.</p>;
+    return <p className="text-[0.8125rem] text-ink-muted">A foto é de quem criou o {noun}.</p>;
   }
   const chosen = item.image?.startsWith("art:") ? (item.image.slice(4) as ArtKey) : "";
 
@@ -127,7 +127,7 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
                 }}
               />
             </label>
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               A foto aparece para quem vê este {noun}. Para tirá-la, escolha uma ilustração ou
               Automática.
             </p>

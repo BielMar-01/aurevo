@@ -24,7 +24,7 @@ export function AcceptInvite({ code, label, categories = [] }: Props) {
               Escolher o que compartilhar (opcional)
             </summary>
             <fieldset>
-              <legend className="text-[13px] text-ink-muted">
+              <legend className="text-[0.8125rem] text-ink-muted">
                 Só o total do mês das categorias marcadas, sem os lançamentos. Dá para mudar depois.
               </legend>
               <div className="flex flex-wrap gap-x-5">

@@ -6,6 +6,10 @@ export type Theme = keyof typeof THEMES;
 const THEME_KEY = "aurevo-theme";
 const MENU_KEY = "aurevo-menu";
 const MOTION_KEY = "aurevo-motion";
+const TEXT_KEY = "aurevo-text";
+
+export const TEXT_SIZES = { normal: "Padrão", large: "Grande", larger: "Muito grande" } as const;
+export type TextSize = keyof typeof TEXT_SIZES;
 
 export const MOTIONS = { auto: "Automático", full: "Ligadas", reduced: "Reduzidas" } as const;
 export type Motion = keyof typeof MOTIONS;
@@ -18,6 +22,7 @@ var t=localStorage.getItem("${THEME_KEY}")||"light";
 var d=document.documentElement;d.dataset.theme=t;
 d.dataset.menu=localStorage.getItem("${MENU_KEY}")||"open";
 d.dataset.motion=localStorage.getItem("${MOTION_KEY}")||"auto";
+d.dataset.text=localStorage.getItem("${TEXT_KEY}")||"normal";
 var dark=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"${BAR.dark}":"${BAR.light}";
 }catch(e){}})()`;
@@ -37,6 +42,10 @@ export const currentTheme = (): Theme => {
 export const currentMotion = (): Motion => {
   const value = document.documentElement.dataset.motion;
   return value === "full" || value === "reduced" ? value : "auto";
+};
+export const currentTextSize = (): TextSize => {
+  const value = document.documentElement.dataset.text;
+  return value === "large" || value === "larger" ? value : "normal";
 };
 export const menuClosed = () => document.documentElement.dataset.menu === "closed";
 
@@ -61,6 +70,11 @@ export function setTheme(theme: Theme) {
 export function setMotion(motion: Motion) {
   document.documentElement.dataset.motion = motion;
   save(MOTION_KEY, motion);
+}
+
+export function setTextSize(size: TextSize) {
+  document.documentElement.dataset.text = size;
+  save(TEXT_KEY, size);
 }
 
 export function setMenuClosed(closed: boolean) {

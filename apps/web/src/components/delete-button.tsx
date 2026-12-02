@@ -46,7 +46,7 @@ export function ConfirmDeleteButton({ action, label, question, text }: Props) {
         {text}
       </button>
       {error && (
-        <p role="alert" className="w-full text-[13px] text-negative">
+        <p role="alert" className="w-full text-[0.8125rem] text-negative">
           {error}
         </p>
       )}

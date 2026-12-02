@@ -22,7 +22,7 @@ export function ActiveDays({ days, today }: { days: string[]; today: string }) {
       <dl className="mt-3 grid grid-cols-3 gap-2">
         {numbers.map((item) => (
           <div key={item.label} className="flex flex-col-reverse justify-end rounded-md bg-surface-300 p-3 text-center">
-            <dt className="text-[13px] leading-4 text-ink-muted">{item.label}</dt>
+            <dt className="text-[0.8125rem] leading-4 text-ink-muted">{item.label}</dt>
             <dd className="font-display text-4xl leading-10 font-semibold tabular-nums">{item.value}</dd>
           </div>
         ))}
@@ -46,7 +46,7 @@ export function ActiveDays({ days, today }: { days: string[]; today: string }) {
           />
         ))}
       </div>
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-2 text-[0.8125rem] text-ink-muted">
         Últimas {WEEKS} semanas. Cada coluna é uma semana, de segunda a domingo.
       </p>
     </section>

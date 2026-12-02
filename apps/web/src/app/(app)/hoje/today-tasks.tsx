@@ -32,7 +32,7 @@ export function TodayTasks({ tasks, today, initial, ...rows }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl font-semibold">Tarefas de hoje</h2>
         {due.length > 0 && (
-          <p className="rounded-full bg-info-soft px-3 py-1 text-[13px] font-semibold text-info">
+          <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
             {done} de {due.length} feitas
           </p>
         )}

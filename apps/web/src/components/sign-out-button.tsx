@@ -66,7 +66,7 @@ export function SignOutButton({ variant = "button", compact = false }: Props) {
         <span className={menu ? `sr-only ${compact ? "" : "lg:not-sr-only"}` : undefined}>{text}</span>
       </button>
       {error && (
-        <p role="alert" className={`mt-2 text-[13px] ${menu ? "text-aura" : "text-negative"}`}>
+        <p role="alert" className={`mt-2 text-[0.8125rem] ${menu ? "text-aura" : "text-negative"}`}>
           {error}
         </p>
       )}

@@ -77,7 +77,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
         <HabitImage habit={habit} className="mr-1 size-11" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{habit.title}</p>
-          <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-muted">
             <span>{status(habit, today)}</span>
             {habit.shared && (
               <VisibilityLabel shared space={habit.space} author={habit.author} />
@@ -85,7 +85,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
             {waiting && <WaitingChip />}
           </p>
           {habit.doneToday && habit.doneToday.length > 0 && (
-            <p className="text-[13px] text-ink-muted">Hoje também: {habit.doneToday.join(", ")}</p>
+            <p className="text-[0.8125rem] text-ink-muted">Hoje também: {habit.doneToday.join(", ")}</p>
           )}
         </div>
         <EditButton label={`Editar hábito: ${habit.title}`} open={editing} onClick={() => setEditing(!editing)} />
@@ -105,7 +105,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
       <details className="ml-12">
         <summary
           aria-label={`Histórico de ${habit.title}`}
-          className="flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-brand"
+          className="flex min-h-11 cursor-pointer items-center text-[0.8125rem] font-semibold text-brand"
         >
           Histórico
         </summary>
@@ -128,7 +128,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
               <ImageEditor item={habit} noun="hábito" arts={HABIT_ARTS} />
               {spaces.length > 0 && !habit.author && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                  <span className="text-[13px] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>
+                  <span className="text-[0.8125rem] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>
                   <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
                 </div>
               )}

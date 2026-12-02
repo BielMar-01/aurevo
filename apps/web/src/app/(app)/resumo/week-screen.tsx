@@ -46,7 +46,7 @@ function Bills({ userId }: { userId: string }) {
 
   if (state === "loading") return null;
   if (state === "unavailable") {
-    return <p className="mt-2 text-[13px] text-ink-muted">As contas a vencer precisam de internet.</p>;
+    return <p className="mt-2 text-[0.8125rem] text-ink-muted">As contas a vencer precisam de internet.</p>;
   }
   if (state.bills.length === 0) return null;
   return (
@@ -59,7 +59,7 @@ function Bills({ userId }: { userId: string }) {
             <li key={bill.id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0 break-words">
                 {bill.title}
-                <span className={`block text-[13px] ${late ? "font-semibold text-negative" : "text-ink-muted"}`}>
+                <span className={`block text-[0.8125rem] ${late ? "font-semibold text-negative" : "text-ink-muted"}`}>
                   {late ? "atrasada, venceu " : "vence "}
                   {shortDay(bill.dueDay)}
                 </span>
@@ -123,7 +123,7 @@ export function WeekScreen({ userId }: { userId: string }) {
                 {review.done.map((task) => (
                   <li key={task.id} className="py-2">
                     <p className="break-words">{task.title}</p>
-                    <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                    <p className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-muted">
                       {formatShortDate(task.doneAt!)}
                       <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
                     </p>
@@ -139,7 +139,7 @@ export function WeekScreen({ userId }: { userId: string }) {
                     <li key={habit.id} className="flex items-center gap-3 py-2">
                       <HabitImage habit={habit} className="size-10" />
                       <p className="min-w-0 flex-1 break-words">{habit.title}</p>
-                      <p className="shrink-0 text-right text-[13px] text-ink-muted">
+                      <p className="shrink-0 text-right text-[0.8125rem] text-ink-muted">
                         <b className="font-display text-lg text-ink tabular-nums">{days}</b> de 7 dias
                         {amount !== null && habit.tracker && (
                           <span className="block">
@@ -165,7 +165,7 @@ export function WeekScreen({ userId }: { userId: string }) {
                       <HabitImage habit={goal.habit} className="size-10" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold break-words">{goal.habit.title}</span>
-                        <span className="block text-[13px] text-ink-muted">{paceText(goal)}</span>
+                        <span className="block text-[0.8125rem] text-ink-muted">{paceText(goal)}</span>
                       </span>
                       <span className="shrink-0 font-display text-lg tabular-nums">
                         {goal.progress.done} de {goal.habit.tracker.target}
@@ -189,7 +189,7 @@ export function WeekScreen({ userId }: { userId: string }) {
                     <li key={task.id} className="py-2">
                       <p className="break-words">{task.title}</p>
                       <p
-                        className={`text-[13px] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}
+                        className={`text-[0.8125rem] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}
                       >
                         {status === "overdue" && "atrasada, "}
                         {status === "today" ? "hoje" : formatShortDate(task.dueAt!)}

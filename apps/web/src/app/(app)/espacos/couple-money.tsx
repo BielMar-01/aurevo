@@ -127,7 +127,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
                       <li key={e.id} className="flex items-center gap-2 py-2">
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold break-words">{e.description || e.category}</p>
-                          <p className="text-[13px] text-ink-muted">
+                          <p className="text-[0.8125rem] text-ink-muted">
                             {shortDay(e.occurred_on)} · {e.category} · pago por {e.mine ? "você" : partner} ·
                             sua parte {formatBRL(Number(e.my_part_cents))}
                           </p>
@@ -156,7 +156,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
               .map((m) => (
                 <li key={m.month} className="py-2">
                   <p className="font-semibold first-letter:uppercase">{monthName(m.month)}</p>
-                  <p className="text-[13px] text-ink-muted">
+                  <p className="text-[0.8125rem] text-ink-muted">
                     Você pagou {formatBRL(Number(m.my_cents))} e {partner} pagou{" "}
                     {formatBRL(Number(m.partner_cents))}.
                   </p>
@@ -178,7 +178,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
                   {monthName(s.month)}: {formatBRL(Number(s.amount_cents))}{" "}
                   {s.i_receive ? `de ${partner} para você` : `de você para ${partner}`}
                 </p>
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-[0.8125rem] text-ink-muted">
                   {s.my_payment ? "Registrado na sua conta." : "Ainda não registrado na sua conta."}
                   {s.partner_payment && ` ${partner} já registrou na conta dessa pessoa.`}
                 </p>
@@ -208,7 +208,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
         </details>
       )}
 
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-2 text-[0.8125rem] text-ink-muted">
         {rule} Conta só o que foi lançado depois que vocês dois entraram.
       </p>
       <SplitForm
@@ -280,7 +280,7 @@ export async function Summaries({ supabase, couple }: { supabase: SupabaseClient
         <ActionForm key={[...chosen].join()} action={saveSummaries} submitLabel="Salvar escolhas" successMessage="Escolhas salvas.">
           <input type="hidden" name="space" value={couple.spaceId} />
           <fieldset>
-            <legend className="text-[13px] text-ink-muted">
+            <legend className="text-[0.8125rem] text-ink-muted">
               {partner} vê só o total de cada categoria marcada, a partir do mês em que vocês se juntaram.
             </legend>
             <div className="flex flex-wrap gap-x-5">

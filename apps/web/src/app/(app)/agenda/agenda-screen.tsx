@@ -102,7 +102,7 @@ function Bills({ userId }: { userId: string }) {
             <a href="/dinheiro" className="flex min-h-12 items-center justify-between gap-3 py-1">
               <span className="min-w-0 break-words">
                 {bill.title}
-                <span className="block text-[13px] text-ink-muted">vence {shortDay.format(at(bill.dueDay))}</span>
+                <span className="block text-[0.8125rem] text-ink-muted">vence {shortDay.format(at(bill.dueDay))}</span>
               </span>
               <span className="shrink-0 font-display font-semibold tabular-nums">{formatBRL(bill.amountCents)}</span>
             </a>
@@ -124,7 +124,7 @@ function MonthGrid({ month, today, days, picked, onPick }: {
 }) {
   return (
     <div className="card">
-      <div aria-hidden className="grid grid-cols-7 text-center text-[13px] font-semibold text-ink-muted">
+      <div aria-hidden className="grid grid-cols-7 text-center text-[0.8125rem] font-semibold text-ink-muted">
         {WEEKDAYS.map((name, i) => (
           <span key={i}>{name}</span>
         ))}
@@ -149,7 +149,7 @@ function MonthGrid({ month, today, days, picked, onPick }: {
                 onClick={() => onPick(day)}
                 className={`mx-auto flex size-11 flex-col items-center justify-center rounded-full ${is ? "bg-brand text-on-brand" : day === today ? "border-2 border-brand" : ""}`}
               >
-                <span className="text-[15px] leading-4 font-semibold tabular-nums">{at(day).getUTCDate()}</span>
+                <span className="text-[0.9375rem] leading-4 font-semibold tabular-nums">{at(day).getUTCDate()}</span>
                 <span aria-hidden className="mt-0.5 flex h-1.5 gap-0.5">
                   {cell.open > 0 && <span className={`size-1.5 rounded-full ${is ? "bg-on-brand" : "bg-brand"}`} />}
                   {cell.goals > 0 && <span className={`size-1.5 rounded-sm ${is ? "bg-on-brand" : "bg-aura"} ring-1 ring-line-strong`} />}
@@ -258,7 +258,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
                 </p>
               )}
               {add(picked)}
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 Uma tarefa que se repete aparece só na próxima data. Pontos: azul tem tarefa aberta; quadrado amarelo é o fim de uma meta.
               </p>
             </>

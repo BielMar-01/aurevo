@@ -139,7 +139,7 @@ export function TaskFields({ task, people = [], defaultDay }: TaskFieldsProps) {
       </div>
       <PeriodField value={task?.period} timed />
       {timed && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Com os{" "}
           <a href="/avisos" className="font-semibold text-brand underline">
             avisos ativados

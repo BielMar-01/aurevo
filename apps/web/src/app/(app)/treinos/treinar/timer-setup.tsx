@@ -166,7 +166,7 @@ function Fields({ config, byDistance, setByDistance }: {
       return (
         <>
           <Duration legend="Meta de tempo (0 é sem meta)" name="target" value={config.target_s ?? 0} />
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             A distância você anota no fim. O app não usa o GPS.
           </p>
         </>

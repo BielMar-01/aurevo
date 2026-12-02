@@ -57,7 +57,7 @@ export function SharePanel({ spaceId, workouts, habits }: Props) {
         />
         <span>
           <span className="block font-semibold">Meus treinos</span>
-          <span className="text-[13px] text-ink-muted">
+          <span className="text-[0.8125rem] text-ink-muted">
             Só o dia, o tempo e o número de séries. Nunca cargas, repetições, exercícios nem fichas.
           </span>
         </span>

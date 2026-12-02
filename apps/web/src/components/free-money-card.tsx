@@ -15,7 +15,7 @@ export function FreeMoneyCard({
 
   return (
     <section className="rounded-xl bg-brand-deep p-6 text-on-brand-deep shadow-md">
-      <h2 className="text-[11px] font-semibold tracking-[0.08em] text-on-brand-deep-muted uppercase">
+      <h2 className="text-[0.6875rem] font-semibold tracking-[0.08em] text-on-brand-deep-muted uppercase">
         Dinheiro realmente livre
       </h2>
       <p className="mt-1 font-display text-[44px] leading-[48px] font-semibold tracking-tight tabular-nums">

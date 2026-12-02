@@ -35,7 +35,7 @@ export function TodayCardsForm({ hidden }: { hidden: string[] }) {
               value={card}
               defaultChecked={!hidden.includes(card)}
             />
-            <p className="pl-8 text-[13px] text-ink-muted">{TODAY_CARDS[card].hint}</p>
+            <p className="pl-8 text-[0.8125rem] text-ink-muted">{TODAY_CARDS[card].hint}</p>
           </div>
         ))}
       </Fragment>

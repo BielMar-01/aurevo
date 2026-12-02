@@ -13,7 +13,7 @@ import {
 } from "./actions";
 import { InviteBox } from "./invite-box";
 
-const LINK = "min-h-11 px-2 text-[13px] font-semibold text-ink-muted underline";
+const LINK = "min-h-11 px-2 text-[0.8125rem] font-semibold text-ink-muted underline";
 
 const ROLE_LABEL = {
   owner: "Dono",
@@ -65,7 +65,7 @@ export function FamilySection({
           const identity = (
             <span className="block min-w-0 font-semibold break-words">
               {member.name}
-              <span className="block text-[13px] font-normal text-ink-muted">
+              <span className="block text-[0.8125rem] font-normal text-ink-muted">
                 {ROLE_LABEL[member.role]}
               </span>
             </span>
@@ -111,7 +111,7 @@ export function FamilySection({
         {family.children.map((child) => (
           <li key={child.memberId} className="py-2 font-semibold break-words">
             {child.name}
-            <span className="block text-[13px] font-normal text-ink-muted">Criança</span>
+            <span className="block text-[0.8125rem] font-normal text-ink-muted">Criança</span>
           </li>
         ))}
       </ul>
@@ -121,7 +121,7 @@ export function FamilySection({
           {family.isOwner && (
             <InviteBox supabase={supabase} spaceId={family.spaceId} role="guardian" label="Convidar responsável" spaceName="na sua Família" />
           )}
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             Responsável convida membros e cuida do Modo Kids. Membro usa e edita o que é
             compartilhado. Contas a pagar e metas se compartilham em Dinheiro, uma a uma.
           </p>
@@ -129,7 +129,7 @@ export function FamilySection({
             <span>
               Modo Kids
               {awaiting > 0 && (
-                <span className="ml-2 rounded-full bg-warning-soft px-3 py-1 text-[13px] text-warning">
+                <span className="ml-2 rounded-full bg-warning-soft px-3 py-1 text-[0.8125rem] text-warning">
                   {awaiting} aguardando aprovação
                 </span>
               )}

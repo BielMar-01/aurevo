@@ -129,11 +129,11 @@ function ExerciseCard({ exercise, act }: { exercise: ActiveExercise; act: Act })
   return (
     <section aria-label={exercise.name} className="card py-3">
       <h2 className="font-display text-xl font-semibold break-words">{exercise.name}</h2>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         {done} de {exercise.sets.length} feitas ·{" "}
         {exercise.rest_s > 0 ? `descanso ${formatSeconds(exercise.rest_s)}` : "sem descanso"}
       </p>
-      <div aria-hidden className={`${COLUMNS} mt-2 text-center text-[13px] text-ink-muted`}>
+      <div aria-hidden className={`${COLUMNS} mt-2 text-center text-[0.8125rem] text-ink-muted`}>
         <span>Série</span>
         <span>{timed ? "Segundos" : "Repetições"}</span>
         <span>Carga (kg)</span>
@@ -172,7 +172,7 @@ function ExerciseCard({ exercise, act }: { exercise: ActiveExercise; act: Act })
         )}
         <button
           type="button"
-          className="ml-auto min-h-11 text-[13px] font-semibold text-ink-muted"
+          className="ml-auto min-h-11 text-[0.8125rem] font-semibold text-ink-muted"
           aria-label={`Tirar do treino: ${exercise.name}`}
           onClick={() => {
             if (done === 0 || window.confirm(`Tirar "${exercise.name}"? As séries feitas dele não serão guardadas.`)) {

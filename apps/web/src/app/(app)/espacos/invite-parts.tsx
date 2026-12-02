@@ -21,7 +21,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       <button type="button" onClick={() => void copy()} className="button-ghost">
         {label}
       </button>
-      <span role="status" className="text-[13px] text-ink-muted empty:hidden">
+      <span role="status" className="text-[0.8125rem] text-ink-muted empty:hidden">
         {message}
       </span>
     </>

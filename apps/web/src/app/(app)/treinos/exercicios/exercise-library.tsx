@@ -27,7 +27,7 @@ function NewExerciseForm() {
       <Field label="Nome do exercício" name="name" maxLength={SHEET_LIMITS.name} autoComplete="off" required />
       <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} />
       <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} />
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         Só você vê os exercícios que criar. Eles não têm animação.
       </p>
     </ActionForm>

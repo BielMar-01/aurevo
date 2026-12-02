@@ -97,7 +97,7 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
     ) : (
     <>
       {priced && estimate > 0 && (
-        <p className="mb-2 text-[13px] text-ink-muted">
+        <p className="mb-2 text-[0.8125rem] text-ink-muted">
           O valor é a soma dos preços estimados dos marcados
           {unpriced > 0 && ` (${unpriced} sem preço)`}. Troque pelo total da nota.
         </p>
@@ -150,7 +150,7 @@ export function RecordPurchase({ userId, list, listName, checked, priced, partne
         {partnerName && (
           <div>
             <CheckField label="Despesa do casal" name="couple" defaultChecked />
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               Entra no acerto. {partnerName} vê valor, data, categoria e descrição, nunca a sua conta.
             </p>
           </div>

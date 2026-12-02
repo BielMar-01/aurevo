@@ -44,7 +44,7 @@ function Summary({ summary, previous }: { summary: MonthSummary; previous: Month
         {money("Gastos", summary.expenseCents)}
         {money(summary.resultCents >= 0 ? "Sobrou" : "Faltou", Math.abs(summary.resultCents))}
       </dl>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         Gastos: {difference(summary.expenseCents, previous.expenseCents)}. Num gasto dividido,
         conta só a sua parte. Transferências não contam.
       </p>
@@ -54,7 +54,7 @@ function Summary({ summary, previous }: { summary: MonthSummary; previous: Month
             <li key={c.category} className="flex items-center gap-2 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold break-words">{c.category}</p>
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-[0.8125rem] text-ink-muted">
                   {difference(c.cents, before.get(c.category) ?? 0)}
                 </p>
               </div>

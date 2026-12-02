@@ -47,7 +47,7 @@ function ClosedRow({ goal, all, today }: { goal: Goal; all: Goal[]; today: strin
         <HabitImage habit={goal} className="size-14" />
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-semibold break-words">{goal.title}</p>
-          <p className="text-[13px]">
+          <p className="text-[0.8125rem]">
             {progress.status === "complete" ? (
               <span className="bg-aura px-1 font-semibold text-on-aura">Cumprida</span>
             ) : (
@@ -55,7 +55,7 @@ function ClosedRow({ goal, all, today }: { goal: Goal; all: Goal[]; today: strin
             )}{" "}
             {progress.done} de {goal.tracker.target} {unitOf(goal.tracker)}
           </p>
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             De {brDay(goal.tracker.start)} a {brDay(goal.tracker.end)}
           </p>
         </div>

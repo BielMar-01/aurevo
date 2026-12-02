@@ -62,7 +62,7 @@ export function MonthCalendar({ amounts, min, max, showAmounts, selected, onPick
           <ChevronRight aria-hidden className="size-5" />
         </button>
       </div>
-      <div aria-hidden className="grid grid-cols-7 text-center text-[11px] text-ink-muted">
+      <div aria-hidden className="grid grid-cols-7 text-center text-[0.6875rem] text-ink-muted">
         {[1, 2, 3, 4, 5, 6, 0].map((day) => (
           <span key={day}>{WEEKDAYS[day]}</span>
         ))}
@@ -83,12 +83,12 @@ export function MonthCalendar({ amounts, min, max, showAmounts, selected, onPick
               aria-pressed={Boolean(amount)}
               aria-label={`${brDay(day)}: ${amount ? (showAmounts ? `feito ${amount}` : "feito") : "sem marcação"}`}
               onClick={() => open && onPick(day)}
-              className={`flex min-h-11 flex-col items-center justify-center rounded-md text-[13px] leading-tight tabular-nums disabled:opacity-35 ${
+              className={`flex min-h-11 flex-col items-center justify-center rounded-md text-[0.8125rem] leading-tight tabular-nums disabled:opacity-35 ${
                 amount ? "bg-brand font-semibold text-on-brand" : "bg-surface-300"
               } ${day === selected ? "ring-2 ring-ink ring-offset-1" : ""}`}
             >
               <span>{i + 1}</span>
-              {showAmounts && amount ? <span className="text-[11px]">×{amount}</span> : null}
+              {showAmounts && amount ? <span className="text-[0.6875rem]">×{amount}</span> : null}
             </button>
           );
         })}

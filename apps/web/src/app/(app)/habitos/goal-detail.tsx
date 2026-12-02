@@ -34,7 +34,7 @@ function YearGrid({ byDay, tracker, year }: { byDay: Record<string, number>; tra
         const marked = days.filter((day) => byDay[day]).length;
         return (
           <div key={month} role="img" aria-label={`${monthLabel(month)}: ${marked} ${marked === 1 ? "dia marcado" : "dias marcados"}`}>
-            <p className="text-[12px] font-semibold">{monthShort(month)}</p>
+            <p className="text-[0.75rem] font-semibold">{monthShort(month)}</p>
             <div className="mt-1 grid grid-cols-7 gap-[2px]">
               {Array.from({ length: blanks }, (_, i) => (
                 <span key={`blank-${i}`} />
@@ -92,7 +92,7 @@ function PaceChart({ goal, byDay, today, done }: { goal: Goal; byDay: Record<str
           </>
         )}
       </svg>
-      <figcaption className="flex justify-between gap-2 text-[12px] text-ink-muted">
+      <figcaption className="flex justify-between gap-2 text-[0.75rem] text-ink-muted">
         <span>{brDay(tracker.start)}</span>
         <span>pontilhado: ritmo esperado</span>
         <span>{brDay(tracker.end)}</span>
@@ -226,7 +226,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
                 )}
               </span>
               {stage.state === "current" && (
-                <span className="w-full text-[13px] text-ink-muted">Etapa do mês inteiro: {stage.expected}</span>
+                <span className="w-full text-[0.8125rem] text-ink-muted">Etapa do mês inteiro: {stage.expected}</span>
               )}
             </li>
           ))}
@@ -235,7 +235,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
 
       <section className="card">
         <h3 className="font-display text-2xl font-semibold">Suas anotações</h3>
-        <p className="mt-1 text-[13px] text-ink-muted">Só você vê, mesmo num hábito compartilhado.</p>
+        <p className="mt-1 text-[0.8125rem] text-ink-muted">Só você vê, mesmo num hábito compartilhado.</p>
         {notes.length === 0 ? (
           <p className="mt-2 text-ink-muted">
             Nenhuma ainda. Ao registrar um dia, anote o que quiser, como o livro e o capítulo.
@@ -246,7 +246,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
               <li key={day} className="py-2">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0">
-                    <span className="block text-[13px] text-ink-muted">
+                    <span className="block text-[0.8125rem] text-ink-muted">
                       {brDay(day)} · {goal.amounts?.[day] ?? 0} {unitOf(tracker)}
                     </span>
                     <span className="font-display text-lg break-words">{note}</span>

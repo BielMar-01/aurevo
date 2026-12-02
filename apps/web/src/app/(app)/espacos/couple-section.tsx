@@ -56,7 +56,7 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
           Listas do casal
           <ChevronRight aria-hidden className="size-5" />
         </a>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Para compartilhar uma tarefa ou um hábito, escolha “Casal” ao criar ou em Editar. Contas a
           pagar e metas se compartilham em Dinheiro, uma a uma. Saldos e lançamentos continuam
           privados.

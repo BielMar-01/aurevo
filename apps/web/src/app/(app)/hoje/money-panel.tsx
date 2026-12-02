@@ -114,7 +114,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
         <div className="lg:col-span-2">
           <AlertList alerts={alerts.slice(0, ALERTS_SHOWN)} />
           {alerts.length > ALERTS_SHOWN && (
-            <Link href="/dinheiro" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-brand">
+            <Link href="/dinheiro" className="inline-flex min-h-11 items-center text-[0.8125rem] font-semibold text-brand">
               Mais {alerts.length - ALERTS_SHOWN} em Dinheiro
             </Link>
           )}
@@ -145,13 +145,13 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold break-words">{bill.title}</p>
                     <p
-                      className={`text-[13px] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}
+                      className={`text-[0.8125rem] ${status === "overdue" ? "font-semibold text-negative" : "text-ink-muted"}`}
                     >
                       {status === "overdue" ? "atrasada, venceu " : "vence "}
                       {status === "today" ? "hoje" : shortDay(bill.dueDay)}
                     </p>
                   </div>
-                  <p className="shrink-0 font-display text-[17px] font-semibold tabular-nums">
+                  <p className="shrink-0 font-display text-[1.0625rem] font-semibold tabular-nums">
                     {formatBRL(bill.amountCents)}
                   </p>
                 </div>

@@ -60,7 +60,7 @@ export function ShareControl({ itemId, title, current, spaces, onMove }: SharePr
         // Muda na hora: não é rascunho.
         data-no-draft
         aria-label={`Quem vê: ${title}`}
-        className="field w-auto! shrink-0 px-2! text-[13px]!"
+        className="field w-auto! shrink-0 px-2! text-[0.8125rem]!"
         value={current ?? ""}
         onChange={(e) => move((e.target.value || null) as SharedSpace | null)}
       >

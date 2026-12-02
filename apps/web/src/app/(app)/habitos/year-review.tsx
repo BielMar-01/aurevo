@@ -59,7 +59,7 @@ export function YearReview({ habits, today }: { habits: Habit[]; today: string }
                 {habit.tracker && `${summary.total} ${unitOf(habit.tracker)}${together ? " em conjunto" : ""} · `}
                 {summary.days} {summary.days === 1 ? "dia" : "dias"}
               </p>
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 Maior sequência: {summary.longestRun} {summary.longestRun === 1 ? "dia" : "dias"}
                 {summary.bestMonth && ` · melhor mês: ${monthLabel(summary.bestMonth).toLowerCase()}`}
               </p>
@@ -67,7 +67,7 @@ export function YearReview({ habits, today }: { habits: Habit[]; today: string }
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-2 text-[0.8125rem] text-ink-muted">
         Conta o que você marcou. Hábitos simples guardam pouco mais de um ano de histórico.
       </p>
     </details>

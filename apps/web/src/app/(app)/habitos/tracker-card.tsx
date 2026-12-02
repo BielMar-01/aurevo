@@ -79,7 +79,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
         <HabitImage habit={habit} className="mr-2 size-18" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-semibold break-words">{habit.title}</h3>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-muted">
             <VisibilityLabel shared={habit.shared} space={habit.space} author={habit.author} />
             {habit.shared && <span>{together ? "Meta em conjunto" : "Cada pessoa tem a sua meta"}</span>}
             {waiting && <WaitingChip />}
@@ -121,12 +121,12 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
         <div className="bar-x h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
       </div>
       <p className="mt-2 font-semibold">{paceText(tracker, progress)}</p>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         De {brDay(tracker.start)} a {brDay(tracker.end)} · {percent}%
       </p>
 
       {others.length > 0 && (
-        <p className="mt-2 text-[13px] text-ink-muted">
+        <p className="mt-2 text-[0.8125rem] text-ink-muted">
           {together
             ? [`Você: ${progress.mine}`, ...others.map((p) => `${p.name}: ${p.total}`)].join(" · ")
             : others.map((p) => `${p.name}: ${p.total} de ${tracker.target}`).join(" · ")}
@@ -212,7 +212,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
               <ImageEditor item={habit} noun="hábito" arts={HABIT_ARTS} />
               {spaces.length > 0 && !habit.author && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                  <span className="text-[13px] text-ink-muted">Quem vê</span>
+                  <span className="text-[0.8125rem] text-ink-muted">Quem vê</span>
                   <ShareControl itemId={habit.id} title={habit.title} current={spaceOf(habit)} spaces={spaces} />
                 </div>
               )}

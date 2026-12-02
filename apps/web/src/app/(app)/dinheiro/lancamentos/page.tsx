@@ -66,7 +66,7 @@ export default async function EntriesPage({
           {month > startOfMonth(today) && " · mês futuro: só há parcelas já assumidas"}
         </p>
         {filtering && entries.length > 0 && (
-          <p role="status" className="text-[13px] text-ink-muted">
+          <p role="status" className="text-[0.8125rem] text-ink-muted">
             Mostrando {shown.length} de {entries.length} lançamentos. Os totais acima são do mês todo.
           </p>
         )}

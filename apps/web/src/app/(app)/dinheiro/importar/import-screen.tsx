@@ -72,7 +72,7 @@ function Mapping({ table, header, columns, onChange }: {
   return (
     <section aria-label="Colunas do arquivo" className="card">
       <h3 className="font-display text-xl font-semibold">Colunas do arquivo</h3>
-      <p className="text-[13px] text-ink-muted">Confira o que é cada coluna. Mudou? A lista abaixo se refaz.</p>
+      <p className="text-[0.8125rem] text-ink-muted">Confira o que é cada coluna. Mudou? A lista abaixo se refaz.</p>
       <div className="mt-2 grid grid-cols-2 gap-3">
         {COLUMN_LABELS.map(([key, label]) => (
           <SelectField
@@ -284,7 +284,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
             }}
           />
         </label>
-        {fileName && <p className="text-[13px] text-ink-muted">Arquivo: {fileName}</p>}
+        {fileName && <p className="text-[0.8125rem] text-ink-muted">Arquivo: {fileName}</p>}
       </section>
 
       {shownError && (
@@ -302,7 +302,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
             {summary.result.failed.length > 0 && `, ${summary.result.failed.length} com problema`}.
           </p>
           {summary.failedNotes.length > 0 && (
-            <ul className="mt-1 text-[13px]">
+            <ul className="mt-1 text-[0.8125rem]">
               {summary.failedNotes.map((note) => (
                 <li key={note}>Não entrou: {note}</li>
               ))}
@@ -336,7 +336,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
         </p>
       )}
       {skipped > 0 && lines.length > 0 && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           {skipped} {skipped === 1 ? "linha foi ignorada" : "linhas foram ignoradas"} por não ter dia ou valor.
         </p>
       )}
@@ -383,7 +383,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
                           {formatBRL(line.row.amountCents)}
                         </span>
                       </span>
-                      <span className="block text-[13px] text-ink-muted">
+                      <span className="block text-[0.8125rem] text-ink-muted">
                         {dayText(line.row.day)}
                         {line.note && <strong className="text-warning"> · {line.note}</strong>}
                       </span>
@@ -413,7 +413,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
       {lines.length > 0 && (
         // Fica à vista, acima da barra do app, enquanto a pessoa percorre a lista.
         <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 border-t-2 border-brand bg-surface-200 px-4 py-2 shadow-md sm:bottom-0 sm:left-[calc(var(--menu-width))]">
-          <p role="status" className="text-[13px]">
+          <p role="status" className="text-[0.8125rem]">
             <strong>{picked.length} selecionados</strong>
             <br />
             {outCents > 0 && `Saídas ${formatBRL(outCents)}`}

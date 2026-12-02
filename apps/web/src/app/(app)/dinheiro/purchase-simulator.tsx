@@ -36,7 +36,7 @@ function Outlook({
   const shown = months.slice(0, Math.max(MIN_MONTHS, Math.min(installments - 1, months.length)));
   if (useExpected && shown.every((m) => m.expectedIncomeCents === 0)) {
     return (
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-2 text-[0.8125rem] text-ink-muted">
         Para estimar os próximos meses, registre receitas ou anote em “Receitas esperadas”.
       </p>
     );
@@ -53,7 +53,7 @@ function Outlook({
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">
         Próximos meses (estimativa){short > 0 && `: ${short} no aperto`}
       </summary>
-      <table className="w-full text-[13px]">
+      <table className="w-full text-[0.8125rem]">
         <thead className="text-left text-ink-muted">
           <tr>
             <th className="py-1 font-semibold">Mês</th>
@@ -75,7 +75,7 @@ function Outlook({
           ))}
         </tbody>
       </table>
-      <p className="mt-1 text-[13px] text-ink-muted">
+      <p className="mt-1 text-[0.8125rem] text-ink-muted">
         {useExpected
           ? "Renda: as receitas esperadas de cada mês."
           : `Renda: a média dos últimos meses, ${formatBRL(averageIncomeCents)}.`}{" "}

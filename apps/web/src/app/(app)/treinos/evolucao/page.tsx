@@ -70,7 +70,7 @@ export default async function ProgressPage() {
         {workouts.length > 0 && (
           <section className="card mb-4 py-3">
             <h2 className="font-display text-2xl font-semibold">Histórico</h2>
-            <p className="text-[13px] text-ink-muted">Só você vê.</p>
+            <p className="text-[0.8125rem] text-ink-muted">Só você vê.</p>
             <History workouts={workouts} />
           </section>
         )}

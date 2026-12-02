@@ -54,9 +54,9 @@ function Bar({ percent, label }: { percent: number; label: string }) {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] text-on-brand-deep-muted">{label}</dt>
+      <dt className="text-[0.8125rem] text-on-brand-deep-muted">{label}</dt>
       <dd className="font-display text-2xl font-semibold tabular-nums">{value}</dd>
-      {hint && <dd className="text-[13px] text-on-brand-deep-muted">{hint}</dd>}
+      {hint && <dd className="text-[0.8125rem] text-on-brand-deep-muted">{hint}</dd>}
     </div>
   );
 }
@@ -76,15 +76,15 @@ function PlanRow({ plan, cardName }: { plan: InstallmentPlan; cardName: string }
               <span className="min-w-0 font-semibold break-words">{plan.title}</span>
               <span className={amountClass}>
                 {formatBRL(plan.monthlyCents)}
-                <span className="font-sans text-[13px] font-normal text-ink-muted"> por mês</span>
+                <span className="font-sans text-[0.8125rem] font-normal text-ink-muted"> por mês</span>
               </span>
             </span>
             <Bar
               percent={Math.round((plan.enteredCount / plan.count) * 100)}
               label={`${plan.title}: ${plan.enteredCount} de ${plan.count} parcelas já entraram`}
             />
-            <span className="mt-1 block text-[13px] font-semibold">{left}</span>
-            <span className="block text-[13px] text-ink-muted">
+            <span className="mt-1 block text-[0.8125rem] font-semibold">{left}</span>
+            <span className="block text-[0.8125rem] text-ink-muted">
               {cardName} · total {formatBRL(plan.totalCents)}
               {!done && ` · última em ${monthLabel(plan.lastDay.slice(0, 7))}`}
             </span>
@@ -110,7 +110,7 @@ function PlanRow({ plan, cardName }: { plan: InstallmentPlan; cardName: string }
               <li key={part.id} className="flex items-center justify-between gap-3 py-2">
                 <span>
                   {part.no} de {plan.count} · {fullDay(part.day)}
-                  <span className="block text-[13px] text-ink-muted">
+                  <span className="block text-[0.8125rem] text-ink-muted">
                     {plan.nextDay && part.day >= plan.nextDay ? "a entrar" : "já na fatura"}
                   </span>
                 </span>
@@ -119,7 +119,7 @@ function PlanRow({ plan, cardName }: { plan: InstallmentPlan; cardName: string }
             ))}
           </ul>
         </div>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           “Já na fatura” quer dizer que a data da parcela chegou. O pagamento é da fatura inteira.
         </p>
         {!done && <Anticipate t={{ installment_group: plan.group }} title={plan.title} />}
@@ -142,7 +142,7 @@ function InvoiceList({ entries }: { entries: InvoiceEntry[] }) {
           <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
             <span className="min-w-0 break-words">
               {entry.title}
-              <span className="block text-[13px] text-ink-muted">
+              <span className="block text-[0.8125rem] text-ink-muted">
                 {shortDay(entry.day)}
                 {entry.installment && ` · parcela ${entry.installment}`}
                 {entry.cents < 0 && " · valor que voltou"}
@@ -171,7 +171,7 @@ function CardBlock({
   return (
     <Section title={card.name}>
       {card.additional.length > 0 && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Com os adicionais: {card.additional.map((a) => a.name).join(", ")}
         </p>
       )}
@@ -187,7 +187,7 @@ function CardBlock({
         <CardDetails card={card} />
       </div>
       {!card.closingDay && (
-        <p className="mt-2 text-[13px] text-ink-muted">
+        <p className="mt-2 text-[0.8125rem] text-ink-muted">
           Informe o dia de fechamento (no Resumo, em Contas e cartões) para separar as faturas.
         </p>
       )}
@@ -256,16 +256,16 @@ export default async function CardsPage() {
               aria-label="No crédito"
               className="rounded-xl bg-brand-deep p-6 text-on-brand-deep shadow-md"
             >
-              <h2 className="text-[11px] font-semibold tracking-[0.08em] text-on-brand-deep-muted uppercase">
+              <h2 className="text-[0.6875rem] font-semibold tracking-[0.08em] text-on-brand-deep-muted uppercase">
                 No crédito
               </h2>
               <dl className="mt-2 grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <dt className="text-[13px] text-on-brand-deep-muted">Total que você deve nos cartões</dt>
+                  <dt className="text-[0.8125rem] text-on-brand-deep-muted">Total que você deve nos cartões</dt>
                   <dd className="font-display text-[40px] leading-[44px] font-semibold tabular-nums">
                     {formatBRL(owed)}
                   </dd>
-                  <dd className="text-[13px] text-on-brand-deep-muted">
+                  <dd className="text-[0.8125rem] text-on-brand-deep-muted">
                     Inclui as parcelas que ainda vão entrar.
                     {limit > 0 && ` Limite somado: ${formatBRL(limit)}.`}
                   </dd>
@@ -291,7 +291,7 @@ export default async function CardsPage() {
                       <p className="flex items-baseline justify-between gap-3">
                         <span className="first-letter:uppercase">
                           {monthLabel(month.month)}
-                          <span className="text-[13px] text-ink-muted">
+                          <span className="text-[0.8125rem] text-ink-muted">
                             {" "}
                             · {month.count} {month.count === 1 ? "parcela" : "parcelas"}
                           </span>
@@ -307,7 +307,7 @@ export default async function CardsPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[13px] text-ink-muted">
+                <p className="mt-2 text-[0.8125rem] text-ink-muted">
                   Cada parcela conta no mês em que vence a fatura dela, inclusive a que já entrou numa
                   fatura que ainda não venceu: por isso pode haver um mês a mais que as parcelas a
                   entrar. Compras à vista não aparecem aqui.

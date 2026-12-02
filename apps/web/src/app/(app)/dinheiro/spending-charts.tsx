@@ -25,7 +25,7 @@ function Categories({ byCategory }: { byCategory: MonthSummary["byCategory"] }) 
               <span className="min-w-0 break-words">{row.category}</span>
               <span className="shrink-0 tabular-nums">
                 <strong>{formatBRL(row.cents)}</strong>
-                <span className="text-[13px] text-ink-muted"> · {Math.round((row.cents / total) * 100)}%</span>
+                <span className="text-[0.8125rem] text-ink-muted"> · {Math.round((row.cents / total) * 100)}%</span>
               </span>
             </p>
             <span aria-hidden className="mt-1 block h-2 rounded-r-[4px] bg-surface-300">
@@ -40,7 +40,7 @@ function Categories({ byCategory }: { byCategory: MonthSummary["byCategory"] }) 
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-[13px] text-ink-muted">Total de gastos: {formatBRL(total)}.</p>
+      <p className="mt-1 text-[0.8125rem] text-ink-muted">Total de gastos: {formatBRL(total)}.</p>
     </div>
   );
 }

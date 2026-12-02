@@ -249,14 +249,14 @@ export function ExerciseAnimation({ exercise, name }: { exercise: AnimationKey; 
         </summary>
         <div className="grid grid-cols-3 gap-2">
           {ANIMATIONS[exercise].stills.map(([at, label]) => (
-            <figure key={label} className="m-0 text-center text-[13px] text-ink-muted">
+            <figure key={label} className="m-0 text-center text-[0.8125rem] text-ink-muted">
               <Drawing figure={figureAt(exercise, at as number)} label={`${name}: ${label}`} />
               <figcaption>{label}</figcaption>
             </figure>
           ))}
         </div>
       </details>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         Em azul, o que mais trabalha. É uma ilustração, não um guia de técnica.
       </p>
     </div>

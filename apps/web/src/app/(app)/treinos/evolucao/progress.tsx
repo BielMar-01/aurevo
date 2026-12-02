@@ -61,7 +61,7 @@ export function WeekChart({ weeks }: { weeks: WeekStats[] }) {
         }))}
       />
       {metric === "volumeGrams" && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Volume é a soma de repetições vezes carga. Séries sem carga não entram.
         </p>
       )}
@@ -94,7 +94,7 @@ export function ExerciseRecords({ exercises }: { exercises: ExerciseProgress[] }
               summary={
                 <span className="block min-w-0">
                   <span className="block font-semibold break-words">{progress.name}</span>
-                  <span className="block text-[13px] text-ink-muted">
+                  <span className="block text-[0.8125rem] text-ink-muted">
                     {title}: <strong className="text-ink">{record}</strong> em {fullDay(best.day)}
                   </span>
                 </span>
@@ -127,7 +127,7 @@ export function ExerciseRecords({ exercises }: { exercises: ExerciseProgress[] }
                     .reverse()
                     .map((session) => (
                       <li key={session.startedAt} className="py-2">
-                        <p className="text-[13px] text-ink-muted">{fullDay(session.day)}</p>
+                        <p className="text-[0.8125rem] text-ink-muted">{fullDay(session.day)}</p>
                         <p className="break-words">{setsList(session.sets)}</p>
                       </li>
                     ))}
@@ -148,7 +148,7 @@ export function TimeRecords({ records }: { records: TimeRecord[] }) {
         <li key={record.key} className="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
           <span className="min-w-0 break-words">
             {record.label}
-            <span className="block text-[13px] text-ink-muted">{fullDay(record.day)}</span>
+            <span className="block text-[0.8125rem] text-ink-muted">{fullDay(record.day)}</span>
           </span>
           <strong className="font-display text-xl tabular-nums">{record.value}</strong>
         </li>

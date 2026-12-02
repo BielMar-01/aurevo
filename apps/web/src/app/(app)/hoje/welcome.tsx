@@ -64,7 +64,7 @@ export function WelcomeModal({ name }: { name?: string }) {
             <CheckField key={choice.key} label={choice.label} name="choice" value={choice.key} defaultChecked />
           ))}
         </fieldset>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Para dividir tarefas, listas e contas com outra pessoa, use Espaços.
         </p>
         <button className="button-primary" disabled={saving}>

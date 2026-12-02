@@ -156,7 +156,7 @@ export default async function ActivityPage({
                     {group.titles.length > 1 && (
                       <p className="font-display text-lg break-words">{group.titles.join(", ")}</p>
                     )}
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-[0.8125rem] text-ink-muted">
                       {clock.format(new Date(group.at))}
                       {mine.length > 1 && !only && ` · ${spaceName.get(group.spaceId)}`}
                     </p>
@@ -167,7 +167,7 @@ export default async function ActivityPage({
           ))
         )}
         {full && (
-          <p className="text-[13px] text-ink-muted">Aparecem os {SHOWN} registros mais recentes.</p>
+          <p className="text-[0.8125rem] text-ink-muted">Aparecem os {SHOWN} registros mais recentes.</p>
         )}
       </div>
     </>

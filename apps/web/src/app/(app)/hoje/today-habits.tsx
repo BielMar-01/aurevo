@@ -31,7 +31,7 @@ function TrackerRow({ habit, today }: { habit: Habit & { tracker: Tracker }; tod
       <HabitImage habit={habit} className="size-12" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{habit.title}</p>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           {progress.done} de {habit.tracker.target} {unitOf(habit.tracker)}
           {amount > 0 && ` · hoje: ${amount}`}
         </p>
@@ -95,7 +95,7 @@ export function TodayHabits({ habits, today, waiting, spaces, initial }: Props) 
                   )}
                 </div>
                 {waiting.has(habit.id) && (
-                  <p className="text-[13px]">
+                  <p className="text-[0.8125rem]">
                     <WaitingChip />
                   </p>
                 )}

@@ -91,7 +91,7 @@ export function Timers({ workout, act }: Props) {
         className="sticky top-0 z-[5] mb-3 flex items-center justify-between gap-3 rounded-xl bg-brand-deep px-4 py-3 text-on-brand-deep shadow-md"
       >
         <div className="min-w-0">
-          <p className="text-[13px] text-on-brand-deep-muted">
+          <p className="text-[0.8125rem] text-on-brand-deep-muted">
             {paused ? "Treino em pausa" : "Tempo de treino"}
           </p>
           <p role="timer" aria-label="Tempo de treino" className="font-display text-4xl font-semibold tabular-nums">
@@ -120,7 +120,7 @@ export function Timers({ workout, act }: Props) {
           className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-xl items-center justify-between gap-2 rounded-xl border-2 border-brand bg-surface-200 px-3 py-2 shadow-md sm:bottom-4 sm:left-[calc(var(--menu-width)+0.75rem)]"
         >
           <p className="flex min-w-0 flex-col leading-tight font-semibold">
-            <span role="status" className="text-[13px]">
+            <span role="status" className="text-[0.8125rem]">
               {left === 0 ? "Descanso acabou" : "Descanso"}
             </span>
             {left > 0 && (

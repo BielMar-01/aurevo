@@ -66,11 +66,11 @@ export default async function ProfilePage() {
           <h2 className="font-display text-2xl font-semibold">Dados do cadastro</h2>
           <dl className="mt-2 mb-4 flex flex-col gap-2">
             <div>
-              <dt className="text-[13px] text-ink-muted">E-mail</dt>
+              <dt className="text-[0.8125rem] text-ink-muted">E-mail</dt>
               <dd className="font-semibold break-all">{String(data.claims.email ?? "")}</dd>
             </div>
             <div>
-              <dt className="text-[13px] text-ink-muted">Conta criada em</dt>
+              <dt className="text-[0.8125rem] text-ink-muted">Conta criada em</dt>
               <dd className="font-semibold">{longDate.format(new Date(profile.data.created_at))}</dd>
             </div>
           </dl>

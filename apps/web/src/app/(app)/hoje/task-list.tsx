@@ -158,7 +158,7 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           <span className={`block break-words ${isDone ? "text-ink-muted line-through" : "font-semibold"}`}>
             {task.title}
           </span>
-          <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-ink-muted empty:hidden">
+          <span className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-ink-muted empty:hidden">
             {meta}
             {/* "Só você" é o comum: só o que é compartilhado ganha etiqueta. */}
             {space && <VisibilityLabel short shared={task.shared} space={task.space} author={task.author} />}
@@ -213,7 +213,7 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           extra={
             canShare && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                <span className="text-[13px] text-ink-muted">
+                <span className="text-[0.8125rem] text-ink-muted">
                   Mudar quem vê tira o responsável.
                 </span>
                 <ShareControl itemId={task.id} title={task.title} current={space} spaces={spaces} />
@@ -282,7 +282,7 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
         <section className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-2xl font-semibold">Tarefas</h2>
-            <p className="rounded-full bg-info-soft px-3 py-1 text-[13px] font-semibold text-info">
+            <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
               {done} de {tasks.length} feitas
             </p>
           </div>

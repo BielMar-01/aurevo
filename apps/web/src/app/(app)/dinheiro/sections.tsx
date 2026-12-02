@@ -28,7 +28,7 @@ export function ReceivablesSection({ receivables, accounts }: Pick<Money, "recei
             <div className="flex flex-wrap items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold break-words">{r.debtor_name}</p>
-                {r.reason && <p className="text-[13px] break-words text-ink-muted">{r.reason}</p>}
+                {r.reason && <p className="text-[0.8125rem] break-words text-ink-muted">{r.reason}</p>}
               </div>
               <p className={`${amountClass} text-positive`}>{formatBRL(Number(r.amount_cents))}</p>
               {/* O que veio de um gasto dividido some ao desfazer o gasto. */}

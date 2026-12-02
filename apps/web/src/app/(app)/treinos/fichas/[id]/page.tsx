@@ -33,7 +33,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
           Fichas
         </Link>
         <h2 className="font-display text-[30px] leading-9 font-semibold break-words">{plan.name}</h2>
-        <p className="mb-3 text-[13px] text-ink-muted">
+        <p className="mb-3 text-[0.8125rem] text-ink-muted">
           {plan.author
             ? `De ${plan.author} · ${SHARED_SPACES[plan.space!]}`
             : plan.space

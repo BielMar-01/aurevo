@@ -21,7 +21,7 @@ export function SettingsLinks({ links }: { links: SettingsLink[] }) {
             <Icon aria-hidden className="size-6 shrink-0 text-brand" strokeWidth={1.75} />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-xl font-semibold">{title}</span>
-              <span className="block text-[13px] text-ink-muted">{text}</span>
+              <span className="block text-[0.8125rem] text-ink-muted">{text}</span>
             </span>
             <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted" />
           </Link>

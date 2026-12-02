@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Visão geral" };
 function Figure({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
     <div className="card">
-      <p className="text-[13px] text-ink-muted">{label}</p>
+      <p className="text-[0.8125rem] text-ink-muted">{label}</p>
       <p className="font-display text-4xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="text-[13px] text-ink-muted">{hint}</p>}
+      {hint && <p className="text-[0.8125rem] text-ink-muted">{hint}</p>}
     </div>
   );
 }
@@ -40,7 +40,7 @@ export default async function AdminOverviewPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[13px] text-ink-muted">Ainda não há cobrança: todas as contas estão no plano Grátis.</p>
+        <p className="mt-2 text-[0.8125rem] text-ink-muted">Ainda não há cobrança: todas as contas estão no plano Grátis.</p>
       </section>
 
       <p className="mt-6">

@@ -75,7 +75,7 @@ function Price({ item }: { item: ListItem }) {
         aria-haspopup="dialog"
         onClick={() => setEditing(true)}
         aria-label={`Preço de ${item.title}: ${item.priceCents === null ? "sem preço" : formatBRL(item.priceCents)}. Alterar`}
-        className="min-h-11 max-w-full text-left text-[15px] font-semibold text-brand tabular-nums"
+        className="min-h-11 max-w-full text-left text-[0.9375rem] font-semibold text-brand tabular-nums"
       >
         {item.priceCents === null ? "Pôr preço" : formatBRL(item.priceCents)}
       </button>
@@ -150,10 +150,10 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
           <p className={`break-words ${done ? "text-ink-muted line-through" : "font-semibold"}`}>
             {item.title}
           </p>
-          {details && <p className="text-[13px] text-ink-muted">{details}</p>}
+          {details && <p className="text-[0.8125rem] text-ink-muted">{details}</p>}
           {priced && <Price item={item} />}
           {waiting && (
-            <p className="text-[13px]">
+            <p className="text-[0.8125rem]">
               <WaitingChip />
             </p>
           )}
@@ -175,7 +175,7 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
               <ImageEditor item={item} noun="item" arts={SHOPPING_ARTS} />
               {canShare && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-                  <span className="text-[13px] text-ink-muted">Quem vê este item</span>
+                  <span className="text-[0.8125rem] text-ink-muted">Quem vê este item</span>
                   <ShareControl itemId={item.id} title={item.title} current={spaceOf(item)} spaces={spaces} />
                 </div>
               )}
@@ -225,7 +225,7 @@ function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps)
         {priced && totals.openCents > 0 && ` · ${formatBRL(totals.openCents)} estimado`}
       </p>
       {priced && (totals.doneCents > 0 || totals.openWithoutPrice > 0) && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           {[
             totals.doneCents > 0 && `Marcados: ${formatBRL(totals.doneCents)}`,
             totals.openWithoutPrice > 0 && `sem preço: ${totals.openWithoutPrice}`,
@@ -295,7 +295,7 @@ function NewListForm({
     <form onSubmit={submit} className="flex flex-col gap-3">
       <Field label="Nome da lista" name="name" maxLength={40} required autoFocus />
       <CheckField label="Os itens podem ter preço" name="priced" />
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         {space ? `A lista será do espaço ${SHARED_SPACES[space]}.` : "Só você verá esta lista."}
       </p>
       <div className="flex flex-wrap gap-2">
@@ -380,7 +380,7 @@ function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
                 }}
               />
             ) : (
-              <span className="w-full text-[13px] text-ink-muted">
+              <span className="w-full text-[0.8125rem] text-ink-muted">
                 Há itens anotados por outra pessoa: para mudar quem vê, eles precisam sair antes.
               </span>
             )}
@@ -519,7 +519,7 @@ export function ListsScreen({ userId }: { userId: string }) {
                 selected={space ?? "mine"}
                 onSelect={(key) => setChosen(key as SharedSpace | "mine")}
               />
-              <p className="text-center text-[13px] text-ink-muted">{audience(view, space)}</p>
+              <p className="text-center text-[0.8125rem] text-ink-muted">{audience(view, space)}</p>
             </>
           )}
           <ListPicker

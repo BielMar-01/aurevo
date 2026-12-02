@@ -18,7 +18,7 @@ export function WorkoutTabs({ current }: { current: (typeof TABS)[number]["href"
           key={tab.href}
           href={tab.href}
           aria-current={tab.href === current ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center rounded-full text-[13px] font-semibold sm:text-[15px] ${tab.href === current ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
+          className={`flex min-h-11 items-center justify-center rounded-full text-[0.8125rem] font-semibold sm:text-[0.9375rem] ${tab.href === current ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
         >
           {tab.label}
         </a>

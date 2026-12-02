@@ -12,7 +12,7 @@ export function ForgotForm() {
       <div role="status" className="card flex flex-col gap-3">
         <h1 className="font-display text-2xl font-semibold">Veja o seu e-mail</h1>
         <p>{state.notice}</p>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Não chegou? Olhe a caixa de spam. O link vale por 1 hora e só funciona uma vez.
         </p>
         <Link href="/entrar" className="button-ghost">

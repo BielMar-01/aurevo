@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <EntryModal />
       <div className="pb-26 sm:pb-0 sm:pl-(--menu-width)">
         {demo && (
-          <p role="status" className="bg-info-soft px-4 py-2 text-center text-[13px] text-info">
+          <p role="status" className="bg-info-soft px-4 py-2 text-center text-[0.8125rem] text-info">
             Modo demonstração: os dados são de exemplo e nada é salvo.
           </p>
         )}

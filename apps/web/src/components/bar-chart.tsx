@@ -26,11 +26,11 @@ export function BarChart({ title, bars, valueHeader }: { title: string; bars: Ba
 
   return (
     <figure className="m-0">
-      <p role="status" className="text-[13px] text-ink-muted">
+      <p role="status" className="text-[0.8125rem] text-ink-muted">
         {shown.name}: <strong className="text-ink">{shown.text}</strong>
       </p>
       {/* A linha de cima marca o maior valor; a de baixo é o zero. */}
-      <p aria-hidden className="mt-2 border-b border-line pb-0.5 text-right text-[11px] text-ink-muted">
+      <p aria-hidden className="mt-2 border-b border-line pb-0.5 text-right text-[0.6875rem] text-ink-muted">
         {max > 0 ? `maior: ${top!.text}` : "sem registros"}
       </p>
       <div role="group" aria-label={title} className="flex h-28 items-end gap-0.5 border-b border-line-strong">
@@ -61,15 +61,15 @@ export function BarChart({ title, bars, valueHeader }: { title: string; bars: Ba
           </button>
         ))}
       </div>
-      <div aria-hidden className="mt-1 flex justify-between text-[11px] text-ink-muted">
+      <div aria-hidden className="mt-1 flex justify-between text-[0.6875rem] text-ink-muted">
         <span>{bars[0]!.label}</span>
         {bars.length > 1 && <span>{bars.at(-1)!.label}</span>}
       </div>
       <details>
-        <summary className="flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-brand">
+        <summary className="flex min-h-11 cursor-pointer items-center text-[0.8125rem] font-semibold text-brand">
           Ver em tabela
         </summary>
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[0.8125rem]">
           <caption className="sr-only">{title}</caption>
           <thead className="text-left text-ink-muted">
             <tr>

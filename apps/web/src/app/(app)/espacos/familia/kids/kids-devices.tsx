@@ -40,7 +40,7 @@ export function PairingCode({ memberId, name }: { memberId: string; name: string
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pairing.qr} alt="QR code para conectar o aparelho" width={220} height={220} className="rounded-md bg-white" />
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             No aparelho da criança, aponte a câmera para o QR ou abra {pairing.address} e digite o
             código. Ele vale por 10 minutos e funciona uma vez só. Não mande para ninguém.
           </p>

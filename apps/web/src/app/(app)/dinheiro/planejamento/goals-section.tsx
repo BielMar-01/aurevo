@@ -91,14 +91,14 @@ export function GoalsSection({
                       {goal.deadline && ` · prazo ${shortDay(goal.deadline)} de ${goal.deadline.slice(0, 4)}`}
                     </span>
                     {goal.shared && (
-                      <span className="block text-[13px] text-ink-muted">
+                      <span className="block text-[0.8125rem] text-ink-muted">
                         Meta {goal.shared.space === "couple" ? "do casal" : "da família"} · você guardou{" "}
                         {formatBRL(goal.shared.mySavedCents)} · plano {goal.shared.space === "couple" ? "dos dois" : "de todos"}:{" "}
                         {formatBRL(goal.shared.plannedCents)} por mês, o seu {formatBRL(goal.monthlyCents)}.
                       </span>
                     )}
                     {reserve > 0 && (
-                      <span className="block text-[13px] text-ink-muted">
+                      <span className="block text-[0.8125rem] text-ink-muted">
                         Reservado no dinheiro livre neste mês: {formatBRL(reserve)}.
                       </span>
                     )}
@@ -131,7 +131,7 @@ export function GoalsSection({
                     <MoneyField label="Quanto retirar (R$)" name="amount" required />
                     <SelectField label="Sai da poupança" name="from" options={options(savings)} />
                     <SelectField label="Volta para" name="to" options={options(sources)} />
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-[0.8125rem] text-ink-muted">
                       É uma transferência de volta; o guardado nesta meta diminui.
                     </p>
                   </ActionForm>
@@ -194,7 +194,7 @@ export function GoalsSection({
                     <MoneyField label="Valor (R$)" name="amount" required />
                     <SelectField label="Sai de" name="from" options={options(sources)} />
                     <SelectField label="Vai para" name="to" options={options(savings)} />
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-[0.8125rem] text-ink-muted">
                       É registrado como transferência. Para desfazer, desfaça a transferência.
                     </p>
                   </ActionForm>

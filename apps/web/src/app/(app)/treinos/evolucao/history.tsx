@@ -17,7 +17,7 @@ function Month({ month, workouts, open }: { month: string; workouts: SavedWorkou
     <details open={open}>
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
         <span className="first-letter:uppercase">{monthName(month)}</span>
-        <span className="text-[13px] font-normal text-ink-muted">
+        <span className="text-[0.8125rem] font-normal text-ink-muted">
           {workouts.length} {workouts.length === 1 ? "treino" : "treinos"}
         </span>
       </summary>
@@ -29,7 +29,7 @@ function Month({ month, workouts, open }: { month: string; workouts: SavedWorkou
               summary={
                 <span className="block min-w-0">
                   <span className="block font-semibold break-words">{workout.name}</span>
-                  <span className="block text-[13px] text-ink-muted">
+                  <span className="block text-[0.8125rem] text-ink-muted">
                     {formatSavedAt(workout.startedAt)} · {workoutSummary(workout)}
                   </span>
                 </span>

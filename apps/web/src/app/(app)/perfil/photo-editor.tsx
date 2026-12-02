@@ -65,7 +65,7 @@ export function PhotoEditor({ hasPhoto }: { hasPhoto: boolean }) {
             Remover foto
           </button>
         )}
-        <p className="text-[13px] text-ink-muted">Por enquanto, só você vê a sua foto.</p>
+        <p className="text-[0.8125rem] text-ink-muted">Por enquanto, só você vê a sua foto.</p>
         {message.done && (
           <p role="status" className="font-semibold text-positive">
             {message.done}

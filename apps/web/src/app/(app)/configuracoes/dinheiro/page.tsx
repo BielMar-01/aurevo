@@ -37,7 +37,7 @@ function CategoriesSection({ categories }: Money) {
                     <ActionButton
                       action={hideCategory.bind(null, kind, name)}
                       question={`Tirar "${name}" das opções? Os lançamentos antigos continuam com esse nome.`}
-                      className="min-h-11 px-2 text-[13px] font-semibold text-ink-muted underline"
+                      className="min-h-11 px-2 text-[0.8125rem] font-semibold text-ink-muted underline"
                     >
                       Tirar
                     </ActionButton>
@@ -61,7 +61,7 @@ function CategoriesSection({ categories }: Money) {
           </ModalButton>
         </Disclosure>
       ))}
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-2 text-[0.8125rem] text-ink-muted">
         Renomear atualiza os lançamentos, as contas a pagar e o orçamento.
       </p>
     </Section>
@@ -80,7 +80,7 @@ function SettingsSection({ fixedSafetyMarginCents, horizonChoice, muted }: Money
             defaultValue={horizonChoice}
             options={Object.entries(HORIZONS).map(([value, label]) => ({ value, label }))}
           />
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             “Até a próxima receita” usa as receitas esperadas que você anota no Resumo. Sem nenhuma,
             vale os próximos 30 dias.
           </p>
@@ -90,7 +90,7 @@ function SettingsSection({ fixedSafetyMarginCents, horizonChoice, muted }: Money
             name="margin"
             defaultValue={asInput(fixedSafetyMarginCents)}
           />
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             A margem usada é o maior valor entre este e 5% da sua renda média mensal.
           </p>
         </ActionForm>
@@ -106,7 +106,7 @@ function SettingsSection({ fixedSafetyMarginCents, horizonChoice, muted }: Money
                 defaultChecked={!muted.includes(type)}
               />
             ))}
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-[0.8125rem] text-ink-muted">
               Aparecem no app. Os lembretes com o app fechado ficam em Avisos.
             </p>
           </ActionForm>

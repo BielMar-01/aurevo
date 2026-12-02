@@ -14,7 +14,7 @@ export function NewPasswordForm() {
     <form action={action} className="card flex flex-col gap-4">
       <h1 className="font-display text-2xl font-semibold">Escolha uma senha nova</h1>
       <PasswordInput label="Senha nova" name="password" autoComplete="new-password" value={password} onChange={setPassword} />
-      <ul className="space-y-1 text-[13px]">
+      <ul className="space-y-1 text-[0.8125rem]">
         {PASSWORD_RULES.map((rule) => {
           const ok = rule.test(password);
           const Icon = ok ? Check : Circle;

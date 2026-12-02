@@ -52,7 +52,7 @@ export default async function TodayPage() {
                     <p className={task.done ? "text-ink-muted line-through" : "font-semibold"}>
                       {task.title}
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-muted">
+                    <p className="mt-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-muted">
                       <span className={`rounded-full px-3 py-0.5 font-semibold ${SPACE_CHIP[task.space]}`}>
                         {task.space}
                       </span>

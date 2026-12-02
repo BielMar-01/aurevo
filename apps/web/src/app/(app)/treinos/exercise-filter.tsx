@@ -23,7 +23,7 @@ export const exerciseTags = (exercise: Exercise) =>
 
 export function ExerciseTags({ exercise }: { exercise: Exercise }) {
   return (
-    <span className="block text-[13px] text-ink-muted">
+    <span className="block text-[0.8125rem] text-ink-muted">
       {exerciseTags(exercise)}
       {hasAnimation(exercise.id) && " · com animação"}
       {exercise.custom && " · criado por você"}
@@ -62,7 +62,7 @@ export function useExerciseFilter(exercises: Exercise[], initialText = "") {
           options={choices(MODALITIES, "Todas")}
         />
       </div>
-      <p role="status" className="text-[13px] text-ink-muted">
+      <p role="status" className="text-[0.8125rem] text-ink-muted">
         {found.length === 0
           ? "Nenhum exercício com esses filtros."
           : `${found.length} ${found.length === 1 ? "exercício" : "exercícios"}`}

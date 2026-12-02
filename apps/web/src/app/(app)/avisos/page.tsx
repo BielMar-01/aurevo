@@ -111,7 +111,7 @@ export default async function NotificationsPage() {
                       value={kind}
                       defaultChecked={!prefs.typesOff.includes(kind)}
                     />
-                    <p className="pl-8 text-[13px] text-ink-muted">{NOTIFICATION_KINDS[kind].hint}</p>
+                    <p className="pl-8 text-[0.8125rem] text-ink-muted">{NOTIFICATION_KINDS[kind].hint}</p>
                   </div>
                 ))}
               </fieldset>
@@ -126,12 +126,12 @@ export default async function NotificationsPage() {
               {hour("Resumo da semana às", "weeklyHour", prefs.weeklyHour)}
               {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
               {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-[0.8125rem] text-ink-muted">
                 No silêncio, nada é enviado: o lembrete de uma tarefa marcada nesse período chega
                 quando ele termina. Para não ter silêncio, escolha o mesmo horário nos dois.
               </p>
               <CheckField label="Mostrar valores em reais nos avisos" name="showValues" defaultChecked={prefs.showValues} />
-              <p className="pl-8 text-[13px] text-ink-muted">
+              <p className="pl-8 text-[0.8125rem] text-ink-muted">
                 O aviso aparece na tela bloqueada: quem olhar o aparelho vê o texto, inclusive os nomes
                 das contas, tarefas e hábitos.
               </p>

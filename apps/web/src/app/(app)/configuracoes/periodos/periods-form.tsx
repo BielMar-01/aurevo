@@ -23,14 +23,14 @@ export function PeriodsForm({ on }: { on: boolean }) {
           <input type="radio" name="dayPeriods" value="off" defaultChecked={!on} className="mt-1 size-5 accent-[var(--brand)]" />
           <span>
             <span className="block font-semibold">Do jeito de sempre (padrão)</span>
-            <span className="text-[13px] text-ink-muted">Uma lista só, sem separar por período.</span>
+            <span className="text-[0.8125rem] text-ink-muted">Uma lista só, sem separar por período.</span>
           </span>
         </label>
         <label className="flex min-h-11 items-start gap-3">
           <input type="radio" name="dayPeriods" value="on" defaultChecked={on} className="mt-1 size-5 accent-[var(--brand)]" />
           <span>
             <span className="block font-semibold">Separar por manhã, tarde e noite</span>
-            <span className="text-[13px] text-ink-muted">Cada coisa fica no período em que você quer fazê-la.</span>
+            <span className="text-[0.8125rem] text-ink-muted">Cada coisa fica no período em que você quer fazê-la.</span>
           </span>
         </label>
       </fieldset>

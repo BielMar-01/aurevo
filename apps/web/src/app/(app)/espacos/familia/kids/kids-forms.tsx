@@ -96,7 +96,7 @@ export function RewardForm({ space }: { space: string }) {
       <Field label="Recompensa" name="title" maxLength={80} required />
       <Field label="Preço em pontos" name="cost" type="number" min={1} max={10000} required />
       <MoneyField label="Se for dinheiro, quanto (R$, opcional)" name="money" />
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[0.8125rem] text-ink-muted">
         Dinheiro vira só um crédito anotado. Quem paga são vocês, por fora.
       </p>
     </>

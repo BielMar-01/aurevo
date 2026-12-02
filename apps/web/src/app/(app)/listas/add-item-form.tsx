@@ -144,7 +144,7 @@ export function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
       )}
       {suggestions.length > 0 && (
         <div role="group" aria-label="Comprados antes" className="w-full">
-          <p className="text-[13px] text-ink-muted">Comprados antes: toque para pôr na lista.</p>
+          <p className="text-[0.8125rem] text-ink-muted">Comprados antes: toque para pôr na lista.</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {suggestions.map((bought) => (
               <button

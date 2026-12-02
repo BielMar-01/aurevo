@@ -72,7 +72,7 @@ function EditForm({ t, title, other, accounts, categories, today }: EditProps) {
       <ActionForm action={editTransaction} submitLabel="Salvar" successMessage="Lançamento atualizado.">
         <input type="hidden" name="transaction" value={t.id} />
         {installment && (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             O valor é desta parcela. Categoria e descrição valem para a compra toda. Para mudar o
             cartão ou a data, desfaça e lance de novo.
           </p>
@@ -126,7 +126,7 @@ function Refund({ t, title, today }: { t: TransactionRow; title: string; today: 
         <input type="hidden" name="transaction" value={t.id} />
         <MoneyField label="Valor que voltou (R$)" name="amount" required />
         <Field label="Quando voltou" name="day" type="date" defaultValue={today} max={today} required />
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Volta para a mesma conta e abate o gasto da categoria. Não conta como receita.
         </p>
       </ActionForm>
@@ -141,7 +141,7 @@ export function Anticipate({ t, title }: { t: Pick<TransactionRow, "installment_
         <input type="hidden" name="group" value={t.installment_group!} />
         <Field label="Quantas parcelas (as últimas)" name="count" type="number" min={1} max={23} inputMode="numeric" defaultValue={1} required />
         <MoneyField label="Desconto recebido (opcional)" name="discount" />
-        <p className="text-[13px] text-ink-muted">Elas passam a pesar hoje, na fatura aberta.</p>
+        <p className="text-[0.8125rem] text-ink-muted">Elas passam a pesar hoje, na fatura aberta.</p>
       </ActionForm>
     </ModalButton>
   );
@@ -151,7 +151,7 @@ function Changes({ entries, accounts }: { entries: History[string]; accounts: Ac
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   return (
     <Disclosure label={`Ver alterações (${entries.length})`}>
-      <ul className="list-disc pl-5 text-[13px] text-ink-muted">
+      <ul className="list-disc pl-5 text-[0.8125rem] text-ink-muted">
         {entries.map((entry, i) => (
           <li key={i} className="break-words">
             Antes de {new Date(entry.changedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}:{" "}
@@ -211,7 +211,7 @@ export function TransactionList({
                 <>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold break-words">{label}</span>
-                    <span className="block text-[13px] break-words text-ink-muted">{meta}</span>
+                    <span className="block text-[0.8125rem] break-words text-ink-muted">{meta}</span>
                   </span>
                   {/* Gasto comum nunca é vermelho. */}
                   <span className={amountClass}>{value}</span>

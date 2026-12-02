@@ -51,19 +51,19 @@ export function SplitForm({ spaceId, partner, mode, myPercent, myConsent, partne
           />
         )}
         {chosen === "income" && (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[0.8125rem] text-ink-muted">
             Usa a média das receitas dos 3 meses anteriores de cada um. A proporção revela quanto um
             ganha em relação ao outro, por isso os dois precisam concordar. Sem receitas
             registradas, vale meio a meio.
           </p>
         )}
         <CheckField label="Aplicar também aos meses que ainda não têm acerto" name="applyOpen" />
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Sem marcar, a nova regra vale só para as próximas despesas. {partner} também pode mudar.
         </p>
       </ActionForm>
       <div className="mt-3 border-t border-line pt-2">
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Usar a renda na divisão: você {myConsent ? "concordou" : "não concordou"}, {partner}{" "}
           {partnerConsent ? "concordou" : "não concordou"}.
         </p>
@@ -74,7 +74,7 @@ export function SplitForm({ spaceId, partner, mode, myPercent, myConsent, partne
           {myConsent ? "Retirar meu consentimento" : "Concordo em usar minha renda"}
         </ActionButton>
         {missingConsent && (
-          <p className="mt-2 text-[13px] text-warning">Falta o consentimento dos dois para salvar esta regra.</p>
+          <p className="mt-2 text-[0.8125rem] text-warning">Falta o consentimento dos dois para salvar esta regra.</p>
         )}
       </div>
     </details>

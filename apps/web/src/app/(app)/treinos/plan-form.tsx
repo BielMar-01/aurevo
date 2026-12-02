@@ -39,7 +39,7 @@ function PlanFields({ spaces, name, share }: Fields) {
         />
       )}
       {spaces.length > 0 && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Numa ficha compartilhada, as outras pessoas veem e podem copiar. Só você muda a sua.
         </p>
       )}

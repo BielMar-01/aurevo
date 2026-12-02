@@ -56,7 +56,7 @@ export function AddAccountForm({ operationId, mainCards, initialKind = "checking
       )}
       <MoneyField label="Saldo de hoje (no cartão, quanto você deve)" name="balance" />
       {additional && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           Os gastos dele entram na fatura e no limite do cartão principal.
         </p>
       )}

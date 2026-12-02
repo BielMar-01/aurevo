@@ -62,7 +62,7 @@ export function ExitKids() {
             setForgot(!forgot);
             setError(undefined);
           }}
-          className="min-h-11 text-[13px] font-semibold text-ink-muted underline"
+          className="min-h-11 text-[0.8125rem] font-semibold text-ink-muted underline"
         >
           {forgot ? "Usar o PIN" : "Esqueci o PIN"}
         </button>

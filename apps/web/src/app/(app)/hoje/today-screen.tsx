@@ -148,7 +148,7 @@ export function TodayScreen({ userId }: { userId: string }) {
           )}
           <a
             href="/configuracoes/hoje"
-            className="inline-flex min-h-11 items-center gap-2 text-[13px] font-semibold text-brand"
+            className="inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-brand"
           >
             <SlidersHorizontal aria-hidden className="size-4" />
             Escolher o que aparece em Hoje

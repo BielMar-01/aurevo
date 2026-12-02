@@ -71,13 +71,13 @@ function Group({ group }: { group: HitGroup }) {
             {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
             <a href={hit.href} className="flex min-h-12 flex-col justify-center py-1">
               <span className="font-semibold break-words">{hit.title}</span>
-              {hit.detail && <span className="text-[13px] text-ink-muted">{hit.detail}</span>}
+              {hit.detail && <span className="text-[0.8125rem] text-ink-muted">{hit.detail}</span>}
             </a>
           </li>
         ))}
       </ul>
       {group.more > 0 && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           E mais {group.more}. Escreva mais letras para afinar a busca.
         </p>
       )}
@@ -112,7 +112,7 @@ function MoneyGroup({ money, query }: { money: Money; query: string }) {
             >
               <span className="min-w-0">
                 <span className="block font-semibold break-words">{hit.description ?? hit.category ?? "Lançamento"}</span>
-                <span className="block text-[13px] text-ink-muted">
+                <span className="block text-[0.8125rem] text-ink-muted">
                   {shortDate(hit.day)} · {KIND[hit.kind] ?? hit.kind}
                   {hit.category && hit.description ? ` · ${hit.category}` : ""}
                 </span>
@@ -125,7 +125,7 @@ function MoneyGroup({ money, query }: { money: Money; query: string }) {
         ))}
       </ul>
       {money.total > money.hits.length && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[0.8125rem] text-ink-muted">
           E mais {money.total - money.hits.length}. Veja todos em Lançamentos, com o mês e os filtros.
         </p>
       )}
@@ -160,7 +160,7 @@ export function SearchScreen({ userId }: { userId: string }) {
             className="field font-normal"
           />
         </label>
-        <p role="status" className="text-[13px] text-ink-muted empty:hidden">
+        <p role="status" className="text-[0.8125rem] text-ink-muted empty:hidden">
           {!enough
             ? `Escreva pelo menos ${MIN_SEARCH} letras.`
             : nothing

@@ -32,7 +32,7 @@ export function SignUpForm() {
         <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />
       </label>
       <PasswordInput label="Senha" name="password" autoComplete="new-password" value={password} onChange={setPassword} />
-      <ul className="space-y-1 text-[13px]">
+      <ul className="space-y-1 text-[0.8125rem]">
         {PASSWORD_RULES.map((rule) => {
           const ok = rule.test(password);
           const Icon = ok ? Check : Circle;

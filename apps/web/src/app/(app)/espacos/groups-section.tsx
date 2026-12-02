@@ -27,7 +27,7 @@ export function GroupsSection({ groups }: { groups: GroupListItem[] }) {
               >
                 <span className="min-w-0">
                   <span className="block font-semibold break-words">{group.name}</span>
-                  <span className="text-[13px] text-ink-muted">
+                  <span className="text-[0.8125rem] text-ink-muted">
                     {group.people} {group.people === 1 ? "pessoa" : "pessoas"}
                     {group.isOwner && " · você criou"}
                   </span>
