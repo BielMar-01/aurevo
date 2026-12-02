@@ -61,6 +61,9 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Convite por WhatsApp:** o convite (Casal, Família e Grupo) ganhou o botão "Enviar pelo WhatsApp", que abre a conversa com uma mensagem curta e o link. Nada de dado pessoal na mensagem.
 - **Capturas reais** da apresentação: `apps/web/public/capturas/*.jpg`, tiradas da conta de demonstração da Ana (dados fictícios) com um script local; aparecem no Início e em cada área. **Perguntas** (`/perguntas`): textos em `lib/marketing.ts`, com dados estruturados para os buscadores.
 
+### Lembrete por hábito
+- Cada hábito pode ter um horário ("Lembrar às"), guardado em `items.data.reminder` (só hábito, com checagem no banco). Com os avisos ligados, `enqueue_habit_times` cria um aviso por hábito e por dia, na janela de 1 hora do horário, só nos dias em que o hábito vale (dias da semana, meta de vezes por semana ou período de uma meta) e ainda sem marcação. Chega pelo mesmo caminho dos demais avisos (silêncio, tipo "hábitos" desligável). O resumo diário continua. Só quem criou o hábito recebe.
+
 ### Segurança da conta
 - **Configurações → Segurança:** trocar a senha (pede a de agora), trocar o e-mail (link no endereço novo) e a **verificação em duas etapas** por aplicativo de códigos. Com ela ligada, o login e o proxy mandam para `/verificar` enquanto a sessão for só de senha; o painel de administração a **exige no banco** (`require_admin` só aceita `aal2`). Análise de limites e do que falta em `docs/tech/seguranca.md`; roteiro de backup em `docs/tech/backup-e-restauracao.md`.
 - **Falhas do aplicativo para o administrador:** `/admin/falhas` (agrupadas, sem nome de ninguém).

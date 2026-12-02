@@ -8,6 +8,25 @@ houver tempo ou demanda). Esforço: **p**equeno (horas), **m**édio (dias), **g*
 
 ---
 
+## Andamento dos P1 (02/12/2026)
+
+| Item | Estado |
+| --- | --- |
+| Tamanho do texto | **Feito** (Configurações → Aparência) |
+| Convite por WhatsApp | **Feito** |
+| Capturas de tela reais na área pública | **Feito** (conta de demonstração) |
+| Perguntas frequentes | **Feito** (`/perguntas`). **Contato** ainda não: falta um e-mail ou canal de suporte real. |
+| Trocar e-mail e senha dentro do app | **Feito** (Configurações → Segurança) |
+| Verificação em duas etapas | **Feito**: exigida no painel (no banco) e opcional para todos |
+| Falhas do app no painel do admin | **Feito** (`/admin/falhas`). **Alerta ativo** (e-mail) falta: depende do canal. |
+| Lembrete por hábito | **Feito** |
+| Limite de tentativas | **Analisado, não construído**: veja `docs/tech/seguranca.md` |
+| Backups e teste de restauração | **Roteiro escrito** (`docs/tech/backup-e-restauracao.md`); falta você conferir o plano e rodar o teste |
+| Lançamentos recorrentes automáticos | **Não feito: precisa de decisão sua.** Contas e receitas já se repetem ao pagar; lançar sozinho na data muda o sentido (o Aurevo hoje não mexe no dinheiro sem confirmação). |
+| Auditoria de acessibilidade | Parcial (tamanho do texto); falta teste com leitor de tela |
+| CI com as suítes de navegador | Não feito: exige guardar a senha do banco como segredo no GitHub (repositório público) |
+| Termos e privacidade, revisão do Kids e do catálogo de treino, teste no celular, e-mails do Supabase, trocar chaves | **Com você ou terceiros** |
+
 ## 0. Antes de divulgar de verdade (P1)
 
 | O quê | Por quê | Esforço |
