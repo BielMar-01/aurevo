@@ -83,6 +83,22 @@ function PeriodField({ value, timed }: { value?: DayPeriod | null; timed?: boole
   );
 }
 
+/** O horário do lembrete de um hábito: com os avisos ligados, chega um aviso nessa hora. */
+function ReminderField({ value }: { value?: string | null }) {
+  return (
+    <div>
+      <Field label="Lembrar às (opcional)" type="time" name="reminder" defaultValue={value ?? ""} />
+      <p className="mt-1 text-[0.8125rem] text-ink-muted">
+        Com os{" "}
+        <a href="/avisos" className="font-semibold text-brand underline">
+          avisos ativados
+        </a>
+        , chega um lembrete nesse horário, nos dias em que o hábito vale e ainda não foi marcado.
+      </p>
+    </div>
+  );
+}
+
 /** O período escolhido no formulário, no formato das operações. */
 const readPeriod = (values: FormData) => {
   const period = values.get("period");
@@ -338,6 +354,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
       <>
         {choice}
         <PeriodField value={habit?.period} />
+        <ReminderField value={habit?.reminder} />
         <TrackerFields habit={habit} shared={shared} />
       </>
     );
@@ -346,6 +363,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
     <>
       {choice}
       <PeriodField value={habit?.period} />
+      <ReminderField value={habit?.reminder} />
       <SelectField
         label="Frequência"
         name="frequency"
@@ -399,7 +417,11 @@ function readTracker(values: FormData) {
 
 export function readHabit(values: FormData) {
   const goal = readHabitGoal(values);
-  return "error" in goal ? goal : { ...goal, ...readPeriod(values) };
+  if ("error" in goal) return goal;
+  // Alguns navegadores mandam os segundos.
+  const reminder = String(values.get("reminder") ?? "").slice(0, 5);
+  if (reminder && !TIME_PATTERN.test(reminder)) return { error: "Escreva o horário assim: 07:30." };
+  return { ...goal, ...readPeriod(values), ...(reminder ? { reminder } : {}) };
 }
 
 function readHabitGoal(values: FormData) {

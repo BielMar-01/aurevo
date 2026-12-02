@@ -247,6 +247,7 @@ export async function GET() {
         weekdays: row.data.weekdays ?? null,
         timesPerWeek: row.data.times_per_week ?? null,
         period: row.data.period ?? null,
+        reminder: row.data.reminder ?? null,
         ...sharing(row, "habit"),
       };
     }),
