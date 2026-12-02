@@ -62,10 +62,12 @@ interface TaskFieldsProps {
   task?: Task;
   /** Quem pode ser responsável: vazio em tarefa "Só você". */
   people?: Person[];
+  /** Dia já preenchido numa tarefa nova (AAAA-MM-DD). */
+  defaultDay?: string;
 }
 
 /** Data, repetição e responsável de uma tarefa. */
-export function TaskFields({ task, people = [] }: TaskFieldsProps) {
+export function TaskFields({ task, people = [], defaultDay }: TaskFieldsProps) {
   const [repeat, setRepeat] = useState<TaskRepeat | "">(task?.repeat ?? "");
   const [picked, setAssignee] = useState(task?.assignee ?? "");
   // Trocar quem vê muda a lista de pessoas: quem não está nela não conta.
@@ -82,7 +84,7 @@ export function TaskFields({ task, people = [] }: TaskFieldsProps) {
             label="Data (opcional)"
             type="date"
             name="day"
-            defaultValue={task?.dueAt ? todayInSaoPaulo(new Date(task.dueAt)) : ""}
+            defaultValue={task?.dueAt ? todayInSaoPaulo(new Date(task.dueAt)) : (defaultDay ?? "")}
           />
         </div>
         <div className="min-w-0 flex-1 basis-32">

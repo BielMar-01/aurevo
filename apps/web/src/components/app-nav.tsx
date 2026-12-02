@@ -66,7 +66,7 @@ export function AppNav() {
           const active =
             pathname === href ||
             pathname.startsWith(`${href}/`) ||
-            (href === "/tarefas" && pathname === "/listas");
+            (href === "/tarefas" && (pathname === "/listas" || pathname === "/agenda"));
           if (launch) {
             return (
               // No menu lateral, o "+" vai para o fim da lista.

@@ -1,5 +1,6 @@
 import { formatBRL, matches, monthSummary, startOfMonth, todayInSaoPaulo } from "@aurevo/core";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { loadCouple } from "@/lib/server/couple";
@@ -69,6 +70,9 @@ export default async function EntriesPage({
             Mostrando {shown.length} de {entries.length} lançamentos. Os totais acima são do mês todo.
           </p>
         )}
+        <Link href="/dinheiro/importar" className="button-ghost">
+          Importar extrato do banco
+        </Link>
         <SpendingCharts byCategory={summary.byCategory} months={spending} />
         {entries.length > 0 && (
           <EntryFilters

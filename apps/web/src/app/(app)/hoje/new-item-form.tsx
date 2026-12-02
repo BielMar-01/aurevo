@@ -17,10 +17,12 @@ interface Props {
   people?: Partial<Record<SharedSpace, Person[]>>;
   /** Onde o item nasce se a pessoa não mudar. null: "Só você". */
   initial?: SharedSpace | null;
+  /** Dia já preenchido numa tarefa (AAAA-MM-DD), como na Agenda. */
+  defaultDay?: string;
 }
 
 /** Salva primeiro no aparelho, então funciona com ou sem rede. */
-export function NewItemForm({ kind, label, spaces = [], people = {}, initial = null }: Props) {
+export function NewItemForm({ kind, label, spaces = [], people = {}, initial = null, defaultDay }: Props) {
   const [error, setError] = useState<string>();
   // Enquanto a pessoa não mexe, acompanha o padrão, que pode chegar depois com a sincronização.
   const [picked, setTo] = useState<SharedSpace | "" | null>(null);
@@ -92,7 +94,7 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
         />
       )}
       {kind === "task" ? (
-        <TaskFields key={round} people={to ? (people[to] ?? []) : []} />
+        <TaskFields key={round} people={to ? (people[to] ?? []) : []} defaultDay={defaultDay} />
       ) : (
         <>
           <HabitFields key={round} shared={Boolean(to)} />

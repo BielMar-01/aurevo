@@ -1,14 +1,15 @@
 const TABS = [
   { href: "/tarefas", label: "Tarefas" },
   { href: "/listas", label: "Listas" },
+  { href: "/agenda", label: "Agenda" },
 ] as const;
 
 /** As duas partes da tela Tarefas. */
 export function TaskTabs({ current }: { current: (typeof TABS)[number]["href"] }) {
   return (
     <nav
-      aria-label="Tarefas e listas"
-      className="mx-auto mb-4 grid max-w-2xl grid-cols-2 gap-1 rounded-full bg-surface-300 p-1"
+      aria-label="Tarefas, listas e agenda"
+      className="mx-auto mb-4 grid max-w-2xl grid-cols-3 gap-1 rounded-full bg-surface-300 p-1"
     >
       {TABS.map((tab) => (
         // Navegação completa: sem rede, o service worker entrega a tela guardada.
