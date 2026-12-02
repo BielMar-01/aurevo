@@ -56,6 +56,11 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Categoria:** sugerida pelo histórico (`suggestCategory`), senão "Outros", e dá para trocar linha a linha. Linhas com problema não impedem as outras; o lote é de até 200.
 - **Agenda** (`/agenda`, aba de Tarefas; abre sem internet): um compromisso é uma tarefa com data e, se tiver, horário. Por isso o lembrete, a repetição e o compartilhamento são os de sempre. Mostra os próximos 30 dias, as atrasadas, o fim das metas e, com internet, as contas a vencer; e um mês em semanas de domingo a sábado, com o dia aberto e o botão de criar já no dia escolhido (`packages/core/src/agenda.ts`).
 
+### Períodos do dia
+- **Opção:** Configurações → Períodos do dia. Padrão: "do jeito de sempre", sem mudar nada. Ligada, tarefas e hábitos se separam em Manhã (até 11h59), Tarde (12h às 17h59) e Noite (a partir das 18h), com "Sem período" por último, em Hoje, Tarefas e Hábitos. Vale em todos os aparelhos (`profiles.day_periods`) e também sem internet (vai para o aparelho junto com os dados).
+- **Item:** o campo "Período do dia" só aparece com a opção ligada. A tarefa com horário cai sozinha no período certo quando nenhum é escolhido; o escolhido vale mais. O período fica em `items.data.period` (só tarefa e hábito, com checagem no banco) e passa pelas mesmas operações offline. Desligar a opção não apaga nada e a edição preserva o que já estava escolhido.
+- **Código:** `packages/core/src/period.ts` (regras e agrupamento), `components/period-sections.tsx` (seções) e `lib/offline/use-day-periods.ts`.
+
 ### Primeiro acesso, busca e gráficos
 - **Recepção:** quem chega vê uma vez a pergunta "o que você quer acompanhar?" (`WelcomeModal`). O que não for escolhido some de Hoje (`profiles.hidden_today`); fechar sem escolher deixa tudo à mostra. `profiles.welcomed_at` guarda que passou; quem já usava o app foi marcado como recebido pela migração, então não vê nada. A resposta também é gravada no aparelho na hora, para não voltar a perguntar se a pessoa recarregar antes da sincronização.
 - **Primeiros passos:** um cartão em Hoje (`firstSteps`, em `packages/core/src/discover.ts`) com só os passos do que foi escolhido. Cada um se marca sozinho pelo que já existe no aparelho; "Dispensar" grava `profiles.checklist_hidden`. Some quando tudo está feito.
