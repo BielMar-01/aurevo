@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Você foi convidado</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  a { text-decoration: none; }
+  @media (max-width: 620px) { .shell { padding: 12px !important; } .inner { padding: 24px 20px !important; } h1 { font-size: 26px !important; } }
+  @media (prefers-color-scheme: dark) {
+    .bg { background: #151a23 !important; }
+    .card { background: #1e2532 !important; border-color: #394357 !important; }
+    .ink, h1 { color: #efe8d8 !important; }
+    .muted { color: #bdb7a8 !important; }
+    .link { color: #a3b8ff !important; }
+    .btn { background: #f2d45c !important; }
+    .btn-link { color: #1b2430 !important; }
+    .rule { border-color: #394357 !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background:#f3eee2">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Ative a sua conta na Aurevo.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3eee2" style="background:#f3eee2">
+  <tr><td class="shell" align="center" style="padding:32px 16px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+      <tr><td style="padding:0 4px 18px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="padding-right:12px"><img src="https://aurevo-one-pied.vercel.app/icons/app-icon-192.png" width="44" height="44" alt="Aurevo" style="display:block;border:0;border-radius:10px"></td>
+          <td><span class="ink" style="font:600 26px/1 Newsreader, Georgia, 'Times New Roman', serif;color:#1b2430">Aurevo</span></td>
+        </tr></table>
+      </td></tr>
+      <tr><td class="card inner" style="background:#fffdf7;border:1px solid #d8cdb4;border-radius:12px;padding:32px 32px 24px">
+        <h1 class="ink" style="margin:0 0 16px;font:600 30px/1.15 Newsreader, Georgia, 'Times New Roman', serif;color:#1b2430">Você foi convidado</h1>
+        <p class="ink" style="margin:0 0 16px;font:16px/1.6 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;color:#1b2430">Alguém convidou você para a Aurevo, um lugar para tarefas, hábitos, dinheiro, treinos e agenda. Ative a sua conta para começar.</p>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px">
+    <tr><td class="btn" bgcolor="#1b2430" style="border-radius:8px;background:#1b2430">
+      <a class="btn-link" href="https://aurevo-one-pied.vercel.app/confirmar?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;padding:14px 28px;font:600 17px/1.2 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;color:#f3eee2;text-decoration:none;border-radius:8px">Ativar minha conta</a>
+    </td></tr>
+  </table>
+<p class="muted" style="margin:0 0 16px;font:16px/1.6 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;color:#4a5265">Se o botão não abrir, copie este endereço no navegador:<br><a href="https://aurevo-one-pied.vercel.app/confirmar?token_hash={{ .TokenHash }}&amp;type=invite" class="link" style="color:#2747a8;word-break:break-all">https://aurevo-one-pied.vercel.app/confirmar?token_hash={{ .TokenHash }}&amp;type=invite</a></p>
+<p class="muted" style="margin:0 0 16px;font:16px/1.6 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;color:#4a5265">Se você não esperava este convite, pode ignorar este e-mail.</p>
+      </td></tr>
+      <tr><td style="padding:20px 8px 0">
+        <p class="muted" style="margin:0 0 6px;font:13px/1.5 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;color:#4a5265">Você recebeu este e-mail porque o endereço {{ .Email }} foi usado na Aurevo.</p>
+        <p class="muted" style="margin:0;font:italic 14px/1.5 Newsreader, Georgia, 'Times New Roman', serif;color:#4a5265">Aurevo · Sua vida com mais clareza.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
