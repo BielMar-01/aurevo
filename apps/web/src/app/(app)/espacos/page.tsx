@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { loadSharedSpaces } from "@/lib/server/couple";
+import { loadGroups } from "@/lib/server/groups";
 import { createClient } from "@/lib/supabase/server";
 import { CoupleSection } from "./couple-section";
 import { FamilySection } from "./family-section";
+import { GroupsSection } from "./groups-section";
 
 export const metadata: Metadata = { title: "Espaços" };
 
@@ -27,6 +29,7 @@ export default async function SpacesPage() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
   const shared = await loadSharedSpaces(supabase, data.claims.sub).catch(() => undefined);
+  const groups = await loadGroups(supabase, data.claims.sub).catch(() => undefined);
   // Só um aviso: se não der para contar, a tela segue sem ele.
   const awaiting = shared?.family?.isGuardian
     ? Number((await supabase.rpc("kids_awaiting")).data ?? 0)
@@ -49,6 +52,11 @@ export default async function SpacesPage() {
             <CoupleSection supabase={supabase} couple={shared.couple} />
             <FamilySection supabase={supabase} family={shared.family} awaiting={awaiting} />
           </>
+        )}
+        {groups === undefined ? (
+          <EmptyState>Não consegui carregar os grupos. Atualize a página para tentar de novo.</EmptyState>
+        ) : (
+          <GroupsSection groups={groups} />
         )}
         {(shared?.couple || shared?.family) && (
           <Link href="/espacos/atividade" className="card flex items-center justify-between gap-3">

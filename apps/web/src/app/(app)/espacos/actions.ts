@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
   already_member: "Você já está neste espaço.",
   already_in_couple: "Você já tem um Casal. Para aceitar outro, saia dele em Espaços.",
   already_in_family: "Você já tem uma Família. Para aceitar outra, saia dela em Espaços.",
-  space_full: "Este Casal já tem duas pessoas.",
+  space_full: "Este espaço já está cheio.",
   cannot_remove: "Não consegui remover essa pessoa.",
   cannot_invite: "Só quem é dono do espaço pode convidar.",
   settlement_changed: "O valor mudou enquanto a tela estava aberta. Confira e tente de novo.",

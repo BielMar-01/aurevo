@@ -24,7 +24,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
     | { space_kind: string; inviter_name: string; invite_role: "member" | "guardian" }
     | undefined;
 
-  if (!code || !invite || !["couple", "family"].includes(invite.space_kind)) {
+  if (!code || !invite || !["couple", "family", "group"].includes(invite.space_kind)) {
     return (
       <>
         <PageHeader title="Convite" />
@@ -35,6 +35,29 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           </Link>
           .
         </EmptyState>
+      </>
+    );
+  }
+
+  if (invite.space_kind === "group") {
+    return (
+      <>
+        <PageHeader title="Convite" />
+        <div className="card mx-auto flex max-w-xl flex-col gap-3">
+          <h2 className="font-display text-2xl font-semibold break-words">
+            {invite.inviter_name} convidou você para um grupo
+          </h2>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Os membros acompanham os avanços uns dos outros: dias marcados, sequências e metas.</li>
+            <li>
+              <strong>Você entra sem mostrar nada.</strong> Só aparece o que você escolher compartilhar,
+              hábito por hábito.
+            </li>
+            <li>Nos treinos, o grupo vê só o dia, o tempo e o número de séries. Nunca cargas, repetições nem fichas.</li>
+            <li>Você pode sair quando quiser, e o que mostrava deixa de aparecer.</li>
+          </ul>
+          <AcceptInvite code={code} label="Entrar no grupo" />
+        </div>
       </>
     );
   }
