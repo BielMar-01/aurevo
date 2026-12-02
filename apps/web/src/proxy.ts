@@ -7,7 +7,9 @@ import { supabaseEnv } from "@/lib/supabase/env";
 /** Páginas de entrada que mudam quem já tem sessão para Hoje. */
 const AUTH_PAGES = ["/entrar", "/cadastrar", "/esqueci-senha"];
 /** Abertas a todos, com ou sem sessão: a apresentação e a confirmação dos links de e-mail. */
-const OPEN_PAGES = ["/", "/confirmar"];
+const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos"];
+/** Abre também o que vem depois do endereço, como /o-que-faz/tarefas. */
+const isOpen = (pathname: string) => OPEN_PAGES.some((page) => pathname === page || (page !== "/" && pathname.startsWith(`${page}/`)));
 
 /** Renova a sessão e protege as telas. O acesso aos dados é garantido pela RLS no banco. */
 export async function proxy(request: NextRequest) {
@@ -48,7 +50,7 @@ export async function proxy(request: NextRequest) {
   }
   // Ligar o aparelho da criança não exige conta. Com alguém conectado, a tela pede para sair.
   if (pathname === KIDS_PAIR_PATH) return response;
-  if (!signedIn && OPEN_PAGES.includes(pathname)) return response;
+  if (!signedIn && isOpen(pathname)) return response;
   const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
     const redirect = NextResponse.redirect(new URL(signedIn ? "/hoje" : "/entrar", request.url));
