@@ -234,6 +234,36 @@ describe("lembretes", () => {
     expect(await queued(BIA)).toEqual([]);
   });
 
+  it("hábito pausado não avisa, nem no horário nem no resumo do dia", async () => {
+    await subscribe(ANA, "a");
+    const todayDay = await today();
+    const around = async (days: number) =>
+      (await admin<{ d: string }>("select ($1::date + $2::int)::text d", [todayDay, days]))[0]!.d;
+    const pause = async (from: number, to: number) => ({ from: await around(from), to: await around(to) });
+    await item(ANA, "habit", "Pausado", { due: null, data: { reminder: "09:00", pause: await pause(-1, 3) } });
+    await item(ANA, "habit", "Pausa passou", { due: null, data: { reminder: "09:00", pause: await pause(-9, -2) } });
+    await item(ANA, "habit", "Pausa futura", { due: null, data: { reminder: "09:00", pause: await pause(2, 5) } });
+    await remind(9);
+    expect((await queued(ANA)).filter((n) => n.title === "Hábito das 9h").map((n) => n.body).sort())
+      .toEqual(["Pausa futura", "Pausa passou"]);
+    await admin("delete from notifications");
+    await remind(19);
+    expect(await bodyOf(ANA, "habits")).toBe("Ainda falta marcar: Pausa passou, Pausa futura.");
+  });
+
+  it("a pausa só vale em hábito, com datas certas e no máximo 119 dias", async () => {
+    const space = await personal(ANA);
+    const insert = (kind: string, pause: unknown) =>
+      h.as(ANA, "insert into items (id, space_id, owner_id, kind, visibility, title, data) values ($1,$2,$3,$4,'private','x',$5)",
+        [randomUUID(), space, ANA, kind, JSON.stringify({ pause })]).then(() => "ok", (e: Error) => e.message);
+    expect(await insert("habit", { from: "2026-12-01", to: "2026-12-10" })).toBe("ok");
+    expect(await insert("habit", { from: "2026-12-10", to: "2026-12-01" })).toMatch(/habit_pause_is_valid/);
+    expect(await insert("habit", { from: "2026-12-01", to: "2027-05-01" })).toMatch(/habit_pause_is_valid/);
+    expect(await insert("habit", { from: "2026-12-01" })).toMatch(/habit_pause_is_valid/);
+    expect(await insert("habit", { from: "1/12", to: "2/12" })).toMatch(/habit_pause_is_valid/);
+    expect(await insert("task", { from: "2026-12-01", to: "2026-12-10" })).toMatch(/habit_pause_is_valid/);
+  });
+
   it("só hábito tem lembrete, e o horário precisa ser HH:MM", async () => {
     const space = await personal(ANA);
     const insert = (kind: string, reminder: unknown) =>
