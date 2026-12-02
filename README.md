@@ -84,7 +84,7 @@ Exercícios, fichas, treinar, treinos por tempo e evolução ([plano](docs/plann
 - Fichas e Exercícios precisam de internet. O "+" cria a ficha de qualquer tela.
 
 ### Perfil, aparência e registro de falhas
-- **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`.
+- **Aparência:** tema (claro por padrão) e menu lateral recolhido ficam no aparelho (`apps/web/src/lib/appearance.ts`), aplicados por um script no `<head>`. **Animações** (Automático, Ligadas, Reduzidas) segue o mesmo caminho (`data-motion` no `<html>`): Automático obedece o pedido de menos movimento do aparelho; Ligadas o ignora; Reduzidas desliga tudo. As animações são só CSS (`globals.css`): entrada de tela (`template.tsx`), janelas que sobem, linhas e cartões em sequência (`.stagger`), barras que crescem (`.bar-x`, `.bar-y`), aviso que desliza, marcação que pula e, na apresentação, entrada ao rolar (`.reveal`).
 - **Foto:** o aparelho recorta e reduz para 512 px antes de enviar, o que também tira os dados escondidos da imagem. Fica no bucket privado `avatars`, na pasta da pessoa; só ela acessa, por `/api/profile/photo`. Excluir a conta apaga a foto.
 - **Dias ativos:** `activity_days`, preenchida por gatilhos quando a pessoa cria, conclui, marca ou lança algo. Entrar na conta não conta.
 - **Falhas:** o app manda a `/api/errors` o erro, a tela e a hora, depois de retirar textos entre aspas, e-mails, códigos e números. `log_error` limita a 20 por hora e apaga o que passa de 30 dias. Cada pessoa vê as suas em `/perfil/falhas`; quem tem `profiles.is_admin` (marcado só direto no banco) vê todas. Erros do servidor completos ficam nos registros da Vercel.
