@@ -1,6 +1,6 @@
 # Administração e assinaturas: desenho
 
-**Estado: só desenho. Nada disto foi construído.** Cobrar dinheiro exige escolhas suas (provedor de
+**Estado (02/12/2026):** o desenho abaixo vale, e a **etapa 2 já está construída**: papel de administrador, tabelas de planos e assinaturas (só o plano Grátis) e o painel `/admin`, de leitura (visão geral, contas, planos), com registro das consultas. **Falta tudo o que envolve cobrança.** Provedor pretendido: Asaas, Stripe ou semelhante (comparação em `docs/planning/melhorias-e-novidades.md`, seção 3). Cobrar dinheiro exige escolhas suas (provedor de
 pagamento, preços, regras de cancelamento) e cuidados legais. Este documento organiza o que
 construir, em que ordem e o que precisa ser decidido antes.
 

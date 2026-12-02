@@ -56,6 +56,11 @@ Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB).
 - **Categoria:** sugerida pelo histórico (`suggestCategory`), senão "Outros", e dá para trocar linha a linha. Linhas com problema não impedem as outras; o lote é de até 200.
 - **Agenda** (`/agenda`, aba de Tarefas; abre sem internet): um compromisso é uma tarefa com data e, se tiver, horário. Por isso o lembrete, a repetição e o compartilhamento são os de sempre. Mostra os próximos 30 dias, as atrasadas, o fim das metas e, com internet, as contas a vencer; e um mês em semanas de domingo a sábado, com o dia aberto e o botão de criar já no dia escolhido (`packages/core/src/agenda.ts`).
 
+### Administração (só leitura)
+- **Papel:** a tabela `admins` (níveis `admin` e `owner`) só é lida pelas funções `is_admin`, `admin_overview`, `admin_accounts` e `admin_plans`; as tabelas `admins`, `plans`, `subscriptions` e `admin_log` ficam fechadas para todos. Quem não é administrador recebe "não encontrado" em `/admin`. O administrador vê só metadados (e-mail, nome, datas, plano), nunca conteúdo; cada consulta de contas fica em `admin_log`.
+- **Telas:** `/admin` (visão geral), `/admin/contas` (busca e páginas) e `/admin/planos`; atalho em Configurações só para administradores. Ainda sem cobrança (veja `docs/product/administracao-e-assinaturas.md`).
+- A conta de administrador foi criada direto no banco e o acesso está só em `docs/local/acessos-teste.md` (fora do Git).
+
 ### Área pública (apresentação)
 - Páginas abertas a quem não tem conta: `/` (Início), `/o-que-faz` e uma por área (`/o-que-faz/tarefas`, `habitos`, `dinheiro`, `treinos`, `agenda`, `casal-e-familia`, `grupos`), `/para-quem-e` e `/planos` (esboço, sem preços). Todo o texto, em linguagem sem termos técnicos, está em `apps/web/src/lib/marketing.ts`; o mapa, o tom e as palavras a evitar, em `docs/product/area-publica.md`. Um teste (`publico.mjs`) falha se um termo técnico aparecer.
 - O `sitemap.xml` e o `robots.txt` listam só essas páginas; o aplicativo continua fora das buscas.
