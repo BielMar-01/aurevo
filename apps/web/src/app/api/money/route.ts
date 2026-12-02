@@ -1,3 +1,4 @@
+import { budgetLines } from "@aurevo/core";
 import type { MoneySummary } from "@/lib/money-summary";
 import { apiSession, json } from "@/lib/server/api";
 import { loadMoney } from "@/lib/server/money";
@@ -31,6 +32,7 @@ export async function GET() {
     accounts: money.accounts.filter((a) => !a.archived).map(({ id, name }) => ({ id, name })),
     categories: money.categories.expense,
     alerts: money.alerts.filter((alert) => alert.type !== "bill"),
+    budgets: budgetLines(money.budgets, money.spent),
   };
   return json(summary);
 }

@@ -14,6 +14,38 @@ import { horizonText } from "@/lib/horizon-text";
 import type { MoneySummary } from "@/lib/money-summary";
 import { payBill } from "../dinheiro/actions";
 
+const BUDGETS_SHOWN = 3;
+
+/** As categorias com o orçamento mais apertado do mês: "faltam R$ X em Mercado". */
+function BudgetCard({ lines }: { lines: MoneySummary["budgets"] }) {
+  return (
+    <section className="card" aria-label="Orçamento do mês">
+      <h2 className="font-display text-2xl font-semibold">Orçamento do mês</h2>
+      <ul className="mt-2 divide-y divide-line">
+        {lines.slice(0, BUDGETS_SHOWN).map((line) => (
+          <li key={line.category} className="py-3">
+            <p className="font-semibold break-words">{line.category}</p>
+            <p className={`text-[0.8125rem] ${line.over ? "font-semibold text-negative" : "text-ink-muted"}`}>
+              {line.over
+                ? `Passou ${formatBRL(-line.leftCents)} do previsto de ${formatBRL(line.budgetCents)}`
+                : `Faltam ${formatBRL(line.leftCents)} de ${formatBRL(line.budgetCents)}`}
+            </p>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+              <div
+                className={`bar-x h-full rounded-full ${line.over ? "bg-negative" : "bg-brand"}`}
+                style={{ width: `${line.percent}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Link href="/dinheiro/planejamento" className="inline-flex min-h-11 items-center text-[0.8125rem] font-semibold text-brand">
+        {lines.length > BUDGETS_SHOWN ? `Ver as ${lines.length} categorias` : "Ver o planejamento"}
+      </Link>
+    </section>
+  );
+}
+
 type State =
   | { kind: "loading" }
   | { kind: "offline" }
@@ -103,7 +135,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
     );
   }
 
-  const { overview, bills, accounts, receivableCents, today, alerts } = state.summary;
+  const { overview, bills, accounts, receivableCents, today, alerts, budgets } = state.summary;
   const hasAccounts = accounts.length > 0;
   const receivable =
     receivableCents > 0 ? `A receber de terceiros: ${formatBRL(receivableCents)} · ` : "";
@@ -130,6 +162,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
           para ver o seu dinheiro livre aqui.
         </p>
       )}
+      {showMoney && budgets.length > 0 && <BudgetCard lines={budgets} />}
       {showBills && (
       <section className="card">
         <h2 className="font-display text-2xl font-semibold">Contas a vencer</h2>

@@ -1,4 +1,4 @@
-import type { Alert, CategoryHint, FreeMoneyResult, Horizon } from "@aurevo/core";
+import type { Alert, BudgetLine, CategoryHint, FreeMoneyResult, Horizon } from "@aurevo/core";
 import type { Bill } from "@/lib/server/money";
 
 /** Resposta de /api/money/entry. */
@@ -26,4 +26,6 @@ export interface MoneySummary {
   categories: string[];
   /** Sem os de conta a vencer: elas já aparecem na lista. */
   alerts: Alert[];
+  /** Orçamento do mês por categoria, do mais apertado ao mais folgado. */
+  budgets: BudgetLine[];
 }
