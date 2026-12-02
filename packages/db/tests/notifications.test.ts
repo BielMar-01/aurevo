@@ -175,6 +175,77 @@ describe("lembretes", () => {
     expect(await bodyOf(ANA, "habits")).toBe("Ainda falta marcar: Ler, Hoje vale.");
   });
 
+  it("lembrete por hábito: na hora marcada, só se vale hoje e ainda não foi marcado", async () => {
+    await subscribe(ANA, "a");
+    const todayDay = await today();
+    const daily = await item(ANA, "habit", "Meditar", { data: { reminder: "09:00" } });
+    await item(ANA, "habit", "Sem lembrete");
+    const habitTitles = async () =>
+      (await queued(ANA)).filter((n) => n.title.startsWith("Hábito das")).map((n) => [n.title, n.body]);
+
+    // Antes da hora e depois da janela de 1 hora: nada.
+    await remind(8);
+    expect(await habitTitles()).toEqual([]);
+    await remind(11);
+    expect(await habitTitles()).toEqual([]);
+    // Na janela: um aviso, com o horário no título. Repetir não duplica.
+    await remind(9);
+    await remind(9);
+    expect(await habitTitles()).toEqual([["Hábito das 9h", "Meditar"]]);
+    expect((await queued(ANA)).find((n) => n.title === "Hábito das 9h")?.url).toBe("/hoje");
+
+    // Já marcado hoje: não avisa.
+    await admin("delete from notifications");
+    await admin("insert into habit_checks (item_id, day, user_id) values ($1,$2,$3)", [daily, todayDay, ANA]);
+    await remind(9);
+    expect(await habitTitles()).toEqual([]);
+  });
+
+  it("lembrete por hábito respeita os dias da semana, a meta da semana e o prazo da meta", async () => {
+    await subscribe(ANA, "a");
+    const todayDay = await today();
+    const dow = (await admin<{ d: number }>("select extract(dow from $1::date)::int d", [todayDay]))[0]!.d;
+    const other = (dow + 3) % 7;
+    await item(ANA, "habit", "Hoje vale", { data: { reminder: "10:00", weekdays: [dow] } });
+    await item(ANA, "habit", "Hoje não vale", { data: { reminder: "10:00", weekdays: [other] } });
+    const weekly = await item(ANA, "habit", "Meta cumprida", { data: { reminder: "10:00", times_per_week: 1 } });
+    await admin("insert into habit_checks (item_id, day, user_id) values ($1,$2,$3)", [weekly, todayDay, ANA]);
+    await item(ANA, "habit", "Meta encerrada", {
+      data: { reminder: "10:00", tracker: { target: 5, start: "2020-01-01", end: "2020-12-31", mode: "each" } },
+    });
+    await item(ANA, "habit", "Meta em andamento", {
+      data: { reminder: "10:00", tracker: { target: 5, start: "2026-01-01", end: "2027-12-31", mode: "each" } },
+    });
+    await remind(10);
+    const bodies = (await queued(ANA)).filter((n) => n.title === "Hábito das 10h").map((n) => n.body).sort();
+    expect(bodies).toEqual(["Hoje vale", "Meta em andamento"]);
+  });
+
+  it("lembrete por hábito: só vai para quem criou, e não sem aparelho nem com o tipo desligado", async () => {
+    await item(ANA, "habit", "Sozinho", { data: { reminder: "07:00" } });
+    await remind(7);
+    expect(await queued(ANA)).toEqual([]);
+    await subscribe(ANA, "a");
+    await subscribe(BIA, "b");
+    await admin("insert into notification_settings (user_id, types_off) values ($1, array['habits'])", [BIA]);
+    await item(BIA, "habit", "Da Bia", { data: { reminder: "07:00" } });
+    await remind(7);
+    expect((await queued(ANA)).map((n) => n.body)).toEqual(["Sozinho"]);
+    expect(await queued(BIA)).toEqual([]);
+  });
+
+  it("só hábito tem lembrete, e o horário precisa ser HH:MM", async () => {
+    const space = await personal(ANA);
+    const insert = (kind: string, reminder: unknown) =>
+      h.as(ANA, "insert into items (id, space_id, owner_id, kind, visibility, title, data) values ($1,$2,$3,$4,'private','x',$5)",
+        [randomUUID(), space, ANA, kind, JSON.stringify({ reminder })]).then(() => "ok", (e: Error) => e.message);
+    expect(await insert("habit", "07:30")).toBe("ok");
+    expect(await insert("habit", "7:30")).toMatch(/habit_reminder_is_valid/);
+    expect(await insert("habit", "24:00")).toMatch(/habit_reminder_is_valid/);
+    expect(await insert("habit", 730)).toMatch(/habit_reminder_is_valid/);
+    expect(await insert("task", "07:30")).toMatch(/habit_reminder_is_valid|task_time_is_valid/);
+  });
+
   it("resume listas longas", async () => {
     await subscribe(ANA, "a");
     for (const title of ["A", "B", "C", "D", "E"]) await item(ANA, "task", title);
