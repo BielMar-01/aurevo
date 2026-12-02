@@ -15,7 +15,7 @@ export function UndoToast() {
       {undo && (
         <div
           key={undo.key}
-          className="animate-rise pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border border-ink bg-note py-1 pr-1 pl-4 shadow-lg"
+          className="animate-slide-up pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border border-ink bg-note py-1 pr-1 pl-4 shadow-lg"
         >
           <p className="min-w-0 flex-1 py-2 break-words">{undo.message}</p>
           {undo.run && (

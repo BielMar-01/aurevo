@@ -81,7 +81,7 @@ export function GoalsSection({
                       aria-valuemax={100}
                       className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-300"
                     >
-                      <span className="block h-full bg-brand" style={{ width: `${percent}%` }} />
+                      <span className="bar-x block h-full bg-brand" style={{ width: `${percent}%` }} />
                     </span>
                     <span className="mt-1 block text-ink-muted">
                       {formatBRL(goal.savedCents)} de {formatBRL(goal.targetCents)} ({percent}%)

@@ -34,7 +34,7 @@ export function BarChart({ title, bars, valueHeader }: { title: string; bars: Ba
         {max > 0 ? `maior: ${top!.text}` : "sem registros"}
       </p>
       <div role="group" aria-label={title} className="flex h-28 items-end gap-0.5 border-b border-line-strong">
-        {bars.map((bar) => (
+        {bars.map((bar, index) => (
           <button
             key={bar.key}
             type="button"
@@ -48,8 +48,9 @@ export function BarChart({ title, bars, valueHeader }: { title: string; bars: Ba
           >
             <span
               aria-hidden
-              className="block w-full max-w-6 rounded-t-[4px]"
+              className="bar-y block w-full max-w-6 rounded-t-[4px]"
               style={{
+                animationDelay: `${Math.min(index, 30) * 12}ms`,
                 height: bar.value > 0 ? `max(${(bar.value / max) * 100}%, 3px)` : 0,
                 background:
                   bar.key === shown.key

@@ -118,7 +118,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
         aria-valuenow={Math.min(progress.done, tracker.target)}
         className="mt-2 h-3 overflow-hidden rounded-full bg-surface-300"
       >
-        <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
+        <div className="bar-x h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
       </div>
       <p className="mt-2 font-semibold">{paceText(tracker, progress)}</p>
       <p className="text-[13px] text-ink-muted">

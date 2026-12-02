@@ -81,7 +81,7 @@ const structuredData = {
 /** Um exemplo ilustrativo da tela Hoje, só para dar uma ideia. */
 function Sample() {
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-sm select-none">
+    <div aria-hidden className="page-in relative mx-auto w-full max-w-sm select-none [animation-delay:200ms]">
       <div className="card -rotate-1">
         <p className="text-[13px] text-ink-muted">terça-feira</p>
         <p className="font-display text-4xl font-semibold">
@@ -106,7 +106,7 @@ function Sample() {
           </li>
         </ul>
       </div>
-      <div className="sticky-note absolute -right-2 -bottom-6 w-44 rotate-3 text-[15px]">
+      <div className="sticky-note animate-float absolute -right-2 -bottom-6 w-44 rotate-3 text-[15px]">
         <p className="font-display text-lg font-semibold">Dinheiro livre</p>
         <p className="font-display text-2xl">R$ 1.280,00</p>
       </div>
@@ -138,7 +138,7 @@ export function Landing() {
 
       <main>
         <section className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:py-16">
-          <div>
+          <div className="stagger">
             <h1 className="font-display text-[44px] leading-[48px] font-semibold text-balance sm:text-6xl sm:leading-[64px]">
               Sua vida com <em className="font-normal text-brand">mais clareza.</em>
             </h1>
@@ -164,7 +164,7 @@ export function Landing() {
           </h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="card">
+              <li key={title} className="card card-lift reveal">
                 <Icon aria-hidden className="size-7 text-brand" strokeWidth={1.75} />
                 <h3 className="mt-2 font-display text-xl font-semibold">{title}</h3>
                 <p className="mt-1 text-ink-muted">{text}</p>
@@ -179,7 +179,7 @@ export function Landing() {
           </h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">
             {PROMISES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="sticky-note flex gap-3">
+              <li key={title} className="sticky-note reveal flex gap-3">
                 <Icon aria-hidden className="mt-1 size-6 shrink-0" strokeWidth={1.75} />
                 <div>
                   <h3 className="font-display text-xl font-semibold">{title}</h3>
@@ -199,7 +199,7 @@ export function Landing() {
           </h2>
           <ol className="mt-5 grid gap-4 sm:grid-cols-3">
             {STEPS.map(([title, text], index) => (
-              <li key={title} className="card">
+              <li key={title} className="card card-lift reveal">
                 <span aria-hidden className="font-display text-3xl font-semibold text-brand">
                   {index + 1}
                 </span>

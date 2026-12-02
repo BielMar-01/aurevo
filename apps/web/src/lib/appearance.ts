@@ -5,6 +5,10 @@ export type Theme = keyof typeof THEMES;
 
 const THEME_KEY = "aurevo-theme";
 const MENU_KEY = "aurevo-menu";
+const MOTION_KEY = "aurevo-motion";
+
+export const MOTIONS = { auto: "Automático", full: "Ligadas", reduced: "Reduzidas" } as const;
+export type Motion = keyof typeof MOTIONS;
 /** Cor da barra do navegador em cada tema. */
 const BAR = { light: "#f3eee2", dark: "#151a23" };
 
@@ -13,6 +17,7 @@ export const APPEARANCE_SCRIPT = `(function(){try{
 var t=localStorage.getItem("${THEME_KEY}")||"light";
 var d=document.documentElement;d.dataset.theme=t;
 d.dataset.menu=localStorage.getItem("${MENU_KEY}")||"open";
+d.dataset.motion=localStorage.getItem("${MOTION_KEY}")||"auto";
 var dark=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"${BAR.dark}":"${BAR.light}";
 }catch(e){}})()`;
@@ -28,6 +33,10 @@ export function subscribeAppearance(listener: () => void) {
 export const currentTheme = (): Theme => {
   const value = document.documentElement.dataset.theme;
   return value === "dark" || value === "system" ? value : "light";
+};
+export const currentMotion = (): Motion => {
+  const value = document.documentElement.dataset.motion;
+  return value === "full" || value === "reduced" ? value : "auto";
 };
 export const menuClosed = () => document.documentElement.dataset.menu === "closed";
 
@@ -47,6 +56,11 @@ export function setTheme(theme: Theme) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = dark ? BAR.dark : BAR.light;
   save(THEME_KEY, theme);
+}
+
+export function setMotion(motion: Motion) {
+  document.documentElement.dataset.motion = motion;
+  save(MOTION_KEY, motion);
 }
 
 export function setMenuClosed(closed: boolean) {

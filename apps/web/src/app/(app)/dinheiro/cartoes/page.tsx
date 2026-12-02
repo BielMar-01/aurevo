@@ -46,7 +46,7 @@ function Bar({ percent, label }: { percent: number; label: string }) {
       aria-valuemax={100}
       className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-300"
     >
-      <span className="block h-full bg-brand" style={{ width: `${Math.min(percent, 100)}%` }} />
+      <span className="bar-x block h-full bg-brand" style={{ width: `${Math.min(percent, 100)}%` }} />
     </span>
   );
 }
