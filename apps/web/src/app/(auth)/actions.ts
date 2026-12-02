@@ -3,6 +3,7 @@
 import { isStrongPassword } from "@aurevo/core";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isConfirmType, RECOVERY_COOKIE, RECOVERY_SECONDS } from "@/lib/confirm";
 import { KIDS_COOKIE } from "@/lib/kids-cookie";
 import { afterSignInPath } from "@/lib/server/invite";
 import { createClient } from "@/lib/supabase/server";
@@ -71,6 +72,79 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 
   // A mesma resposta para e-mail novo ou já cadastrado.
   return { notice: "Enviamos um link de confirmação para o seu e-mail." };
+}
+
+/** A resposta é a mesma para e-mail com conta ou sem: ninguém descobre quem tem conta. */
+export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = field(form, "email").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return { error: "Escreva um e-mail válido.", email };
+  }
+  const supabase = await createClient();
+  if (!supabase) return { error: UNAVAILABLE, email };
+
+  // Com o modelo de e-mail da Aurevo o link já vem pronto; este destino vale para o modelo padrão.
+  const origin = (await headers()).get("origin");
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: origin ? `${origin}/auth/callback?proximo=redefinir` : undefined,
+  });
+  // Falha de envio ou limite de e-mails não muda a resposta: não revela nada de ninguém.
+  return {
+    notice: "Se esse e-mail tiver conta, enviamos agora um link para criar uma senha nova.",
+  };
+}
+
+/** Gasta o código do e-mail só quando a pessoa toca no botão, e leva para o lugar certo. */
+export async function confirmLink(_: AuthState, form: FormData): Promise<AuthState> {
+  const type = field(form, "type");
+  const tokenHash = field(form, "token_hash");
+  if (!isConfirmType(type) || !/^[\w-]{10,200}$/.test(tokenHash)) {
+    redirect("/entrar?aviso=link-invalido");
+  }
+  const supabase = await createClient();
+  if (!supabase) return { error: UNAVAILABLE };
+
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  if (error) redirect("/entrar?aviso=link-invalido");
+
+  if (type === "recovery") {
+    // A tela de senha nova só abre com este sinal, que dura pouco.
+    (await cookies()).set(RECOVERY_COOKIE, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: RECOVERY_SECONDS,
+      path: "/",
+    });
+    redirect("/redefinir-senha");
+  }
+  if (type === "email_change") redirect("/configuracoes/conta");
+  redirect(await afterSignInPath());
+}
+
+export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
+  const password = field(form, "password");
+  if (!isStrongPassword(password)) return { error: "A senha ainda não cumpre todas as regras." };
+  if (password !== field(form, "confirmation")) return { error: "As senhas não são iguais." };
+
+  const supabase = await createClient();
+  if (!supabase) return { error: UNAVAILABLE };
+  const jar = await cookies();
+  if (!jar.has(RECOVERY_COOKIE)) redirect("/entrar?aviso=link-invalido");
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return {
+      error:
+        error.code === "same_password"
+          ? "A senha nova precisa ser diferente da anterior."
+          : "Não consegui salvar a senha. Tente de novo ou peça outro link.",
+    };
+  }
+  jar.delete(RECOVERY_COOKIE);
+  // Quem tinha a senha antiga em outro aparelho precisa entrar de novo.
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/hoje");
 }
 
 export async function signOut() {

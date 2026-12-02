@@ -1,4 +1,5 @@
 import { Dumbbell, Settings, Users } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AppNav } from "@/components/app-nav";
 import { Avatar } from "@/components/avatar";
@@ -8,6 +9,9 @@ import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { PushResume } from "@/components/push-resume";
 import { UndoToast } from "@/components/undo-toast";
 import { supabaseEnv } from "@/lib/supabase/env";
+
+// Tudo daqui é de quem está conectado: nada disto entra nas buscas.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const demo = !supabaseEnv();

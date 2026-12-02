@@ -4,7 +4,10 @@ import { INVITE_COOKIE, inviteCodeFromPath } from "@/lib/invite";
 import { KIDS_COOKIE, KIDS_DEVICE_COOKIE, KIDS_PAIR_PATH, KIDS_PATH } from "@/lib/kids-cookie";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-const AUTH_PAGES = ["/entrar", "/cadastrar"];
+/** Páginas de entrada que mudam quem já tem sessão para Hoje. */
+const AUTH_PAGES = ["/entrar", "/cadastrar", "/esqueci-senha"];
+/** Abertas a todos, com ou sem sessão: a apresentação e a confirmação dos links de e-mail. */
+const OPEN_PAGES = ["/", "/confirmar"];
 
 /** Renova a sessão e protege as telas. O acesso aos dados é garantido pela RLS no banco. */
 export async function proxy(request: NextRequest) {
@@ -45,6 +48,7 @@ export async function proxy(request: NextRequest) {
   }
   // Ligar o aparelho da criança não exige conta. Com alguém conectado, a tela pede para sair.
   if (pathname === KIDS_PAIR_PATH) return response;
+  if (!signedIn && OPEN_PAGES.includes(pathname)) return response;
   const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
     const redirect = NextResponse.redirect(new URL(signedIn ? "/hoje" : "/entrar", request.url));
@@ -69,5 +73,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Ficam de fora: arquivos estáticos, ícones, manifest, service worker, a tela sem conexão,
   // o retorno do e-mail e a API (que responde 401 em vez de redirecionar).
-  matcher: ["/((?!_next/|api/|auth/|offline$|sw\\.js|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico).*)"],
+  matcher: ["/((?!_next/|api/|auth/|offline$|sw\\.js|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico|robots\\.txt|sitemap\\.xml|og-aurevo\\.png).*)"],
 };

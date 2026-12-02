@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignInForm } from "./sign-in-form";
 
-export const metadata: Metadata = { title: "Entrar" };
+// A entrada não precisa aparecer nas buscas.
+export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: true } };
 
 export default async function SignInPage({
   searchParams,

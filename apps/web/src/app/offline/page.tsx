@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
 
-export const metadata: Metadata = { title: "Sem conexão" };
+export const metadata: Metadata = { title: "Sem conexão", robots: { index: false, follow: false } };
 
 /** Mostrada pelo service worker quando uma tela não está disponível sem rede. */
 export default function OfflinePage() {

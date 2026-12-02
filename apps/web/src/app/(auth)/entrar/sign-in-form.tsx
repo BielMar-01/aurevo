@@ -16,6 +16,9 @@ export function SignInForm() {
         <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />
       </label>
       <PasswordInput label="Senha" name="password" autoComplete="current-password" />
+      <Link href="/esqueci-senha" className="-mt-2 flex min-h-11 items-center self-start text-[15px] font-semibold text-brand underline">
+        Esqueci minha senha
+      </Link>
       {state.error && (
         <p role="alert" className="text-negative">
           {state.error}
