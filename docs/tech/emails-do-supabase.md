@@ -12,7 +12,7 @@ da tabela, abra a aba, cole o **assunto** e o **conteúdo** (o arquivo `.html` i
 
 | Aba no Supabase       | Arquivo                      | Assunto                                   |
 | --------------------- | ---------------------------- | ----------------------------------------- |
-| Confirm signup        | `confirmacao-cadastro.html`  | Confirme seu e-mail na Aurevo             |
+| Confirm signup        | `confirmacao-cadastro.html`  | Confirme seu e-mail na Aurevo (**sem uso**: o cadastro entra direto, veja abaixo) |
 | Invite user           | `convite.html`               | Você foi convidado para a Aurevo          |
 | Magic Link            | `link-magico.html`           | Seu acesso à Aurevo                       |
 | Change Email Address  | `troca-email.html`           | Confirme o novo e-mail da sua conta Aurevo |
@@ -43,3 +43,9 @@ Para o remetente aparecer como "Aurevo" e subir o limite, configure um SMTP pró
 
 Edite `gerar-emails.mjs` e rode `node packages/db/supabase/templates/gerar-emails.mjs`. O teste
 `email-templates.test.ts` falha se os `.html` ficarem desatualizados.
+
+## Cadastro sem confirmação de e-mail (decisão de 02/12/2026)
+
+A pessoa cria a conta e já entra. No painel do Supabase: **Authentication → Sign In / Providers → Email → desligar "Confirm email"** e salvar. O aplicativo já trata os dois casos: com a opção desligada, o cadastro devolve a sessão e vai direto para o app. O modelo "Confirm signup" deixa de ser usado; os outros (senha, troca de e-mail, convite) continuam.
+
+Custo: qualquer endereço digitado vira conta, mesmo que não seja da pessoa. Por isso o e-mail só vale como contato depois de trocado pelo link (Segurança) e a recuperação de senha segue indo ao endereço cadastrado.

@@ -79,10 +79,20 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     },
   });
   if (error) return { ...typed, error: "Não consegui criar a conta. Tente de novo." };
+  // Sem confirmação de e-mail no Supabase, a conta já nasce com sessão e a pessoa entra direto.
   if (data.session) redirect(await afterSignInPath());
 
-  // A mesma resposta para e-mail novo ou já cadastrado.
-  return { notice: "Enviamos um link de confirmação para o seu e-mail." };
+  // Sem sessão: e-mail que já tem conta (o Supabase responde igual, para não revelar quem tem) ou
+  // confirmação ainda ligada. Com a senha certa, entrar resolve os dois; senão, a resposta é neutra.
+  const login = await supabase.auth.signInWithPassword({ email, password });
+  if (!login.error) {
+    (await cookies()).delete(KIDS_COOKIE);
+    redirect(await landingAfterSignIn(supabase));
+  }
+  return {
+    ...typed,
+    notice: "Se este e-mail ainda não tinha conta, ela foi criada. Entre com a sua senha; se já tinha, use “Esqueci minha senha”.",
+  };
 }
 
 /** A resposta é a mesma para e-mail com conta ou sem: ninguém descobre quem tem conta. */
