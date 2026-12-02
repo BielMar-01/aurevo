@@ -6,7 +6,20 @@ export interface HabitGoal {
   weekdays?: number[] | null;
   /** Quantas vezes por semana, em qualquer dia. */
   timesPerWeek?: number | null;
+  /** Pausa (férias, doença): nesses dias o hábito não vale e a sequência não quebra. */
+  pause?: HabitPause | null;
 }
+
+export interface HabitPause {
+  from: string;
+  to: string;
+}
+
+/** Duração máxima de uma pausa, em dias. A mesma regra está na migração da pausa. */
+export const MAX_PAUSE_DAYS = 120;
+
+export const isPaused = (day: string, pause?: HabitPause | null) =>
+  !!pause && day >= pause.from && day <= pause.to;
 
 /** Meta com quantidade e período, como "156 capítulos em 2027". */
 export interface Tracker {
@@ -88,7 +101,7 @@ function addDays(day: string, amount: number): string {
 const mondayOf = (day: string) => addDays(day, -((weekdayOf(day) + 6) % 7));
 
 export const isHabitDay = (day: string, goal: HabitGoal = {}) =>
-  !goal.weekdays?.length || goal.weekdays.includes(weekdayOf(day));
+  !isPaused(day, goal.pause) && (!goal.weekdays?.length || goal.weekdays.includes(weekdayOf(day)));
 
 /** Quantas vezes foi marcado na semana (de segunda a domingo) do dia. */
 export function checksInWeek(checkedDays: Iterable<string>, day: string): number {
@@ -111,12 +124,19 @@ export function habitStreak(
   let streak = 0;
 
   if (goal.timesPerWeek) {
-    const met = (week: string) => checksInWeek(checked, week) >= goal.timesPerWeek!;
+    // Dias pausados saem da conta da semana: a meta cai para o que ainda cabia nela, e uma semana
+    // inteira de pausa nem conta nem quebra a sequência.
+    const free = (week: string) =>
+      [0, 1, 2, 3, 4, 5, 6].filter((n) => !isPaused(addDays(week, n), goal.pause)).length;
+    const met = (week: string) => checksInWeek(checked, week) >= Math.min(goal.timesPerWeek!, free(week));
+    const skipped = (week: string) => free(week) === 0;
     let week = mondayOf(today);
-    if (!met(week)) week = addDays(week, -7);
-    while (met(week)) {
-      streak += 1;
+    if (!skipped(week) && !met(week)) week = addDays(week, -7);
+    while (skipped(week) || met(week)) {
+      if (!skipped(week)) streak += 1;
       week = addDays(week, -7);
+      // Sem nenhuma marcação para trás, o laço de semanas puladas pararia só ao acabar o histórico.
+      if (week < "2000-01-01") break;
     }
     return streak;
   }

@@ -4,7 +4,7 @@ import { MAX_CENTS } from "./money-input";
 import { ART_KEYS, type ArtKey } from "./art";
 import type { Modality, Muscle, SheetEntry } from "./workout";
 import { lastSets, workoutLogSchema, type LastSets, type SavedWorkout } from "./workout-session";
-import { daysBetween, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
+import { daysBetween, MAX_PAUSE_DAYS, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 import { rememberBought, type BoughtItem } from "./shopping";
@@ -72,6 +72,8 @@ const details = {
   tracker: tracker.optional(),
   /** Horário do lembrete do hábito ("HH:MM"). */
   reminder: z.string().regex(TIME_PATTERN).optional(),
+  /** Pausa do hábito, com o primeiro e o último dia. */
+  pause: z.object({ from: z.iso.date(), to: z.iso.date() }).optional(),
   /** Período do dia, só em tarefa e hábito. */
   period: z.enum(DAY_PERIOD_KEYS as [DayPeriod, ...DayPeriod[]]).optional(),
 };
@@ -100,6 +102,11 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
   if (op.period && op.kind === "list_item") fail("período só em tarefa e hábito");
   if (op.reminder && op.kind !== "habit") fail("lembrete só em hábito");
+  if (op.pause) {
+    if (op.kind !== "habit") fail("pausa só em hábito");
+    else if (op.pause.to < op.pause.from) fail("o fim da pausa vem antes do começo");
+    else if (daysBetween(op.pause.from, op.pause.to) > MAX_PAUSE_DAYS) fail("pausa longa demais");
+  }
   if ((op.habitDays || op.timesPerWeek) && op.kind !== "habit") fail("meta só em hábito");
   if (op.habitDays && op.timesPerWeek) fail("escolha um tipo de meta");
   if (op.tracker) {
@@ -516,6 +523,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             tracker: op.tracker ?? null,
             period: op.period ?? null,
             reminder: op.reminder ?? null,
+            pause: op.pause ?? null,
             image: op.art ? `art:${op.art}` : null,
             notes: {},
             ...sharingFor(targetOf(op)),
@@ -551,6 +559,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             tracker: op.tracker ?? null,
             period: op.period ?? null,
             reminder: op.reminder ?? null,
+            pause: op.pause ?? null,
           });
         }
         break;

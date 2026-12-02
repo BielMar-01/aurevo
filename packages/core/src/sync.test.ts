@@ -142,3 +142,24 @@ describe("lembrete do hábito", () => {
     expect(ok("07:30", "task")).toBe(false);
   });
 });
+
+describe("pausa do hábito", () => {
+  const pause = { from: "2026-12-01", to: "2026-12-10" };
+
+  it("guarda a pausa na criação e a edição a troca ou limpa", () => {
+    const made = applyOperations(empty, [{ ...createHabit, pause }]);
+    expect(made.habits[0]!.pause).toEqual(pause);
+    const cleared = applyOperations(made, [{ id: OP, itemId: HABIT, type: "edit", kind: "habit", title: "Ler" }]);
+    expect(cleared.habits[0]!.pause).toBeNull();
+  });
+
+  it("a validação pede datas na ordem, até 120 dias e só em hábito", () => {
+    const ok = (value: unknown, kind = "habit") =>
+      operationSchema.safeParse({ ...createTask, kind, pause: value }).success;
+    expect(ok(pause)).toBe(true);
+    expect(ok({ from: "2026-12-10", to: "2026-12-01" })).toBe(false);
+    expect(ok({ from: "2026-12-01", to: "2027-04-30" })).toBe(false);
+    expect(ok({ from: "2026-12-01" })).toBe(false);
+    expect(ok(pause, "task")).toBe(false);
+  });
+});
