@@ -1,4 +1,4 @@
-import { Bell, Database, House, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
+import { Bell, Database, House, KeyRound, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -29,6 +29,7 @@ const GROUPS = [
   {
     title: "Você",
     links: [
+      { href: "/configuracoes/seguranca", title: "Segurança", text: "Senha, e-mail e verificação em duas etapas.", icon: KeyRound },
       { href: "/perfil", title: "Perfil", text: "Foto, nome e dias ativos.", icon: UserRound },
       { href: "/configuracoes/conta", title: "Conta e dados", text: "Baixar, falhas do app e excluir a conta.", icon: Database },
     ],

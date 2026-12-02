@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,6 +19,12 @@ export async function requireAdmin(): Promise<SupabaseClient> {
   if (!supabase) notFound();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims || !(await isAdmin(supabase))) notFound();
+  // O painel só abre para quem passou pela verificação em duas etapas. O banco confere de novo.
+  if (data.claims.aal !== "aal2") {
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const enrolled = (factors?.totp ?? []).some((f) => f.status === "verified");
+    redirect(enrolled ? "/verificar?proximo=/admin" : "/configuracoes/seguranca?para=admin");
+  }
   return supabase;
 }
 
@@ -27,6 +33,7 @@ export interface AdminOverview {
   new_7d: number;
   new_30d: number;
   active_7d: number;
+  errors_24h: number;
   by_plan: { plan: string; name: string; accounts: number }[];
   spaces: { couple: number; family: number; group: number };
 }
@@ -48,6 +55,15 @@ export interface AdminPlan {
   name: string;
   active: boolean;
   accounts: number;
+}
+
+export interface AdminError {
+  source: string;
+  screen: string;
+  message: string;
+  occurrences: number;
+  people: number;
+  last_at: string;
 }
 
 export const ACCOUNTS_PER_PAGE = 25;

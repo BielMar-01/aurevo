@@ -16,6 +16,17 @@ export interface AuthState {
   email?: string;
 }
 
+/**
+ * O destino depois de entrar. Com a verificação em duas etapas ligada, passa antes pelo código: um
+ * redirect dentro de uma ação não passa pelo proxy, então a conferência precisa estar aqui.
+ */
+async function landingAfterSignIn(supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>): Promise<string> {
+  const path = await afterSignInPath();
+  const { data } = await supabase.auth.getUser();
+  const needsCode = data.user?.factors?.some((factor) => factor.factor_type === "totp" && factor.status === "verified");
+  return needsCode ? `/verificar?proximo=${encodeURIComponent(path)}` : path;
+}
+
 const UNAVAILABLE = "Contas ainda não estão disponíveis neste ambiente.";
 
 function field(form: FormData, name: string): string {
@@ -37,7 +48,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   }
   // Quem digitou a senha é o adulto: o modo criança deixa de valer.
   (await cookies()).delete(KIDS_COOKIE);
-  redirect(await afterSignInPath());
+  redirect(await landingAfterSignIn(supabase));
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
@@ -119,7 +130,7 @@ export async function confirmLink(_: AuthState, form: FormData): Promise<AuthSta
     redirect("/redefinir-senha");
   }
   if (type === "email_change") redirect("/configuracoes/conta");
-  redirect(await afterSignInPath());
+  redirect(await landingAfterSignIn(supabase));
 }
 
 export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
@@ -144,7 +155,7 @@ export async function setNewPassword(_: AuthState, form: FormData): Promise<Auth
   jar.delete(RECOVERY_COOKIE);
   // Quem tinha a senha antiga em outro aparelho precisa entrar de novo.
   await supabase.auth.signOut({ scope: "others" });
-  redirect("/hoje");
+  redirect(await landingAfterSignIn(supabase));
 }
 
 export async function signOut() {

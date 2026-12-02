@@ -21,11 +21,12 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <h1 className="font-display text-[40px] leading-[44px] font-semibold">Visão geral</h1>
-      <div className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Figure label="Contas" value={Number(o.accounts)} />
         <Figure label="Novas em 7 dias" value={Number(o.new_7d)} hint={`${Number(o.new_30d)} em 30 dias`} />
         <Figure label="Entraram em 7 dias" value={Number(o.active_7d)} hint="Contas que acessaram a Aurevo" />
         <Figure label="Grupos" value={Number(o.spaces.group)} hint={`${Number(o.spaces.couple)} casais · ${Number(o.spaces.family)} famílias`} />
+        <Figure label="Falhas em 24 horas" value={Number(o.errors_24h)} hint="Do aplicativo, para qualquer pessoa" />
       </div>
 
       <section aria-labelledby="planos" className="card mt-6">

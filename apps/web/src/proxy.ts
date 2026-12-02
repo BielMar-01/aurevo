@@ -5,6 +5,8 @@ import { KIDS_COOKIE, KIDS_DEVICE_COOKIE, KIDS_PAIR_PATH, KIDS_PATH } from "@/li
 import { supabaseEnv } from "@/lib/supabase/env";
 
 /** Páginas de entrada que mudam quem já tem sessão para Hoje. */
+/** "Esta sessão não tem duas etapas ligadas": guarda o id da sessão, por pouco tempo. */
+const MFA_CHECKED_COOKIE = "aurevo-mfa-ok";
 const AUTH_PAGES = ["/entrar", "/cadastrar", "/esqueci-senha"];
 /** Abertas a todos, com ou sem sessão: a apresentação e a confirmação dos links de e-mail. */
 const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", "/perguntas"];
@@ -50,6 +52,33 @@ export async function proxy(request: NextRequest) {
   }
   // Ligar o aparelho da criança não exige conta. Com alguém conectado, a tela pede para sair.
   if (pathname === KIDS_PAIR_PATH) return response;
+  // Com a verificação em duas etapas ligada, quem entrou só com a senha passa antes por ela.
+  // O cookie da sessão não traz os fatores, então pergunta ao servidor; o resultado "sem fatores"
+  // vale por 5 minutos na mesma sessão, para não pesar em toda tela.
+  if (signedIn && pathname !== "/verificar" && !isOpen(pathname) && data?.claims.aal !== "aal2") {
+    const sessionId = String(data?.claims.session_id ?? "sem-sessao");
+    let needsSecondFactor = false;
+    if (request.cookies.get(MFA_CHECKED_COOKIE)?.value !== sessionId) {
+      const { data: current } = await supabase.auth.getUser();
+      needsSecondFactor = Boolean(current.user?.factors?.some((f) => f.factor_type === "totp" && f.status === "verified"));
+      if (!needsSecondFactor) {
+        response.cookies.set(MFA_CHECKED_COOKIE, sessionId, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: request.nextUrl.protocol === "https:",
+          maxAge: 300,
+          path: "/",
+        });
+      }
+    }
+    if (needsSecondFactor) {
+      const target = new URL("/verificar", request.url);
+      if (pathname !== "/" && /^\/[A-Za-z0-9/_-]*$/.test(pathname)) target.searchParams.set("proximo", pathname);
+      const verify = NextResponse.redirect(target);
+      for (const cookie of response.cookies.getAll()) verify.cookies.set(cookie);
+      return verify;
+    }
+  }
   if (!signedIn && isOpen(pathname)) return response;
   const invite = inviteCodeFromPath(pathname);
   if (signedIn === isAuthPage) {
