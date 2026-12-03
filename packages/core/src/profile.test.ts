@@ -54,3 +54,14 @@ describe("registro de falhas", () => {
     expect(screenName("")).toBe("/");
   });
 });
+
+describe("sanitizeError com chaves e tokens", () => {
+  it("troca JWT, chaves do Supabase e hashes, e deixa o texto comum", () => {
+    const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMifQ.abcDEF123_-xyzABC";
+    expect(sanitizeError(`falhou com ${jwt} agora`)).toBe("falhou com [chave] agora");
+    expect(sanitizeError("chave sb_publishable_AbCdEf123456789012345678901 vazou")).toBe("chave [chave] vazou");
+    expect(sanitizeError("hash 5d41402abc4b2a76b9719d911017c592a1b2 fim")).toBe("hash [chave] fim");
+    expect(sanitizeError("Failed to fetch")).toBe("Failed to fetch");
+    expect(sanitizeError("um_nome_de_funcao_bem_longo_sem_numeros_aqui")).toBe("um_nome_de_funcao_bem_longo_sem_numeros_aqui");
+  });
+});

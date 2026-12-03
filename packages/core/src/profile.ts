@@ -49,6 +49,8 @@ export function recentWeeks(today: string, weeks: number): string[] {
 export function sanitizeError(text: string): string {
   return text
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[e-mail]")
+    // Chaves e tokens (JWT, sb_…, hashes): textos longos sem espaço, com letras e números misturados.
+    .replace(/\b(?=[\w.-]*\d)(?=[\w.-]*[A-Za-z])[\w.-]{28,}\b/g, "[chave]")
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "[id]")
     .replace(/AUR-[A-Z0-9]{6,}/gi, "[convite]")
     .replace(/(["“'‘`])(?:(?!\1)[^\n”’]){1,200}(\1|”|’)/g, "[texto]")

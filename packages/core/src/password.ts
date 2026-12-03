@@ -10,3 +10,16 @@ export const PASSWORD_RULES = [
 export function isStrongPassword(value: string): boolean {
   return PASSWORD_RULES.every((rule) => rule.test(value));
 }
+
+/** O Supabase guarda a senha com bcrypt, que só lê os primeiros 72 bytes: mais que isso é recusado. */
+export const PASSWORD_MAX_BYTES = 72;
+export const isPasswordTooLong = (value: string) => new TextEncoder().encode(value).length > PASSWORD_MAX_BYTES;
+
+/** O mais que se aceita ler num campo de entrada, para um texto gigante nem chegar ao serviço. */
+export const LOGIN_FIELD_MAX = 256;
+
+export const EMAIL_MAX = 254;
+/** Formato mínimo de um e-mail: quem confere de verdade é o envio do link. */
+export function isPlausibleEmail(value: string): boolean {
+  return value.length <= EMAIL_MAX && /^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u.test(value);
+}
