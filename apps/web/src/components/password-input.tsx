@@ -11,6 +11,9 @@ interface Props {
   onChange?: (value: string) => void;
 }
 
+/** O limite da senha (72 bytes, do bcrypt) e o teto de quem só digita a que já tem. */
+const MAX = { "new-password": 72, "current-password": 256 } as const;
+
 export function PasswordInput({ label, name, autoComplete, value, onChange }: Props) {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -29,6 +32,7 @@ export function PasswordInput({ label, name, autoComplete, value, onChange }: Pr
           type={visible ? "text" : "password"}
           name={name}
           autoComplete={autoComplete}
+          maxLength={MAX[autoComplete]}
           value={value}
           onChange={onChange && ((e) => onChange(e.target.value))}
           onKeyUp={(e) => setCapsLock(e.getModifierState("CapsLock"))}

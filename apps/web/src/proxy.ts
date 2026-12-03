@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { INVITE_COOKIE, inviteCodeFromPath } from "@/lib/invite";
 import { KIDS_COOKIE, KIDS_DEVICE_COOKIE, KIDS_PAIR_PATH, KIDS_PATH } from "@/lib/kids-cookie";
+import { sessionCookie } from "@/lib/supabase/cookies";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 /** Páginas de entrada que mudam quem já tem sessão para Hoje. */
@@ -25,7 +26,9 @@ export async function proxy(request: NextRequest) {
       setAll(items, headers) {
         for (const { name, value } of items) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of items) response.cookies.set(name, value, options);
+        for (const { name, value, options } of items) {
+          response.cookies.set(name, value, sessionCookie(options, request.nextUrl.protocol === "https:"));
+        }
         for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
       },
     },

@@ -1,6 +1,6 @@
 "use server";
 
-import { isStrongPassword } from "@aurevo/core";
+import { isPasswordTooLong, isPlausibleEmail, isStrongPassword, LOGIN_FIELD_MAX } from "@aurevo/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +30,8 @@ export async function changePassword(form: FormData): Promise<SecurityResult> {
   const current = text(form, "current");
   const password = text(form, "password");
   if (!current) return { error: "Escreva a senha de agora." };
+  if (current.length > LOGIN_FIELD_MAX) return { error: "A senha de agora está errada." };
+  if (isPasswordTooLong(password)) return { error: "A senha nova pode ter no máximo 72 caracteres." };
   if (!isStrongPassword(password)) return { error: "A senha nova ainda não cumpre todas as regras." };
   if (password !== text(form, "confirmation")) return { error: "As senhas novas não são iguais." };
   if (password === current) return { error: "A senha nova precisa ser diferente da de agora." };
@@ -51,7 +53,7 @@ export async function changePassword(form: FormData): Promise<SecurityResult> {
 /** O e-mail só muda depois que a pessoa confirma pelo link enviado ao endereço novo. */
 export async function changeEmail(form: FormData): Promise<SecurityResult> {
   const email = text(form, "email").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: "Escreva um e-mail válido." };
+  if (!isPlausibleEmail(email)) return { error: "Escreva um e-mail válido." };
   const { supabase, claims } = await session();
   if (email === String(claims.email ?? "").toLowerCase()) return { error: "Esse já é o seu e-mail." };
   const { error } = await supabase.auth.updateUser({ email });

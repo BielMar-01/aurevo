@@ -24,13 +24,8 @@ export async function POST(request: NextRequest) {
   const keys = vapidKeys();
   const env = supabaseEnv();
   if (!secret || !keys || !env) {
-    // Ajuda a configurar: diz só quais nomes faltam (os de .env.example), nunca um valor.
-    const missing = Object.entries({
-      NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-      VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
-      NOTIFICATIONS_DISPATCH_SECRET: secret,
-    }).flatMap(([name, value]) => (value ? [] : [name]));
-    return json({ error: "not_configured", missing }, 503);
+    // A rota é aberta a qualquer um: nada sobre o que falta. As variáveis estão no .env.example.
+    return json({ error: "not_configured" }, 503);
   }
   // Conferido aqui antes de tocar no banco, em tempo constante.
   if (!timingSafeEqual(digest(request.headers.get("x-aurevo-dispatch") ?? ""), digest(secret))) {

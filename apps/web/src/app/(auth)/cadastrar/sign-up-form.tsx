@@ -29,7 +29,7 @@ export function SignUpForm() {
       </label>
       <label className="flex flex-col gap-1 font-semibold">
         E-mail
-        <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />
+        <input className="field font-normal" type="email" name="email" autoComplete="email" maxLength={254} defaultValue={state.email} required />
       </label>
       <PasswordInput label="Senha" name="password" autoComplete="new-password" value={password} onChange={setPassword} />
       <ul className="space-y-1 text-[0.8125rem]">

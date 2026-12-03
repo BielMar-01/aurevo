@@ -1,6 +1,6 @@
 "use server";
 
-import { isStrongPassword } from "@aurevo/core";
+import { isPasswordTooLong, isPlausibleEmail, isStrongPassword, LOGIN_FIELD_MAX } from "@aurevo/core";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isConfirmType, RECOVERY_COOKIE, RECOVERY_SECONDS } from "@/lib/confirm";
@@ -36,13 +36,15 @@ function field(form: FormData, name: string): string {
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").trim();
+  const password = field(form, "password");
+  // Um texto gigante nem chega ao serviço de contas; a resposta é a mesma de uma senha errada.
+  if (email.length > LOGIN_FIELD_MAX || password.length > LOGIN_FIELD_MAX) {
+    return { error: "Não consegui entrar. Confira o e-mail e a senha.", email: email.slice(0, LOGIN_FIELD_MAX) };
+  }
   const supabase = await createClient();
   if (!supabase) return { error: UNAVAILABLE, email };
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password: field(form, "password"),
-  });
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     return { error: "Não consegui entrar. Confira o e-mail e a senha.", email };
   }
@@ -58,6 +60,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const typed = { name, email };
 
   if (!name || name.length > 80) return { ...typed, error: "Informe seu nome." };
+  if (!isPlausibleEmail(email)) return { ...typed, email: email.slice(0, 254), error: "Escreva um e-mail válido." };
+  if (isPasswordTooLong(password)) return { ...typed, error: "A senha pode ter no máximo 72 caracteres." };
   if (!isStrongPassword(password)) {
     return { ...typed, error: "A senha ainda não cumpre todas as regras." };
   }
@@ -98,7 +102,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 /** A resposta é a mesma para e-mail com conta ou sem: ninguém descobre quem tem conta. */
 export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+  if (!isPlausibleEmail(email)) {
     return { error: "Escreva um e-mail válido.", email };
   }
   const supabase = await createClient();
@@ -145,6 +149,7 @@ export async function confirmLink(_: AuthState, form: FormData): Promise<AuthSta
 
 export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
   const password = field(form, "password");
+  if (isPasswordTooLong(password)) return { error: "A senha pode ter no máximo 72 caracteres." };
   if (!isStrongPassword(password)) return { error: "A senha ainda não cumpre todas as regras." };
   if (password !== field(form, "confirmation")) return { error: "As senhas não são iguais." };
 

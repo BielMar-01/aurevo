@@ -46,11 +46,11 @@ export default async function AdminAccountsPage({
       </p>
 
       {result.rows.length > 0 && (
-        <ul aria-label="Contas" className="mt-2 grid gap-3">
+        <ul aria-label="Contas" className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-3">
           {result.rows.map((account) => (
             <li key={account.id} className="card">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h2 className="min-w-0 font-display text-xl font-semibold break-words">
+                <h2 className="min-w-0 font-display text-xl font-semibold break-words [overflow-wrap:anywhere]">
                   {account.name}
                   {account.is_admin && <span className="ml-2 rounded-full bg-aura px-2 py-0.5 text-[0.6875rem] font-semibold text-on-aura">admin</span>}
                 </h2>
