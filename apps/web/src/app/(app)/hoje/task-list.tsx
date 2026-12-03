@@ -308,6 +308,10 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
   return (
     <div className="flex flex-col gap-4">
       <NewItemButton kind="task" spaces={spaces} people={people} initial={initial} />
+      {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
+      <a href="/tarefas/rotinas" className="flex min-h-11 items-center font-semibold text-brand">
+        Montar uma rotina de manhã, tarde ou noite
+      </a>
       {tasks.length === 0 ? (
         <p className="card text-ink-muted">
           {later.length === 0
