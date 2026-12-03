@@ -84,6 +84,11 @@ export async function saveNotificationSettings(form: FormData): Promise<ActionRe
   if (Object.values(hours).includes(null) || !Number.isInteger(weeklyDay) || weeklyDay < 0 || weeklyDay > 6) {
     return { error: "Confira os horários." };
   }
+  const dayRaw = String(form.get("daySummaryHour") ?? "");
+  const daySummary = dayRaw === "" ? null : Number(dayRaw);
+  if (daySummary !== null && !(Number.isInteger(daySummary) && daySummary >= 0 && daySummary <= 23)) {
+    return { error: "Confira os horários." };
+  }
   const wanted = new Set(form.getAll("kind").map(String));
   const { supabase, userId } = await session();
   const { error } = await supabase.from("notification_settings").upsert({
@@ -91,6 +96,7 @@ export async function saveNotificationSettings(form: FormData): Promise<ActionRe
     enabled: form.get("enabled") === "on",
     show_values: form.get("showValues") === "on",
     weekly_day: weeklyDay,
+    day_summary_hour: daySummary,
     types_off: (Object.keys(NOTIFICATION_KINDS) as NotificationKind[]).filter((k) => !wanted.has(k)),
     ...hours,
   });

@@ -47,7 +47,7 @@ export default async function NotificationsPage() {
   const saved = await supabase
     .from("notification_settings")
     .select(
-      "enabled, types_off, quiet_start, quiet_end, reminder_hour, habit_hour, show_values, weekly_day, weekly_hour",
+      "enabled, types_off, quiet_start, quiet_end, reminder_hour, habit_hour, show_values, weekly_day, weekly_hour, day_summary_hour",
     )
     .eq("user_id", data.claims.sub)
     .maybeSingle();
@@ -63,6 +63,7 @@ export default async function NotificationsPage() {
         showValues: saved.data.show_values,
         weeklyDay: saved.data.weekly_day,
         weeklyHour: saved.data.weekly_hour,
+        daySummaryHour: saved.data.day_summary_hour,
       }
     : DEFAULT_NOTIFICATION_PREFS;
   const keys = vapidKeys();
@@ -124,6 +125,16 @@ export default async function NotificationsPage() {
                 defaultValue={String(prefs.weeklyDay)}
               />
               {hour("Resumo da semana às", "weeklyHour", prefs.weeklyHour)}
+              <SelectField
+                label="Resumo do fim do dia"
+                name="daySummaryHour"
+                options={[{ value: "", label: "Desligado" }, ...HOURS]}
+                defaultValue={prefs.daySummaryHour === null ? "" : String(prefs.daySummaryHour)}
+              />
+              <p className="-mt-2 text-[0.8125rem] text-ink-muted">
+                Um aviso à hora escolhida com o que foi feito hoje e o que vem amanhã. Se cair no
+                silêncio, não é enviado.
+              </p>
               {hour("Silêncio começa às", "quietStart", prefs.quietStart)}
               {hour("Silêncio termina às", "quietEnd", prefs.quietEnd)}
               <p className="text-[0.8125rem] text-ink-muted">
