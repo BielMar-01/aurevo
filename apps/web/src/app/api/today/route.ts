@@ -188,6 +188,8 @@ export async function GET() {
       rotation: row.data.rotation ?? null,
       previousId: row.previous_task_id,
       period: row.data.period ?? null,
+      tags: row.data.tags ?? null,
+      steps: row.data.steps ?? null,
       ...sharing(row, "task"),
     })),
     listItems: listItems.data.map((row) => ({

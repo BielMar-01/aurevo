@@ -8,6 +8,14 @@ import {
   firstTaskDay,
   isDayPeriod,
   MAX_PAUSE_DAYS,
+  MAX_STEP_LENGTH,
+  MAX_STEPS,
+  MAX_TAG_LENGTH,
+  buildSteps,
+  newStepId,
+  parseTags,
+  stepsText,
+  type TaskStep,
   MAX_TRACKER_DAYS,
   TIME_PATTERN,
   todayInSaoPaulo,
@@ -122,6 +130,50 @@ const readPeriod = (values: FormData) => {
   return isDayPeriod(period) ? { period } : {};
 };
 
+/** Etiquetas (separadas por vírgula) e etapas (uma por linha) de uma tarefa. */
+function ExtrasFields({ task, repeating }: { task?: Task; repeating: boolean }) {
+  return (
+    <>
+      <div>
+        <Field
+          label="Etiquetas (opcional)"
+          name="tags"
+          maxLength={120}
+          placeholder="casa, saúde"
+          autoComplete="off"
+          defaultValue={(task?.tags ?? []).join(", ")}
+        />
+        <p className="mt-1 text-[0.8125rem] text-ink-muted">
+          Até 5, separadas por vírgula, com até {MAX_TAG_LENGTH} letras. Servem para filtrar as tarefas.
+        </p>
+      </div>
+      {repeating ? (
+        <p className="text-[0.8125rem] text-ink-muted">
+          Etapas não combinam com tarefa que se repete: a próxima vez já viria com as etapas marcadas.
+        </p>
+      ) : (
+        <div>
+          <label className="flex flex-col gap-1 font-semibold">
+            Etapas (opcional)
+            <textarea
+              name="steps"
+              rows={3}
+              className="field font-normal"
+              placeholder={"Comprar a tinta"+String.fromCharCode(10)+"Lixar a parede"}
+              defaultValue={stepsText(task?.steps)}
+            />
+          </label>
+          {/* O que já estava feito continua feito, se a linha não mudar. */}
+          <input type="hidden" name="steps_before" value={JSON.stringify(task?.steps ?? [])} />
+          <p className="mt-1 text-[0.8125rem] text-ink-muted">
+            Uma por linha, até {MAX_STEPS} etapas de {MAX_STEP_LENGTH} letras.
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
 interface TaskFieldsProps {
   task?: Task;
   /** Quem pode ser responsável: vazio em tarefa "Só você". */
@@ -171,6 +223,7 @@ export function TaskFields({ task, people = [], defaultDay }: TaskFieldsProps) {
         </div>
       </div>
       <PeriodField value={task?.period} timed />
+      <ExtrasFields task={task} repeating={Boolean(repeat)} />
       {timed && (
         <p className="text-[0.8125rem] text-ink-muted">
           Com os{" "}
@@ -266,6 +319,10 @@ export function readTask(values: FormData) {
   const day = typed && firstTaskDay(typed, rule);
   if (until && until < day) return { error: "A data final vem antes da primeira vez." };
 
+  const tags = parseTags(String(values.get("tags") ?? ""));
+  const stepLines = repeat ? "" : String(values.get("steps") ?? "");
+  const steps = buildSteps(stepLines, readStepsBefore(values), newStepId);
+
   const assignee = String(values.get("assignee") ?? "");
   let rotation: string[] = [];
   if (repeat && assignee && values.get("rotate")) {
@@ -283,8 +340,24 @@ export function readTask(values: FormData) {
     ...(until ? { until } : {}),
     ...(assignee ? { assignee } : {}),
     ...(rotation.length ? { rotation } : {}),
+    ...(tags.length ? { tags } : {}),
+    ...(steps.length ? { steps } : {}),
     ...readPeriod(values),
   };
+}
+
+/** As etapas que a tarefa tinha ao abrir o formulário; o que vier torto é ignorado. */
+function readStepsBefore(values: FormData): TaskStep[] {
+  try {
+    const parsed: unknown = JSON.parse(String(values.get("steps_before") ?? "[]"));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (s): s is TaskStep =>
+        Boolean(s) && typeof s.id === "string" && typeof s.title === "string" && typeof s.done === "boolean",
+    );
+  } catch {
+    return [];
+  }
 }
 
 type Frequency = "daily" | "weekdays" | "times";

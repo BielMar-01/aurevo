@@ -1,6 +1,6 @@
 "use client";
 
-import { defaultSpace, filterTasks, splitTasks, TASK_STATUS, visibleTasks, type TaskStatus } from "@aurevo/core";
+import { defaultSpace, filterTasks, splitTasks, TASK_STATUS, tagsInUse, visibleTasks, type TaskStatus } from "@aurevo/core";
 import { useState } from "react";
 import { SearchBox } from "@/components/search-box";
 import { SelectField } from "@/components/fields";
@@ -16,11 +16,15 @@ export function TasksScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, banner } = useOfflineData(userId);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<TaskStatus>("all");
-  const filtering = text.trim() !== "" || status !== "all";
+  const [tag, setTag] = useState("");
+  const filtering = text.trim() !== "" || status !== "all" || tag !== "";
   const tasks =
     view &&
-    splitTasks(filterTasks(visibleTasks(view.tasks, today), { text, status }), today);
+    splitTasks(filterTasks(visibleTasks(view.tasks, today), { text, status, tag }), today);
   const total = view ? visibleTasks(view.tasks, today).length : 0;
+  const tags = view ? tagsInUse(view.tasks.map((task) => task.tags)) : [];
+  // Uma etiqueta que deixou de existir não pode deixar o filtro preso numa lista vazia.
+  if (tag && !tags.includes(tag)) setTag("");
 
   return (
     <>
@@ -41,6 +45,21 @@ export function TasksScreen({ userId }: { userId: string }) {
                   data-no-draft
                 />
               </div>
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div role="group" aria-label="Filtrar por etiqueta" className="mb-3 flex flex-wrap gap-1.5">
+              {tags.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={tag === name}
+                  onClick={() => setTag(tag === name ? "" : name)}
+                  className={`min-h-11 rounded-full px-4 text-[0.8125rem] font-semibold ${tag === name ? "bg-brand text-on-brand" : "bg-surface-300 text-ink-muted"}`}
+                >
+                  #{name}
+                </button>
+              ))}
             </div>
           )}
           {filtering && tasks.now.length + tasks.later.length === 0 && (

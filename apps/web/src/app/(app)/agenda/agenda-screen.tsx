@@ -17,6 +17,7 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ModalButton } from "@/components/modal";
+import { PeriodSections } from "@/components/period-sections";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import type { MoneySummary } from "@/lib/money-summary";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
@@ -70,7 +71,9 @@ function Day({ entry, today, rows }: { entry: AgendaDay; today: string; rows: Ro
   return (
     <section aria-label={heading(entry.day, today)} className="card">
       <h3 className="font-display text-xl font-semibold first-letter:uppercase">{heading(entry.day, today)}</h3>
-      {entry.tasks.length > 0 && <TaskRows tasks={entry.tasks} {...rows} />}
+      {entry.tasks.length > 0 && (
+        <PeriodSections items={entry.tasks} render={(list) => <TaskRows tasks={list} {...rows} />} />
+      )}
       <Goals goals={entry.goals} />
     </section>
   );

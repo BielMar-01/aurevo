@@ -44,7 +44,7 @@ type Edit = Extract<Operation, { type: "edit" }>;
 
 /** Campos de `data` que a pessoa escolhe, por tipo de item. */
 const EDITABLE = {
-  task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation", "period"],
+  task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation", "period", "tags", "steps"],
   habit: ["weekdays", "times_per_week", "tracker", "period", "reminder", "pause"],
   list_item: ["quantity"],
 } as const;
@@ -77,6 +77,9 @@ function chosenData(op: Create | Edit, anchorDay?: number) {
     assignee: op.assignee,
     rotation: op.rotation,
     period: op.period,
+    // Vazio é o mesmo que sem nada: o campo nem chega a ser guardado.
+    tags: op.tags?.length ? op.tags : undefined,
+    steps: op.steps?.length ? op.steps : undefined,
   });
 }
 
@@ -264,6 +267,10 @@ export async function applyOperation(
             .eq("user_id", userId);
       return outcome(error);
     }
+    case "setStep":
+      return answered(
+        await supabase.rpc("set_task_step", { p_item: op.itemId, p_step: op.stepId, p_done: op.done }),
+      );
     case "setImage": {
       const result = answered(
         await supabase.rpc("set_item_image", {

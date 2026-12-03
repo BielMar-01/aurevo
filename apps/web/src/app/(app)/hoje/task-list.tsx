@@ -8,13 +8,14 @@ import {
   ruleOf,
   snoozeOptions,
   spaceOf,
+  stepsProgress,
   timeLabel,
   todayInSaoPaulo,
   type Person,
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { AlarmClock, ChevronRight, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
@@ -81,6 +82,29 @@ function Snooze({ task, onDone }: { task: Task; onDone: () => void }) {
 
 type People = Partial<Record<SharedSpace, Person[]>>;
 
+/** As etapas da tarefa, marcáveis dentro dos detalhes. */
+function Steps({ task }: { task: Task }) {
+  if (!task.steps?.length) return null;
+  return (
+    <fieldset className="flex flex-col">
+      <legend className="font-semibold">Etapas</legend>
+      {task.steps.map((step) => (
+        <label key={step.id} className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="size-5 accent-brand"
+            checked={step.done}
+            onChange={(event) =>
+              void enqueue({ id: crypto.randomUUID(), itemId: task.id, type: "setStep", stepId: step.id, done: event.target.checked })
+            }
+          />
+          <span className={step.done ? "text-ink-muted line-through" : ""}>{step.title}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 function assigneeLabel(task: Task, people: Person[], userId: string) {
   if (!task.assignee) return null;
   const mine = task.assignee === userId;
@@ -120,6 +144,17 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           {describeRepeat(rule)}
         </span>
       )}
+      {task.steps?.length ? (
+        <span className="inline-flex items-center gap-1">
+          <ListChecks aria-hidden className="size-4" />
+          {stepsProgress(task.steps).done} de {task.steps.length} etapas
+        </span>
+      ) : null}
+      {task.tags?.map((tag) => (
+        <span key={tag} className="rounded-full bg-surface-300 px-2 text-[0.75rem] font-semibold text-ink-muted">
+          #{tag}
+        </span>
+      ))}
       {assigned && (
         <span className="inline-flex items-center gap-1 font-semibold text-ink">
           <UserCheck aria-hidden className="size-4" />
@@ -176,6 +211,7 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
               <VisibilityLabel shared={task.shared} space={task.space} author={task.author} />
               {waiting && <WaitingChip />}
             </p>
+            <Steps task={task} />
             {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
             {!isDone && (
               <button
