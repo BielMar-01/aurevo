@@ -136,3 +136,9 @@ Convenções: **RN-xxx** identifica cada regra. Valores marcados com **[padrão]
 
 ## 12. Planos e cobrança **[decidir]**
 - RN-130 Modelo de preço (por espaço, por usuário ou por família) ainda não definido; o sistema deve permitir limitar recursos por plano sem alterar as regras acima.
+
+## 13. Pausa, orçamento, medidas e resumo do dia (P2, 03/12/2026)
+- RN-140 **Pausa de hábito:** a pessoa pode pausar um hábito de uma data a outra (até 120 dias). Na pausa o hábito não vale: some de Hoje, não avisa (nem no horário, nem no resumo) e a sequência continua de onde parou. Com "vezes por semana", os dias pausados saem da conta da semana (a meta cai para o que ainda cabia) e uma semana inteira pausada não conta nem quebra a sequência. Hábitos de meta com quantidade não usam pausa. Em Grupos, a sequência mostrada aos outros ainda não considera a pausa.
+- RN-141 **Orçamento no Hoje:** o cartão "Orçamento do mês" mostra as 3 categorias mais apertadas, com o que falta (ou quanto passou) e uma barra; só aparece para quem definiu orçamento e acompanha o dinheiro livre. Usa a mesma conta do planejamento (RN-065).
+- RN-142 **Medidas do corpo:** peso, cintura, peito, quadril, braço e coxa, com uma casa decimal. Uma medida por tipo e dia (registrar de novo no mesmo dia troca o valor). São só da própria pessoa: não vão para Casal, Família ou Grupos, entram na exportação e saem com a conta. A mudança mostrada compara a última medida com a última anterior ao período de 30 dias.
+- RN-143 **Resumo do fim do dia:** aviso opcional, desligado de início, na hora escolhida em Avisos. Diz o que foi feito hoje e o que vem amanhã (tarefas e contas), em tom positivo; sem nada a contar, não envia. Vale até a meia-noite: se cair no silêncio, não chega no dia seguinte.

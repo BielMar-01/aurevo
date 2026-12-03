@@ -27,6 +27,19 @@ houver tempo ou demanda). Esforço: **p**equeno (horas), **m**édio (dias), **g*
 | CI com as suítes de navegador | Não feito: exige guardar a senha do banco como segredo no GitHub (repositório público) |
 | Termos e privacidade, revisão do Kids e do catálogo de treino, teste no celular, e-mails do Supabase, trocar chaves | **Com você ou terceiros** |
 
+## Andamento dos P2 (03/12/2026)
+
+Lote A (hábitos, dinheiro e corpo). As regras estão em `docs/product/regras-de-negocio.md` (RN-140 a RN-143).
+
+| Item | Estado |
+| --- | --- |
+| Pausa sem perder a sequência | **Feito** (formulário do hábito: "Pausar o hábito"). Falta a pausa valer na sequência vista em Grupos. |
+| Orçamento por categoria no Hoje | **Feito** (cartão "Orçamento do mês") |
+| Medidas e peso com gráfico | **Feito** (Treinos → Evolução) |
+| Resumo de fim de dia | **Feito**, opcional (Avisos → "Resumo do fim do dia") |
+| Atalhos por hábito (deslizar para concluir) | **Não feito**: o gesto de deslizar precisa de teste num celular de verdade (conflita com a rolagem) e hoje só testo em computador. |
+| Demais P2 | Pendentes: subtarefas e etiquetas, lista por link, calendário externo, rotinas, programas de treino, mesada automática, desafios e avisos de grupo, aviso por e-mail, entrar com Google ou link, páginas por situação, ações do admin, suporte, métricas de uso e os itens "novidades" (captura rápida, assistente, saúde, metas de vida) |
+
 ## 0. Antes de divulgar de verdade (P1)
 
 | O quê | Por quê | Esforço |
