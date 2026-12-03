@@ -31,16 +31,16 @@ criadas e apagadas pela própria interface (`teste-auditoria-…@example.com`).
 | 6 | `/api/notifications/dispatch` respondia quais variáveis de ambiente faltavam, para qualquer um | Baixa | Resposta genérica |
 | 7 | Lista de contas do Admin estourava a tela a 360 px com um nome de 80 letras seguidas | Baixa | Quebra de linha e coluna com largura mínima zero |
 
-## Encontrado, **correção pronta e ainda não aplicada**
+## Limites de tamanho no banco (aplicado em 03/12/2026)
 
-**Limites de tamanho no banco** (`20261203000038_input_limits.sql`, com teste em
-`packages/db/tests/input-limits.test.ts`). A API do banco aceita escrita direta de quem tem conta, e
-algumas colunas não tinham limite: por fora do aplicativo dá para gravar `profiles.display_name` com
-5000 letras ou vazio, `items.title` com 5000 letras, `items.data` com 300 KB, `receivables.debtor_name`
-e `reason` com 5000 letras e `money_settings.muted_alerts` com 5000 itens. Em espaço compartilhado,
-isso deixaria a tela de quem divide lenta ou quebrada. Todas as outras colunas testadas (contas,
-listas, fichas, exercícios, lançamentos, notas) já recusam. **Falta aplicar a migração no banco real**;
-os testes passam no banco de teste (495).
+`20261203000038_input_limits.sql`, com teste em `packages/db/tests/input-limits.test.ts`. A API do banco aceita
+escrita direta de quem tem conta, e algumas colunas não tinham limite: por fora do aplicativo dava para
+gravar `profiles.display_name` com 5000 letras ou vazio, `items.title` com 5000 letras, `items.data` com
+300 KB, `receivables.debtor_name` e `reason` com 5000 letras e `money_settings.muted_alerts` com 5000
+itens. Em espaço compartilhado, isso deixaria a tela de quem divide lenta ou quebrada. Todas as outras
+colunas testadas (contas, listas, fichas, exercícios, lançamentos, notas) já recusavam. Agora: nome do
+perfil de 1 a 80 letras, título do item de 1 a 200, corpo do item até 20 mil caracteres, cobrança de
+terceiros com nome até 80 e motivo até 200, e no máximo 50 alertas silenciados.
 
 ## Recomendações que dependem de você (painel do Supabase)
 
