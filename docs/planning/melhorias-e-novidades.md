@@ -27,6 +27,19 @@ houver tempo ou demanda). Esforço: **p**equeno (horas), **m**édio (dias), **g*
 | CI com as suítes de navegador | Não feito: exige guardar a senha do banco como segredo no GitHub (repositório público) |
 | Termos e privacidade, revisão do Kids e do catálogo de treino, teste no celular, e-mails do Supabase, trocar chaves | **Com você ou terceiros** |
 
+## Andamento dos P2, lote B (03/12/2026)
+
+Regras em `docs/product/regras-de-negocio.md` (RN-150 a RN-153).
+
+| Item | Estado |
+| --- | --- |
+| Subtarefas | **Feito** como "Etapas" da tarefa (não combinam com repetição) |
+| Etiquetas simples | **Feito** (filtro em Tarefas e na busca) |
+| Rotinas de manhã e de noite | **Feito**, como "Montar uma rotina" que cria tarefas repetidas; a rotina não fica guardada como conjunto |
+| Calendário externo | **Feito**: baixar e importar .ics. Falta a **assinatura por link** (atualiza sozinha), que exige um endereço secreto por pessoa |
+| Períodos do dia na Agenda e na Busca | **Feito** |
+| Lista de compras por link, sem conta | **Não feito**: abre dados sem login; quero desenhar a segurança com você (endereço secreto, validade, quem edita) |
+
 ## Andamento dos P2 (03/12/2026)
 
 Lote A (hábitos, dinheiro e corpo). As regras estão em `docs/product/regras-de-negocio.md` (RN-140 a RN-143).
