@@ -1,4 +1,4 @@
-/** Medidas do corpo (RN-130). Só da própria pessoa; nunca vão para Casal, Família ou Grupos. */
+/** Medidas do corpo (RN-142). Só da própria pessoa; nunca vão para Casal, Família ou Grupos. */
 export const MEASURES = {
   weight: { label: "Peso", unit: "kg" },
   waist: { label: "Cintura", unit: "cm" },
