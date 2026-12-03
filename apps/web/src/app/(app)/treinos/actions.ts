@@ -2,10 +2,13 @@
 
 import {
   changeSheet,
+  isMeasureKind,
   MODALITIES,
   MUSCLES,
+  parseMeasure,
   sheetChangeSchema,
   SHEET_LIMITS,
+  todayInSaoPaulo,
   type SheetChange,
 } from "@aurevo/core";
 import { revalidatePath } from "next/cache";
@@ -210,6 +213,45 @@ export async function deleteExercise(exerciseId: string): Promise<Result> {
   if (!isUuid(exerciseId)) return INVALID;
   const { supabase } = await session();
   const { error } = await supabase.from("custom_exercises").delete().eq("id", exerciseId);
+  if (error) return { error: GENERIC };
+  refresh();
+  return {};
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Grava a medida do dia; se já havia uma do mesmo tipo e dia, troca o valor. */
+export async function saveMeasure(form: FormData): Promise<Result> {
+  const kind = text(form, "kind");
+  const day = text(form, "day");
+  const value = parseMeasure(text(form, "value"));
+  if (!isMeasureKind(kind) || !DAY.test(day) || Number.isNaN(Date.parse(`${day}T12:00:00Z`))) return INVALID;
+  if (value === null) return { error: "Escreva o valor com no máximo uma casa decimal, como 72,5." };
+  if (day > todayInSaoPaulo()) return { error: "A data não pode estar no futuro." };
+  const { supabase, userId } = await session();
+  const updated = await supabase
+    .from("body_measures")
+    .update({ value_x10: value })
+    .eq("owner_id", userId)
+    .eq("kind", kind)
+    .eq("day", day)
+    .select("day");
+  if (updated.error) return { error: GENERIC };
+  if (!updated.data?.length) {
+    const { error } = await supabase
+      .from("body_measures")
+      .insert({ owner_id: userId, kind, day, value_x10: value });
+    // Outra aba gravou o mesmo dia no meio-tempo: vale o que já está lá.
+    if (error && error.code !== DUPLICATE) return { error: error.code === "23514" ? INVALID.error : GENERIC };
+  }
+  refresh();
+  return {};
+}
+
+export async function deleteMeasure(kind: string, day: string): Promise<Result> {
+  if (!isMeasureKind(kind) || !DAY.test(day)) return INVALID;
+  const { supabase, userId } = await session();
+  const { error } = await supabase.from("body_measures").delete().eq("owner_id", userId).eq("kind", kind).eq("day", day);
   if (error) return { error: GENERIC };
   refresh();
   return {};

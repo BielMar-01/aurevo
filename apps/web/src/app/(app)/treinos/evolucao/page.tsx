@@ -2,12 +2,14 @@ import { exerciseProgress, timeRecords, todayInSaoPaulo, weeklyStats } from "@au
 import type { Metadata } from "next";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { loadSharedSpaces } from "@/lib/server/couple";
+import { loadMeasures } from "@/lib/server/measures";
 import { loadHabitLink, loadWorkoutHistory } from "@/lib/server/workouts";
 import { pageSession } from "../../dinheiro/money-session";
 import { WorkoutTabs } from "../workout-tabs";
 import { HabitLink } from "./habit-link";
 import { History } from "./history";
 import { duration } from "../log-text";
+import { Measures } from "./measures";
 import { ExerciseRecords, TimeRecords, WeekChart } from "./progress";
 
 export const metadata: Metadata = { title: "Evolução" };
@@ -24,9 +26,10 @@ export default async function ProgressPage() {
   }
   const { supabase, userId } = session;
   const spaces = await loadSharedSpaces(supabase, userId);
-  const [workouts, link] = await Promise.all([
+  const [workouts, link, measures] = await Promise.all([
     loadWorkoutHistory(supabase, userId),
     loadHabitLink(supabase, userId, spaces),
+    loadMeasures(supabase, userId),
   ]);
   const weeks = weeklyStats(workouts, todayInSaoPaulo());
   const current = weeks.at(-1)!;
@@ -54,6 +57,7 @@ export default async function ProgressPage() {
             <WeekChart weeks={weeks} />
           </>
         )}
+        <Measures measures={measures} today={todayInSaoPaulo()} />
         <HabitLink habits={link.habits} current={link.habitId} />
         {exercises.length > 0 && (
           <section className="card mb-4 py-3">
