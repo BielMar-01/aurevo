@@ -1,0 +1,59 @@
+{
+  "packageId": "app.aurevo.twa",
+  "host": "aurevo-one-pied.vercel.app",
+  "name": "Aurevo: sua vida organizada",
+  "launcherName": "Aurevo",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#f3eee2",
+  "themeColorDark": "#151a23",
+  "navigationColor": "#f3eee2",
+  "navigationColorDark": "#151a23",
+  "navigationDividerColor": "#f3eee2",
+  "navigationDividerColorDark": "#151a23",
+  "backgroundColor": "#f3eee2",
+  "enableNotifications": true,
+  "startUrl": "/hoje",
+  "iconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-512.png",
+  "maskableIconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-maskable-512.png",
+  "webManifestUrl": "https://aurevo-one-pied.vercel.app/manifest.webmanifest",
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "minSdkVersion": 21,
+  "fallbackType": "customtabs",
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "aurevo.keystore",
+    "alias": "aurevo"
+  },
+  "shortcuts": [
+    {
+      "name": "Hoje",
+      "shortName": "Hoje",
+      "url": "/hoje",
+      "chosenIconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-192.png"
+    },
+    {
+      "name": "Tarefas",
+      "shortName": "Tarefas",
+      "url": "/tarefas",
+      "chosenIconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-192.png"
+    },
+    {
+      "name": "Treinar",
+      "shortName": "Treinar",
+      "url": "/treinos/treinar",
+      "chosenIconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-192.png"
+    },
+    {
+      "name": "Buscar",
+      "shortName": "Buscar",
+      "url": "/busca",
+      "chosenIconUrl": "https://aurevo-one-pied.vercel.app/icons/app-icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli"
+}
