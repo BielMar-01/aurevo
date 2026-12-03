@@ -240,6 +240,19 @@ export function AgendaScreen({ userId }: { userId: string }) {
                 <EmptyState>Nada com data nos próximos 30 dias. Toque em “Novo compromisso” para marcar um.</EmptyState>
               )}
               <Bills userId={userId} />
+              <section aria-label="Calendário externo" className="card">
+                <h3 className="font-display text-xl font-semibold">Calendário externo</h3>
+                <p className="text-ink-muted">
+                  Leve as tarefas e contas em aberto para o Google, a Apple ou o Outlook, ou traga compromissos de lá.
+                </p>
+                {/* Download e navegação completa: sem rede, o service worker entrega a tela guardada. */}
+                <a href="/api/calendar" download className="mt-1 flex min-h-11 items-center font-semibold text-brand">
+                  Baixar um arquivo para outro calendário (.ics)
+                </a>
+                <a href="/agenda/importar" className="flex min-h-11 items-center font-semibold text-brand">
+                  Importar de outro calendário
+                </a>
+              </section>
             </>
           ) : (
             <>
