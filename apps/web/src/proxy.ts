@@ -10,7 +10,7 @@ import { supabaseEnv } from "@/lib/supabase/env";
 const MFA_CHECKED_COOKIE = "aurevo-mfa-ok";
 const AUTH_PAGES = ["/entrar", "/cadastrar", "/esqueci-senha"];
 /** Abertas a todos, com ou sem sessão: a apresentação e a confirmação dos links de e-mail. */
-const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", "/perguntas"];
+const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", "/perguntas", "/baixar"];
 /** Abre também o que vem depois do endereço, como /o-que-faz/tarefas. */
 const isOpen = (pathname: string) => OPEN_PAGES.some((page) => pathname === page || (page !== "/" && pathname.startsWith(`${page}/`)));
 
@@ -107,5 +107,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Ficam de fora: arquivos estáticos, ícones, manifest, service worker, a tela sem conexão,
   // o retorno do e-mail e a API (que responde 401 em vez de redirecionar).
-  matcher: ["/((?!_next/|api/|auth/|offline$|sw\\.js|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico|robots\\.txt|sitemap\\.xml|og-aurevo\\.png|capturas/).*)"],
+  matcher: ["/((?!_next/|api/|auth/|offline$|sw\\.js|icons/|icon\\.svg|apple-icon|manifest\\.webmanifest|favicon\\.ico|robots\\.txt|sitemap\\.xml|og-aurevo\\.png|aurevo\\.apk|\\.well-known/|capturas/).*)"],
 };

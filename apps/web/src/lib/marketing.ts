@@ -290,6 +290,7 @@ export const NAV = [
   { href: "/para-quem-e", label: "Para quem é" },
   { href: "/planos", label: "Planos" },
   { href: "/perguntas", label: "Perguntas" },
+  { href: "/baixar", label: "Aplicativo" },
 ] as const;
 
 /** Os endereços públicos, para o mapa do site e os buscadores. */
@@ -300,6 +301,7 @@ export const PUBLIC_PATHS = [
   "/para-quem-e",
   "/planos",
   "/perguntas",
+  "/baixar",
   "/cadastrar",
 ] as const;
 

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.aurevo.twa",
+      "sha256_cert_fingerprints": [
+        "A4:50:C0:C8:68:78:78:B6:A7:59:73:E3:C1:22:D2:4E:BD:5D:76:FC:1E:74:FC:96:53:0C:D2:A8:8F:75:11:14"
+      ]
+    }
+  }
+]

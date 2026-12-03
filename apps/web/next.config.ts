@@ -32,6 +32,20 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
       },
       {
+        // O aplicativo Android: baixa como arquivo, e o navegador sempre confere se há versão nova.
+        source: "/aurevo.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="aurevo.apk"' },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+        ],
+      },
+      {
+        // Liga o aplicativo Android ao site: sem isto ele abriria com a barra de endereço.
+        source: "/.well-known/assetlinks.json",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+      {
         source: "/:path*",
         headers: [
           // Em desenvolvimento o React precisa de eval; a política vale só na versão publicada.
