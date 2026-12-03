@@ -7,6 +7,7 @@ import { lastSets, workoutLogSchema, type LastSets, type SavedWorkout } from "./
 import { daysBetween, MAX_PAUSE_DAYS, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
 import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
+import { MAX_STEP_LENGTH, MAX_STEPS, MAX_TAG_LENGTH, MAX_TAGS, STEP_ID_PATTERN, TAG_PATTERN, type TaskStep } from "./task-extras";
 import { rememberBought, type BoughtItem } from "./shopping";
 
 /** RN-045. */
@@ -72,6 +73,20 @@ const details = {
   tracker: tracker.optional(),
   /** Horário do lembrete do hábito ("HH:MM"). */
   reminder: z.string().regex(TIME_PATTERN).optional(),
+  /** Etiquetas da tarefa, já limpas (minúsculas, sem repetição). */
+  tags: z.array(z.string().min(1).max(MAX_TAG_LENGTH).regex(TAG_PATTERN)).max(MAX_TAGS).optional(),
+  /** Etapas da tarefa. Não combinam com repetição. */
+  steps: z
+    .array(
+      z.object({
+        id: z.string().regex(STEP_ID_PATTERN),
+        title: z.string().trim().min(1).max(MAX_STEP_LENGTH),
+        done: z.boolean(),
+      }),
+    )
+    .max(MAX_STEPS)
+    .refine((steps) => new Set(steps.map((s) => s.id)).size === steps.length, "etapa repetida")
+    .optional(),
   /** Pausa do hábito, com o primeiro e o último dia. */
   pause: z.object({ from: z.iso.date(), to: z.iso.date() }).optional(),
   /** Período do dia, só em tarefa e hábito. */
@@ -102,6 +117,9 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
   if (op.period && op.kind === "list_item") fail("período só em tarefa e hábito");
   if (op.reminder && op.kind !== "habit") fail("lembrete só em hábito");
+  if ((op.tags?.length || op.steps?.length) && op.kind !== "task") fail("etiquetas e etapas só em tarefa");
+  if (op.steps?.length && op.repeat) fail("etapas não combinam com repetição");
+  if (op.tags && new Set(op.tags).size !== op.tags.length) fail("etiqueta repetida");
   if (op.pause) {
     if (op.kind !== "habit") fail("pausa só em hábito");
     else if (op.pause.to < op.pause.from) fail("o fim da pausa vem antes do começo");
@@ -189,6 +207,8 @@ export const operationSchema = z.discriminatedUnion("type", [
       "anotação pede o dia feito",
     ),
   z.object({ ...base, type: z.literal("setImage"), art: art.nullable() }),
+  /** Marca ou desmarca uma etapa da tarefa. */
+  z.object({ ...base, type: z.literal("setStep"), stepId: z.string().regex(STEP_ID_PATTERN), done: z.boolean() }),
   // Nas operações de lista, itemId é o id da lista.
   z.object({
     ...base,
@@ -251,6 +271,8 @@ export interface Task extends Sharing {
   repeatDay?: number | null;
   /** Período do dia escolhido; sem ele, vale o do horário. */
   period?: DayPeriod | null;
+  tags?: string[] | null;
+  steps?: TaskStep[] | null;
   /** A tarefa que gerou esta. */
   previousId?: string | null;
 }
@@ -418,6 +440,8 @@ function taskDetails(op: DetailedOp, dueAt: string | null, anchorDay: number | n
     assignee: op.assignee ?? null,
     rotation: op.rotation ?? null,
     period: op.period ?? null,
+    tags: op.tags ?? null,
+    steps: op.steps ?? null,
   };
 }
 
@@ -665,6 +689,16 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       case "setDue": {
         const task = tasks.get(op.itemId);
         if (task) tasks.set(task.id, { ...task, dueAt: dueAtFromDay(op.day, task.time) });
+        break;
+      }
+      case "setStep": {
+        const task = tasks.get(op.itemId);
+        if (task?.steps) {
+          tasks.set(task.id, {
+            ...task,
+            steps: task.steps.map((step) => (step.id === op.stepId ? { ...step, done: op.done } : step)),
+          });
+        }
         break;
       }
       case "setImage": {

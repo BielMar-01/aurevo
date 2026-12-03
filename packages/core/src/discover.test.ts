@@ -60,6 +60,32 @@ describe("busca", () => {
     ]);
   });
 
+  it("mostra o período do dia, escolhido ou do horário, em tarefas e hábitos", () => {
+    const periodic: TodayData = {
+      ...data,
+      tasks: [
+        task(4, "Reunião", { dueAt: "2026-12-05T15:00:00Z", time: "15:00" }),
+        task(5, "Alongar", { period: "morning" }),
+        task(6, "Sem período"),
+      ],
+      habits: [habit(12, "Meditar", { period: "evening" })],
+    };
+    const detail = (query: string) => searchLocal(periodic, query, dayOf)[0]!.hits[0]!.detail;
+    expect(detail("reuniao")).toBe("vence 05/12, tarde");
+    expect(detail("alongar")).toBe("sem data, manhã");
+    expect(detail("periodo")).toBe("sem data");
+    expect(detail("meditar")).toBe("hábito, noite");
+  });
+
+  it("acha tarefa pela etiqueta e filtra por ela", () => {
+    const tagged: TodayData = { ...data, tasks: [task(7, "Trocar lâmpada", { tags: ["casa", "saúde"] }), task(8, "Pagar IPTU")] };
+    const hit = searchLocal(tagged, "casa", dayOf).find((g) => g.key === "tasks")!.hits;
+    expect(hit.map((h) => h.title)).toEqual(["Trocar lâmpada"]);
+    expect(hit[0]!.detail).toBe("sem data, #casa #saúde");
+    expect(filterTasks(tagged.tasks, { tag: "SAUDE" }).map((t) => t.title)).toEqual(["Trocar lâmpada"]);
+    expect(filterTasks(tagged.tasks, {}).length).toBe(2);
+  });
+
   it("acha hábitos e metas, fichas pelo nome de um exercício e exercícios próprios", () => {
     expect(searchLocal(data, "ler", dayOf)[0]!.hits[0]).toMatchObject({ detail: "meta", href: `/habitos#meta-${id(10)}` });
     expect(searchLocal(data, "supino", dayOf).map((g) => g.key)).toEqual(["plans", "exercises"]);

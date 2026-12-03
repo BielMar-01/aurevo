@@ -163,3 +163,40 @@ describe("pausa do hábito", () => {
     expect(ok(pause, "task")).toBe(false);
   });
 });
+
+describe("etiquetas e etapas da tarefa", () => {
+  const steps = [
+    { id: "aaaa1111", title: "Lixar", done: false },
+    { id: "bbbb2222", title: "Pintar", done: false },
+  ];
+
+  it("guardam na criação, a edição troca ou limpa, e marcar uma etapa mexe só nela", () => {
+    const made = applyOperations(empty, [{ ...createTask, tags: ["casa"], steps }]);
+    expect(made.tasks[0]).toMatchObject({ tags: ["casa"], steps });
+    const marked = applyOperations(made, [{ id: OP, itemId: TASK, type: "setStep", stepId: "bbbb2222", done: true }]);
+    expect(marked.tasks[0]!.steps!.map((s) => s.done)).toEqual([false, true]);
+    // Reaplicar dá o mesmo resultado, e uma etapa que não existe não muda nada.
+    const again = applyOperations(marked, [{ id: OP, itemId: TASK, type: "setStep", stepId: "bbbb2222", done: true }]);
+    expect(again).toEqual(marked);
+    expect(applyOperations(made, [{ id: OP, itemId: TASK, type: "setStep", stepId: "zzzz9999", done: true }])).toEqual(made);
+    const cleared = applyOperations(marked, [{ id: OP, itemId: TASK, type: "edit", kind: "task", title: "Pintar a sala", dueAt: null }]);
+    expect(cleared.tasks[0]).toMatchObject({ tags: null, steps: null });
+  });
+
+  it("a validação recusa o que não cabe", () => {
+    const ok = (extra: object, kind = "task") => operationSchema.safeParse({ ...createTask, kind, ...extra }).success;
+    expect(ok({ tags: ["casa", "saúde"], steps })).toBe(true);
+    expect(ok({ tags: ["a", "b", "c", "d", "e", "f"] })).toBe(false);
+    expect(ok({ tags: ["Casa"] })).toBe(true);
+    expect(ok({ tags: ["!!"] })).toBe(false);
+    expect(ok({ tags: ["casa", "casa"] })).toBe(false);
+    expect(ok({ tags: ["x".repeat(21)] })).toBe(false);
+    expect(ok({ steps: [steps[0], steps[0]] })).toBe(false);
+    expect(ok({ steps: [{ id: "A!", title: "x", done: false }] })).toBe(false);
+    expect(ok({ steps: Array.from({ length: 21 }, (_, i) => ({ id: `id${String(i).padStart(4, "0")}`, title: "x", done: false })) })).toBe(false);
+    expect(ok({ steps, dueAt: NOW, repeat: "daily" })).toBe(false);
+    expect(ok({ tags: ["casa"] }, "habit")).toBe(false);
+    expect(operationSchema.safeParse({ id: OP, itemId: TASK, type: "setStep", stepId: "aaaa1111", done: true }).success).toBe(true);
+    expect(operationSchema.safeParse({ id: OP, itemId: TASK, type: "setStep", stepId: "?", done: true }).success).toBe(false);
+  });
+});

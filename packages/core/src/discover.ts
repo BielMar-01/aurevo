@@ -3,9 +3,17 @@
  * Tudo roda com o que já está no aparelho, então funciona sem internet.
  */
 import { CATALOG, findExercises, MODALITIES, MUSCLES } from "./workout";
+import { DAY_PERIODS, periodOf } from "./period";
+import { hasTag } from "./task-extras";
 import { LISTS, isFixedList, type TodayCard, type TodayData, type Task } from "./sync";
 
 /** Sem acento nem maiúscula, para comparar. */
+/** ", manhã": o período que a pessoa escolheu (ou o do horário), para achar o que é de cada parte do dia. */
+const periodNote = (item: { period?: import("./period").DayPeriod | null; time?: string | null }) => {
+  const period = periodOf(item);
+  return period ? `, ${DAY_PERIODS[period].label.toLowerCase()}` : "";
+};
+
 export const plain = (text: string) =>
   text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
 
@@ -69,13 +77,16 @@ export function searchLocal(
     isFixedList(key) ? LISTS[key] : (data.lists ?? []).find((list) => list.id === key)?.name;
 
   const tasks = data.tasks
-    .filter((task) => found(task.title))
+    .filter((task) => found(`${task.title} ${(task.tags ?? []).join(" ")}`))
     .sort((a, b) => Number(Boolean(a.doneAt)) - Number(Boolean(b.doneAt)))
     .map(
       (task): Hit => ({
         id: task.id,
         title: task.title,
-        detail: task.doneAt ? "feita" : task.dueAt ? `vence ${dayLabel(dayOf(task.dueAt))}` : "sem data",
+        detail:
+          (task.doneAt ? "feita" : task.dueAt ? `vence ${dayLabel(dayOf(task.dueAt))}` : "sem data") +
+          periodNote(task) +
+          (task.tags?.length ? `, ${task.tags.map((tag) => `#${tag}`).join(" ")}` : ""),
         href: "/tarefas",
       }),
     );
@@ -86,7 +97,7 @@ export function searchLocal(
       (habit): Hit => ({
         id: habit.id,
         title: habit.title,
-        detail: habit.tracker ? "meta" : "hábito",
+        detail: (habit.tracker ? "meta" : "hábito") + periodNote(habit),
         href: habit.tracker ? `/habitos#meta-${habit.id}` : "/habitos",
       }),
     );
@@ -177,12 +188,13 @@ export type TaskStatus = keyof typeof TASK_STATUS;
 /** Filtra as tarefas por texto e situação. Texto vazio e "todas" não tiram nada. */
 export function filterTasks(
   tasks: Task[],
-  filter: { text?: string; status?: TaskStatus },
+  filter: { text?: string; status?: TaskStatus; tag?: string },
 ): Task[] {
   const text = filter.text?.trim() ?? "";
   return tasks.filter(
     (task) =>
       (!text || matches(task.title, text)) &&
+      (!filter.tag || hasTag(task.tags, filter.tag)) &&
       (filter.status === "open" ? !task.doneAt : filter.status === "done" ? Boolean(task.doneAt) : true),
   );
 }
