@@ -35,6 +35,8 @@ export interface NotificationPrefs {
   /** Dia da semana (0 é domingo) e hora do resumo. */
   weeklyDay: number;
   weeklyHour: number;
+  /** Hora do resumo do fim do dia; null: desligado (começa assim). */
+  daySummaryHour: number | null;
 }
 
 /** Os mesmos padrões de notification_prefs no banco. */
@@ -48,6 +50,7 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
   showValues: false,
   weeklyDay: 0,
   weeklyHour: 18,
+  daySummaryHour: null,
 };
 
 export function isQuietHour(hour: number, start: number, end: number): boolean {
