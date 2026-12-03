@@ -264,6 +264,57 @@ describe("lembretes", () => {
     expect(await insert("task", { from: "2026-12-01", to: "2026-12-10" })).toMatch(/habit_pause_is_valid/);
   });
 
+  it("resumo do dia: opcional, à hora escolhida, positivo e só com o que há para contar", async () => {
+    await subscribe(ANA, "a");
+    const todayDay = await today();
+    const doneTask = await item(ANA, "task", "Feita hoje", { due: 0 });
+    await admin("update items set done_at = now() where id = $1", [doneTask]);
+    await item(ANA, "task", "Para amanhã", { due: 1 });
+    const habit = await item(ANA, "habit", "Meditar");
+    await admin("insert into habit_checks (item_id, day, user_id) values ($1,$2,$3)", [habit, todayDay, ANA]);
+    const summary = async (hour: number) => {
+      await remind(hour);
+      return (await admin<{ title: string; body: string; url: string }>(
+        "select title, body, url from notifications where user_id=$1 and kind='day'", [ANA]));
+    };
+
+    // Começa desligado.
+    expect(await summary(21)).toEqual([]);
+    await settings(ANA, { day_summary_hour: 20 });
+    expect(await summary(19)).toEqual([]);
+    expect(await summary(20)).toEqual([
+      { title: "Seu dia", body: "Hoje: 1 tarefa feita e 1 hábito marcado. Amanhã: 1 tarefa.", url: "/hoje" },
+    ]);
+    // Repetir não duplica.
+    expect(await summary(21)).toHaveLength(1);
+
+    // Só amanhã, sem nada feito: não menciona o que faltou.
+    await admin("delete from notifications");
+    await admin("update items set done_at = null, deleted_at = now() where id = $1", [doneTask]);
+    await admin("delete from habit_checks");
+    expect((await summary(20))[0]!.body).toBe("Amanhã: 1 tarefa.");
+
+    // Sem nada para contar e com os avisos desligados: nada.
+    await admin("delete from notifications");
+    await admin("update items set deleted_at = now() where title = 'Para amanhã'");
+    expect(await summary(20)).toEqual([]);
+    await admin("update items set deleted_at = null where title = 'Para amanhã'");
+    await settings(ANA, { enabled: false });
+    expect(await summary(20)).toEqual([]);
+  });
+
+  it("o resumo do dia vale até a meia-noite, para o silêncio não deixá-lo velho", async () => {
+    await subscribe(ANA, "a");
+    await item(ANA, "task", "Para amanhã", { due: 1 });
+    await settings(ANA, { day_summary_hour: 21, quiet_start: 21, quiet_end: 8 });
+    await remind(21);
+    expect(await deliverable(21)).toBe(0);
+    expect(await deliverable(23)).toBe(0);
+    const expires = (await admin<{ ok: boolean }>(
+      "select expires_at = ((now() at time zone 'America/Sao_Paulo')::date + 1)::timestamp at time zone 'America/Sao_Paulo' as ok from notifications where kind='day'"))[0]!.ok;
+    expect(expires).toBe(true);
+  });
+
   it("só hábito tem lembrete, e o horário precisa ser HH:MM", async () => {
     const space = await personal(ANA);
     const insert = (kind: string, reminder: unknown) =>
