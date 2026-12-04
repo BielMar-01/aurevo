@@ -1,0 +1,44 @@
+import { todayInSaoPaulo } from "@aurevo/core";
+import type { Metadata } from "next";
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { loadPrograms } from "@/lib/server/programs";
+import { loadPlans, loadWorkoutHistory } from "@/lib/server/workouts";
+import { pageSession } from "../../dinheiro/money-session";
+import { WorkoutTabs } from "../workout-tabs";
+import { ProgramScreen } from "./program-screen";
+
+export const metadata: Metadata = { title: "Programa de treino" };
+
+export default async function ProgramPage() {
+  const session = await pageSession();
+  if (!session) {
+    return (
+      <>
+        <PageHeader title="Treinos" />
+        <EmptyState>Os programas aparecem aqui quando as contas estiverem ativadas.</EmptyState>
+      </>
+    );
+  }
+  const { supabase, userId } = session;
+  const [programs, { plans }, history] = await Promise.all([
+    loadPrograms(supabase, userId),
+    loadPlans(supabase, userId),
+    loadWorkoutHistory(supabase, userId),
+  ]);
+  // Só importa o dia (em São Paulo) e a ficha de cada treino já feito.
+  const logs = history.map((w) => ({ day: todayInSaoPaulo(new Date(w.startedAt)), planId: w.planId ?? null }));
+  return (
+    <>
+      <PageHeader title="Treinos" />
+      <div className="mx-auto max-w-2xl">
+        <WorkoutTabs current="/treinos/programa" />
+        <ProgramScreen
+          programs={programs}
+          plans={plans.map((p) => ({ id: p.id, name: p.name }))}
+          logs={logs}
+          today={todayInSaoPaulo()}
+        />
+      </div>
+    </>
+  );
+}

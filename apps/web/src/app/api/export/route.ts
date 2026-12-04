@@ -10,6 +10,7 @@ const TABLES = [
   { name: "workout_plans", owner: "owner_id", order: ["created_at", "id"] },
   { name: "custom_exercises", owner: "owner_id", order: ["created_at", "id"] },
   { name: "workout_logs", owner: "owner_id", order: ["started_at", "id"] },
+  { name: "workout_programs", owner: "owner_id", order: ["created_at", "id"] },
   { name: "body_measures", owner: "owner_id", order: ["day", "kind"] },
   { name: "health_logs", owner: "owner_id", order: ["day", "kind"] },
   { name: "life_goals", owner: "owner_id", order: ["created_at", "id"] },

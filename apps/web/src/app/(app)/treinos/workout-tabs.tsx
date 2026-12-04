@@ -1,6 +1,7 @@
 const TABS = [
   { href: "/treinos/treinar", label: "Treinar" },
   { href: "/treinos", label: "Fichas" },
+  { href: "/treinos/programa", label: "Programa" },
   { href: "/treinos/exercicios", label: "Exercícios" },
   { href: "/treinos/evolucao", label: "Evolução" },
 ] as const;
@@ -10,7 +11,7 @@ export function WorkoutTabs({ current }: { current: (typeof TABS)[number]["href"
   return (
     <nav
       aria-label="Partes de Treinos"
-      className="mb-4 grid grid-cols-4 gap-1 rounded-full bg-surface-300 p-1"
+      className="mb-4 grid grid-cols-5 gap-1 rounded-full bg-surface-300 p-1"
     >
       {TABS.map((tab) => (
         // Navegação completa: sem rede, o service worker entrega a tela de treinar.
