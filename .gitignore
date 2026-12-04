@@ -16,3 +16,4 @@ Thumbs.db
 
 # Acessos de teste e outras anotações que não vão para o repositório
 docs/local/
+e2e/logs/
