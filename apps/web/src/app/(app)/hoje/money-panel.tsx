@@ -16,6 +16,68 @@ import { payBill } from "../dinheiro/actions";
 
 const BUDGETS_SHOWN = 3;
 
+const payAccountKey = (userId: string) => `aurevo-conta-pagar:${userId}`;
+/** A conta com que a pessoa pagou uma conta da última vez, só neste aparelho. */
+function rememberedAccount(userId: string): string | null {
+  try {
+    return localStorage.getItem(payAccountKey(userId));
+  } catch {
+    return null;
+  }
+}
+function rememberAccount(userId: string, account: string) {
+  try {
+    localStorage.setItem(payAccountKey(userId), account);
+  } catch {
+    // Sem espaço: a próxima vez pergunta de novo.
+  }
+}
+
+/**
+ * Conta que vence hoje ou já venceu: a Aurevo sugere o pagamento com a conta de sempre e a pessoa só confirma.
+ * Nada é lançado sem esse toque.
+ */
+function SuggestedPayment({
+  bill,
+  account,
+  userId,
+  onPaid,
+}: {
+  bill: MoneySummary["bills"][number];
+  account: { id: string; name: string };
+  userId: string;
+  onPaid: () => Promise<void>;
+}) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  return (
+    <div className="mt-2 rounded-md bg-note p-3">
+      <p className="text-[0.8125rem]">
+        {bill.income ? "Entrou " : "Pagar "}
+        <b className="tabular-nums">{formatBRL(bill.amountCents)}</b> {bill.income ? "em" : "com"} <b>{account.name}</b>?
+      </p>
+      <button
+        type="button"
+        className="button-primary mt-2 min-h-11"
+        disabled={state === "busy"}
+        aria-label={`Confirmar: ${bill.title}, ${formatBRL(bill.amountCents)}, ${account.name}`}
+        onClick={async () => {
+          setState("busy");
+          const form = new FormData();
+          form.set("bill", bill.id);
+          form.set("account", account.id);
+          const result = await payBill(form);
+          if (result.error) return setState("error");
+          rememberAccount(userId, account.id);
+          await onPaid();
+        }}
+      >
+        {state === "busy" ? "Registrando…" : "Confirmar"}
+      </button>
+      {state === "error" && <p role="alert" className="mt-1 text-negative">Não consegui registrar. Tente de novo ou use Pagar.</p>}
+    </div>
+  );
+}
+
 /** As categorias com o orçamento mais apertado do mês: "faltam R$ X em Mercado". */
 function BudgetCard({ lines }: { lines: MoneySummary["budgets"] }) {
   return (
@@ -188,6 +250,10 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
                     {formatBRL(bill.amountCents)}
                   </p>
                 </div>
+                {hasAccounts && status !== "upcoming" && (() => {
+                  const wanted = accounts.find((a) => a.id === rememberedAccount(userId)) ?? accounts[0]!;
+                  return <SuggestedPayment bill={bill} account={wanted} userId={userId} onPaid={refresh} />;
+                })()}
                 {hasAccounts && (
                   <ModalButton
                     label="Pagar"
@@ -198,7 +264,10 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
                     <ActionForm
                       action={async (form) => {
                         const result = await payBill(form);
-                        if (!result.error) await refresh();
+                        if (!result.error) {
+                          rememberAccount(userId, String(form.get("account") ?? ""));
+                          await refresh();
+                        }
                         return result;
                       }}
                       submitLabel="Confirmar pagamento"
@@ -212,6 +281,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
                         label="Pagar com"
                         name="account"
                         options={accounts.map((a) => ({ value: a.id, label: a.name }))}
+                        defaultValue={rememberedAccount(userId) ?? undefined}
                       />
                     </ActionForm>
                   </ModalButton>
