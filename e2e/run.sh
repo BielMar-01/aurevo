@@ -7,7 +7,7 @@
 cd "$(dirname "$0")" || exit 1
 MODE="${1:-local}"
 : "${PGHOST:?defina PGHOST}" "${PGUSER:?defina PGUSER}" "${PGPASSWORD:?defina PGPASSWORD}"
-DEFAULT="deslizar csp links desafios programa metas casa saude calendario rotinas etiquetas resumo-dia medidas orcamento pausa lembretes seguranca admin publico periodos grupos animacoes marca importar agenda descobrir treinar-evolucao treinar-tempo treinar treinos criar configuracoes cartoes modais base habits habits-year tasks-shopping couple-use family-complete kids couple-complete couple tasks lists offline money money-complete money-gaps"
+DEFAULT="a11y deslizar csp links desafios programa metas casa saude calendario rotinas etiquetas resumo-dia medidas orcamento pausa lembretes seguranca admin publico periodos grupos animacoes marca importar agenda descobrir treinar-evolucao treinar-tempo treinar treinos criar configuracoes cartoes modais base habits habits-year tasks-shopping couple-use family-complete kids couple-complete couple tasks lists offline money money-complete money-gaps"
 [ -n "$NOTIFICATIONS_DISPATCH_SECRET" ] && DEFAULT="notifications $DEFAULT"
 mkdir -p logs
 if [ "$MODE" = "remoto" ]; then
