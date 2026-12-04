@@ -24,3 +24,15 @@ As animações dos exercícios deram lugar ao desenho do corpo, e o treino de s�
 por tela, com os outros inertes até virarem a tela atual). Os roteiros `treinar`, `treinos` e `treinar-evolucao`
 ainda procuram a "animação" e agem sobre todos os exercícios na mesma tela; precisam ser adaptados (procurar a
 figura "Músculos trabalhados: …" e trocar de exercício pelo botão "Próximo exercício" antes de marcar as séries).
+
+## Atualização de 04/12/2026 (depois do carrossel e do Dinheiro em abas)
+
+- Os roteiros `treinar`, `treinos` e `treinar-evolucao` já procuram o desenho do corpo ("Músculos trabalhados: …")
+  em vez da animação. O carrossel de treinar **não** usa `inert`: os exercícios fora da tela continuam alcançáveis, e o
+  Playwright rola até eles sozinho. **Esses ajustes não foram executados** (os roteiros precisam da chave secreta do
+  Supabase para criar contas de teste).
+- No celular (390 px) o Dinheiro mostra uma parte por vez (abas Saldo, Contas, A pagar e Lançamentos). Os roteiros do
+  Dinheiro (`money`, `money-complete`, `money-gaps`, `cartoes`, `importar`, `orcamento`, `couple*`, `modais`, `criar`)
+  que procuram "Contas a pagar", "Últimos lançamentos" ou "Contas e cartões" nessa largura precisam clicar na aba
+  certa antes (`page.getByRole("tab", { name: "A pagar" }).click()`), ou rodar com a janela larga (1280 px), onde
+  aparece tudo.

@@ -116,10 +116,10 @@ await run(3153, async ({ APP, rows, createUser, signedIn }) => {
   await main.getByRole("button", { name: "Tirar a última série: Supino reto com barra" }).click();
   await until(async () => (await load(4).count()) === 0, "série tirada");
   const asked = a.questions.length;
-  await main.getByRole("button", { name: "Ver animação: Agachamento com barra" }).click();
-  await a.getByRole("dialog").getByRole("img", { name: "Animação: Agachamento com barra" }).waitFor();
-  await closeModal(a);
-  check(a.questions.length === asked, "ver a animação não pergunta nada");
+  // O desenho do corpo e o resumo ficam na própria tela do exercício, sem abrir nada.
+  await main.getByRole("img", { name: "Músculos trabalhados: Quadríceps, Glúteos" }).first().waitFor({ state: "attached" });
+  await main.getByText("Barra nas costas, desça com quadril para trás", { exact: false }).waitFor({ state: "attached" });
+  check(a.questions.length === asked, "ver o desenho não pergunta nada");
   await main.getByRole("button", { name: "Adicionar exercício" }).click();
   await a.getByRole("dialog").getByLabel("Buscar exercício").fill("crucifixo com");
   await a.getByRole("dialog").getByRole("button", { name: /^Crucifixo com halteres/ }).click();
@@ -132,7 +132,7 @@ await run(3153, async ({ APP, rows, createUser, signedIn }) => {
   check((await a.evaluate(() => document.documentElement.scrollWidth)) <= 360, "cabe em 360 px");
   await shot("treinar-360");
   await a.setViewportSize({ width: 390, height: 844 });
-  step("dá para pôr e tirar séries e exercícios, e ver a animação sem sair do treino");
+  step("dá para pôr e tirar séries e exercícios, e o desenho do corpo e o resumo ficam na tela do exercício");
 
   // ---------- nada se perde ----------
   const before = await clock.innerText();

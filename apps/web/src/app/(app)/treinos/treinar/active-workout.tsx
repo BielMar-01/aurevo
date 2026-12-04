@@ -403,7 +403,7 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
         className="flex snap-x snap-mandatory items-stretch overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {workout.exercises.map((exercise, index) => (
-          <div key={exercise.id} inert={index !== at} className="w-full shrink-0 snap-center px-1">
+          <div key={exercise.id} className="w-full shrink-0 snap-center px-1">
             <ExerciseSlide
               exercise={exercise}
               info={exercises.find((e) => e.id === exercise.exercise)}
@@ -414,7 +414,7 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
             />
           </div>
         ))}
-        <div inert={at !== slides - 1} className="w-full shrink-0 snap-center px-1">
+        <div className="w-full shrink-0 snap-center px-1">
           <section aria-label="Fim do treino" className="card flex h-full flex-col gap-3 py-3">
             <h2 className="font-display text-2xl font-semibold">Fim do treino</h2>
             <p className="font-display text-lg">

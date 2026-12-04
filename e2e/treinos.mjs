@@ -49,38 +49,19 @@ await run(3152, async ({ APP, rows, createUser, signedIn }) => {
   await shot("treinos-biblioteca");
   step("a busca ignora acento e combina com os filtros de músculo e modalidade");
 
-  // ---------- animação ----------
+  // ---------- desenho do corpo ----------
   const questions = a.questions.length;
-  for (const name of ["Agachamento com barra", "Flexão de braço", "Kettlebell swing", "Corrida"]) {
+  for (const [name, muscles] of [["Agachamento com barra", "Quadríceps, Glúteos"], ["Flexão de braço", "Peito, Tríceps, Ombros"], ["Kettlebell swing", "Glúteos, Posterior de coxa, Abdômen e lombar"], ["Corrida", "Quadríceps, Posterior de coxa, Panturrilha, Glúteos"]]) {
     const details = await openRow(main, a, name);
-    const drawing = details.getByRole("img", { name: `Animação: ${name}` });
-    await drawing.waitFor();
-    const before = await drawing.innerHTML();
-    await until(async () => (await drawing.innerHTML()) !== before, "em movimento: " + name);
-    if (name === "Kettlebell swing") {
-      await details.getByRole("button", { name: "Pausar" }).click();
-      const still = await drawing.innerHTML();
-      await a.waitForTimeout(700);
-      check((await drawing.innerHTML()) === still, "pausada");
-      await details.getByRole("slider", { name: "Posição do movimento" }).fill("500");
-      await until(async () => (await drawing.innerHTML()) !== still, "a barra muda a posição");
-      await details.getByRole("button", { name: "Câmera lenta" }).click();
-      await details.getByText("Ver posições paradas").click();
-      check((await details.getByRole("img", { name: new RegExp(`^${name}: `) }).count()) === 3, "três posições");
-      if (SHOTS) await a.screenshot({ path: `${SHOTS}/treinos-animacao.png` });
-    }
+    await details.getByRole("img", { name: `Músculos trabalhados: ${muscles}` }).waitFor();
     await closeModal(a);
   }
-  check(a.questions.length === questions, "olhar a animação não pergunta se quer descartar");
+  check(a.questions.length === questions, "olhar o desenho não pergunta se quer descartar");
   const press = await openRow(main, a, "Leg press");
-  check((await press.getByRole("img").count()) === 0, "sem animação, sem figura");
+  await press.getByRole("img", { name: "Músculos trabalhados: Quadríceps, Glúteos" }).waitFor();
   await press.getByText("Crie uma ficha para guardar este exercício nela.").waitFor();
   await closeModal(a);
-  await a.emulateMedia({ reducedMotion: "reduce" });
-  const calm = await openRow(main, a, "Flexão de braço");
-  await calm.getByRole("button", { name: "Tocar" }).waitFor();
-  await closeModal(a);
-  step("os quatro movimentos animam, pausam e andam pela barra; com menos movimento, começam parados");
+  step("cada exercício mostra o desenho do corpo com os músculos certos");
 
   // ---------- ficha ----------
   await a.goto(`${APP}/treinos`);
@@ -136,7 +117,7 @@ await run(3152, async ({ APP, rows, createUser, signedIn }) => {
   step("adiciona exercícios por repetições ou por tempo, com carga e descanso conferidos");
 
   let details = await openRow(main, a, "Agachamento com barra");
-  await details.getByRole("img", { name: "Animação: Agachamento com barra" }).waitFor();
+  await details.getByRole("img", { name: "Músculos trabalhados: Quadríceps, Glúteos" }).waitFor();
   const order = async () => (await entries()).map((e) => e.exercise).join();
   await details.getByRole("button", { name: "Subir" }).click();
   await until(async () => (await order()) === "supino-reto,agachamento-barra,prancha-lateral", "subiu");

@@ -158,27 +158,18 @@ await run(3156, async ({ APP, rows, createUser, signedIn }) => {
   await shot("evolucao-resumo", false);
   step("o resumo da semana conta os treinos");
 
-  // ---------- animações ----------
+  // ---------- desenho do corpo ----------
   await a.goto(`${APP}/treinos/exercicios`);
-  const NAMES = ["Agachamento com barra", "Flexão de braço", "Kettlebell swing", "Corrida", "Supino reto com barra", "Puxada frontal", "Remada curvada com barra", "Desenvolvimento com halteres", "Elevação lateral", "Rosca direta com barra", "Tríceps na polia", "Levantamento terra", "Afundo", "Elevação pélvica", "Abdominal curto", "Prancha"];
-  for (const name of NAMES) {
+  const FIGURES = [["Agachamento com barra", "Quadríceps, Glúteos"], ["Supino reto com barra", "Peito, Tríceps, Ombros"], ["Puxada frontal", "Costas, Bíceps"], ["Prancha", "Abdômen e lombar"], ["Panturrilha em pé", "Panturrilha"]];
+  for (const [name, muscles] of FIGURES) {
     await main.getByLabel("Buscar exercício").fill(name);
     const open = await openRow(main, a, name);
-    const drawing = open.getByRole("img", { name: `Animação: ${name}` });
-    await drawing.waitFor();
-    // Com "menos movimento" a figura começa parada.
-    await open.getByRole("button", { name: "Tocar" }).click();
-    const before = await drawing.innerHTML();
-    await until(async () => (await drawing.innerHTML()) !== before, "em movimento: " + name);
+    await open.getByRole("img", { name: `Músculos trabalhados: ${muscles}` }).waitFor();
+    check((await open.locator("p").filter({ hasText: /w{20,}/ }).count()) > 0, "resumo do exercício: " + name);
     await closeModal(a);
   }
   await main.getByLabel("Buscar exercício").fill("");
-  check((await main.getByText("com animação").count()) === 16, "16 exercícios avisam que têm animação: " + (await main.getByText("com animação").count()));
-  await main.getByLabel("Buscar exercício").fill("leg press");
-  const noAnim = await openRow(main, a, "Leg press");
-  check((await noAnim.getByRole("img").count()) === 0, "sem animação, sem figura");
-  await closeModal(a);
-  step("os 16 exercícios com desenho animam, e os outros continuam sem figura");
+  step("cada exercício mostra o desenho do corpo com os músculos certos e um resumo curto");
 
   // ---------- privacidade ----------
   const b = await signedIn(B);
