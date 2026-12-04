@@ -51,7 +51,7 @@ export default async function AdminAccountsPage({
             <li key={account.id} className="card">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <h2 className="min-w-0 font-display text-xl font-semibold break-words [overflow-wrap:anywhere]">
-                  {account.name}
+                  <Link href={`/admin/contas/${account.id}`} className="underline">{account.name}</Link>
                   {account.is_admin && <span className="ml-2 rounded-full bg-aura px-2 py-0.5 text-[0.6875rem] font-semibold text-on-aura">admin</span>}
                 </h2>
                 <span className="text-[0.8125rem] font-semibold text-brand">

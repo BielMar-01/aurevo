@@ -138,16 +138,16 @@ ver usuários, planos, quem está pendente, o financeiro e afins. **Hoje não fa
 
 | Capacidade | Hoje | Falta |
 | --- | --- | --- |
-| Entrada própria | Entra pelo `/entrar` comum e cai em Hoje, com o app inteiro | Cair direto em `/admin`, menu só de gestão, sem Hoje, Tarefas etc. Conta de gestão separada da de uso |
-| Visão geral | Contas, novas, ativas, grupos, falhas, contas por plano | Pagantes, em teste, pendentes, canceladas; receita do mês |
+| Entrada própria | **Feito** (04/12): admin entra direto em `/admin` | Menu enxuto só de gestão (hoje o app comum continua a um toque) |
+| Visão geral | **Feito**: assinaturas por estado e o que pede atenção | Receita do mês (depende do provedor) |
 | Relatórios de uso | **Feito** (04/12): novos membros, ativas, retenção, funções e telas mais usadas | Exportar CSV; comparar períodos |
-| Contas | Lista com busca (e-mail, nome, plano, estado) | **Ficha da conta**: plano, assinatura, histórico de cobranças, datas |
-| Assinaturas | Só a tabela no banco, sem tela | Lista por estado (teste, ativa, **pendente de pagamento**, cancelada, pausada, cortesia) |
-| Ações | Nenhuma (só leitura) | Conceder teste ou cortesia, pausar, reativar, registrar reembolso, sempre com motivo e no registro |
-| Planos | Lista com contas por plano | Criar e editar plano, preço, limites e o que inclui |
+| Contas | **Feito**: lista com busca e **ficha da conta** (plano, assinatura, histórico) | Histórico de cobranças (depende do provedor) |
+| Assinaturas | **Feito**: lista por estado, em atraso primeiro | Pagamentos de cada assinatura (depende do provedor) |
+| Ações | **Feito**: teste, cortesia, pausar, reativar e cancelar, com motivo e no registro | Registrar reembolso (depende do provedor) |
+| Planos | **Feito**: lista e, para o administrador geral, criar e editar (nome, ordem, disponível) | Preço e limites (você define depois) |
 | Financeiro | Nada | Receita do mês, receita recorrente (MRR), cobranças pagas, **pendentes e em atraso**, reembolsos, taxas do provedor, previsão; exportação para o contador |
-| Registro de ações | Existe no banco (`admin_log`) | Tela de leitura com filtro |
-| Administradores | Um (nível owner) | Tela para o geral conceder e retirar acesso |
+| Registro de ações | **Feito**: tela `/admin/registro` | Filtro por tipo |
+| Administradores | **Feito**: tela só do geral, dar e retirar acesso | Convite por e-mail |
 | Suporte | Nada | Avisos do que precisa de atenção (pagamento recusado, conta com muitas falhas) |
 | Segurança | 2FA exigido, só metadados, consulta registrada | Manter: **nunca** mostrar conteúdo da pessoa nem "entrar como" ela |
 

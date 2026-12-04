@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isConfirmType, RECOVERY_COOKIE, RECOVERY_SECONDS } from "@/lib/confirm";
 import { KIDS_COOKIE } from "@/lib/kids-cookie";
+import { isAdmin } from "@/lib/server/admin";
 import { afterSignInPath } from "@/lib/server/invite";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,7 +22,9 @@ export interface AuthState {
  * redirect dentro de uma ação não passa pelo proxy, então a conferência precisa estar aqui.
  */
 async function landingAfterSignIn(supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>): Promise<string> {
-  const path = await afterSignInPath();
+  let path = await afterSignInPath();
+  // Quem administra o app entra direto no painel; o aplicativo continua a um toque dali.
+  if (path === "/hoje" && (await isAdmin(supabase))) path = "/admin";
   const { data } = await supabase.auth.getUser();
   const needsCode = data.user?.factors?.some((factor) => factor.factor_type === "totp" && factor.status === "verified");
   return needsCode ? `/verificar?proximo=${encodeURIComponent(path)}` : path;

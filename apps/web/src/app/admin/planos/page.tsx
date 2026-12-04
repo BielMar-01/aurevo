@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { adminCall, requireAdmin, type AdminPlan } from "@/lib/server/admin";
+import { PlanForm } from "./plan-form";
 
 export const metadata: Metadata = { title: "Planos" };
 
 export default async function AdminPlansPage() {
   const supabase = await requireAdmin();
   const plans = await adminCall<AdminPlan[]>(supabase, "admin_plans");
+  const { data: owner } = await supabase.rpc("is_owner");
   return (
     <>
       <h1 className="font-display text-[40px] leading-[44px] font-semibold">Planos</h1>
@@ -23,6 +25,21 @@ export default async function AdminPlansPage() {
           </li>
         ))}
       </ul>
+      {owner === true && (
+        <section aria-labelledby="editar" className="card mt-4">
+          <h2 id="editar" className="font-display text-2xl font-semibold">Editar planos</h2>
+          {plans.map((plan) => (
+            <details key={plan.id} className="border-t border-line py-2">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{plan.name}</summary>
+              <PlanForm plan={plan} />
+            </details>
+          ))}
+          <details className="border-t border-line py-2">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">Criar um plano</summary>
+            <PlanForm />
+          </details>
+        </section>
+      )}
       <p className="mt-4 text-ink-muted">
         Por enquanto existe só o plano Grátis. Preços, limites e a cobrança entram quando o provedor de
         pagamento for escolhido (veja o desenho em docs/product/administracao-e-assinaturas.md).

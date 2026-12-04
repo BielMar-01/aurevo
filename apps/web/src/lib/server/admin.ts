@@ -35,6 +35,9 @@ export interface AdminOverview {
   active_7d: number;
   errors_24h: number;
   by_plan: { plan: string; name: string; accounts: number }[];
+  by_status: Record<"free" | "trial" | "active" | "past_due" | "paused" | "canceled" | "courtesy", number>;
+  attention: { past_due: number; ending_7d: number; unconfirmed_2d: number };
+  is_owner: boolean;
   spaces: { couple: number; family: number; group: number };
 }
 
@@ -69,6 +72,7 @@ export interface AdminPlan {
   id: string;
   name: string;
   active: boolean;
+  sort: number;
   accounts: number;
 }
 
