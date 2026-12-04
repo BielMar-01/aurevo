@@ -12,6 +12,7 @@ const TABLES = [
   { name: "workout_logs", owner: "owner_id", order: ["started_at", "id"] },
   { name: "body_measures", owner: "owner_id", order: ["day", "kind"] },
   { name: "health_logs", owner: "owner_id", order: ["day", "kind"] },
+  { name: "life_goals", owner: "owner_id", order: ["created_at", "id"] },
   { name: "lists", owner: "owner_id", order: ["created_at", "id"] },
   { name: "accounts", owner: "owner_id", order: ["created_at", "id"] },
   { name: "transactions", owner: "owner_id", order: ["occurred_on", "id"] },
@@ -89,12 +90,14 @@ export async function GET(request: NextRequest) {
     }
 
     const results = await Promise.all(TABLES.map(read));
-    const [profile, spaces, settlements] = await Promise.all([
+    const [profile, spaces, settlements, goalItems] = await Promise.all([
       supabase.from("profiles").select("display_name, default_share, avatar_path, workout_habit_id, created_at").eq("id", userId).single(),
       supabase.from("space_members").select("space_id, display_name, role, joined_at, left_at").eq("user_id", userId),
       supabase.rpc("my_settlements"),
+      // Sem coluna de dono: a RLS só devolve as ligações das metas da própria pessoa.
+      supabase.from("life_goal_items").select("goal_id, item_id, created_at").order("goal_id").order("item_id").limit(2000),
     ]);
-    if (profile.error || spaces.error || settlements.error) throw new Error("data_unavailable");
+    if (profile.error || spaces.error || settlements.error || goalItems.error) throw new Error("data_unavailable");
 
     const data = {
       exported_at: new Date().toISOString(),
@@ -102,6 +105,7 @@ export async function GET(request: NextRequest) {
       profile: profile.data,
       spaces: spaces.data,
       couple_settlements: settlements.data,
+      life_goal_items: goalItems.data,
       ...Object.fromEntries(TABLES.map((table, i) => [table.name, results[i]])),
     };
     return download(JSON.stringify(data, null, 2), `aurevo-dados-${day}.json`, "application/json");
