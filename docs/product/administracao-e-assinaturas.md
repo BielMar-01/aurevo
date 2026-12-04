@@ -130,3 +130,34 @@ A etapa 2 pode começar sem cobrança e já dá visibilidade ao produto.
 - Um painel de administração que enxergue conteúdo pessoal: quebra a promessa do produto.
 - Bloquear dados de quem deixou de pagar: o desenho acima evita, mantendo posse e exportação sempre gratuitas.
 - Depender de um único administrador: manter pelo menos duas pessoas de confiança.
+
+## 12. O perfil administrador de verdade (mapeado em 04/12/2026)
+
+**Pedido:** o perfil admin deve ser um perfil de **gestão do app**, não um usuário comum com uma tela a mais:
+ver usuários, planos, quem está pendente, o financeiro e afins. **Hoje não faz isso.** Estado real:
+
+| Capacidade | Hoje | Falta |
+| --- | --- | --- |
+| Entrada própria | Entra pelo `/entrar` comum e cai em Hoje, com o app inteiro | Cair direto em `/admin`, menu só de gestão, sem Hoje, Tarefas etc. Conta de gestão separada da de uso |
+| Visão geral | Contas, novas, ativas, grupos, falhas, contas por plano | Pagantes, em teste, pendentes, canceladas; receita do mês |
+| Relatórios de uso | **Feito** (04/12): novos membros, ativas, retenção, funções e telas mais usadas | Exportar CSV; comparar períodos |
+| Contas | Lista com busca (e-mail, nome, plano, estado) | **Ficha da conta**: plano, assinatura, histórico de cobranças, datas |
+| Assinaturas | Só a tabela no banco, sem tela | Lista por estado (teste, ativa, **pendente de pagamento**, cancelada, pausada, cortesia) |
+| Ações | Nenhuma (só leitura) | Conceder teste ou cortesia, pausar, reativar, registrar reembolso, sempre com motivo e no registro |
+| Planos | Lista com contas por plano | Criar e editar plano, preço, limites e o que inclui |
+| Financeiro | Nada | Receita do mês, receita recorrente (MRR), cobranças pagas, **pendentes e em atraso**, reembolsos, taxas do provedor, previsão; exportação para o contador |
+| Registro de ações | Existe no banco (`admin_log`) | Tela de leitura com filtro |
+| Administradores | Um (nível owner) | Tela para o geral conceder e retirar acesso |
+| Suporte | Nada | Avisos do que precisa de atenção (pagamento recusado, conta com muitas falhas) |
+| Segurança | 2FA exigido, só metadados, consulta registrada | Manter: **nunca** mostrar conteúdo da pessoa nem "entrar como" ela |
+
+### Como entra no plano
+
+- **Bloco 9: Gestão de contas e assinaturas (não depende de cobrança).** Entrada própria do admin, ficha da conta,
+  lista de assinaturas por estado com os pendentes em destaque, ações com motivo (teste, cortesia, pausa,
+  reativação), tela do registro de ações e de administradores, editar plano. Dá para entregar antes de ter provedor,
+  porque trata os estados que já existem no banco.
+- **Bloco 10: Financeiro do app.** Só depois de escolher o provedor (você disse que define depois): cobranças,
+  receita, MRR, inadimplência, reembolsos, taxas e exportação para o contador. Vem de avisos do provedor
+  (webhooks), nunca de dados de cartão.
+- **Perfil e papéis:** `admin` vê e atende; `owner` também edita planos e administradores (já é a regra da seção 2).
