@@ -190,3 +190,15 @@ histórico longo. **Nunca** cobrar por exportar ou excluir os próprios dados, n
 4. **Só então:** planos e cobrança (Asaas), captura por voz e foto, assistente.
 
 > Quer que eu comece por algum item? Os de **P1 e esforço p** são os que dão mais retorno pelo menor custo.
+
+---
+
+## 5. Mapeado para os próximos passos (decidido em 03/12/2026)
+
+- **Entrar com Google e por link no e-mail** (login sem senha): reduz desistência no cadastro. Depende de
+  ativar o provedor no painel do Supabase, de ter o domínio definitivo (URLs de retorno) e de manter o
+  CAPTCHA no radar.
+- **Open Finance** (puxar o extrato do banco): provedor pago, segredos novos, parecer jurídico. Fica depois da
+  importação por arquivo.
+- **Fora do escopo por ora:** captura rápida por texto, voz ou foto; assistente; cobrança de planos; Play Store;
+  alerta por e-mail de falhas; CAPTCHA no cadastro (só a senha mínima de 8 no painel).
