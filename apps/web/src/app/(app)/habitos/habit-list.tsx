@@ -13,6 +13,7 @@ import {
 } from "@aurevo/core";
 import { Circle, CircleCheck } from "lucide-react";
 import { useState } from "react";
+import { useSwipe } from "@/lib/swipe";
 import { PeriodSections } from "@/components/period-sections";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { HabitFields, readHabit } from "../hoje/item-fields";
@@ -65,10 +66,15 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
   const [editing, setEditing] = useState(false);
   const checked = habit.days.includes(today);
   const StateIcon = checked ? CircleCheck : Circle;
+  // Atalho de toque: deslizar para a direita marca hoje; para a esquerda, desmarca. O botão segue valendo.
+  const swipe = useSwipe((direction) => {
+    if (direction === "right" && !checked) void setDay(habit.id, today, "mark");
+    if (direction === "left" && checked) void setDay(habit.id, today, 0);
+  });
 
   return (
     <li className="py-2">
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1" {...swipe.props}>
         <button
           type="button"
           aria-label={`${checked ? "Desmarcar" : "Marcar"} hoje: ${habit.title}`}

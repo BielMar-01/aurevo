@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { APPEARANCE_SCRIPT } from "@/lib/appearance";
 import { SITE, SOCIAL_IMAGE } from "@/lib/site";
@@ -47,13 +48,15 @@ export const metadata: Metadata = {
 // Uma cor só: o script do tema a troca para a do tema escolhido, que pode não ser a do aparelho.
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f3eee2" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // O número de uso único da política de conteúdo: sem ele o navegador não roda o script do tema.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // O tema é aplicado pelo script antes do React: a diferença no <html> é esperada.
     <html lang="pt-BR" className={`${plex.variable} ${newsreader.variable}`} suppressHydrationWarning>
       <head>
         {/* Antes de desenhar, para a tela não piscar no tema errado. Vale também sem rede. */}
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>

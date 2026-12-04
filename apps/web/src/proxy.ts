@@ -14,10 +14,9 @@ const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", 
 /** Abre também o que vem depois do endereço, como /o-que-faz/tarefas. */
 const isOpen = (pathname: string) => OPEN_PAGES.some((page) => pathname === page || (page !== "/" && pathname.startsWith(`${page}/`)));
 
-/** Renova a sessão e protege as telas. O acesso aos dados é garantido pela RLS no banco. */
-export async function proxy(request: NextRequest) {
+async function handle(request: NextRequest, pass: () => NextResponse) {
   const env = supabaseEnv();
-  let response = NextResponse.next({ request });
+  let response = pass();
   if (!env) return response;
 
   const supabase = createServerClient(env.url, env.key, {
@@ -25,7 +24,7 @@ export async function proxy(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll(items, headers) {
         for (const { name, value } of items) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = pass();
         for (const { name, value, options } of items) {
           response.cookies.set(name, value, sessionCookie(options, request.nextUrl.protocol === "https:"));
         }
@@ -101,6 +100,48 @@ export async function proxy(request: NextRequest) {
   // Chegou ao convite já com sessão: o código guardado cumpriu o papel.
   if (invite && request.cookies.has(INVITE_COOKIE)) response.cookies.delete(INVITE_COOKIE);
 
+  return response;
+}
+
+/**
+ * Política de conteúdo com número de uso único (nonce) a cada pedido: só roda script que o servidor
+ * marcou, então um script injetado numa página não executa. O Next.js lê o nonce do cabeçalho da
+ * política e o põe nos próprios scripts. Os estilos em linha continuam permitidos (o React os usa).
+ */
+function contentPolicy(nonce: string) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+/** Renova a sessão e protege as telas. O acesso aos dados é garantido pela RLS no banco. */
+export async function proxy(request: NextRequest) {
+  // Em desenvolvimento o React precisa de eval: a política vale só na versão publicada.
+  if (process.env.NODE_ENV !== "production") return handle(request, () => NextResponse.next({ request }));
+  const nonce = btoa(crypto.randomUUID());
+  const policy = contentPolicy(nonce);
+  // Os cabeçalhos são lidos depois de a sessão renovar os cookies, para o servidor ver os novos.
+  const pass = () => {
+    const headers = new Headers(request.headers);
+    headers.set("Content-Security-Policy", policy);
+    headers.set("x-nonce", nonce);
+    return NextResponse.next({ request: { headers } });
+  };
+  const response = await handle(request, pass);
+  // Redirecionamento não tem página para proteger.
+  if (response.status < 300 || response.status >= 400) response.headers.set("Content-Security-Policy", policy);
   return response;
 }
 

@@ -48,13 +48,17 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          // Em desenvolvimento o React precisa de eval; a política vale só na versão publicada.
-          ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: CSP }] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      {
+        // As telas passam pelo proxy, que dá a cada pedido a política com número de uso único. Esta é a
+        // única página fora dele (service worker e telas estáticas), por isso mantém a política fixa.
+        source: "/offline",
+        headers: process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: CSP }] : [],
       },
       {
         // O endereço é uma senha: não sai no cabeçalho de quem clicar num link da página.
