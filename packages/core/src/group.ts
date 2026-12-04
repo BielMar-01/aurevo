@@ -27,6 +27,8 @@ const habitSchema = z.object({
       mode: z.enum(["each", "joint"]),
     })
     .nullish(),
+  /** Pausa do hábito (RN-140): nesses dias a sequência não quebra. */
+  pause: z.object({ from: day, to: day }).nullish(),
   days: z.array(day),
   done: z.number().nullish(),
 });
@@ -148,6 +150,7 @@ export function summarizeMember(member: GroupFeedMember, today: string): MemberS
         : habitStreak(checked, today, {
             weekdays: habit.weekdays ?? null,
             timesPerWeek: habit.times_per_week ?? null,
+            pause: habit.pause ?? null,
           }),
       streakUnit: habit.times_per_week ? "weeks" : "days",
       markedToday: checked.has(today),
