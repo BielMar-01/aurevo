@@ -15,7 +15,7 @@ import {
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { AlarmClock, ChevronRight, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
@@ -215,6 +215,12 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
             </p>
             <Steps task={task} />
             {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
+            {!isDone && (
+              // Navegação completa: a tela de foco também funciona sem internet.
+              <a href={`/foco?tarefa=${task.id}`} className="button-ghost self-start">
+                <Target aria-hidden className="size-4" /> Focar nisto
+              </a>
+            )}
             {!isDone && (
               <button
                 type="button"

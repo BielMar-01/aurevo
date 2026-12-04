@@ -15,7 +15,7 @@ import { SyncBanner } from "../hoje/sync-banner";
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** O texto é sempre positivo (RN-049). */
-function paceText({ habit, progress, daysLeft }: WeekGoal) {
+export function paceText({ habit, progress, daysLeft }: WeekGoal) {
   if (progress.status === "complete") return "Meta cumprida. Parabéns!";
   const pace =
     progress.ahead > 0 ? "à frente do ritmo" : progress.ahead === 0 ? "no ritmo" : "dá para retomar";
@@ -86,6 +86,7 @@ export function WeekScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {review ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
+          <a href="/resumo/revisao" className="button-primary self-start">Fazer a revisão guiada</a>
           <section className="sticky-note">
             <h2 className="font-display text-2xl font-semibold">Últimos 7 dias</h2>
             <p className="font-display text-lg">

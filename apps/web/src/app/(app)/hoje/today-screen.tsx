@@ -20,6 +20,7 @@ import { AreaChips } from "@/components/area-chips";
 import { EmptyState } from "@/components/page-header";
 import { useArea } from "@/lib/use-area";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
+import { ReviewPrompt } from "./review-prompt";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
 import { SyncBanner } from "./sync-banner";
@@ -76,6 +77,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       {/* Só para quem acabou de chegar. Dados guardados antes da recepção não trazem o aviso. */}
       {view?.welcomed === false && <WelcomeModal name={view.firstName} />}
       {view && showFirstSteps(view) && <FirstSteps data={view} />}
+      {view && <ReviewPrompt today={today} />}
       {view && <AreaChips />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
@@ -142,6 +144,13 @@ export function TodayScreen({ userId }: { userId: string }) {
               <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
             </a>
           )}
+          <a href="/foco" className="card mb-4 flex items-center justify-between gap-3">
+            <span>
+              <span className="block font-display text-2xl font-semibold">Foco</span>
+              <span className="text-ink-muted">Um cronômetro para uma coisa de cada vez.</span>
+            </span>
+            <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+          </a>
           {shows("week") && (
             // Navegação completa: sem rede, o service worker entrega a tela guardada.
             <a href="/resumo" className="card mb-4 flex items-center justify-between gap-3">

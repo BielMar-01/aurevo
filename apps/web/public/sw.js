@@ -2,7 +2,7 @@
 const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
 const STATIC = "aurevo-static-v1";
 // Telas que funcionam sem rede. A primeira é a de entrada. Os dados não vão no HTML.
-const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids", "/treinos/treinar", "/busca", "/agenda"];
+const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids", "/treinos/treinar", "/busca", "/agenda", "/foco", "/resumo/revisao"];
 // Sem rede, as outras telas de Treinos levam para a de treinar, que funciona.
 const TRAIN = "/treinos/treinar";
 // O servidor só entrega esta no modo criança, então só existe guardada nele.
