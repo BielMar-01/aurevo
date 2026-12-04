@@ -14,7 +14,7 @@ async function visibleItem({ supabase }: Session, id: string) {
     .from("items")
     .select("id, owner_id, data")
     .eq("id", id)
-    .in("kind", ["habit", "list_item"])
+    .in("kind", ["habit", "list_item", "task"])
     .is("deleted_at", null)
     .maybeSingle();
   return found.error ? undefined : found.data;

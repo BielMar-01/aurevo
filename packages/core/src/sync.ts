@@ -276,6 +276,8 @@ export interface Task extends Sharing {
   period?: DayPeriod | null;
   /** "work" para a área de trabalho; sem ela, pessoal. */
   area?: "work" | null;
+  /** "photo:caminho" quando há uma foto anexada. */
+  image?: string | null;
   tags?: string[] | null;
   steps?: TaskStep[] | null;
   /** A tarefa que gerou esta. */
@@ -716,6 +718,9 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (item) listItems.set(item.id, { ...item, image: op.art ? `art:${op.art}` : null });
         const habit = habits.get(op.itemId);
         if (habit) habits.set(habit.id, { ...habit, image: op.art ? `art:${op.art}` : null });
+        // Numa tarefa só existe foto: tirar a imagem é tirar a foto.
+        const task = tasks.get(op.itemId);
+        if (task) tasks.set(task.id, { ...task, image: null });
         break;
       }
       case "delete": {

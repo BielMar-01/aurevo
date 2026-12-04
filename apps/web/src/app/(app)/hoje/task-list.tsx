@@ -15,10 +15,12 @@ import {
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { AlarmClock, ChevronRight, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, Paperclip, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
-import { enqueue } from "@/lib/offline/store";
+import { enqueue, sync } from "@/lib/offline/store";
+import { shrinkPhoto } from "@/lib/shrink-photo";
+import { Picture } from "../habitos/habit-image";
 import { offerUndo } from "@/lib/undo";
 import { EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
@@ -77,6 +79,72 @@ function Snooze({ task, onDone }: { task: Task; onDone: () => void }) {
           {option.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/** A foto anexada à tarefa. Só quem criou a tarefa anexa, troca ou retira; quem a vê, vê a foto. Precisa de internet. */
+function Attachment({ task }: { task: Task }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ error?: string; done?: string }>({});
+  const photo = task.image?.startsWith("photo:");
+  const mine = !task.author;
+  if (!photo && !mine) return null;
+
+  async function upload(file: File) {
+    setBusy(true);
+    setMessage({});
+    try {
+      // O que ainda está na fila sobe antes: a tarefa precisa existir no servidor.
+      await sync();
+      const response = await fetch(`/api/habits/photo?id=${task.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: await shrinkPhoto(file),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      await sync();
+      setMessage({ done: "Foto salva." });
+    } catch {
+      setMessage({ error: "Não consegui salvar a foto. Confira a conexão e tente de novo." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {photo && <Picture id={task.id} image={task.image} art={null} className="max-h-60 w-full max-w-sm" />}
+      {mine && (
+        <div className="flex flex-wrap gap-2">
+          <label className="button-ghost cursor-pointer has-disabled:opacity-60">
+            <Paperclip aria-hidden className="size-4" />
+            {busy ? "Salvando…" : photo ? "Trocar a foto" : "Anexar uma foto"}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void upload(file);
+              }}
+            />
+          </label>
+          {photo && (
+            <button
+              type="button"
+              className="button-ghost"
+              onClick={() => void enqueue({ id: crypto.randomUUID(), itemId: task.id, type: "setImage", art: null })}
+            >
+              Retirar a foto
+            </button>
+          )}
+        </div>
+      )}
+      {message.done && <p role="status" className="font-semibold text-positive">{message.done}</p>}
+      {message.error && <p role="alert" className="text-negative">{message.error}</p>}
     </div>
   );
 }
@@ -214,6 +282,7 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
               {waiting && <WaitingChip />}
             </p>
             <Steps task={task} />
+            <Attachment task={task} />
             {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
             {!isDone && (
               // Navegação completa: a tela de foco também funciona sem internet.

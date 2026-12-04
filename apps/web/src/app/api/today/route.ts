@@ -189,6 +189,7 @@ export async function GET() {
       previousId: row.previous_task_id,
       period: row.data.period ?? null,
       area: row.data.area ?? null,
+      image: row.data.image ?? null,
       tags: row.data.tags ?? null,
       steps: row.data.steps ?? null,
       ...sharing(row, "task"),
