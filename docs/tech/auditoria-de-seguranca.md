@@ -64,3 +64,13 @@ terceiros com nome até 80 e motivo até 200, e no máximo 50 alertas silenciado
   (`docs/tech/seguranca.md`).
 - Não foi possível consultar os "advisors" de segurança do Supabase (a conta conectada não tem
   permissão); as mesmas verificações foram feitas pela API pública.
+
+## Links secretos (03/12/2026)
+
+Lista por link e assinatura de calendário (`20261203000043_share_links.sql`, RN-165). Desenho: endereço com 256
+bits aleatórios (`crypto.randomBytes`), banco com só o hash SHA-256, funções `security definer` que o público
+(anônimo) chama sem tocar em nenhuma tabela, validade (lista: até 31 dias, no banco), revogação imediata,
+teto de links ativos por pessoa, `Referrer-Policy: no-referrer` e `noindex` nas rotas. Testado: o anônimo
+não lê nem escreve nas tabelas, o link só alcança a lista dele, item privado de outra pessoa não aparece, link
+vencido, desligado ou inventado dá a mesma resposta. Risco que sobra: quem tem o link tem o acesso (é como uma
+senha compartilhada); por isso vale curto e se desliga na hora.
