@@ -117,7 +117,7 @@
 - Treinar: o treino em andamento não passa de um aparelho para outro e se perde se os dados do navegador forem apagados. Um treino terminado não pode ser editado, só excluído. A tela mostra os últimos 10, e a carga da última vez olha os últimos 100.
 - Treinar: dentro de um treino de séries, a série por tempo (como a prancha) continua sem cronômetro próprio.
 - Treinos: Fichas e Exercícios não funcionam sem internet, e não há limite para a quantidade de fichas por pessoa. O catálogo de exercícios não foi revisado por um profissional.
-- Treinos: mudar um exercício próprio não é possível, só excluir e criar de novo; o que já está nas fichas guarda o nome antigo.
+- Treinos: um exercício próprio pode ser editado; o que já está nas fichas guarda o nome antigo.
 - Configurações: o tema e o menu recolhido continuam valendo só para o aparelho. Os blocos de Hoje podem ser escondidos, mas a ordem deles não muda. Esconder o dinheiro tira da vista em Hoje, não protege os valores nas outras telas.
 - Dinheiro livre até a próxima receita: o período curto deixa de fora o que vence depois dela, mesmo que a receita seja pequena. Receitas de outras pessoas e valores a receber não contam. Os orçamentos continuam sendo os do mês atual, ainda que o período passe para o mês seguinte.
 - Cartões: o app não sabe quais parcelas foram pagas, só quais já entraram na fatura. Uma compra parcelada lançada antes de usar o app precisa ser registrada com a data original.
@@ -125,7 +125,7 @@
 - A última conta usada fica só no aparelho. A sugestão de categoria usa os últimos 300 lançamentos com descrição da própria pessoa.
 - Se a conexão cair depois de o banco gravar um lançamento e antes da resposta, tentar de novo no mesmo modal não duplica; fechar o modal e lançar outra vez pode duplicar.
 - No Supabase (Authentication): cadastrar o Site URL e o redirecionamento de produção e a regra de senha.
-- "Desfazer" fica na tela por 10 segundos e vale só para a última ação. Não há lixeira: depois disso, o app não traz o item de volta. Excluir uma lista inteira continua só com confirmação.
+- "Desfazer" fica na tela por 10 segundos e vale só para a última ação. Depois disso, tarefas, hábitos e itens de lista excluídos ficam 30 dias na lixeira (Configurações → Lixeira) e somem de vez. Excluir uma lista inteira continua só com confirmação.
 - Sugestões de compra olham as 1000 últimas compras que a pessoa enxerga e guardam até 300 nomes. Não dá para apagar uma sugestão. A lista de desejos não sugere.
 - Registrar a compra não liga o lançamento aos itens: desfazer "tirar da lista" não desfaz o gasto, que se desfaz em Dinheiro.
 - A foto de um item que saiu da lista continua guardada até a pessoa excluir a conta, e não passa para a sugestão.

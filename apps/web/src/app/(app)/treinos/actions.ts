@@ -209,6 +209,32 @@ export async function createExercise(form: FormData): Promise<Result> {
   return {};
 }
 
+export async function updateExercise(form: FormData): Promise<Result> {
+  const exerciseId = text(form, "exerciseId");
+  const name = text(form, "name");
+  const muscle = text(form, "muscle");
+  const modality = text(form, "modality");
+  if (
+    !isUuid(exerciseId) ||
+    !name ||
+    name.length > SHEET_LIMITS.name ||
+    !Object.hasOwn(MUSCLES, muscle) ||
+    !Object.hasOwn(MODALITIES, modality)
+  ) {
+    return INVALID;
+  }
+  const { supabase } = await session();
+  // A segurança em linhas garante que só mexe no que é seu.
+  const { data, error } = await supabase
+    .from("custom_exercises")
+    .update({ name, muscle, modality })
+    .eq("id", exerciseId)
+    .select("id");
+  if (error || !data?.length) return { error: GENERIC };
+  refresh();
+  return {};
+}
+
 export async function deleteExercise(exerciseId: string): Promise<Result> {
   if (!isUuid(exerciseId)) return INVALID;
   const { supabase } = await session();

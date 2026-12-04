@@ -8,7 +8,7 @@ import { DetailRow, Facts } from "@/components/detail-row";
 import { ExerciseAnimation } from "@/components/exercise-figure";
 import { Field, SelectField } from "@/components/fields";
 import { ModalButton } from "@/components/modal";
-import { createExercise, deleteExercise } from "../actions";
+import { createExercise, deleteExercise, updateExercise } from "../actions";
 import { EntryForm } from "../entry-form";
 import { ExerciseTags, useExerciseFilter } from "../exercise-filter";
 
@@ -34,6 +34,20 @@ function NewExerciseForm() {
   );
 }
 
+function EditExerciseForm({ exercise }: { exercise: Exercise }) {
+  return (
+    <ActionForm action={updateExercise} submitLabel="Salvar" successMessage="Exercício atualizado.">
+      <input type="hidden" name="exerciseId" value={exercise.id} />
+      <Field label="Nome do exercício" name="name" maxLength={SHEET_LIMITS.name} autoComplete="off" defaultValue={exercise.name} required />
+      <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} defaultValue={exercise.muscles[0]} />
+      <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} defaultValue={exercise.modalities[0]} />
+      <p className="text-[0.8125rem] text-ink-muted">
+        As fichas em que ele já está guardam o nome de quando foi adicionado; para mudar lá, adicione de novo.
+      </p>
+    </ActionForm>
+  );
+}
+
 function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id: string; name: string }[] }) {
   return (
     <>
@@ -51,6 +65,11 @@ function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id:
         </ModalButton>
       ) : (
         <p className="text-ink-muted">Crie uma ficha para guardar este exercício nela.</p>
+      )}
+      {exercise.custom && (
+        <ModalButton label="Editar exercício" title={`Editar: ${exercise.name}`} variant="ghost">
+          <EditExerciseForm exercise={exercise} />
+        </ModalButton>
       )}
       {exercise.custom && (
         <ConfirmDeleteButton

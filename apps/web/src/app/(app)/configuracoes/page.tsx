@@ -1,4 +1,4 @@
-import { Bell, Briefcase, Database, House, Smartphone, KeyRound, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
+import { Bell, Briefcase, Trash2, Database, House, Smartphone, KeyRound, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -32,6 +32,7 @@ const GROUPS = [
     links: [
       { href: "/configuracoes/seguranca", title: "Segurança", text: "Senha, e-mail e verificação em duas etapas.", icon: KeyRound },
       { href: "/perfil", title: "Perfil", text: "Foto, nome e dias ativos.", icon: UserRound },
+      { href: "/configuracoes/lixeira", title: "Lixeira", text: "Trazer de volta o que foi excluído nos últimos 30 dias.", icon: Trash2 },
       { href: "/configuracoes/conta", title: "Conta e dados", text: "Baixar, falhas do app e excluir a conta.", icon: Database },
       { href: "/baixar", title: "Aplicativo para celular", text: "Baixar para Android, ou instalar no iPhone e no computador.", icon: Smartphone },
     ],
