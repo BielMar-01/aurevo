@@ -24,7 +24,7 @@ criadas e apagadas pela própria interface (`teste-auditoria-…@example.com`).
 | # | Achado | Gravidade | Correção |
 | --- | --- | --- | --- |
 | 1 | Os cookies da sessão eram legíveis por script e sem `Secure`. Uma falha de XSS futura levaria a sessão embora. | Média | Agora `HttpOnly` e `Secure`, só o servidor lê (o navegador nunca fala com o Supabase) |
-| 2 | Sem política de conteúdo (CSP): nada impedia carregar script de fora, embutir a página em outra ou mandar formulário para outro site | Média | CSP na versão publicada (`default-src 'self'`, sem frames, sem objetos, formulários só para si). Mantém `unsafe-inline` nos scripts, que o Next.js exige |
+| 2 | Sem política de conteúdo (CSP): nada impedia carregar script de fora, embutir a página em outra ou mandar formulário para outro site | Média | CSP na versão publicada (`default-src 'self'`, sem frames, sem objetos, formulários só para si). Atualizado em 03/12: os scripts agora só rodam com um número de uso único (nonce) gerado a cada pedido pelo `proxy.ts`, sem `unsafe-inline` nos scripts (só nos estilos) |
 | 3 | Senha com mais de 72 bytes dava só "Não consegui criar a conta" (limite do bcrypt do Supabase) | Baixa | Limite de 72 explicado no formulário, no cadastro, na redefinição e na troca de senha |
 | 4 | Cadastro e login não conferiam o e-mail nem o tamanho antes de chamar o serviço de contas | Baixa | `isPlausibleEmail` e tetos de 254 e 256 caracteres; mesma mensagem de sempre no login |
 | 5 | Relatórios de falha podiam guardar um token (JWT, `sb_…`, hash) escrito numa mensagem de erro | Baixa | O texto é limpo de chaves e tokens antes de gravar |
@@ -58,8 +58,7 @@ terceiros com nome até 80 e motivo até 200, e no máximo 50 alertas silenciado
   diferente para e-mail novo e já cadastrado (o app mostra a mesma mensagem de erro, mas a conta nova
   entra direto). Quem quiser descobrir se um e-mail tem conta consegue pela diferença, a custo de criar
   uma conta. O CAPTCHA (item 1) é o que encarece isso.
-- **CSP com `unsafe-inline`:** a política barra recursos de fora, mas não impede um script em linha
-  injetado. Fechar isso exige nonces em todas as páginas; fica para um próximo passo.
+- **CSP:** os scripts exigem nonce por pedido (03/12/2026). Os estilos em linha seguem permitidos (o React os usa); injetar CSS é bem menos grave que script. A tela `/offline` fica fora do proxy e mantém a política fixa com `unsafe-inline`.
 - **Duas etapas** para pessoas comuns continuam sendo uma trava do aplicativo, não do banco
   (`docs/tech/seguranca.md`).
 - Não foi possível consultar os "advisors" de segurança do Supabase (a conta conectada não tem
