@@ -508,6 +508,10 @@ export function ListsScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
+          {/* Navegação completa: a tela é do servidor e precisa de rede. */}
+          <a href="/listas/compartilhar" className="flex min-h-11 items-center font-semibold text-brand">
+            Compartilhar uma lista por link, sem precisar de conta
+          </a>
           {spaces.length > 0 && (
             <>
               <Segmented

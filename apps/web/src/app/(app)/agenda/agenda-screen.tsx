@@ -249,6 +249,9 @@ export function AgendaScreen({ userId }: { userId: string }) {
                 <a href="/api/calendar" download className="mt-1 flex min-h-11 items-center font-semibold text-brand">
                   Baixar um arquivo para outro calendário (.ics)
                 </a>
+                <a href="/agenda/assinar" className="flex min-h-11 items-center font-semibold text-brand">
+                  Assinar no calendário (atualiza sozinho)
+                </a>
                 <a href="/agenda/importar" className="flex min-h-11 items-center font-semibold text-brand">
                   Importar de outro calendário
                 </a>

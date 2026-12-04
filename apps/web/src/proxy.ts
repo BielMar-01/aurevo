@@ -10,7 +10,7 @@ import { supabaseEnv } from "@/lib/supabase/env";
 const MFA_CHECKED_COOKIE = "aurevo-mfa-ok";
 const AUTH_PAGES = ["/entrar", "/cadastrar", "/esqueci-senha"];
 /** Abertas a todos, com ou sem sessão: a apresentação e a confirmação dos links de e-mail. */
-const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", "/perguntas", "/baixar"];
+const OPEN_PAGES = ["/", "/confirmar", "/o-que-faz", "/para-quem-e", "/planos", "/perguntas", "/baixar", "/l"];
 /** Abre também o que vem depois do endereço, como /o-que-faz/tarefas. */
 const isOpen = (pathname: string) => OPEN_PAGES.some((page) => pathname === page || (page !== "/" && pathname.startsWith(`${page}/`)));
 

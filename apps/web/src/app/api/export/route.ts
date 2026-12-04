@@ -13,6 +13,8 @@ const TABLES = [
   { name: "workout_programs", owner: "owner_id", order: ["created_at", "id"] },
   { name: "body_measures", owner: "owner_id", order: ["day", "kind"] },
   { name: "health_logs", owner: "owner_id", order: ["day", "kind"] },
+  { name: "list_links", owner: "owner_id", order: ["created_at", "id"] },
+  { name: "calendar_feeds", owner: "owner_id", order: ["created_at", "id"] },
   { name: "life_goals", owner: "owner_id", order: ["created_at", "id"] },
   { name: "lists", owner: "owner_id", order: ["created_at", "id"] },
   { name: "accounts", owner: "owner_id", order: ["created_at", "id"] },
