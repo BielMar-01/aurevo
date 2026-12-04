@@ -43,7 +43,7 @@ export async function GET() {
   const [tasks, habits, listItems, lists, bought] = await Promise.all([
     supabase
       .from("items")
-      .select("id, title, due_at, done_at, created_at, data, previous_task_id, space_id, owner_id")
+      .select("id, title, due_at, done_at, created_at, data, previous_task_id, parent_task_id, space_id, owner_id")
       .eq("kind", "task")
       .in("space_id", spaces)
       .is("deleted_at", null)
@@ -187,6 +187,7 @@ export async function GET() {
       assignee: row.data.assignee ?? null,
       rotation: row.data.rotation ?? null,
       previousId: row.previous_task_id,
+      parentId: row.parent_task_id ?? null,
       period: row.data.period ?? null,
       area: row.data.area ?? null,
       image: row.data.image ?? null,

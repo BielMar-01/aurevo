@@ -3,23 +3,27 @@
 import { PeriodSections } from "@/components/period-sections";
 
 import {
+  canHaveSubtasks,
   describeRepeat,
   dueStatus,
   ruleOf,
   snoozeOptions,
   spaceOf,
   stepsProgress,
+  subtaskProgress,
+  subtasksOf,
   timeLabel,
   todayInSaoPaulo,
   type Person,
   type SharedSpace,
   type Task,
 } from "@aurevo/core";
-import { AlarmClock, ChevronRight, Paperclip, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, ListTree, Paperclip, Plus, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { enqueue, sync } from "@/lib/offline/store";
 import { shrinkPhoto } from "@/lib/shrink-photo";
+import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { Picture } from "../habitos/habit-image";
 import { offerUndo } from "@/lib/undo";
 import { EditPanel } from "./edit-panel";
@@ -80,6 +84,83 @@ function Snooze({ task, onDone }: { task: Task; onDone: () => void }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** As subtarefas: pequenas tarefas dentro de uma tarefa, cada uma com a própria data, se quiser. Só quem criou a tarefa acrescenta. */
+function Subtasks({
+  task,
+  subtasks,
+  all,
+  canAdd,
+  waiting,
+  spaces,
+  people,
+  userId,
+}: {
+  task: Task;
+  subtasks: Task[];
+  all: Task[];
+  canAdd: boolean;
+  waiting: boolean;
+  spaces: SharedSpace[];
+  people: People;
+  userId: string;
+}) {
+  const [text, setText] = useState("");
+  const space = spaceOf(task);
+  const progress = subtaskProgress(subtasks);
+
+  async function add(event: React.FormEvent) {
+    event.preventDefault();
+    const title = text.trim();
+    if (!title) return;
+    setText("");
+    await enqueue({
+      id: crypto.randomUUID(),
+      itemId: crypto.randomUUID(),
+      type: "create",
+      kind: "task",
+      title,
+      dueAt: null,
+      createdAt: new Date().toISOString(),
+      parentId: task.id,
+      ...(task.area === "work" ? { area: "work" as const } : {}),
+      ...(space ? { shared: true, to: space } : {}),
+    });
+  }
+
+  return (
+    <section aria-label="Subtarefas" className="flex flex-col gap-1">
+      <h3 className="font-semibold">
+        Subtarefas{subtasks.length > 0 ? ` (${progress.done} de ${progress.total})` : ""}
+      </h3>
+      {subtasks.length > 0 && (
+        <ul className="ruled">
+          {subtasks.map((child) => (
+            <TaskRow key={child.id} task={child} inside all={all} waiting={waiting} spaces={spaces} people={people} userId={userId} />
+          ))}
+        </ul>
+      )}
+      {canAdd && (
+        <form onSubmit={add} className="flex items-end gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Nova subtarefa</span>
+            <input
+              className="field w-full"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              maxLength={200}
+              placeholder="Quebre em um passo pequeno"
+              autoComplete="off"
+            />
+          </label>
+          <button type="submit" className="button-ghost min-h-12" disabled={!text.trim()}>
+            <Plus aria-hidden className="size-4" /> Adicionar
+          </button>
+        </form>
+      )}
+    </section>
   );
 }
 
@@ -185,6 +266,10 @@ function assigneeLabel(task: Task, people: Person[], userId: string) {
 
 interface RowProps {
   task: Task;
+  /** Dentro da tarefa mãe: não repete "de fulano". */
+  inside?: boolean;
+  /** Todas as tarefas, para achar a mãe e as filhas. */
+  all: Task[];
   waiting: boolean;
   spaces: SharedSpace[];
   people: People;
@@ -192,7 +277,9 @@ interface RowProps {
 }
 
 /** Na linha, só o que ajuda a decidir; o resto e as ações ficam nos detalhes. */
-function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
+function TaskRow({ task, inside = false, all, waiting, spaces, people, userId }: RowProps) {
+  const children = subtasksOf(all, task.id);
+  const parent = task.parentId ? all.find((other) => other.id === task.parentId) : undefined;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const isDone = Boolean(task.doneAt);
@@ -213,6 +300,13 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           {describeRepeat(rule)}
         </span>
       )}
+      {children.length > 0 && (
+        <span className="inline-flex items-center gap-1">
+          <ListTree aria-hidden className="size-4" />
+          {subtaskProgress(children).done} de {children.length} {children.length === 1 ? "subtarefa" : "subtarefas"}
+        </span>
+      )}
+      {!inside && parent && <span className="font-semibold">↳ de {parent.title}</span>}
       {task.steps?.length ? (
         <span className="inline-flex items-center gap-1">
           <ListChecks aria-hidden className="size-4" />
@@ -282,6 +376,19 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
               {waiting && <WaitingChip />}
             </p>
             <Steps task={task} />
+            {parent && !inside && <p className="text-ink-muted">Subtarefa de “{parent.title}”.</p>}
+            {canHaveSubtasks(task, children) || children.length > 0 ? (
+              <Subtasks
+                task={task}
+                subtasks={children}
+                all={all}
+                canAdd={canHaveSubtasks(task, children) && !isDone && !task.author}
+                waiting={waiting}
+                spaces={spaces}
+                people={people}
+                userId={userId}
+              />
+            ) : null}
             <Attachment task={task} />
             {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
             {!isDone && (
@@ -355,6 +462,9 @@ interface Props {
 type RowsProps = Pick<Props, "tasks" | "waiting" | "spaces" | "people" | "userId">;
 
 export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) {
+  // Lido uma vez por lista: as linhas só consultam o que já está aqui.
+  const { view } = useOfflineData(userId);
+  const all = view?.tasks ?? tasks;
   return (
     <PeriodSections
       items={tasks}
@@ -364,6 +474,7 @@ export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) 
             <TaskRow
               key={task.id}
               task={task}
+              all={all}
               waiting={waiting.has(task.id)}
               spaces={spaces}
               people={people}

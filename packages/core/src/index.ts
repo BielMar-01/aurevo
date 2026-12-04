@@ -47,3 +47,4 @@ export * from "./area";
 export * from "./usage";
 export * from "./review";
 export * from "./share";
+export * from "./subtasks";

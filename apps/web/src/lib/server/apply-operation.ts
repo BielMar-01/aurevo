@@ -143,6 +143,32 @@ export async function applyOperation(
 ): Promise<Outcome> {
   switch (op.type) {
     case "create": {
+      // Subtarefa: nasce onde a tarefa mãe está, com a mesma visibilidade. Só quem criou a mãe cria subtarefas.
+      if (op.parentId) {
+        const parent = await supabase
+          .from("items")
+          .select("space_id, visibility, owner_id")
+          .eq("id", op.parentId)
+          .eq("kind", "task")
+          .is("deleted_at", null)
+          .maybeSingle();
+        if (parent.error) return outcome(parent.error);
+        if (!parent.data || parent.data.owner_id !== userId) return "rejected";
+        const { error } = await supabase.from("items").insert({
+          id: op.itemId,
+          space_id: parent.data.space_id,
+          owner_id: userId,
+          kind: "task",
+          visibility: parent.data.visibility,
+          title: op.title,
+          due_at: op.dueAt,
+          data: chosenData(op),
+          parent_task_id: op.parentId,
+          created_at: op.createdAt,
+          client_op_id: op.id,
+        });
+        return outcome(error);
+      }
       // RN-031: só nasce compartilhado o que a pessoa pediu.
       const target = targetOf(op);
       const spaceId = await spaceFor(supabase, userId, personalSpaceId, target);

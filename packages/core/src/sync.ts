@@ -158,8 +158,11 @@ export const operationSchema = z.discriminatedUnion("type", [
       shared: z.boolean().optional(),
       /** Em qual espaço; filas antigas só conheciam o Casal. */
       to: sharedSpace.optional(),
+      /** Subtarefa: o id da tarefa mãe. */
+      parentId: z.guid().optional(),
     })
     .superRefine(checkDetails)
+    .refine((op) => !op.parentId || (op.kind === "task" && !op.repeat && op.parentId !== op.itemId), "subtarefa só em tarefa, sem repetição")
     .refine((op) => !op.assignee || op.shared || op.to, "responsável só em tarefa compartilhada")
     .refine((op) => (op.kind === "list_item") === Boolean(op.list), "lista só em item de lista")
     .refine(
@@ -278,6 +281,8 @@ export interface Task extends Sharing {
   area?: "work" | null;
   /** "photo:caminho" quando há uma foto anexada. */
   image?: string | null;
+  /** Subtarefa: o id da tarefa mãe. */
+  parentId?: string | null;
   tags?: string[] | null;
   steps?: TaskStep[] | null;
   /** A tarefa que gerou esta. */
@@ -526,6 +531,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               dueAt: op.dueAt,
               doneAt: null,
               previousId: null,
+              parentId: op.parentId ?? null,
               ...taskDetails(op, op.dueAt, null),
               ...sharingFor(targetOf(op)),
             });
@@ -728,6 +734,8 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         const item = listItems.get(op.itemId);
         if (item?.doneAt) bought = rememberBought(bought, item);
         tasks.delete(op.itemId);
+        // As subtarefas saem junto com a tarefa mãe.
+        for (const [childId, child] of tasks) if (child.parentId === op.itemId) tasks.delete(childId);
         habits.delete(op.itemId);
         listItems.delete(op.itemId);
         break;
@@ -777,6 +785,8 @@ export function visibleTasks(tasks: Task[], today: string): Task[] {
   const dayStart = Date.parse(startOfDay(today));
   return tasks
     .filter((task) => !task.doneAt || Date.parse(task.doneAt) >= dayStart)
+    // Subtarefa sem data vive dentro da tarefa mãe; com data, aparece também sozinha.
+    .filter((task) => !task.parentId || Boolean(task.dueAt))
     .sort(
       (a, b) =>
         dueKey(a).localeCompare(dueKey(b)) || Date.parse(a.createdAt) - Date.parse(b.createdAt),
