@@ -202,3 +202,25 @@ histórico longo. **Nunca** cobrar por exportar ou excluir os próprios dados, n
   importação por arquivo.
 - **Fora do escopo por ora:** captura rápida por texto, voz ou foto; assistente; cobrança de planos; Play Store;
   alerta por e-mail de falhas; CAPTCHA no cadastro (só a senha mínima de 8 no painel).
+
+---
+
+## 6. Lote de 03/12/2026 (melhorias e coisas novas)
+
+| Item | Estado | Onde |
+| --- | --- | --- |
+| Senha mínima de 8 no Supabase | **Depende de você** (painel: Authentication → Sign In / Providers → Email) | `docs/tech/auditoria-de-seguranca.md` |
+| Sequência do grupo respeita a pausa | Feito | RN-140, `group_feed` (migração 42) |
+| Lista de compras por link, sem conta | Feito (link secreto, validade, revogação) | RN-165, `/listas/compartilhar`, `/l/[token]` |
+| Assinatura do calendário | Feito (endereço .ics secreto, revogável) | RN-165, `/agenda/assinar` |
+| Deslizar para marcar hábito | Feito; **falta testar num celular de verdade** | RN-166 |
+| CSP sem `unsafe-inline` nos scripts | Feito (nonce por pedido no `proxy.ts`) | `docs/tech/auditoria-de-seguranca.md` |
+| Acessibilidade | Auditoria automática (axe-core, WCAG 2.1 A/AA, claro e escuro, 26 telas): 0 violações. **Falta teste com leitor de tela real** (TalkBack, VoiceOver) | `e2e/a11y.mjs` |
+| Suítes de navegador no repositório | Feito (`e2e/`); **CI depende de um projeto Supabase de teste e de 4 segredos** | `docs/tech/suites-de-navegador.md` |
+| Saúde leve (água, sono, humor) | Feito | RN-160, `/saude` |
+| Metas de vida | Feito | RN-162, `/metas` |
+| Casa e pets | Feito (tarefas com etiqueta; sem tabela nova) | RN-161, `/casa` |
+| Programas de treino | Feito (sem as animações dos outros 55 exercícios, que pedem revisão profissional) | RN-163, `/treinos/programa` |
+| Desafios de grupo | Feito (sem ranking; só o Dono cria) | RN-164, página do grupo |
+| Open Finance | **Mapeado** (provedor pago e parecer jurídico) | seção 5 |
+| Entrar com Google ou link no e-mail | **Mapeado** | seção 5 |
