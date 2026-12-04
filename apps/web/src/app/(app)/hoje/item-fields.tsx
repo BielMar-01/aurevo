@@ -92,6 +92,23 @@ function PeriodField({ value, timed }: { value?: DayPeriod | null; timed?: boole
   );
 }
 
+/** Pessoal ou Trabalho: a mesma escolha vale para filtrar em Hoje, Tarefas e Hábitos. */
+function AreaField({ value }: { value?: "work" | null }) {
+  return (
+    <SelectField
+      label="Área"
+      name="area"
+      defaultValue={value === "work" ? "work" : ""}
+      options={[
+        { value: "", label: "Pessoal" },
+        { value: "work", label: "Trabalho" },
+      ]}
+    />
+  );
+}
+
+const readArea = (values: FormData) => (values.get("area") === "work" ? { area: "work" as const } : {});
+
 /** O horário do lembrete de um hábito: com os avisos ligados, chega um aviso nessa hora. */
 function ReminderField({ value }: { value?: string | null }) {
   return (
@@ -223,6 +240,7 @@ export function TaskFields({ task, people = [], defaultDay }: TaskFieldsProps) {
         </div>
       </div>
       <PeriodField value={task?.period} timed />
+      <AreaField value={task?.area} />
       <ExtrasFields task={task} repeating={Boolean(repeat)} />
       {timed && (
         <p className="text-[0.8125rem] text-ink-muted">
@@ -343,6 +361,7 @@ export function readTask(values: FormData) {
     ...(tags.length ? { tags } : {}),
     ...(steps.length ? { steps } : {}),
     ...readPeriod(values),
+    ...readArea(values),
   };
 }
 
@@ -444,6 +463,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
       <>
         {choice}
         <PeriodField value={habit?.period} />
+        <AreaField value={habit?.area} />
         <ReminderField value={habit?.reminder} />
         <TrackerFields habit={habit} shared={shared} />
       </>
@@ -453,6 +473,7 @@ export function HabitFields({ habit, shared = false }: { habit?: Habit; shared?:
     <>
       {choice}
       <PeriodField value={habit?.period} />
+      <AreaField value={habit?.area} />
       <ReminderField value={habit?.reminder} />
       <PauseField value={habit?.pause} />
       <SelectField
@@ -517,7 +538,7 @@ export function readHabit(values: FormData) {
   if (Boolean(from) !== Boolean(to)) return { error: "Para pausar, escolha o primeiro e o último dia." };
   if (from && to < from) return { error: "O fim da pausa vem antes do começo." };
   if (from && daysBetween(from, to) > MAX_PAUSE_DAYS) return { error: `A pausa pode durar até ${MAX_PAUSE_DAYS} dias.` };
-  return { ...goal, ...readPeriod(values), ...(reminder ? { reminder } : {}), ...(from ? { pause: { from, to } } : {}) };
+  return { ...goal, ...readPeriod(values), ...readArea(values), ...(reminder ? { reminder } : {}), ...(from ? { pause: { from, to } } : {}) };
 }
 
 function readHabitGoal(values: FormData) {

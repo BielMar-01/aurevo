@@ -1,7 +1,9 @@
 "use client";
 
-import { defaultSpace, filterTasks, splitTasks, TASK_STATUS, tagsInUse, visibleTasks, type TaskStatus } from "@aurevo/core";
+import { defaultSpace, filterTasks, inArea, splitTasks, TASK_STATUS, tagsInUse, visibleTasks, type TaskStatus } from "@aurevo/core";
 import { useState } from "react";
+import { AreaChips } from "@/components/area-chips";
+import { useArea } from "@/lib/use-area";
 import { SearchBox } from "@/components/search-box";
 import { SelectField } from "@/components/fields";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -17,10 +19,11 @@ export function TasksScreen({ userId }: { userId: string }) {
   const [text, setText] = useState("");
   const [status, setStatus] = useState<TaskStatus>("all");
   const [tag, setTag] = useState("");
-  const filtering = text.trim() !== "" || status !== "all" || tag !== "";
+  const [area] = useArea();
+  const filtering = text.trim() !== "" || status !== "all" || tag !== "" || area !== "all";
   const tasks =
     view &&
-    splitTasks(filterTasks(visibleTasks(view.tasks, today), { text, status, tag }), today);
+    splitTasks(filterTasks(inArea(visibleTasks(view.tasks, today), area), { text, status, tag }), today);
   const total = view ? visibleTasks(view.tasks, today).length : 0;
   const tags = view ? tagsInUse(view.tasks.map((task) => task.tags)) : [];
   // Uma etiqueta que deixou de existir não pode deixar o filtro preso numa lista vazia.
@@ -33,6 +36,7 @@ export function TasksScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {view && tasks ? (
         <div className="mx-auto max-w-2xl">
+          {total > 0 && <AreaChips />}
           {total > 0 && (
             <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
               <SearchBox label="Buscar nas tarefas" value={text} onChange={setText} />

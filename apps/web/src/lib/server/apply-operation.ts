@@ -44,8 +44,8 @@ type Edit = Extract<Operation, { type: "edit" }>;
 
 /** Campos de `data` que a pessoa escolhe, por tipo de item. */
 const EDITABLE = {
-  task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation", "period", "tags", "steps"],
-  habit: ["weekdays", "times_per_week", "tracker", "period", "reminder", "pause"],
+  task: ["time", "repeat", "repeat_day", "every", "weekdays", "until", "assignee", "rotation", "period", "area", "tags", "steps"],
+  habit: ["weekdays", "times_per_week", "tracker", "period", "area", "reminder", "pause"],
   list_item: ["quantity"],
 } as const;
 
@@ -61,6 +61,7 @@ function chosenData(op: Create | Edit, anchorDay?: number) {
       times_per_week: op.timesPerWeek,
       tracker: op.tracker && withoutEmpty(op.tracker),
       period: op.period,
+      area: op.area,
       reminder: op.reminder,
       pause: op.pause,
     });
@@ -77,6 +78,7 @@ function chosenData(op: Create | Edit, anchorDay?: number) {
     assignee: op.assignee,
     rotation: op.rotation,
     period: op.period,
+    area: op.area,
     // Vazio é o mesmo que sem nada: o campo nem chega a ser guardado.
     tags: op.tags?.length ? op.tags : undefined,
     steps: op.steps?.length ? op.steps : undefined,

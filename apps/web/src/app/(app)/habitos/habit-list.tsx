@@ -13,6 +13,7 @@ import {
 } from "@aurevo/core";
 import { Circle, CircleCheck, Undo2 } from "lucide-react";
 import { useState } from "react";
+import { WorkBadge } from "@/components/area-chips";
 import { useSwipe } from "@/lib/swipe";
 import { PeriodSections } from "@/components/period-sections";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
@@ -106,6 +107,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           <p className="font-semibold break-words">{habit.title}</p>
           <p className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-muted">
             <span>{status(habit, today)}</span>
+            {habit.area === "work" && <WorkBadge />}
             {habit.shared && (
               <VisibilityLabel shared space={habit.space} author={habit.author} />
             )}

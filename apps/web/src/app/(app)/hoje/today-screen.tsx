@@ -2,6 +2,7 @@
 
 import {
   defaultSpace,
+  inArea,
   itemsOfList,
   listTotals,
   LISTS,
@@ -15,7 +16,9 @@ import {
   type TodayCard,
 } from "@aurevo/core";
 import { ChevronRight, SlidersHorizontal } from "lucide-react";
+import { AreaChips } from "@/components/area-chips";
 import { EmptyState } from "@/components/page-header";
+import { useArea } from "@/lib/use-area";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
@@ -49,7 +52,9 @@ function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
 export function TodayScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
   // As repetidas que só vencem depois ficam em Tarefas.
-  const tasks = view && splitTasks(visibleTasks(view.tasks, today), today);
+  const [area] = useArea();
+  const tasks = view && splitTasks(inArea(visibleTasks(view.tasks, today), area), today);
+  const areaHabits = view ? inArea(view.habits, area) : [];
   const shows = (card: TodayCard) => !view?.hiddenToday?.includes(card);
   // O nome do treino em andamento, de séries ou por tempo.
   const training =
@@ -59,7 +64,7 @@ export function TodayScreen({ userId }: { userId: string }) {
     view && tasks
       ? (shows("tasks") ? tasksForToday(tasks.now, today).filter((task) => !task.doneAt).length : 0) +
         (shows("habits")
-          ? habitsForToday(view.habits, today).filter((habit) => !habit.days.includes(today)).length
+          ? habitsForToday(areaHabits, today).filter((habit) => !habit.days.includes(today)).length
           : 0)
       : null;
 
@@ -71,6 +76,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       {/* Só para quem acabou de chegar. Dados guardados antes da recepção não trazem o aviso. */}
       {view?.welcomed === false && <WelcomeModal name={view.firstName} />}
       {view && showFirstSteps(view) && <FirstSteps data={view} />}
+      {view && <AreaChips />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
       {training && (
@@ -114,7 +120,7 @@ export function TodayScreen({ userId }: { userId: string }) {
             )}
             {shows("habits") && (
               <TodayHabits
-                habits={sortHabits(view.habits)}
+                habits={sortHabits(areaHabits)}
                 today={today}
                 waiting={waiting}
                 spaces={sharedSpacesIn(view)}

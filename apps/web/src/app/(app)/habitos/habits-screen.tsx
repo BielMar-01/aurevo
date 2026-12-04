@@ -1,7 +1,9 @@
 "use client";
 
-import { defaultSpace, sortHabits, type Habit, type Tracker } from "@aurevo/core";
+import { defaultSpace, inArea, sortHabits, type Habit, type Tracker } from "@aurevo/core";
 import { useSyncExternalStore } from "react";
+import { AreaChips } from "@/components/area-chips";
+import { useArea } from "@/lib/use-area";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { NewItemButton } from "../hoje/new-item-button";
@@ -26,7 +28,8 @@ const hasTracker = (habit: Habit): habit is Habit & { tracker: Tracker } => Bool
 /** O rastreador: metas com quantidade em cima, hábitos de marcar o dia embaixo. */
 export function HabitsScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, banner } = useOfflineData(userId);
-  const habits = view ? sortHabits(view.habits) : [];
+  const [area] = useArea();
+  const habits = view ? sortHabits(inArea(view.habits, area)) : [];
   const goals = habits.filter(hasTracker);
   const trackers = goals.filter((goal) => !isClosed(goal, today));
   const closed = goals.filter((goal) => isClosed(goal, today));
@@ -45,9 +48,12 @@ export function HabitsScreen({ userId }: { userId: string }) {
         </div>
       ) : view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
+          <AreaChips />
           <NewItemButton kind="habit" spaces={spaces} initial={defaultSpace(view)} />
           {habits.length === 0 && (
-            <p className="card text-ink-muted">Nenhum hábito ainda. Comece com um bem pequeno.</p>
+            <p className="card text-ink-muted">
+              {area === "all" ? "Nenhum hábito ainda. Comece com um bem pequeno." : "Nenhum hábito nesta área."}
+            </p>
           )}
           {trackers.length > 0 && (
             <section aria-label="Metas" className="flex flex-col gap-4">

@@ -43,3 +43,4 @@ export * from "./measure";
 export * from "./task-extras";
 export * from "./routine";
 export * from "./ics";
+export * from "./area";

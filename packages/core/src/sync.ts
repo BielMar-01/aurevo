@@ -91,6 +91,8 @@ const details = {
   pause: z.object({ from: z.iso.date(), to: z.iso.date() }).optional(),
   /** Período do dia, só em tarefa e hábito. */
   period: z.enum(DAY_PERIOD_KEYS as [DayPeriod, ...DayPeriod[]]).optional(),
+  /** Área de trabalho, só em tarefa e hábito; sem ela, é pessoal. */
+  area: z.literal("work").optional(),
 };
 
 type Details = z.infer<z.ZodObject<typeof details>> & {
@@ -116,6 +118,7 @@ function checkDetails(op: Details, context: z.RefinementCtx) {
   }
   if (op.quantity && op.kind !== "list_item") fail("quantidade só em item de lista");
   if (op.period && op.kind === "list_item") fail("período só em tarefa e hábito");
+  if (op.area && op.kind === "list_item") fail("área só em tarefa e hábito");
   if (op.reminder && op.kind !== "habit") fail("lembrete só em hábito");
   if ((op.tags?.length || op.steps?.length) && op.kind !== "task") fail("etiquetas e etapas só em tarefa");
   if (op.steps?.length && op.repeat) fail("etapas não combinam com repetição");
@@ -271,6 +274,8 @@ export interface Task extends Sharing {
   repeatDay?: number | null;
   /** Período do dia escolhido; sem ele, vale o do horário. */
   period?: DayPeriod | null;
+  /** "work" para a área de trabalho; sem ela, pessoal. */
+  area?: "work" | null;
   tags?: string[] | null;
   steps?: TaskStep[] | null;
   /** A tarefa que gerou esta. */
@@ -311,6 +316,8 @@ export interface Habit extends HabitGoal, Sharing {
   tracker?: Tracker | null;
   /** Período do dia escolhido. */
   period?: DayPeriod | null;
+  /** "work" para a área de trabalho; sem ela, pessoal. */
+  area?: "work" | null;
   /** Horário do lembrete ("HH:MM"). */
   reminder?: string | null;
   /** "art:nome" ou "photo:caminho". */
@@ -440,6 +447,7 @@ function taskDetails(op: DetailedOp, dueAt: string | null, anchorDay: number | n
     assignee: op.assignee ?? null,
     rotation: op.rotation ?? null,
     period: op.period ?? null,
+    area: op.area ?? null,
     tags: op.tags ?? null,
     steps: op.steps ?? null,
   };
@@ -546,6 +554,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
             period: op.period ?? null,
+            area: op.area ?? null,
             reminder: op.reminder ?? null,
             pause: op.pause ?? null,
             image: op.art ? `art:${op.art}` : null,
@@ -582,6 +591,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
             timesPerWeek: op.timesPerWeek ?? null,
             tracker: op.tracker ?? null,
             period: op.period ?? null,
+            area: op.area ?? null,
             reminder: op.reminder ?? null,
             pause: op.pause ?? null,
           });

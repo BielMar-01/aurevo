@@ -22,6 +22,7 @@ import { enqueue } from "@/lib/offline/store";
 import { offerUndo } from "@/lib/undo";
 import { EditPanel } from "./edit-panel";
 import { formatShortDate } from "./format";
+import { WorkBadge } from "@/components/area-chips";
 import { readTask, TaskFields } from "./item-fields";
 import { DeleteButton, ShareControl, VisibilityLabel, WaitingChip } from "./item-parts";
 import { NewItemButton } from "./new-item-button";
@@ -150,6 +151,7 @@ function TaskRow({ task, waiting, spaces, people, userId }: RowProps) {
           {stepsProgress(task.steps).done} de {task.steps.length} etapas
         </span>
       ) : null}
+      {task.area === "work" && <WorkBadge />}
       {task.tags?.map((tag) => (
         <span key={tag} className="rounded-full bg-surface-300 px-2 text-[0.75rem] font-semibold text-ink-muted">
           #{tag}
