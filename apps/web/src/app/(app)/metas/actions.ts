@@ -42,6 +42,7 @@ export async function createGoal(form: FormData): Promise<Result> {
     why: why || null,
     target_day: day || null,
     money_target_cents: target,
+    area: form.get("area") === "work" ? "work" : null,
   });
   if (error) return { error: error.code === LIMIT ? "Você chegou ao limite de 30 metas. Conclua ou exclua alguma." : GENERIC };
   refresh();

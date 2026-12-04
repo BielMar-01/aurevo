@@ -5,9 +5,12 @@ import {
   goalDaysLeft,
   goalDeadlineText,
   goalProgress,
+  inArea,
   MAX_GOAL_TITLE,
   MAX_GOAL_WHY,
 } from "@aurevo/core";
+import { AreaChips, WorkBadge } from "@/components/area-chips";
+import { useArea } from "@/lib/use-area";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { Field, SelectField } from "@/components/fields";
@@ -43,6 +46,11 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
     <section aria-label={goal.title} className={`card mb-4 py-3 ${goal.done ? "opacity-80" : ""}`}>
       <h2 className="font-display text-2xl font-semibold break-words">
         {goal.title}
+        {goal.area === "work" && (
+          <span className="ml-2 align-middle">
+            <WorkBadge />
+          </span>
+        )}
         {goal.done && <span className="ml-2 text-[0.8125rem] font-semibold text-positive">Concluída</span>}
       </h2>
       {goal.why && <p className="text-ink-muted break-words">{goal.why}</p>}
@@ -108,13 +116,16 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
 /** Metas de vida: juntam tarefas, hábitos e, se quiser, um valor a juntar. Só da própria pessoa. */
 export function GoalsScreen({ goals, candidates, today }: { goals: GoalRow[]; candidates: Candidate[]; today: string }) {
   const [showDone, setShowDone] = useState(false);
-  const open = goals.filter((g) => !g.done);
-  const done = goals.filter((g) => g.done);
+  const [area] = useArea();
+  const shown = inArea(goals, area);
+  const open = shown.filter((g) => !g.done);
+  const done = shown.filter((g) => g.done);
   return (
     <div className="mx-auto max-w-2xl">
       <p className="mb-4 text-[0.8125rem] text-ink-muted">
         Uma meta junta o que você já faz (tarefas e hábitos) e, se quiser, um valor a guardar. Só você vê.
       </p>
+      {goals.length > 0 && <AreaChips />}
       {open.length === 0 ? (
         <EmptyState>Nenhuma meta em andamento. Crie a primeira abaixo, como “Viajar em julho”.</EmptyState>
       ) : (
@@ -126,6 +137,7 @@ export function GoalsScreen({ goals, candidates, today }: { goals: GoalRow[]; ca
           <Field label="Nome da meta" name="title" maxLength={MAX_GOAL_TITLE} placeholder="Viajar em julho" autoComplete="off" required />
           <Field label="Por que importa (opcional)" name="why" maxLength={MAX_GOAL_WHY} autoComplete="off" />
           <Field label="Até quando (opcional)" name="day" type="date" min={today} />
+          <SelectField label="Área" name="area" options={[{ value: "", label: "Pessoal" }, { value: "work", label: "Trabalho" }]} />
           <Field label="Valor a juntar, em R$ (opcional)" name="money" inputMode="decimal" placeholder="5.000,00" autoComplete="off" />
         </ActionForm>
       </section>

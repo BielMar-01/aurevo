@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Demo, SettingsPage, settingsSession } from "../parts";
 import { TodayCardsForm } from "./today-cards-form";
+import { TodayOrder } from "./today-order";
 
 export const metadata: Metadata = { title: "Tela Hoje" };
 
@@ -24,6 +25,7 @@ export default async function TodaySettingsPage() {
         </p>
         <TodayCardsForm hidden={hidden} />
       </section>
+      <TodayOrder />
     </SettingsPage>
   );
 }

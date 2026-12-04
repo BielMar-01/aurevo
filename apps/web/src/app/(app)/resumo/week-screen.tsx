@@ -1,7 +1,9 @@
 "use client";
 
-import { dueAtFromDay, dueStatus, formatBRL, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
+import { dueAtFromDay, dueStatus, formatBRL, inArea, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
 import { useEffect, useState } from "react";
+import { AreaChips } from "@/components/area-chips";
+import { useArea } from "@/lib/use-area";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { shortDay } from "@/lib/format-day";
@@ -78,7 +80,9 @@ function Bills({ userId }: { userId: string }) {
 /** Os últimos e os próximos 7 dias. Lê do aparelho, então abre sem internet. */
 export function WeekScreen({ userId }: { userId: string }) {
   const { view, today, loading, banner } = useOfflineData(userId);
-  const review = view && weekReview(view, today, userId);
+  const [area] = useArea();
+  // Em Trabalho ou Pessoal, o resumo conta só aquela área.
+  const review = view && weekReview({ ...view, tasks: inArea(view.tasks, area), habits: inArea(view.habits, area) }, today, userId);
 
   return (
     <>
@@ -86,6 +90,7 @@ export function WeekScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       {review ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
+          <AreaChips />
           <a href="/resumo/revisao" className="button-primary self-start">Fazer a revisão guiada</a>
           <section className="sticky-note">
             <h2 className="font-display text-2xl font-semibold">Últimos 7 dias</h2>

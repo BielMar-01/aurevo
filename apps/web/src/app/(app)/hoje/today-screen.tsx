@@ -14,11 +14,13 @@ import {
   type ListItem,
   type ListKey,
   type TodayCard,
+  type TodaySection,
 } from "@aurevo/core";
 import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { AreaChips } from "@/components/area-chips";
 import { EmptyState } from "@/components/page-header";
 import { useArea } from "@/lib/use-area";
+import { useTodayOrder } from "@/lib/today-order";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { ReviewPrompt } from "./review-prompt";
 import { MoneyPanel } from "./money-panel";
@@ -29,6 +31,31 @@ import { habitsForToday, TodayHabits } from "./today-habits";
 import { tasksForToday, TodayTasks } from "./today-tasks";
 import { HojeHeader } from "./hoje-header";
 import { FirstSteps, WelcomeModal } from "./welcome";
+
+/**
+ * Os blocos na ordem escolhida. Tarefas e hábitos, quando vizinhos, ficam lado a lado nas telas largas.
+ * Um bloco escondido (false) não ocupa lugar.
+ */
+function sectionsInOrder(order: TodaySection[], nodes: Record<TodaySection, React.ReactNode>) {
+  const out: React.ReactNode[] = [];
+  for (let i = 0; i < order.length; i++) {
+    const key = order[i]!;
+    const next = order[i + 1];
+    const pair = (key === "tasks" && next === "habits") || (key === "habits" && next === "tasks");
+    if (pair) {
+      out.push(
+        <div key={key} className="mb-4 grid items-start gap-4 empty:hidden lg:grid-cols-[3fr_2fr]">
+          {nodes[key]}
+          {nodes[next!]}
+        </div>,
+      );
+      i++;
+    } else if (nodes[key]) {
+      out.push(<div key={key}>{key === "tasks" || key === "habits" ? <div className="mb-4">{nodes[key]}</div> : nodes[key]}</div>);
+    }
+  }
+  return out;
+}
 
 function ListsLink({ items, created }: { items: ListItem[]; created: number }) {
   const summary = [
@@ -54,6 +81,7 @@ export function TodayScreen({ userId }: { userId: string }) {
   const { view, waiting, today, loading, owned, banner } = useOfflineData(userId);
   // As repetidas que só vencem depois ficam em Tarefas.
   const [area] = useArea();
+  const [order] = useTodayOrder();
   const tasks = view && splitTasks(inArea(visibleTasks(view.tasks, today), area), today);
   const areaHabits = view ? inArea(view.habits, area) : [];
   const shows = (card: TodayCard) => !view?.hiddenToday?.includes(card);
@@ -108,8 +136,8 @@ export function TodayScreen({ userId }: { userId: string }) {
       ) : null}
       {view && tasks ? (
         <>
-          <div className="mb-4 grid items-start gap-4 empty:hidden lg:grid-cols-[3fr_2fr]">
-            {shows("tasks") && (
+          {sectionsInOrder(order, {
+            tasks: shows("tasks") && (
               <TodayTasks
                 tasks={tasks.now}
                 today={today}
@@ -119,8 +147,8 @@ export function TodayScreen({ userId }: { userId: string }) {
                 userId={userId}
                 initial={defaultSpace(view)}
               />
-            )}
-            {shows("habits") && (
+            ),
+            habits: shows("habits") && (
               <TodayHabits
                 habits={sortHabits(areaHabits)}
                 today={today}
@@ -128,39 +156,41 @@ export function TodayScreen({ userId }: { userId: string }) {
                 spaces={sharedSpacesIn(view)}
                 initial={defaultSpace(view)}
               />
-            )}
-          </div>
-          {(shows("money") || shows("bills")) && (
-            <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
-          )}
-          {shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />}
-          {shows("workouts") && !training && (
-            // Navegação completa: sem rede, o service worker entrega a tela guardada.
-            <a href="/treinos/treinar" className="card mb-4 flex items-center justify-between gap-3">
-              <span>
-                <span className="block font-display text-2xl font-semibold">Treinos</span>
-                <span className="text-ink-muted">Treinar uma ficha ou fazer um treino livre.</span>
-              </span>
-              <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
-            </a>
-          )}
-          <a href="/foco" className="card mb-4 flex items-center justify-between gap-3">
-            <span>
-              <span className="block font-display text-2xl font-semibold">Foco</span>
-              <span className="text-ink-muted">Um cronômetro para uma coisa de cada vez.</span>
-            </span>
-            <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
-          </a>
-          {shows("week") && (
-            // Navegação completa: sem rede, o service worker entrega a tela guardada.
-            <a href="/resumo" className="card mb-4 flex items-center justify-between gap-3">
-              <span>
-                <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
-                <span className="text-ink-muted">O que foi feito, as metas e o que vem pela frente.</span>
-              </span>
-              <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
-            </a>
-          )}
+            ),
+            money: (shows("money") || shows("bills")) && (
+              <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
+            ),
+            lists: shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />,
+            workouts: shows("workouts") && !training && (
+              // Navegação completa: sem rede, o service worker entrega a tela guardada.
+              <a href="/treinos/treinar" className="card mb-4 flex items-center justify-between gap-3">
+                <span>
+                  <span className="block font-display text-2xl font-semibold">Treinos</span>
+                  <span className="text-ink-muted">Treinar uma ficha ou fazer um treino livre.</span>
+                </span>
+                <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+              </a>
+            ),
+            focus: (
+              <a href="/foco" className="card mb-4 flex items-center justify-between gap-3">
+                <span>
+                  <span className="block font-display text-2xl font-semibold">Foco</span>
+                  <span className="text-ink-muted">Um cronômetro para uma coisa de cada vez.</span>
+                </span>
+                <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+              </a>
+            ),
+            week: shows("week") && (
+              // Navegação completa: sem rede, o service worker entrega a tela guardada.
+              <a href="/resumo" className="card mb-4 flex items-center justify-between gap-3">
+                <span>
+                  <span className="block font-display text-2xl font-semibold">Resumo da semana</span>
+                  <span className="text-ink-muted">O que foi feito, as metas e o que vem pela frente.</span>
+                </span>
+                <ChevronRight aria-hidden className="size-6 shrink-0 text-brand" />
+              </a>
+            ),
+          })}
           <a
             href="/configuracoes/hoje"
             className="inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-brand"

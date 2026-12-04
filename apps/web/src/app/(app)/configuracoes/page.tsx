@@ -1,4 +1,4 @@
-import { Bell, Database, House, Smartphone, KeyRound, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
+import { Bell, Briefcase, Database, House, Smartphone, KeyRound, ListPlus, Palette, ShieldCheck, SunMoon, UserRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -14,6 +14,7 @@ const GROUPS = [
     title: "O app do seu jeito",
     links: [
       { href: "/configuracoes/hoje", title: "Tela Hoje", text: "O que aparece nela.", icon: House },
+      { href: "/configuracoes/trabalho", title: "Expediente", text: "Abrir em Trabalho nos seus horários.", icon: Briefcase },
       { href: "/configuracoes/periodos", title: "Períodos do dia", text: "Separar por manhã, tarde e noite.", icon: SunMoon },
       { href: "/configuracoes/aparencia", title: "Aparência", text: "Tema claro, escuro ou automático.", icon: Palette },
       { href: "/configuracoes/novos-itens", title: "Itens novos", text: "Se nascem só seus ou compartilhados.", icon: ListPlus },

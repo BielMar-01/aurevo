@@ -9,6 +9,7 @@ export interface GoalRow {
   moneyTargetCents: number | null;
   moneySavedCents: number;
   done: boolean;
+  area: "work" | null;
   items: GoalItem[];
 }
 export interface Candidate {
@@ -21,7 +22,7 @@ export interface Candidate {
 export async function loadGoals(supabase: SupabaseClient, userId: string) {
   const goals = await supabase
     .from("life_goals")
-    .select("id, title, why, target_day, money_target_cents, money_saved_cents, done_at")
+    .select("id, title, why, target_day, money_target_cents, money_saved_cents, done_at, area")
     .eq("owner_id", userId)
     .order("created_at", { ascending: true })
     .limit(50);
@@ -57,6 +58,7 @@ export async function loadGoals(supabase: SupabaseClient, userId: string) {
     moneyTargetCents: g.money_target_cents === null ? null : Number(g.money_target_cents),
     moneySavedCents: Number(g.money_saved_cents),
     done: Boolean(g.done_at),
+    area: g.area === "work" ? "work" : null,
     items: (links.data ?? [])
       .filter((l) => l.goal_id === g.id)
       .flatMap((l) => {
