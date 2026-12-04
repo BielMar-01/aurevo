@@ -3,6 +3,7 @@
 import { dueAtFromDay, dueStatus, formatBRL, inArea, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
 import { useEffect, useState } from "react";
 import { AreaChips } from "@/components/area-chips";
+import { ShareButton } from "@/components/share-button";
 import { useArea } from "@/lib/use-area";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
@@ -91,7 +92,20 @@ export function WeekScreen({ userId }: { userId: string }) {
       {review ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
           <AreaChips />
-          <a href="/resumo/revisao" className="button-primary self-start">Fazer a revisão guiada</a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/resumo/revisao" className="button-primary self-start">Fazer a revisão guiada</a>
+            {review.done.length + review.habits.length + review.workouts.count > 0 && (
+              <ShareButton
+                label="Compartilhar minha semana"
+                card={{
+                  kind: "week",
+                  tasks: review.done.length,
+                  marks: review.habits.reduce((sum, entry) => sum + entry.days, 0),
+                  workouts: review.workouts.count,
+                }}
+              />
+            )}
+          </div>
           <section className="sticky-note">
             <h2 className="font-display text-2xl font-semibold">Últimos 7 dias</h2>
             <p className="font-display text-lg">

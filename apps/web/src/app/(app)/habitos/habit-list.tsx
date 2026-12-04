@@ -14,6 +14,7 @@ import {
 import { Circle, CircleCheck, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { WorkBadge } from "@/components/area-chips";
+import { ShareButton } from "@/components/share-button";
 import { useSwipe } from "@/lib/swipe";
 import { PeriodSections } from "@/components/period-sections";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
@@ -62,6 +63,8 @@ function status(habit: Habit, today: string): string {
   }
   return parts.join(" · ");
 }
+
+const streakOf = (habit: Habit, today: string) => habitStreak(habit.days, today, habit);
 
 function HabitRow({ habit, today, waiting, spaces }: RowProps) {
   const [editing, setEditing] = useState(false);
@@ -132,6 +135,14 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
         )}
       </div>
       </div>
+      {streakOf(habit, today) >= 3 && (
+        <div className="ml-12">
+          <ShareButton
+            label="Compartilhar a sequência"
+            card={{ kind: "streak", title: habit.title, count: streakOf(habit, today), unit: habit.timesPerWeek ? "semanas" : "dias" }}
+          />
+        </div>
+      )}
       <details className="ml-12">
         <summary
           aria-label={`Histórico de ${habit.title}`}

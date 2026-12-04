@@ -10,6 +10,7 @@ import {
   MAX_GOAL_WHY,
 } from "@aurevo/core";
 import { AreaChips, WorkBadge } from "@/components/area-chips";
+import { ShareButton } from "@/components/share-button";
 import { useArea } from "@/lib/use-area";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
@@ -54,6 +55,7 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
         {goal.done && <span className="ml-2 text-[0.8125rem] font-semibold text-positive">Concluída</span>}
       </h2>
       {goal.why && <p className="text-ink-muted break-words">{goal.why}</p>}
+      {goal.done && <ShareButton label="Compartilhar a conquista" card={{ kind: "goal", title: goal.title }} />}
       <p className="text-[0.8125rem] text-ink-muted">
         {goal.targetDay ? `${shortDay(goal.targetDay)} · ${goalDeadlineText(left)}` : "Sem data"}
       </p>
