@@ -16,7 +16,7 @@ import { ModalButton } from "@/components/modal";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import { loadInstallments, loadOpenInvoices, type InvoiceEntry } from "@/lib/server/credit";
-import { activeAccounts, loadMoney, type CardAccount } from "@/lib/server/money";
+import { activeAccounts, loadMoneyCached, type CardAccount } from "@/lib/server/money";
 import { CardDetails, Forecast, PayInvoice } from "../accounts-section";
 import { deleteTransaction } from "../actions";
 import { AddAccountForm } from "../add-account-form";
@@ -163,7 +163,7 @@ function CardBlock({
 }: {
   card: CardAccount;
   entries: InvoiceEntry[];
-  money: Awaited<ReturnType<typeof loadMoney>>;
+  money: Awaited<ReturnType<typeof loadMoneyCached>>;
 }) {
   const sources = activeAccounts(money.accounts).filter((a) => a.kind !== "credit_card");
   const used = Math.max(0, -card.totalCents);
@@ -207,7 +207,7 @@ export default async function CardsPage() {
   if (!session) redirect("/dinheiro");
   const { supabase, userId } = session;
 
-  const money = await loadMoney(supabase, userId);
+  const money = await loadMoneyCached(supabase, userId);
   const [installments, invoices] = await Promise.all([
     loadInstallments(supabase, userId),
     loadOpenInvoices(supabase, userId, money.cards, money.today),

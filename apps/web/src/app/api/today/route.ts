@@ -10,6 +10,7 @@ import {
   type Tracker,
 } from "@aurevo/core";
 import { apiSession, json } from "@/lib/server/api";
+import { dataVersion, etagFor, jsonWithEtag, notModified } from "@/lib/server/version";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { fetchAll } from "@/lib/server/fetch-all";
 import { loadWorkoutData } from "@/lib/server/workouts";
@@ -17,10 +18,17 @@ import { loadWorkoutData } from "@/lib/server/workouts";
 /** Janela de histórico lida para calcular a sequência dos hábitos. */
 const HISTORY_DAYS = 400;
 
-export async function GET() {
+export async function GET(request: Request) {
   const session = await apiSession();
   if ("response" in session) return session.response;
   const { supabase, userId } = session;
+
+  // Se nada mudou desde a última vez, o aparelho já tem tudo: responde sem refazer as consultas.
+  // A versão é lida antes dos dados, então os dados são pelo menos tão novos quanto ela.
+  const version = await dataVersion(supabase);
+  const etag = version === null ? null : etagFor("today", userId, version);
+  const same = etag ? notModified(request, etag) : null;
+  if (same) return same;
 
   const start = new Date();
   start.setUTCDate(start.getUTCDate() - HISTORY_DAYS);
@@ -40,7 +48,8 @@ export async function GET() {
   // Só um aviso (RN-110): se não der para contar, o resto da tela continua valendo.
   const awaiting = family?.isGuardian ? await supabase.rpc("kids_awaiting") : null;
 
-  const [tasks, habits, listItems, lists, bought] = await Promise.all([
+  // Tudo o que não depende de outra resposta sai junto: treinos e a contagem de contas também.
+  const [tasks, habits, listItems, lists, bought, workouts, accounts] = await Promise.all([
     supabase
       .from("items")
       .select("id, title, due_at, done_at, created_at, data, previous_task_id, parent_task_id, space_id, owner_id")
@@ -84,8 +93,11 @@ export async function GET() {
       .not("done_at", "is", null)
       .order("done_at", { ascending: false })
       .limit(1000),
+    loadWorkoutData(supabase, userId, shared).catch(() => null),
+    // Só para saber se a pessoa já tem conta no Dinheiro (primeiros passos).
+    supabase.from("accounts").select("id", { count: "exact", head: true }).eq("owner_id", userId),
   ]);
-  if (tasks.error || habits.error || listItems.error || lists.error || bought.error) {
+  if (tasks.error || habits.error || listItems.error || lists.error || bought.error || !workouts || accounts.error) {
     return json({ error: "temporary" }, 503);
   }
 
@@ -95,49 +107,42 @@ export async function GET() {
     .map((row) => (row.data.tracker as Tracker | undefined)?.start)
     .reduce<string>((first, day) => (day && day < first ? day : first), todayInSaoPaulo(start));
   type Check = { item_id: string; day: string; user_id: string; amount: number };
-  const checks = habits.data.length
-    ? await fetchAll<Check>((from, to) =>
-        supabase
-          .from("habit_checks")
-          .select("item_id, day, user_id, amount")
-          .in(
-            "item_id",
-            habits.data.map((row) => row.id),
-          )
-          .gte("day", since)
-          .order("day")
-          .order("item_id")
-          .order("user_id")
-          .range(from, to),
-      ).catch(() => null)
-    : [];
-  if (!checks) return json({ error: "temporary" }, 503);
-  // As anotações são só da própria pessoa: o banco não entrega as de mais ninguém.
   type Note = { item_id: string; day: string; note: string };
-  const notes = habits.data.length
-    ? await fetchAll<Note>((from, to) =>
-        supabase
-          .from("habit_notes")
-          .select("item_id, day, note")
-          .gte("day", since)
-          .order("day")
-          .order("item_id")
-          .range(from, to),
-      ).catch(() => null)
-    : [];
-  if (!notes) return json({ error: "temporary" }, 503);
+  const [checks, notes] = habits.data.length
+    ? await Promise.all([
+        fetchAll<Check>((from, to) =>
+          supabase
+            .from("habit_checks")
+            .select("item_id, day, user_id, amount")
+            .in(
+              "item_id",
+              habits.data.map((row) => row.id),
+            )
+            .gte("day", since)
+            .order("day")
+            .order("item_id")
+            .order("user_id")
+            .range(from, to),
+        ).catch(() => null),
+        // As anotações são só da própria pessoa: o banco não entrega as de mais ninguém.
+        fetchAll<Note>((from, to) =>
+          supabase
+            .from("habit_notes")
+            .select("item_id, day, note")
+            .gte("day", since)
+            .order("day")
+            .order("item_id")
+            .range(from, to),
+        ).catch(() => null),
+      ])
+    : [[] as Check[], [] as Note[]];
+  if (!checks || !notes) return json({ error: "temporary" }, 503);
   const checksOf = new Map<string, Check[]>();
   for (const check of checks) {
     const known = checksOf.get(check.item_id);
     if (known) known.push(check);
     else checksOf.set(check.item_id, [check]);
   }
-
-  const workouts = await loadWorkoutData(supabase, userId, shared).catch(() => null);
-  if (!workouts) return json({ error: "temporary" }, 503);
-  // Só para saber se a pessoa já tem conta no Dinheiro (primeiros passos).
-  const accounts = await supabase.from("accounts").select("id", { count: "exact", head: true }).eq("owner_id", userId);
-  if (accounts.error) return json({ error: "temporary" }, 503);
 
   const sharing = (
     row: { space_id: string; owner_id: string | null },
@@ -295,5 +300,5 @@ export async function GET() {
     }));
   }
 
-  return json({ userId, data });
+  return jsonWithEtag({ userId, data }, etag);
 }

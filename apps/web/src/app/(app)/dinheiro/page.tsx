@@ -7,11 +7,12 @@ import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { horizonText } from "@/lib/horizon-text";
 import { loadCouple } from "@/lib/server/couple";
-import { activeAccounts, loadMoney } from "@/lib/server/money";
+import { activeAccounts, loadMoneyCached } from "@/lib/server/money";
 import { DEMO_FREE_MONEY } from "../hoje/demo-data";
 import { AccountsSection } from "./accounts-section";
 import { BillsSection, ExpectedIncomeSection } from "./bills-section";
 import { pageSession } from "./money-session";
+import { MoneyPanels } from "./money-panels";
 import { MoneyTabs } from "./money-tabs";
 import { PurchaseSimulator } from "./purchase-simulator";
 import { ReceivablesSection, RecentSection } from "./sections";
@@ -31,7 +32,7 @@ export default async function MoneyPage() {
   }
 
   const [money, couple] = await Promise.all([
-    loadMoney(session.supabase, session.userId),
+    loadMoneyCached(session.supabase, session.userId),
     loadCouple(session.supabase, session.userId),
   ]);
   const sources = money.accounts.length;
@@ -40,7 +41,10 @@ export default async function MoneyPage() {
     <>
       <PageHeader title="Dinheiro" />
       <MoneyTabs />
-      <div className="flex flex-col gap-4">
+      <MoneyPanels
+        overdue={money.unpaidBills.filter((bill) => bill.dueDay < money.today).length}
+        summary={
+          <>
         {activeAccounts(money.accounts).length > 0 && (
           <EntryButtons canTransfer={activeAccounts(money.accounts).length > 1} />
         )}
@@ -56,9 +60,8 @@ export default async function MoneyPage() {
               result={money.overview}
               // RN-068: de onde vem o número.
               note={`${horizonText(money.overview.horizon)} · Baseado em ${sources} ${sources === 1 ? "conta cadastrada" : "contas cadastradas"}.`}
-              open
             />
-            <AlertList alerts={money.alerts} />
+            <AlertList alerts={money.alerts} limit={2} />
             <ModalButton label="Posso comprar?" variant="ghost" className="w-full">
               <PurchaseSimulator
                 freeCents={money.overview.freeCents}
@@ -68,16 +71,18 @@ export default async function MoneyPage() {
             </ModalButton>
           </>
         )}
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <AccountsSection {...money} />
+          </>
+        }
+        accounts={<AccountsSection {...money} />}
+        bills={
+          <>
             <BillsSection {...money} />
             <ExpectedIncomeSection {...money} />
             <ReceivablesSection {...money} />
-          </div>
-          <RecentSection {...money} hasPartner={Boolean(couple?.partner)} />
-        </div>
-      </div>
+          </>
+        }
+        recent={<RecentSection {...money} hasPartner={Boolean(couple?.partner)} />}
+      />
     </>
   );
 }

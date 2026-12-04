@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { MoneyField, SelectField } from "@/components/fields";
 import { PageHeader } from "@/components/page-header";
-import { loadMoney } from "@/lib/server/money";
+import { loadMoneyCached } from "@/lib/server/money";
 import { pageSession } from "../money-session";
 import { MoneyTabs } from "../money-tabs";
 import { saveBudget } from "../planning-actions";
@@ -14,7 +14,7 @@ import { GoalsSection } from "./goals-section";
 
 export const metadata: Metadata = { title: "Planejamento" };
 
-type Money = Awaited<ReturnType<typeof loadMoney>>;
+type Money = Awaited<ReturnType<typeof loadMoneyCached>>;
 
 function BudgetsSection({ budgets, spent, categories }: Money) {
   return (
@@ -51,7 +51,7 @@ function BudgetsSection({ budgets, spent, categories }: Money) {
 export default async function PlanningPage() {
   const session = await pageSession();
   if (!session) redirect("/dinheiro");
-  const money = await loadMoney(session.supabase, session.userId);
+  const money = await loadMoneyCached(session.supabase, session.userId);
 
   return (
     <>

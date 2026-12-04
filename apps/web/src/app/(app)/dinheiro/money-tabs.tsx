@@ -14,16 +14,20 @@ const TABS = [
 export function MoneyTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Dinheiro" className="mb-4 grid grid-cols-6 gap-1 rounded-3xl bg-surface-300 p-1 sm:grid-cols-5 sm:rounded-full">
-      {TABS.map((tab, index) => {
+    // No celular as cinco abas correm de lado, numa linha só, em vez de quebrar em duas.
+    <nav aria-label="Dinheiro" className="mb-3 flex gap-1 overflow-x-auto rounded-full bg-surface-300 p-1 [scrollbar-width:none] sm:grid sm:grid-cols-5 [&::-webkit-scrollbar]:hidden">
+      {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            // No celular são três em cima e dois embaixo.
-            className={`flex min-h-11 items-center justify-center rounded-full px-2 text-[0.9375rem] font-semibold sm:col-span-1 ${index < 3 ? "col-span-2" : "col-span-3"} ${active ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
+            ref={(node) => {
+              // A aba atual fica à vista, mesmo quando a linha corre de lado.
+              if (active) node?.scrollIntoView({ inline: "center", block: "nearest" });
+            }}
+            className={`flex min-h-11 shrink-0 items-center justify-center rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap sm:col-span-1 sm:px-2 ${active ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
           >
             {tab.label}
           </Link>

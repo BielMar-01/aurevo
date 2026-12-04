@@ -116,21 +116,33 @@ type State =
   | { kind: "ready"; summary: MoneySummary };
 
 /**
- * O dinheiro vem sempre da rede e fica só na memória: a tela Hoje funciona sem internet,
- * mas um saldo antigo guardado no aparelho enganaria.
+ * Último resumo recebido, só na memória desta aba (nunca no aparelho: um saldo antigo guardado enganaria).
+ * Ao voltar para Hoje, a tela já mostra o que tinha e só pergunta ao servidor "mudou?".
  */
+const lastSummary = new Map<string, { etag: string | null; summary: MoneySummary }>();
+
 function useMoneySummary(userId: string) {
-  const [state, setState] = useState<State>({ kind: "loading" });
+  const [state, setState] = useState<State>(() => {
+    const known = lastSummary.get(userId);
+    return known ? { kind: "ready", summary: known.summary } : { kind: "loading" };
+  });
   const latest = useRef(0);
 
   const refresh = useCallback(async () => {
     const request = ++latest.current;
     let next: State;
     try {
-      const response = await fetch("/api/money", { cache: "no-store" });
-      if (response.ok) {
+      const known = lastSummary.get(userId);
+      const response = await fetch("/api/money", {
+        cache: "no-store",
+        ...(known?.etag ? { headers: { "If-None-Match": known.etag } } : {}),
+      });
+      if (response.status === 304 && known) {
+        next = { kind: "ready", summary: known.summary };
+      } else if (response.ok) {
         const summary = (await response.json()) as MoneySummary;
         // Outra pessoa entrou neste aparelho: a tela aberta não é dela.
+        if (summary.userId === userId) lastSummary.set(userId, { etag: response.headers.get("ETag"), summary });
         next = summary.userId === userId ? { kind: "ready", summary } : { kind: "hidden" };
       } else {
         // Sessão vencida já é avisada pela faixa de sincronização.

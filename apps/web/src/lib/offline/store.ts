@@ -154,6 +154,26 @@ async function flush(owner: string): Promise<number> {
   }
 }
 
+/** Busca /api/today. Com a etiqueta do que já está guardado, o servidor pode responder 304 (null aqui). */
+async function fetchSnapshot(etag: string | null): Promise<{ userId: string; data: TodayData; etag: string | null } | null> {
+  let response: Response;
+  try {
+    response = await fetch("/api/today", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+      ...(etag ? { headers: { "If-None-Match": etag } } : {}),
+    });
+  } catch {
+    throw new SyncFailure("unreachable");
+  }
+  if (response.status === 304) return null;
+  if (response.status === 401) throw new SyncFailure("auth");
+  if (response.status === 409) throw new SyncFailure("wrong_user");
+  if (!response.ok) throw new SyncFailure("error");
+  const body = (await response.json()) as { userId: string; data: TodayData };
+  return { ...body, etag: response.headers.get("ETag") };
+}
+
 async function runOnce(owner: string) {
   if (!navigator.onLine) {
     stalled ||= Boolean(state.local?.queue.length);
@@ -163,11 +183,21 @@ async function runOnce(owner: string) {
   publish({ status: "syncing", catchingUp: stalled });
   try {
     const sent = await flush(owner);
-    const snapshot = await request<{ userId: string; data: TodayData }>("/api/today");
-    if (snapshot.userId !== owner) throw new SyncFailure("wrong_user");
-    await write(
-      mine((current) => ({ ...current, data: snapshot.data, savedAt: new Date().toISOString() })),
-    );
+    // Só pede "se mudou" quando há dados guardados e nada foi enviado agora (o que se enviou muda a versão).
+    const have = state.local;
+    const etag = sent === 0 && have?.userId === owner && have.data ? (have.etag ?? null) : null;
+    const snapshot = await fetchSnapshot(etag);
+    if (snapshot) {
+      if (snapshot.userId !== owner) throw new SyncFailure("wrong_user");
+      await write(
+        mine((current) => ({
+          ...current,
+          data: snapshot.data,
+          etag: snapshot.etag,
+          savedAt: new Date().toISOString(),
+        })),
+      );
+    }
     publish({ status: "idle" });
     if (stalled && sent > 0) announce(sent);
     stalled = false;

@@ -1,20 +1,27 @@
 import { budgetLines } from "@aurevo/core";
 import type { MoneySummary } from "@/lib/money-summary";
 import { apiSession, json } from "@/lib/server/api";
-import { loadMoney } from "@/lib/server/money";
+import { loadMoneyCached } from "@/lib/server/money";
+import { dataVersion, etagFor, jsonWithEtag, notModified } from "@/lib/server/version";
 
 /** Quantos dias à frente uma conta já aparece em Hoje. */
 const SOON_DAYS = 7;
 
-/** Resumo do dinheiro para a tela Hoje. Nunca é guardado no aparelho. */
-export async function GET() {
+/** Resumo do dinheiro para a tela Hoje. Não é guardado no aparelho: só fica na memória da tela, com a etiqueta para perguntar "mudou?". */
+export async function GET(request: Request) {
   const session = await apiSession();
   if ("response" in session) return session.response;
   const { supabase, userId } = session;
 
+  // Nada mudou desde a última vez: o aparelho já tem este resumo.
+  const version = await dataVersion(supabase);
+  const etag = version === null ? null : etagFor("money", userId, version);
+  const same = etag ? notModified(request, etag) : null;
+  if (same) return same;
+
   let money;
   try {
-    money = await loadMoney(supabase, userId);
+    money = await loadMoneyCached(supabase, userId);
   } catch {
     return json({ error: "temporary" }, 503);
   }
@@ -34,5 +41,5 @@ export async function GET() {
     alerts: money.alerts.filter((alert) => alert.type !== "bill"),
     budgets: budgetLines(money.budgets, money.spent),
   };
-  return json(summary);
+  return jsonWithEtag(summary, etag);
 }

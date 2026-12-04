@@ -4,7 +4,7 @@ import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { CheckField, Field, MoneyField, SelectField } from "@/components/fields";
 import { asInput } from "@/lib/money-input-value";
-import { loadMoney } from "@/lib/server/money";
+import { loadMoneyCached } from "@/lib/server/money";
 import { saveSafetyMargin } from "../../dinheiro/actions";
 import {
   addCategory,
@@ -17,7 +17,7 @@ import { Demo, SettingsPage, settingsSession } from "../parts";
 
 export const metadata: Metadata = { title: "Ajustes do Dinheiro" };
 
-type Money = Awaited<ReturnType<typeof loadMoney>>;
+type Money = Awaited<ReturnType<typeof loadMoneyCached>>;
 
 function CategoriesSection({ categories }: Money) {
   const groups = [
@@ -119,7 +119,7 @@ function SettingsSection({ fixedSafetyMarginCents, horizonChoice, muted }: Money
 export default async function MoneySettingsPage() {
   const session = await settingsSession();
   if (!session) return <Demo title="Dinheiro" />;
-  const money = await loadMoney(session.supabase, session.userId);
+  const money = await loadMoneyCached(session.supabase, session.userId);
   return (
     <SettingsPage title="Dinheiro">
       <SettingsSection {...money} />

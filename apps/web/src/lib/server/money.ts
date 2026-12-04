@@ -26,6 +26,7 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { homesOf, loadSharedSpaces } from "./couple";
 import { fetchAll } from "./fetch-all";
+import { dataVersion, memoryKey, remembered } from "./version";
 
 export interface Account {
   id: string;
@@ -544,4 +545,13 @@ export async function loadMoney(supabase: SupabaseClient, userId: string) {
     transactions: recent.data as unknown as TransactionRow[],
     overview,
   };
+}
+
+/**
+ * O mesmo cálculo de loadMoney, guardado na memória do servidor enquanto nada mudar para a pessoa
+ * (RN-181). O resultado é só de leitura: quem usa não pode alterá-lo.
+ */
+export async function loadMoneyCached(supabase: SupabaseClient, userId: string) {
+  const version = await dataVersion(supabase);
+  return remembered(memoryKey("money", userId, version), () => loadMoney(supabase, userId));
 }

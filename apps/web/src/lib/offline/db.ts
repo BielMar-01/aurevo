@@ -6,6 +6,8 @@ export interface LocalState {
   /** Último estado recebido do servidor; null antes da primeira sincronização. */
   data: TodayData | null;
   savedAt: string | null;
+  /** A etiqueta da última resposta de /api/today: com ela o servidor diz "não mudou" sem refazer tudo. */
+  etag?: string | null;
   queue: Operation[];
   /** Nomes do que o servidor recusou, até a pessoa ver o aviso. */
   rejected: string[];
