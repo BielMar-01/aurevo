@@ -1,4 +1,4 @@
-import { parseGroupFeed, type GroupFeed } from "@aurevo/core";
+import { isChallengeMetric, parseGroupFeed, type Challenge, type GroupFeed } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface GroupListItem {
@@ -83,4 +83,20 @@ export async function loadGroup(
     people: feed.members.map((m) => ({ memberId: m.member_id, name: m.name, isMe: m.is_me })),
     myHabits: habits.data.map((h) => ({ id: h.id, title: h.title, shared: sharedIds.has(h.id) })),
   };
+}
+
+/** Os desafios do grupo, do que termina por último ao que terminou antes. A RLS só mostra a quem é do grupo. */
+export async function loadChallenges(supabase: SupabaseClient, spaceId: string): Promise<Challenge[]> {
+  const { data, error } = await supabase
+    .from("group_challenges")
+    .select("id, title, metric, target, start_day, end_day")
+    .eq("space_id", spaceId)
+    .order("end_day", { ascending: false })
+    .limit(20);
+  if (error) throw new Error("groups_unavailable");
+  return (data ?? []).flatMap((row): Challenge[] =>
+    isChallengeMetric(row.metric)
+      ? [{ id: row.id as string, title: row.title as string, metric: row.metric, target: row.target as number, startDay: row.start_day as string, endDay: row.end_day as string }]
+      : [],
+  );
 }

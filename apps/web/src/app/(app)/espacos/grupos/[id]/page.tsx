@@ -14,10 +14,11 @@ import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { DetailRow } from "@/components/detail-row";
 import { EmptyState, PageHeader } from "@/components/page-header";
-import { loadGroup } from "@/lib/server/groups";
+import { loadChallenges, loadGroup } from "@/lib/server/groups";
 import { createClient } from "@/lib/supabase/server";
 import { InviteBox } from "../../invite-box";
 import { deleteGroup, leaveGroup, removeGroupMember, renameGroup } from "../actions";
+import { Challenges } from "../challenges";
 import { SharePanel } from "../share-panel";
 import { Strip } from "../strip";
 
@@ -117,6 +118,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   }
   if (group === null) notFound();
 
+  const challenges = await loadChallenges(supabase, group.id).catch(() => []);
   const members = group.feed.members.map((m) => summarizeMember(m, group.feed.today));
   const totals = groupTotals(members);
   // Quem lê primeiro é a própria pessoa.
@@ -145,6 +147,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <MemberCard key={member.memberId} member={member} />
           ))}
         </div>
+
+        <Challenges spaceId={group.id} challenges={challenges} feed={group.feed} isOwner={group.isOwner} />
 
         <SharePanel
           spaceId={group.id}

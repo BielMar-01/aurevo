@@ -1,6 +1,6 @@
 "use server";
 
-import { cleanGroupName } from "@aurevo/core";
+import { cleanGroupName, isChallengeMetric, MAX_CHALLENGE_DAYS, MAX_CHALLENGE_TARGET } from "@aurevo/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -100,5 +100,42 @@ export async function setGroupWorkouts(spaceId: string, on: boolean): Promise<Ac
   const { error } = await supabase
     .from("space_shares")
     .upsert({ space_id: spaceId, user_id: userId, key: "workouts", enabled: on }, { onConflict: "space_id,user_id,key" });
+  return finish(error, spaceId);
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function createChallenge(spaceId: string, form: FormData): Promise<ActionResult> {
+  const title = String(form.get("title") ?? "").trim().replace(/\s+/g, " ");
+  const metric = String(form.get("metric") ?? "");
+  const target = Number(form.get("target"));
+  const start = String(form.get("start") ?? "");
+  const end = String(form.get("end") ?? "");
+  if (!UUID.test(spaceId)) return { error: GENERIC };
+  if (title.length < 2 || title.length > 60) return { error: "O nome do desafio tem de 2 a 60 letras." };
+  if (!isChallengeMetric(metric)) return { error: "Escolha o que o desafio conta." };
+  if (!Number.isInteger(target) || target < 1 || target > MAX_CHALLENGE_TARGET) return { error: `A meta de cada pessoa vai de 1 a ${MAX_CHALLENGE_TARGET}.` };
+  if (!DAY.test(start) || !DAY.test(end) || Number.isNaN(Date.parse(`${start}T12:00:00Z`)) || Number.isNaN(Date.parse(`${end}T12:00:00Z`))) return { error: "Confira as datas." };
+  if (end < start) return { error: "O fim não pode ser antes do começo." };
+  if ((Date.parse(`${end}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`)) / 86_400_000 > MAX_CHALLENGE_DAYS - 1) return { error: `O desafio dura no máximo ${MAX_CHALLENGE_DAYS} dias.` };
+  const { supabase, userId } = await session();
+  const { error } = await supabase
+    .from("group_challenges")
+    .insert({ space_id: spaceId, created_by: userId, title, metric, target, start_day: start, end_day: end });
+  if (error?.message.includes("too_many_challenges")) {
+    finish(null, spaceId);
+    return { error: "O grupo já tem 10 desafios. Apague algum." };
+  }
+  if (error?.code === "42501") {
+    finish(null, spaceId);
+    return { error: MESSAGES.owner_only };
+  }
+  return finish(error, spaceId);
+}
+
+export async function deleteChallenge(spaceId: string, challengeId: string): Promise<ActionResult> {
+  if (!UUID.test(spaceId) || !UUID.test(challengeId)) return { error: GENERIC };
+  const { supabase } = await session();
+  const { error } = await supabase.from("group_challenges").delete().eq("id", challengeId).eq("space_id", spaceId);
   return finish(error, spaceId);
 }
