@@ -35,6 +35,7 @@ export * from "./group";
 export * from "./period";
 export * from "./care";
 export * from "./challenge";
+export * from "./gesture";
 export * from "./health";
 export * from "./life-goal";
 export * from "./program";
