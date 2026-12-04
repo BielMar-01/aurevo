@@ -63,11 +63,32 @@ export async function createPlan(form: FormData): Promise<Result & { id?: string
   const name = text(form, "name");
   if (!isUuid(planId) || !name || name.length > SHEET_LIMITS.name) return INVALID;
   const current = await session();
-  const space = await spaceFor(current, text(form, "share") || "mine");
+  const parent = text(form, "parent");
+  let space: string | null;
+  if (parent) {
+    // Subficha: nasce no espaço da ficha mãe, que precisa ser da própria pessoa.
+    if (!isUuid(parent)) return INVALID;
+    const found = await current.supabase
+      .from("workout_plans")
+      .select("space_id")
+      .eq("id", parent)
+      .eq("owner_id", current.userId)
+      .eq("is_group", true)
+      .maybeSingle();
+    space = found.data?.space_id ?? null;
+  } else {
+    space = await spaceFor(current, text(form, "share") || "mine");
+  }
   if (!space) return { error: GENERIC };
-  const { error } = await current.supabase
-    .from("workout_plans")
-    .insert({ id: planId, space_id: space, owner_id: current.userId, name });
+  const { error } = await current.supabase.from("workout_plans").insert({
+    id: planId,
+    space_id: space,
+    owner_id: current.userId,
+    name,
+    ...(parent ? { parent_id: parent } : {}),
+    ...(text(form, "group") === "on" ? { is_group: true } : {}),
+  });
+  if (error && error.code === "23514") return { error: "Uma ficha mãe leva até 20 subfichas." };
   if (error && error.code !== DUPLICATE) return { error: GENERIC };
   refresh();
   return { id: planId };

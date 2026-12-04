@@ -2,6 +2,7 @@
 
 import {
   SHARED_SPACES,
+  SHEET_LIMITS,
   startWorkout,
   TIMER_KINDS,
   type SavedWorkout,
@@ -90,13 +91,22 @@ const beginNow = (plan: Plan | null, data: WorkoutData) =>
 function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) {
   const [starting, setStarting] = useState(false);
   // A ficha pedida vem primeiro.
-  const plans = [...data.plans].sort((a, b) => Number(b.id === wanted) - Number(a.id === wanted));
+  // As fichas mãe não treinam: o que treina são as subfichas, escritas como "Mãe · Sub".
+  const names = new Map(data.plans.map((plan) => [plan.id, plan.name]));
+  const label = (plan: Plan) => (plan.parentId && names.get(plan.parentId) ? `${names.get(plan.parentId)} · ${plan.name}` : plan.name);
+  const plans = data.plans
+    .filter((plan) => !plan.group)
+    .sort(
+      (a, b) =>
+        Number(b.id === wanted) - Number(a.id === wanted) || label(a).localeCompare(label(b), "pt-BR"),
+    );
 
   async function start(plan: Plan | null) {
     if (starting) return;
     setStarting(true);
     primeAlarm();
-    const next = beginNow(plan, data);
+    // O treino leva o nome completo ("Mãe · Sub"), cortado no limite do nome de uma ficha.
+    const next = beginNow(plan && { ...plan, name: label(plan).slice(0, SHEET_LIMITS.name) }, data);
     // Se outra aba já começou um treino, ele fica.
     if (!(await changeWorkout((current) => current ?? next))) setStarting(false);
     window.scrollTo({ top: 0 });
@@ -117,7 +127,7 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
         {plans.map((plan) => (
           <li key={plan.id} className="flex items-center gap-3 py-2">
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold break-words">{plan.name}</span>
+              <span className="block font-semibold break-words">{label(plan)}</span>
               <span className="block text-[0.8125rem] text-ink-muted">
                 {plan.entries.length === 0
                   ? "Sem exercícios ainda"
@@ -129,7 +139,7 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
             {plan.entries.length > 0 && (
               <button
                 type="button"
-                aria-label={`Começar: ${plan.name}`}
+                aria-label={`Começar: ${label(plan)}`}
                 disabled={starting}
                 onClick={() => void start(plan)}
                 className={plan.id === wanted ? "button-primary" : "button-ghost"}

@@ -26,6 +26,10 @@ export interface Plan {
   space: SharedSpace | null;
   /** Quem criou, quando não foi a própria pessoa. */
   author?: string;
+  /** Ficha mãe: só guarda subfichas. */
+  group: boolean;
+  /** Subficha: o id da ficha mãe. */
+  parentId: string | null;
 }
 
 interface PlanRow {
@@ -35,9 +39,11 @@ interface PlanRow {
   name: string;
   entries: unknown;
   version: number;
+  is_group: boolean;
+  parent_id: string | null;
 }
 
-export const PLAN_COLUMNS = "id, space_id, owner_id, name, entries, version";
+export const PLAN_COLUMNS = "id, space_id, owner_id, name, entries, version, is_group, parent_id";
 
 /** O banco já confere as regras; aqui só garantimos o formato antes de mostrar. */
 export const readEntries = (value: unknown): SheetEntry[] =>
@@ -62,6 +68,8 @@ function toPlan(row: PlanRow, spaces: SharedSpaces, userId: string): Plan {
     name: row.name,
     entries: readEntries(row.entries),
     version: row.version,
+    group: row.is_group,
+    parentId: row.parent_id,
     mine,
     space,
     ...(mine ? {} : { author: author || "outra pessoa" }),
@@ -191,12 +199,14 @@ export async function loadWorkoutData(
   const workouts = toWorkouts(logs.data as LogRow[]);
   const since = Date.now() - WEEK_DAYS * 86_400_000;
   return {
-    plans: plans.map(({ id, name, entries, space, author }) => ({
+    plans: plans.map(({ id, name, entries, space, author, group, parentId }) => ({
       id,
       name,
       entries,
       space,
       author: author ?? null,
+      group,
+      parentId,
     })),
     custom,
     last: lastSets(workouts),

@@ -356,7 +356,17 @@ export type TodayCard = keyof typeof TODAY_CARDS;
 
 /** O que é preciso para treinar sem internet. */
 export interface WorkoutData {
-  plans: { id: string; name: string; entries: SheetEntry[]; space?: SharedSpace | null; author?: string | null }[];
+  plans: {
+    id: string;
+    name: string;
+    entries: SheetEntry[];
+    space?: SharedSpace | null;
+    author?: string | null;
+    /** Ficha mãe: só guarda subfichas. Ausente no que foi guardado antes. */
+    group?: boolean;
+    /** Subficha: o id da ficha mãe. */
+    parentId?: string | null;
+  }[];
   custom: { id: string; name: string; muscle: Muscle; modality: Modality }[];
   /** A última vez de cada exercício, para já vir com a carga. */
   last: LastSets;

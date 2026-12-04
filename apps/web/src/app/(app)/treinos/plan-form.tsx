@@ -14,20 +14,34 @@ interface Fields {
   share?: SharedSpace | null;
 }
 
-function PlanFields({ spaces, name, share }: Fields) {
+function PlanFields({
+  spaces,
+  name,
+  share,
+  group,
+  parent,
+}: Fields & { group?: boolean; parent?: string }) {
   return (
     <>
       <Field
-        label="Nome da ficha"
+        label={group ? "Nome da ficha mãe" : parent ? "Nome da subficha" : "Nome da ficha"}
         name="name"
         defaultValue={name}
         maxLength={SHEET_LIMITS.name}
-        placeholder="Ex.: Treino A, peito e tríceps"
+        placeholder={group ? "Ex.: Hipertrofia, 4 dias" : parent ? "Ex.: Ombro" : "Ex.: Treino A, peito e tríceps"}
         autoComplete="off"
         autoFocus
         required
       />
-      {spaces.length > 0 && (
+      {group && <input type="hidden" name="group" value="on" />}
+      {parent && <input type="hidden" name="parent" value={parent} />}
+      {group && (
+        <p className="text-[0.8125rem] text-ink-muted">
+          A ficha mãe reúne subfichas, como Ombro, Costas ou Tiro. Os exercícios ficam em cada subficha.
+        </p>
+      )}
+      {/* A subficha fica no espaço da mãe. */}
+      {!parent && spaces.length > 0 && (
         <SelectField
           label="Quem vê"
           name="share"
@@ -38,7 +52,7 @@ function PlanFields({ spaces, name, share }: Fields) {
           ]}
         />
       )}
-      {spaces.length > 0 && (
+      {!parent && spaces.length > 0 && (
         <p className="text-[0.8125rem] text-ink-muted">
           Numa ficha compartilhada, as outras pessoas veem e podem copiar. Só você muda a sua.
         </p>
@@ -47,15 +61,23 @@ function PlanFields({ spaces, name, share }: Fields) {
   );
 }
 
-/** A ficha nasce vazia e abre em seguida, para receber os exercícios. */
-export function NewPlanForm({ spaces }: { spaces: SharedSpace[] }) {
+/** A ficha nasce vazia e abre em seguida, para receber os exercícios. group: ficha mãe. parent: subficha de uma mãe. */
+export function NewPlanForm({
+  spaces,
+  group,
+  parent,
+}: {
+  spaces: SharedSpace[];
+  group?: boolean;
+  parent?: string;
+}) {
   const router = useRouter();
   const [firstId] = useState(() => crypto.randomUUID());
   return (
     <ActionForm
-      submitLabel="Criar ficha"
+      submitLabel={group ? "Criar ficha mãe" : parent ? "Criar subficha" : "Criar ficha"}
       initialOperationId={firstId}
-      successMessage="Ficha criada."
+      successMessage={group ? "Ficha mãe criada." : parent ? "Subficha criada." : "Ficha criada."}
       action={async (form) => {
         const result = await createPlan(form);
         if (result.id) {
@@ -66,7 +88,7 @@ export function NewPlanForm({ spaces }: { spaces: SharedSpace[] }) {
         return result;
       }}
     >
-      <PlanFields spaces={spaces} />
+      <PlanFields spaces={spaces} group={group} parent={parent} />
     </ActionForm>
   );
 }

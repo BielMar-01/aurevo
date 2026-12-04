@@ -34,7 +34,9 @@ export default async function ProgramPage() {
         <WorkoutTabs current="/treinos/programa" />
         <ProgramScreen
           programs={programs}
-          plans={plans.map((p) => ({ id: p.id, name: p.name }))}
+          plans={plans
+            .filter((p) => !p.group)
+            .map((p) => ({ id: p.id, name: p.parentId ? `${plans.find((m) => m.id === p.parentId)?.name ?? ""} · ${p.name}` : p.name }))}
           logs={logs}
           today={todayInSaoPaulo()}
         />
