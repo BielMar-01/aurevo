@@ -3,6 +3,7 @@
 import {
   Dumbbell,
   HeartPulse,
+  PawPrint,
   House,
   ListTodo,
   PanelLeftClose,
@@ -33,6 +34,7 @@ const ITEMS = [
   { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
   { href: "/busca", label: "Buscar", icon: Search, wide: true },
   { href: "/treinos", label: "Treinos", icon: Dumbbell, wide: true },
+  { href: "/casa", label: "Casa e pets", icon: PawPrint, wide: true },
   { href: "/saude", label: "Saúde", icon: HeartPulse, wide: true },
   { href: "/espacos", label: "Espaços", icon: Users, wide: true },
   { href: "/perfil", label: "Perfil", icon: UserRound, wide: true },
