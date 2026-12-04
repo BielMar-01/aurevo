@@ -38,6 +38,21 @@ export interface AdminOverview {
   spaces: { couple: number; family: number; group: number };
 }
 
+export interface AdminReport {
+  days: number;
+  signups: { day: string; n: number }[];
+  active: { day: string; n: number }[];
+  dau: number;
+  wau: number;
+  mau: number;
+  accounts: number;
+  new_in_period: number;
+  funnel: { signed_up: number; created_something: number; active_3_days: number };
+  retention: { cohort: number; returned: number };
+  features: { key: string; people: number; created: number }[];
+  screens: { feature: string; hits: number }[];
+}
+
 export interface AdminAccount {
   id: string;
   name: string;

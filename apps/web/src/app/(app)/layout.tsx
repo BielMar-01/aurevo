@@ -7,6 +7,7 @@ import { EntryModal } from "@/components/entry-modal";
 import { ErrorReporter } from "@/components/error-reporter";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { PushResume } from "@/components/push-resume";
+import { UsageTracker } from "@/components/usage-tracker";
 import { UndoToast } from "@/components/undo-toast";
 import { supabaseEnv } from "@/lib/supabase/env";
 
@@ -21,6 +22,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <KidsLockWatcher />
       <PushResume publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />
       {!demo && <ErrorReporter />}
+      {!demo && <UsageTracker />}
       <AppNav />
       <UndoToast />
       <EntryModal />
