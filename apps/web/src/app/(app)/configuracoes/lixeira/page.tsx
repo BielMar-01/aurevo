@@ -4,10 +4,13 @@ import { TrashList, type TrashRow } from "./trash-list";
 
 export const metadata: Metadata = { title: "Lixeira" };
 
+/** O começo da janela de 30 dias. Fora do componente, porque depende da hora. */
+const windowStart = () => new Date(Date.now() - 30 * 86_400_000).toISOString();
+
 export default async function TrashPage() {
   const session = await settingsSession();
   if (!session) return <Demo title="Lixeira" />;
-  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const since = windowStart();
   // A segurança em linhas já deixa ver só o que é seu ou do que você compartilha.
   const { data, error } = await session.supabase
     .from("items")
