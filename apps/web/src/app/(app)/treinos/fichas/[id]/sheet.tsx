@@ -4,7 +4,8 @@ import {
   entrySummary,
   formatLoad,
   formatSeconds,
-  hasAnimation,
+  CATALOG,
+  exerciseSummary,
   MUSCLES,
   SHEET_LIMITS,
   type Exercise,
@@ -14,7 +15,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { ActionButton } from "@/components/action-button";
 import { DetailRow, Facts } from "@/components/detail-row";
-import { ExerciseAnimation } from "@/components/exercise-figure";
+import { MuscleFigure } from "@/components/muscle-figure";
 import { ModalButton } from "@/components/modal";
 import { changePlan, copyPlan } from "../../actions";
 import { EntryForm } from "../../entry-form";
@@ -63,7 +64,8 @@ function AddExercise({ planId, exercises }: { planId: string; exercises: Exercis
 function EntryDetails({ entry }: { entry: SheetEntry }) {
   return (
     <>
-      {hasAnimation(entry.exercise) && <ExerciseAnimation exercise={entry.exercise} name={entry.name} />}
+      <MuscleFigure muscles={CATALOG.find((e) => e.id === entry.exercise)?.muscles ?? [entry.muscle]} className="mx-auto max-w-xs" />
+      {exerciseSummary(entry.exercise) && <p className="text-ink-muted">{exerciseSummary(entry.exercise)}</p>}
       <Facts
         items={[
           ["Séries", entry.sets],

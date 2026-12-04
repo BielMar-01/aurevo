@@ -4,10 +4,11 @@ import {
   activeExercise,
   CATALOG,
   doneCount,
+  exerciseSummary,
   finishWorkout,
   formatLoad,
   formatSeconds,
-  hasAnimation,
+  MUSCLES,
   parseLoad,
   reduceWorkout,
   SHEET_LIMITS,
@@ -20,10 +21,10 @@ import {
   type SavedWorkout,
   type WorkoutAction,
 } from "@aurevo/core";
-import { Check } from "lucide-react";
-import { useState } from "react";
-import { ExerciseAnimation } from "@/components/exercise-figure";
+import { Check, ChevronLeft, ChevronRight, Flag } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ModalButton, useModal } from "@/components/modal";
+import { MuscleFigure } from "@/components/muscle-figure";
 import { primeAlarm } from "@/lib/alarm";
 import { changeWorkout, enqueue } from "@/lib/offline/store";
 import { ExerciseTags, useExerciseFilter } from "../exercise-filter";
@@ -123,25 +124,53 @@ function SetRow({ exercise, set, index, act }: {
   );
 }
 
-function ExerciseCard({ exercise, act }: { exercise: ActiveExercise; act: Act }) {
+/** Um exercício por tela: o desenho do corpo, um resumo curto e as séries. */
+function ExerciseSlide({
+  exercise,
+  info,
+  index,
+  total,
+  act,
+  next,
+}: {
+  exercise: ActiveExercise;
+  info: Exercise | undefined;
+  index: number;
+  total: number;
+  act: Act;
+  next: () => void;
+}) {
   const timed = exercise.sets[0]?.seconds !== undefined;
   const done = exercise.sets.filter((s) => s.done).length;
+  const all = done === exercise.sets.length;
+  const summary = exerciseSummary(exercise.exercise);
+  const muscles = info?.muscles ?? [exercise.muscle];
   return (
-    <section aria-label={exercise.name} className="card py-3">
-      <h2 className="font-display text-xl font-semibold break-words">{exercise.name}</h2>
-      <p className="text-[0.8125rem] text-ink-muted">
-        {done} de {exercise.sets.length} feitas ·{" "}
-        {exercise.rest_s > 0 ? `descanso ${formatSeconds(exercise.rest_s)}` : "sem descanso"}
+    <section aria-label={exercise.name} className="card flex h-full flex-col py-3">
+      <p className="text-[0.8125rem] font-semibold text-ink-muted">
+        Exercício {index + 1} de {total}
       </p>
-      <div aria-hidden className={`${COLUMNS} mt-2 text-center text-[0.8125rem] text-ink-muted`}>
+      <h2 className="font-display text-2xl leading-7 font-semibold break-words">{exercise.name}</h2>
+      <div className="mt-2 grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3">
+        <MuscleFigure muscles={muscles} />
+        <div className="min-w-0">
+          <p className="text-[0.8125rem] font-semibold text-brand">{muscles.map((m) => MUSCLES[m]).join(" · ")}</p>
+          {summary && <p className="mt-1 text-[0.875rem] leading-5 text-ink-muted">{summary}</p>}
+          <p className="mt-1 text-[0.8125rem] text-ink-muted">
+            {done} de {exercise.sets.length} feitas ·{" "}
+            {exercise.rest_s > 0 ? `descanso ${formatSeconds(exercise.rest_s)}` : "sem descanso"}
+          </p>
+        </div>
+      </div>
+      <div aria-hidden className={`${COLUMNS} mt-3 text-center text-[0.8125rem] text-ink-muted`}>
         <span>Série</span>
         <span>{timed ? "Segundos" : "Repetições"}</span>
         <span>Carga (kg)</span>
         <span>Feita</span>
       </div>
       <ol aria-label={`Séries de ${exercise.name}`}>
-        {exercise.sets.map((set, index) => (
-          <SetRow key={set.key} exercise={exercise} set={set} index={index} act={act} />
+        {exercise.sets.map((set, i) => (
+          <SetRow key={set.key} exercise={exercise} set={set} index={i} act={act} />
         ))}
       </ol>
       <div className="mt-1 flex flex-wrap items-center gap-x-4">
@@ -165,11 +194,6 @@ function ExerciseCard({ exercise, act }: { exercise: ActiveExercise; act: Act })
             − Série
           </button>
         )}
-        {hasAnimation(exercise.exercise) && (
-          <ModalButton label="Ver animação" ariaLabel={`Ver animação: ${exercise.name}`} title={exercise.name} variant="ghost" className="!mt-0 !border-0 !px-0 !text-brand">
-            <ExerciseAnimation exercise={exercise.exercise} name={exercise.name} />
-          </ModalButton>
-        )}
         <button
           type="button"
           className="ml-auto min-h-11 text-[0.8125rem] font-semibold text-ink-muted"
@@ -183,6 +207,14 @@ function ExerciseCard({ exercise, act }: { exercise: ActiveExercise; act: Act })
           Tirar
         </button>
       </div>
+      <button
+        type="button"
+        onClick={next}
+        className={`mt-auto min-h-12 rounded-md font-semibold ${all ? "button-primary" : "button-ghost"}`}
+      >
+        {index + 1 === total ? "Ir para o fim do treino" : all ? "Próximo exercício" : "Pular para o próximo"}
+        <ChevronRight aria-hidden className="size-5" />
+      </button>
     </section>
   );
 }
@@ -286,6 +318,41 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
     }
   }
 
+  // O carrossel: um exercício por tela, e a última tela é o fim do treino. Deslizar ou tocar nos botões muda de tela.
+  const slides = workout.exercises.length + 1;
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  const at = Math.min(current, slides - 1);
+
+  const goTo = (index: number) => {
+    const el = track.current;
+    if (!el) return;
+    const target = Math.max(0, Math.min(index, slides - 1));
+    el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
+    setCurrent(target);
+  };
+
+  // Ao acabar a última série de um exercício, segue sozinho para o próximo.
+  const finishedBefore = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    const seen = finishedBefore.current;
+    workout.exercises.forEach((exercise, index) => {
+      const complete = exercise.sets.length > 0 && exercise.sets.every((set) => set.done);
+      if (complete && seen[exercise.id] === false && index === at) {
+        const timer = window.setTimeout(() => goTo(index + 1), 700);
+        seen[exercise.id] = true;
+        return () => window.clearTimeout(timer);
+      }
+      seen[exercise.id] = complete;
+    });
+    // goTo muda a cada renderização; só o andamento das séries dispara.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workout.exercises, at]);
+
+  const totalSets = workout.exercises.reduce((sum, e) => sum + e.sets.length, 0);
+  const doneSets = doneCount(workout);
+  const exercisesDone = workout.exercises.filter((e) => e.sets.length > 0 && e.sets.every((set) => set.done)).length;
+
   return (
     // Folga embaixo, para o descanso não cobrir os botões do fim.
     <div className="pb-24">
@@ -294,33 +361,89 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
       {workout.exercises.length === 0 && (
         <p className="card text-ink-muted">Adicione o primeiro exercício do treino.</p>
       )}
-      <div className="flex flex-col gap-3">
-        {workout.exercises.map((exercise) => (
-          <ExerciseCard key={exercise.id} exercise={exercise} act={act} />
+
+      <div className="mb-2 flex items-center gap-2">
+        <button type="button" aria-label="Exercício anterior" disabled={at === 0} onClick={() => goTo(at - 1)} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong disabled:opacity-30">
+          <ChevronLeft aria-hidden className="size-5" />
+        </button>
+        <ol aria-label="Exercícios do treino" className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+          {workout.exercises.map((exercise, index) => {
+            const complete = exercise.sets.length > 0 && exercise.sets.every((set) => set.done);
+            return (
+              <li key={exercise.id}>
+                <button
+                  type="button"
+                  aria-label={`${exercise.name}${complete ? ", feito" : ""}`}
+                  aria-current={index === at ? "step" : undefined}
+                  onClick={() => goTo(index)}
+                  className="flex size-6 items-center justify-center"
+                >
+                  <span className={`block rounded-full transition-all ${index === at ? "h-3 w-6" : "size-3"} ${complete ? "bg-positive" : index === at ? "bg-brand" : "bg-line-strong"}`} />
+                </button>
+              </li>
+            );
+          })}
+          <li>
+            <button type="button" aria-label="Fim do treino" aria-current={at === slides - 1 ? "step" : undefined} onClick={() => goTo(slides - 1)} className="flex size-6 items-center justify-center">
+              <Flag aria-hidden className={`size-4 ${at === slides - 1 ? "text-brand" : "text-line-strong"}`} />
+            </button>
+          </li>
+        </ol>
+        <button type="button" aria-label="Próximo exercício" disabled={at === slides - 1} onClick={() => goTo(at + 1)} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong disabled:opacity-30">
+          <ChevronRight aria-hidden className="size-5" />
+        </button>
+      </div>
+
+      <div
+        ref={track}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          if (el.clientWidth > 0) setCurrent(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+        className="flex snap-x snap-mandatory items-stretch overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {workout.exercises.map((exercise, index) => (
+          <div key={exercise.id} inert={index !== at} className="w-full shrink-0 snap-center px-1">
+            <ExerciseSlide
+              exercise={exercise}
+              info={exercises.find((e) => e.id === exercise.exercise)}
+              index={index}
+              total={workout.exercises.length}
+              act={act}
+              next={() => goTo(index + 1)}
+            />
+          </div>
         ))}
+        <div inert={at !== slides - 1} className="w-full shrink-0 snap-center px-1">
+          <section aria-label="Fim do treino" className="card flex h-full flex-col gap-3 py-3">
+            <h2 className="font-display text-2xl font-semibold">Fim do treino</h2>
+            <p className="font-display text-lg">
+              {exercisesDone} de {workout.exercises.length} exercícios · {doneSets} de {totalSets} séries
+            </p>
+            {workout.exercises.length < SHEET_LIMITS.entries && (
+              <ModalButton label="Adicionar exercício" variant="ghost">
+                <PickExercise exercises={exercises} last={last} act={act} />
+              </ModalButton>
+            )}
+            <div className="mt-auto flex flex-wrap items-center gap-3">
+              <button type="button" className="button-primary" disabled={finishing} onClick={() => void finish()}>
+                Terminar treino
+              </button>
+              <button type="button" className="min-h-11 font-semibold text-ink-muted" onClick={() => discard("Descartar este treino? Nada dele será guardado.")}>
+                Descartar
+              </button>
+            </div>
+            {error && (
+              <p role="alert" className="text-negative">
+                {error}
+              </p>
+            )}
+          </section>
+        </div>
       </div>
-      {workout.exercises.length < SHEET_LIMITS.entries && (
-        <ModalButton label="Adicionar exercício" variant="ghost">
-          <PickExercise exercises={exercises} last={last} act={act} />
-        </ModalButton>
-      )}
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" className="button-primary" disabled={finishing} onClick={() => void finish()}>
-          Terminar treino
-        </button>
-        <button
-          type="button"
-          className="min-h-11 font-semibold text-ink-muted"
-          onClick={() => discard("Descartar este treino? Nada dele será guardado.")}
-        >
-          Descartar
-        </button>
-      </div>
-      {error && (
-        <p role="alert" className="mt-2 text-negative">
-          {error}
-        </p>
-      )}
+      <p className="mt-2 text-center text-[0.8125rem] text-ink-muted">
+        Deslize para o lado para trocar de exercício. Ao terminar as séries, o próximo abre sozinho.
+      </p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANIMATIONS } from "./exercise-figure";
+import { exerciseSummary, SUMMARY_IDS } from "./exercise-info";
 import {
   CATALOG,
   changeSheet,
@@ -48,9 +48,18 @@ describe("catálogo de exercícios", () => {
     }
   });
 
-  it("toda animação é de um exercício do catálogo", () => {
+  it("todo exercício do catálogo tem um resumo, e todo resumo é de um exercício do catálogo", () => {
     const ids = new Set(CATALOG.map((e) => e.id));
-    expect(Object.keys(ANIMATIONS).every((key) => ids.has(key))).toBe(true);
+    expect(CATALOG.filter((e) => !exerciseSummary(e.id)).map((e) => e.id)).toEqual([]);
+    expect(SUMMARY_IDS.filter((id) => !ids.has(id))).toEqual([]);
+    for (const id of SUMMARY_IDS) expect(exerciseSummary(id)!.length).toBeLessThanOrEqual(180);
+  });
+
+  it("tem bastante exercício de academia, kettlebell e cross", () => {
+    const count = (modality: keyof typeof MODALITIES) => findExercises(CATALOG, { modality }).length;
+    expect(count("gym")).toBeGreaterThanOrEqual(60);
+    expect(count("kettlebell")).toBeGreaterThanOrEqual(20);
+    expect(count("cross")).toBeGreaterThanOrEqual(30);
   });
 });
 
@@ -59,7 +68,8 @@ describe("busca de exercícios", () => {
 
   it("ignora acento e maiúscula e aceita as palavras em qualquer ordem", () => {
     expect(names(CATALOG, { text: "TRICEPS polia" })).toEqual(["Tríceps na polia"]);
-    expect(names(CATALOG, { text: "barra supino" })).toEqual(["Supino reto com barra"]);
+    expect(names(CATALOG, { text: "barra supino" })).toContain("Supino reto com barra");
+    expect(names(CATALOG, { text: "supino reto barra" })).toEqual(["Supino reto com barra"]);
     expect(names(CATALOG, { text: "xyz" })).toEqual([]);
   });
 
@@ -68,9 +78,10 @@ describe("busca de exercícios", () => {
     const first = biceps.findIndex((e) => e.muscles[0] !== "biceps");
     expect(first).toBeGreaterThan(0);
     expect(biceps.slice(first).every((e) => e.muscles[0] !== "biceps")).toBe(true);
-    expect(names(CATALOG, { modality: "kettlebell", muscle: "shoulders" })).toEqual([
-      "Desenvolvimento com kettlebell",
-    ]);
+    const shoulders = names(CATALOG, { modality: "kettlebell", muscle: "shoulders" });
+    expect(shoulders).toContain("Desenvolvimento com kettlebell");
+    // Quem tem o ombro como músculo principal vem antes de quem só o usa de apoio.
+    expect(shoulders.indexOf("Desenvolvimento com kettlebell")).toBeLessThan(shoulders.indexOf("Halo com kettlebell") + 1);
   });
 });
 

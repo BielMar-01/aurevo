@@ -2,7 +2,6 @@
 
 import {
   findExercises,
-  hasAnimation,
   MODALITIES,
   MUSCLES,
   type Exercise,
@@ -25,7 +24,6 @@ export function ExerciseTags({ exercise }: { exercise: Exercise }) {
   return (
     <span className="block text-[0.8125rem] text-ink-muted">
       {exerciseTags(exercise)}
-      {hasAnimation(exercise.id) && " · com animação"}
       {exercise.custom && " · criado por você"}
     </span>
   );

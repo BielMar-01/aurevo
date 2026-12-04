@@ -1,11 +1,11 @@
 "use client";
 
-import { hasAnimation, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
+import { exerciseSummary, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { DetailRow, Facts } from "@/components/detail-row";
-import { ExerciseAnimation } from "@/components/exercise-figure";
+import { MuscleFigure } from "@/components/muscle-figure";
 import { Field, SelectField } from "@/components/fields";
 import { ModalButton } from "@/components/modal";
 import { createExercise, deleteExercise, updateExercise } from "../actions";
@@ -28,7 +28,7 @@ function NewExerciseForm() {
       <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} />
       <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} />
       <p className="text-[0.8125rem] text-ink-muted">
-        Só você vê os exercícios que criar. Eles não têm animação.
+        Só você vê os exercícios que criar. O desenho do corpo mostra o músculo principal que você escolher.
       </p>
     </ActionForm>
   );
@@ -51,7 +51,8 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
 function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id: string; name: string }[] }) {
   return (
     <>
-      {hasAnimation(exercise.id) && <ExerciseAnimation exercise={exercise.id} name={exercise.name} />}
+      <MuscleFigure muscles={exercise.muscles} className="mx-auto max-w-xs" />
+      {exerciseSummary(exercise.id) && <p className="text-ink-muted">{exerciseSummary(exercise.id)}</p>}
       <Facts
         items={[
           ["Trabalha mais", MUSCLES[exercise.muscles[0]!]],

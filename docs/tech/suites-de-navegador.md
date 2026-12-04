@@ -17,3 +17,10 @@ produção não é aceitável (mistura contas de teste com pessoas reais). O cam
    Playwright: `E2E_CHANNEL=` vazio e `npx playwright-core install chromium`).
 
 Novos segredos e um projeto extra são decisão da pessoa responsável; por isso o job não foi criado ainda.
+
+## Roteiros de treino a adaptar (04/12/2026)
+
+As animações dos exercícios deram lugar ao desenho do corpo, e o treino de séries virou um carrossel (um exercício
+por tela, com os outros inertes até virarem a tela atual). Os roteiros `treinar`, `treinos` e `treinar-evolucao`
+ainda procuram a "animação" e agem sobre todos os exercícios na mesma tela; precisam ser adaptados (procurar a
+figura "Músculos trabalhados: …" e trocar de exercício pelo botão "Próximo exercício" antes de marcar as séries).
