@@ -33,6 +33,7 @@ export * from "./statement";
 export * from "./agenda";
 export * from "./group";
 export * from "./period";
+export * from "./health";
 export * from "./measure";
 export * from "./task-extras";
 export * from "./routine";
