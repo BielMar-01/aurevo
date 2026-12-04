@@ -11,7 +11,7 @@ import {
   type Habit,
   type SharedSpace,
 } from "@aurevo/core";
-import { Circle, CircleCheck } from "lucide-react";
+import { Circle, CircleCheck, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useSwipe } from "@/lib/swipe";
 import { PeriodSections } from "@/components/period-sections";
@@ -70,11 +70,28 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
   const swipe = useSwipe((direction) => {
     if (direction === "right" && !checked) void setDay(habit.id, today, "mark");
     if (direction === "left" && checked) void setDay(habit.id, today, 0);
-  });
+  }, { right: !checked, left: checked });
 
   return (
     <li className="py-2">
-      <div className="flex items-center gap-1" {...swipe.props}>
+      <div className="relative overflow-hidden rounded-xl">
+        {/* Por trás da linha: aparece a cor e o ícone da ação enquanto o dedo desliza. */}
+        {swipe.direction && (
+          <div
+            aria-hidden
+            className={`absolute inset-0 flex items-center px-4 ${swipe.direction === "right" ? "justify-start bg-positive/25 text-positive" : "justify-end bg-surface-300 text-ink-muted"}`}
+            style={{ opacity: 0.35 + swipe.progress * 0.65 }}
+          >
+            <span
+              className="flex items-center gap-2 font-semibold"
+              style={{ transform: `scale(${0.6 + swipe.progress * 0.4 + (swipe.progress === 1 ? 0.15 : 0)})`, transition: "transform 120ms" }}
+            >
+              {swipe.direction === "right" ? <CircleCheck className="size-7" /> : <Undo2 className="size-6" />}
+              {swipe.progress === 1 ? (swipe.direction === "right" ? "Solte para marcar" : "Solte para desmarcar") : null}
+            </span>
+          </div>
+        )}
+      <div className={`relative flex items-center gap-1 bg-surface-100 ${swipe.progress === 1 ? "shadow-md" : ""}`} {...swipe.props}>
         <button
           type="button"
           aria-label={`${checked ? "Desmarcar" : "Marcar"} hoje: ${habit.title}`}
@@ -82,7 +99,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           onClick={() => void setDay(habit.id, today, checked ? 0 : "mark")}
           className={`flex size-11 shrink-0 items-center justify-center rounded-full ${checked ? "text-positive" : "text-line-strong"}`}
         >
-          <StateIcon aria-hidden className="size-6" />
+          <StateIcon key={String(checked)} aria-hidden className={`size-6 ${checked ? "animate-pop" : ""}`} />
         </button>
         <HabitImage habit={habit} className="mr-1 size-11" />
         <div className="min-w-0 flex-1">
@@ -111,6 +128,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
             }
           />
         )}
+      </div>
       </div>
       <details className="ml-12">
         <summary
