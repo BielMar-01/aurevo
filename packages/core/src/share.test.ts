@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionFor, cardText, SHARE_FORMATS } from "./share";
+import { captionFor, cardText, SHARE_FORMATS, SOCIAL_TARGETS } from "./share";
 
 describe("cartões de compartilhar", () => {
   it("resume a semana sem dinheiro nem nomes de pessoas", () => {
@@ -26,6 +26,17 @@ describe("cartões de compartilhar", () => {
     expect(caption).toContain("Viajar");
     expect(caption).toContain("https://exemplo.com");
     expect(caption).toContain("#aurevo");
+  });
+  it("treino feito, com minutos e séries", () => {
+    const text = cardText({ kind: "workout", name: "Treino A", minutes: 52, sets: 14 });
+    expect(text.headline).toBe("52");
+    expect(text.lines).toEqual(["Treino A", "14 séries feitas"]);
+    expect(captionFor({ kind: "workout", name: "Treino A", minutes: 1, sets: 0 }, "https://x.co")).toContain("1 minuto");
+  });
+  it("os endereços das redes levam o texto codificado", () => {
+    const x = SOCIAL_TARGETS.find((t) => t.key === "x")!;
+    expect(x.href("oi & tchau", "https://a.co")).toBe("https://twitter.com/intent/tweet?text=oi%20%26%20tchau");
+    expect(SOCIAL_TARGETS.map((t) => t.key)).toEqual(["x", "linkedin", "facebook", "whatsapp", "telegram"]);
   });
   it("tem os três formatos", () => {
     expect(Object.keys(SHARE_FORMATS)).toEqual(["feed", "story", "wide"]);

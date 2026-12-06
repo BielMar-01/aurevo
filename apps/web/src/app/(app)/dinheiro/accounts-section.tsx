@@ -145,6 +145,17 @@ function AccountRow({ account, money }: { account: Account; money: Pick<Money, "
             <input type="hidden" name="kind" value={account.kind} />
             {parent && <input type="hidden" name="additional" value="1" />}
             <Field label="Nome" name="name" maxLength={60} defaultValue={account.name} required />
+            <MoneyField
+              key={`opening-${account.id}-${account.openingCents}`}
+              label={account.kind === "credit_card" ? "Quanto devia no começo (R$)" : "Valor inicial (R$)"}
+              name="opening"
+              defaultValue={asInput(account.kind === "credit_card" ? -account.openingCents : account.openingCents)}
+            />
+            <p className="text-[0.8125rem] text-ink-muted">
+              {account.kind === "credit_card"
+                ? "O que se deve hoje é esse valor mais as compras lançadas."
+                : "O saldo de hoje é esse valor mais os lançamentos: ao mudar o valor inicial, o saldo muda na mesma quantia."}
+            </p>
             {card && <CardFields {...card} />}
           </ActionForm>
         </ModalButton>

@@ -13,6 +13,7 @@ import {
 import { useState, useSyncExternalStore } from "react";
 import { DetailRow, Facts } from "@/components/detail-row";
 import { ModalButton, useModal } from "@/components/modal";
+import { ShareButton } from "@/components/share-button";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { primeAlarm } from "@/lib/alarm";
 import { changeWorkout, enqueue } from "@/lib/offline/store";
@@ -73,6 +74,7 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
               }
             >
               <Facts items={workoutFacts(workout)} />
+              <ShareButton label="Compartilhar o treino" card={shareCardOf(workout)} />
               <RemoveWorkout workout={workout} />
             </DetailRow>
           </li>
@@ -81,6 +83,14 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
     </section>
   );
 }
+
+/** O cartão de compartilhar de um treino de séries; um treino por tempo não tem séries. */
+const shareCardOf = (workout: SavedWorkout) => ({
+  kind: "workout" as const,
+  name: workout.name,
+  minutes: Math.max(1, Math.round(workout.seconds / 60)),
+  sets: workout.exercises.reduce((sum, exercise) => sum + exercise.sets.length, 0),
+});
 
 type Plan = WorkoutData["plans"][number];
 
@@ -232,6 +242,7 @@ export function TrainScreen({ userId }: { userId: string }) {
                 <p className="font-display text-lg break-words">
                   {finished.name}: {workoutSummary(finished)}
                 </p>
+                <ShareButton label="Compartilhar o treino" card={shareCardOf(finished)} />
               </section>
             )}
             <Choose data={data} wanted={finished ? null : wanted} />

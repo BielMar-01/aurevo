@@ -58,14 +58,23 @@ export async function updateAccount(form: FormData): Promise<ActionResult> {
   const id = uuid(form, "account");
   const name = text(form, "name");
   if (!id || !name || name.length > 60) return INVALID;
-  const hasInvoice = text(form, "kind") === "credit_card" && !form.has("additional");
+  const isCard = text(form, "kind") === "credit_card";
+  const hasInvoice = isCard && !form.has("additional");
   const card = hasInvoice ? cardFields(form) : {};
   if (!card) return BAD_CARD;
+  // O valor inicial também pode ser corrigido. No cartão a pessoa informa quanto devia, guardado como negativo.
+  const typedOpening = text(form, "opening");
+  let opening: { opening_balance_cents: number } | Record<string, never> = {};
+  if (form.has("opening") && typedOpening !== "") {
+    const typed = parseBRL(typedOpening);
+    if (typed === null) return BAD_AMOUNT;
+    opening = { opening_balance_cents: isCard ? -typed : typed };
+  }
 
   const { supabase } = await session();
   const { data, error } = await supabase
     .from("accounts")
-    .update({ name, ...card })
+    .update({ name, ...card, ...opening })
     .eq("id", id)
     .select("id");
   if (!error && data.length === 0) return { error: GENERIC };

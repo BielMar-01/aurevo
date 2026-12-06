@@ -40,6 +40,8 @@ export interface Account {
   archived: boolean;
   /** Cartão adicional: a fatura e o limite são do principal. */
   parentId: string | null;
+  /** O valor inicial: no cartão, a dívida do começo, com o sinal trocado (negativo). */
+  openingCents: number;
 }
 
 export interface CardAccount extends Account {
@@ -125,7 +127,7 @@ export async function loadAccounts(supabase: SupabaseClient, userId: string) {
       .select("id, name, kind, balance_cents, archived_at, parent_id")
       .eq("owner_id", userId)
       .order("created_at"),
-    supabase.from("accounts").select("id, closing_day, due_day, limit_cents").eq("owner_id", userId),
+    supabase.from("accounts").select("id, closing_day, due_day, limit_cents, opening_balance_cents").eq("owner_id", userId),
   ]);
   if (balances.error || settings.error) throw new Error("accounts_unavailable");
   const extra = new Map(settings.data.map((row) => [row.id, row]));
@@ -141,6 +143,7 @@ export async function loadAccounts(supabase: SupabaseClient, userId: string) {
       limitCents: card?.limit_cents ? Number(card.limit_cents) : null,
       archived: Boolean(row.archived_at),
       parentId: row.parent_id,
+      openingCents: Number(card?.opening_balance_cents ?? 0),
     };
   });
 }

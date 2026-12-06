@@ -1,6 +1,6 @@
 "use client";
 
-import { captionFor, SHARE_FORMATS, type ShareCard, type ShareFormat } from "@aurevo/core";
+import { captionFor, SHARE_FORMATS, SOCIAL_TARGETS, type ShareCard, type ShareFormat } from "@aurevo/core";
 import { Download, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ModalButton } from "@/components/modal";
@@ -88,6 +88,29 @@ function ShareBody({ card }: { card: ShareCard }) {
           Copiar a legenda
         </button>
       </div>
+      <div role="group" aria-label="Abrir direto em uma rede" className="flex flex-wrap items-center gap-2">
+        <span className="text-[0.8125rem] font-semibold text-ink-muted">Abrir em:</span>
+        {SOCIAL_TARGETS.map((target) => (
+          <a
+            key={target.key}
+            href={target.href(caption, location.origin)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button-ghost min-h-11"
+            // A imagem não vai pelo link: baixa junto, para a pessoa anexar na publicação.
+            onClick={async () => {
+              const image = await file();
+              if (image) download(image);
+            }}
+          >
+            {target.label}
+          </a>
+        ))}
+      </div>
+      <p className="text-[0.8125rem] text-ink-muted">
+        Instagram não aceita publicar por link: use <b>Compartilhar</b> no celular, ou baixe a imagem e publique por lá.
+        Nas outras redes, a imagem é baixada junto para você anexar.
+      </p>
       {message && <p role="status" className="text-ink-muted">{message}</p>}
       <p className="text-[0.8125rem] text-ink-muted">
         A Aurevo não publica nada por você. A imagem mostra só o que está acima, sem valores de dinheiro nem nomes de outras pessoas.
