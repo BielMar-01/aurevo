@@ -27,6 +27,13 @@ describe("cartões de compartilhar", () => {
     expect(caption).toContain("https://exemplo.com");
     expect(caption).toContain("#aurevo");
   });
+  it("o dia só lista o que aconteceu", () => {
+    const text = cardText({ kind: "day", tasks: 3, marks: 0, workouts: 1 });
+    expect(text.headline).toBe("4");
+    expect(text.lines).toEqual(["3 tarefas feitas", "1 treino"]);
+    expect(cardText({ kind: "day", tasks: 0, marks: 1, workouts: 0 }).label).toBe("coisa feita hoje");
+    expect(captionFor({ kind: "day", tasks: 2, marks: 1, workouts: 0 }, "https://x.co")).toContain("Meu dia: 2 tarefas feitas, 1 hábito marcado");
+  });
   it("treino feito, com minutos e séries", () => {
     const text = cardText({ kind: "workout", name: "Treino A", minutes: 52, sets: 14 });
     expect(text.headline).toBe("52");

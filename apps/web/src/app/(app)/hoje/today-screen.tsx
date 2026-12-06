@@ -9,6 +9,7 @@ import {
   sortHabits,
   showFirstSteps,
   splitTasks,
+  todayInSaoPaulo,
   TIMER_KINDS,
   visibleTasks,
   type ListItem,
@@ -18,6 +19,7 @@ import {
 } from "@aurevo/core";
 import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import { AreaChips } from "@/components/area-chips";
+import { ShareButton } from "@/components/share-button";
 import { EmptyState } from "@/components/page-header";
 import { useArea } from "@/lib/use-area";
 import { useTodayOrder } from "@/lib/today-order";
@@ -84,6 +86,14 @@ export function TodayScreen({ userId }: { userId: string }) {
   const [order] = useTodayOrder();
   const tasks = view && splitTasks(inArea(visibleTasks(view.tasks, today), area), today);
   const areaHabits = view ? inArea(view.habits, area) : [];
+  // O que foi feito hoje, para o cartão de compartilhar o dia.
+  const todayDone =
+    view && {
+      kind: "day" as const,
+      tasks: inArea(view.tasks, area).filter((task) => task.doneAt && todayInSaoPaulo(new Date(task.doneAt)) === today).length,
+      marks: areaHabits.filter((habit) => habit.days.includes(today)).length,
+      workouts: (view.workouts?.week ?? []).filter((w) => todayInSaoPaulo(new Date(w.startedAt)) === today).length,
+    };
   const shows = (card: TodayCard) => !view?.hiddenToday?.includes(card);
   // O nome do treino em andamento, de séries ou por tempo.
   const training =
@@ -106,6 +116,11 @@ export function TodayScreen({ userId }: { userId: string }) {
       {view?.welcomed === false && <WelcomeModal name={view.firstName} />}
       {view && showFirstSteps(view) && <FirstSteps data={view} />}
       {view && <ReviewPrompt today={today} />}
+      {todayDone && todayDone.tasks + todayDone.marks + todayDone.workouts > 0 && (
+        <div className="mb-3">
+          <ShareButton label="Compartilhar meu dia" card={todayDone} />
+        </div>
+      )}
       {view && <AreaChips />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}

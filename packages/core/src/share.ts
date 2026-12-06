@@ -9,6 +9,7 @@ export type ShareFormat = keyof typeof SHARE_FORMATS;
 
 export type ShareCard =
   | { kind: "week"; tasks: number; marks: number; workouts: number }
+  | { kind: "day"; tasks: number; marks: number; workouts: number }
   | { kind: "streak"; title: string; count: number; unit: "dias" | "semanas" }
   | { kind: "goal"; title: string }
   | { kind: "workout"; name: string; minutes: number; sets: number };
@@ -42,6 +43,19 @@ export function cardText(card: ShareCard): CardText {
         ],
       };
     }
+    case "day": {
+      const done = card.tasks + card.marks + card.workouts;
+      return {
+        eyebrow: "Meu dia",
+        headline: String(done),
+        label: done === 1 ? "coisa feita hoje" : "coisas feitas hoje",
+        lines: [
+          ...(card.tasks > 0 ? [plural(card.tasks, "tarefa feita", "tarefas feitas")] : []),
+          ...(card.marks > 0 ? [plural(card.marks, "hábito marcado", "hábitos marcados")] : []),
+          ...(card.workouts > 0 ? [plural(card.workouts, "treino", "treinos")] : []),
+        ],
+      };
+    }
     case "streak":
       return {
         eyebrow: "Constância",
@@ -68,6 +82,10 @@ export function captionFor(card: ShareCard, url: string): string {
     case "week": {
       const text = cardText(card);
       return `Minha semana: ${text.lines.join(", ")}. Um passo de cada vez. ${url} ${tags}`;
+    }
+    case "day": {
+      const text = cardText(card);
+      return `Meu dia: ${text.lines.join(", ")}. Um passo de cada vez. ${url} ${tags}`;
     }
     case "streak":
       return `${card.count} ${card.unit} seguidos em "${clip(card.title, 60)}". A constância vence a motivação. ${url} ${tags}`;
