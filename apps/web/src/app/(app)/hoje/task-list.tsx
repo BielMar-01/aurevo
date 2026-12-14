@@ -276,6 +276,12 @@ function TaskRow({ task, inside = false, all, waiting, spaces, people, userId }:
             doneAt: isDone ? null : new Date().toISOString(),
             ...(!isDone && task.repeat ? { nextId: crypto.randomUUID() } : {}),
           });
+          // Ao concluir, a tarefa sai de Hoje: "Desfazer" a reabre.
+          if (!isDone) {
+            offerUndo(`Feita: ${task.title}`, () =>
+              void enqueue({ id: crypto.randomUUID(), itemId: task.id, type: "setDone", doneAt: null }),
+            );
+          }
         }}
         className="flex size-11 shrink-0 items-center justify-center rounded-md text-brand"
       >
@@ -425,6 +431,8 @@ export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) 
 
 export function TaskList({ tasks, later, waiting, spaces, people, userId, initial }: Props) {
   const done = tasks.filter((task) => task.doneAt).length;
+  const open = tasks.filter((task) => !task.doneAt);
+  const finished = tasks.filter((task) => task.doneAt);
   const rows = (list: Task[]) => (
     <TaskRows tasks={list} waiting={waiting} spaces={spaces} people={people} userId={userId} />
   );
@@ -443,15 +451,28 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
             : "Nada para hoje."}
         </p>
       ) : (
-        <section className="card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-2xl font-semibold">Tarefas</h2>
-            <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
-              {done} de {tasks.length} feitas
-            </p>
-          </div>
-          {rows(tasks)}
-        </section>
+        <>
+          {open.length > 0 ? (
+            <section className="card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-2xl font-semibold">Tarefas</h2>
+                <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
+                  {done} de {tasks.length} feitas
+                </p>
+              </div>
+              {rows(open)}
+            </section>
+          ) : (
+            <p className="card text-ink-muted">Nenhuma tarefa aberta. Tudo feito por hoje.</p>
+          )}
+          {finished.length > 0 && (
+            <section aria-label="Feitas hoje" className="card">
+              <h2 className="font-display text-2xl font-semibold">Feitas hoje ({finished.length})</h2>
+              <p className="text-[0.8125rem] text-ink-muted">Toque no quadrado marcado para desfazer e reabrir.</p>
+              {rows(finished)}
+            </section>
+          )}
+        </>
       )}
       {later.length > 0 && (
         <details className="card">

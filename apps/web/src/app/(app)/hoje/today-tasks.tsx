@@ -26,6 +26,8 @@ interface Props {
 export function TodayTasks({ tasks, today, initial, ...rows }: Props) {
   const due = tasksForToday(tasks, today);
   const done = due.filter((task) => task.doneAt).length;
+  // Concluída sai de Hoje; continua em Tarefas, em "Feitas hoje", onde dá para desfazer.
+  const open = due.filter((task) => !task.doneAt);
   const later = tasks.length - due.length;
   return (
     <section className="card">
@@ -37,10 +39,12 @@ export function TodayTasks({ tasks, today, initial, ...rows }: Props) {
           </p>
         )}
       </div>
-      {due.length === 0 ? (
-        <p className="mt-2 text-ink-muted">Nada para hoje.</p>
+      {open.length === 0 ? (
+        <p className="mt-2 text-ink-muted">
+          {done > 0 ? "Tudo feito por hoje. As concluídas estão em Tarefas." : "Nada para hoje."}
+        </p>
       ) : (
-        <TaskRows tasks={due} {...rows} />
+        <TaskRows tasks={open} {...rows} />
       )}
       <NewItemButton kind="task" spaces={rows.spaces} people={rows.people} initial={initial} />
       {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
