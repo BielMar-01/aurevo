@@ -9,6 +9,7 @@ import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
 import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 import { MAX_STEP_LENGTH, MAX_STEPS, MAX_TAG_LENGTH, MAX_TAGS, STEP_ID_PATTERN, TAG_PATTERN, type TaskStep } from "./task-extras";
 import { rememberBought, type BoughtItem } from "./shopping";
+import { recipeStepsSchema, type RecipeStep } from "./recipe";
 
 /** RN-045. */
 export const LISTS = { market: "Mercado", house: "Casa", wishes: "Desejos" } as const;
@@ -224,7 +225,11 @@ export const operationSchema = z.discriminatedUnion("type", [
     priced: z.boolean(),
     createdAt: instant,
     to: sharedSpace.optional(),
+    /** Receita: os itens são os ingredientes e a lista ganha o passo a passo. */
+    recipe: z.boolean().optional(),
   }),
+  /** Troca o passo a passo da receita inteiro: reordenar, editar e apagar mandam a lista nova. */
+  z.object({ ...base, type: z.literal("setListSteps"), steps: recipeStepsSchema }),
   z.object({ ...base, type: z.literal("renameList"), name: listName }),
   /** Ícone da lista criada; nulo tira o ícone. */
   z.object({ ...base, type: z.literal("setListIcon"), art: art.nullable() }),
@@ -312,6 +317,9 @@ export interface UserList extends Sharing {
   priced: boolean;
   /** Chave da galeria; sem ela, a lista fica sem ícone. */
   icon?: ArtKey | null;
+  /** Receita: tem passo a passo além dos ingredientes. */
+  recipe?: boolean;
+  steps?: RecipeStep[];
   createdAt: string;
 }
 
@@ -661,12 +669,24 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       case "createList": {
         if (lists.has(op.itemId)) break;
         const { itemId: id, name, priced, createdAt } = op;
-        lists.set(id, { id, name, priced, createdAt, ...sharingFor(op.to ?? null) });
+        lists.set(id, {
+          id,
+          name,
+          priced,
+          createdAt,
+          ...(op.recipe ? { recipe: true, steps: [] } : {}),
+          ...sharingFor(op.to ?? null),
+        });
         break;
       }
       case "renameList": {
         const list = lists.get(op.itemId);
         if (list) lists.set(list.id, { ...list, name: op.name });
+        break;
+      }
+      case "setListSteps": {
+        const list = lists.get(op.itemId);
+        if (list?.recipe) lists.set(list.id, { ...list, steps: op.steps });
         break;
       }
       case "setListIcon": {

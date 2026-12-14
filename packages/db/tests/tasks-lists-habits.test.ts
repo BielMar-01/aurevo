@@ -310,3 +310,44 @@ describe("meta do hábito", () => {
     },
   );
 });
+
+describe("receitas", () => {
+  const step = (id: string, title = "Massa", text = "Misture.") => ({ id, title, text });
+  const newRecipe = async (user: string, space: string, recipe = true) => {
+    const id = randomUUID();
+    await h.as(user, "insert into lists (id, space_id, owner_id, name, recipe) values ($1,$2,$3,'Bolo',$4)", [id, space, user, recipe]);
+    return id;
+  };
+  const setSteps = (user: string, list: string, steps: unknown) =>
+    h.as(user, "update lists set steps = $2::jsonb where id = $1 returning id", [list, JSON.stringify(steps)]);
+
+  it("guarda os passos na ordem, e quem está no espaço também edita", async () => {
+    const list = await newRecipe(BIA, family);
+    expect((await setSteps(BIA, list, [step("aaaa1111"), step("bbbb2222", "Cobertura")])).rows).toHaveLength(1);
+    expect((await setSteps(ANA, list, [step("bbbb2222", "Cobertura"), step("aaaa1111")])).rows).toHaveLength(1);
+    const [row] = await admin("select steps from lists where id = $1", [list]);
+    expect((row!.steps as { id: string }[]).map((s) => s.id)).toEqual(["bbbb2222", "aaaa1111"]);
+  });
+
+  it("quem é de fora não vê nem altera", async () => {
+    const list = await newRecipe(BIA, family);
+    expect((await setSteps(FORA, list, [step("aaaa1111")])).rows).toHaveLength(0);
+    expect(await admin("select steps from lists where id = $1", [list])).toEqual([{ steps: [] }]);
+  });
+
+  it("recusa passo inválido, repetido, longo demais ou numa lista que não é receita", async () => {
+    const list = await newRecipe(ANA, personal[ANA]!);
+    await expect(setSteps(ANA, list, [step("aaaa1111", "  ")])).rejects.toThrow();
+    await expect(setSteps(ANA, list, [step("aaaa1111"), step("aaaa1111")])).rejects.toThrow();
+    await expect(setSteps(ANA, list, [step("aaaa1111", "ok", "x".repeat(2001))])).rejects.toThrow();
+    await expect(setSteps(ANA, list, [{ id: "aaaa1111", title: "ok" }])).rejects.toThrow();
+    await expect(setSteps(ANA, list, Array.from({ length: 31 }, (_, n) => step(`id${String(n).padStart(4, "0")}`)))).rejects.toThrow();
+    const plain = await newRecipe(ANA, personal[ANA]!, false);
+    await expect(setSteps(ANA, plain, [step("aaaa1111")])).rejects.toThrow();
+  });
+
+  it("sem sessão, nada", async () => {
+    const list = await newRecipe(ANA, personal[ANA]!);
+    await expect(setSteps(null as unknown as string, list, [])).rejects.toThrow(/permission denied/);
+  });
+});

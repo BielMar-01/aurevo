@@ -47,6 +47,7 @@ import {
   readQuantity,
   suggestionsFor,
 } from "./add-item-form";
+import { RecipeSteps } from "./recipe-steps";
 import { RecordPurchase } from "./record-purchase";
 
 const KEYS = Object.keys(LISTS) as ListKey[];
@@ -203,9 +204,11 @@ interface ItemsProps {
   purchase?: { userId: string; list: string; listName: string; partnerName?: string | null };
   /** Texto para filtrar as linhas. */
   filter?: string;
+  /** Título do cartão, como "Ingredientes" numa receita. */
+  heading?: string;
 }
 
-function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps) {
+function Items({ priced, items, waiting, spaces, purchase, filter, heading }: ItemsProps) {
   const totals = listTotals(items);
   // O filtro só esconde linhas: os totais e o "limpar marcados" continuam sendo da lista toda.
   const shown = filter?.trim() ? items.filter((item) => matches(item.title, filter)) : items;
@@ -221,6 +224,7 @@ function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps)
 
   return (
     <section className="card">
+      {heading && <h2 className="text-[1.0625rem] font-semibold">{heading}</h2>}
       <p className="font-semibold">
         {totals.openCount === 0
           ? "Tudo marcado."
@@ -368,6 +372,7 @@ function NewListForm({
       name,
       priced: Boolean(values.get("priced")),
       createdAt: new Date().toISOString(),
+      ...(values.get("recipe") ? { recipe: true } : {}),
       ...(space ? { to: space } : {}),
     });
     if (!saved) return setError("Não consegui criar a lista. Tente de novo.");
@@ -378,6 +383,7 @@ function NewListForm({
     <form onSubmit={submit} className="flex flex-col gap-3">
       <Field label="Nome da lista" name="name" maxLength={40} required autoFocus />
       <CheckField label="Os itens podem ter preço" name="priced" />
+      <CheckField label="É uma receita (ingredientes e passo a passo)" name="recipe" />
       <p className="text-[0.8125rem] text-ink-muted">
         {space ? `A lista será do espaço ${SHARED_SPACES[space]}.` : "Só você verá esta lista."}
       </p>
@@ -704,6 +710,7 @@ export function ListsScreen({ userId }: { userId: string }) {
               <Items
                 key={`items-${current}-${space}`}
                 filter={filter}
+                heading={custom?.recipe ? "Ingredientes" : undefined}
                 priced={priced}
                 items={itemsOfList(all, current)}
                 waiting={waiting}
@@ -719,6 +726,7 @@ export function ListsScreen({ userId }: { userId: string }) {
                       }
                 }
               />
+              {custom?.recipe && <RecipeSteps key={`steps-${custom.id}`} list={custom} />}
               {custom && (
                 <ListOptions
                   key={custom.id}

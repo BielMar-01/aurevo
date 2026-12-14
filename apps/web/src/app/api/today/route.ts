@@ -1,6 +1,7 @@
 import {
   addDaysTo,
   type ArtKey,
+  type RecipeStep,
   firstNameOf,
   startOfDay,
   summarizeBought,
@@ -80,7 +81,7 @@ export async function GET(request: Request) {
       .limit(500),
     supabase
       .from("lists")
-      .select("id, name, priced, icon, created_at, space_id, owner_id")
+      .select("id, name, priced, icon, recipe, steps, created_at, space_id, owner_id")
       .in("space_id", spaces)
       .is("deleted_at", null)
       .order("created_at")
@@ -228,6 +229,7 @@ export async function GET(request: Request) {
       name: row.name,
       priced: row.priced,
       icon: (row.icon as ArtKey | null) ?? null,
+      ...(row.recipe ? { recipe: true, steps: row.steps as RecipeStep[] } : {}),
       createdAt: row.created_at,
       ...sharing(row, "list"),
     })),

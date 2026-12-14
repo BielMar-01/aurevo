@@ -322,6 +322,7 @@ export async function applyOperation(
         owner_id: userId,
         name: op.name,
         priced: op.priced,
+        recipe: Boolean(op.recipe),
         created_at: op.createdAt,
       });
       return outcome(error);
@@ -329,6 +330,11 @@ export async function applyOperation(
     case "renameList":
       return changed(
         await supabase.from("lists").update({ name: op.name }).eq("id", op.itemId).select("id"),
+      );
+    case "setListSteps":
+      // Só numa receita: a restrição do banco recusa passos numa lista comum.
+      return changed(
+        await supabase.from("lists").update({ steps: op.steps }).eq("id", op.itemId).select("id"),
       );
     case "setListIcon":
       return changed(
