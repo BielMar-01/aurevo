@@ -17,6 +17,18 @@ export async function saveDayPeriods(form: FormData): Promise<{ error?: string }
   return error ? { error: "Não consegui salvar. Tente de novo." } : {};
 }
 
+/** Liga ou desliga o mini devocional. Vale em todos os aparelhos. */
+export async function saveDevotional(form: FormData): Promise<{ error?: string }> {
+  const on = form.get("devotional") === "on";
+  const supabase = await createClient();
+  if (!supabase) redirect("/hoje");
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/entrar");
+  const { error } = await supabase.from("profiles").update({ devotional: on }).eq("id", data.claims.sub);
+  revalidatePath("/configuracoes/devocional");
+  return error ? { error: "Não consegui salvar. Tente de novo." } : {};
+}
+
 /** O formulário manda o que fica à vista; o banco guarda o que fica escondido. */
 export async function saveTodayCards(form: FormData): Promise<{ error?: string }> {
   const shown = new Set(form.getAll("card").map(String));

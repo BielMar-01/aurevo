@@ -38,7 +38,7 @@ export async function GET(request: Request) {
   const [personal, shared, profile] = await Promise.all([
     supabase.from("spaces").select("id").eq("kind", "personal").eq("owner_id", userId).single(),
     loadSharedSpaces(supabase, userId).catch(() => undefined),
-    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id, welcomed_at, checklist_hidden, day_periods").eq("id", userId).single(),
+    supabase.from("profiles").select("default_share, display_name, hidden_today, workout_habit_id, welcomed_at, checklist_hidden, day_periods, devotional").eq("id", userId).single(),
   ]);
   if (personal.error || profile.error || shared === undefined) {
     return json({ error: "temporary" }, 503);
@@ -274,6 +274,7 @@ export async function GET(request: Request) {
     defaultShare: profile.data.default_share,
     hiddenToday: profile.data.hidden_today,
     dayPeriods: profile.data.day_periods,
+    ...(profile.data.devotional ? { devotional: true } : {}),
     firstName: firstNameOf(String(profile.data.display_name)),
   };
 

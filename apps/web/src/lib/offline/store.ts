@@ -305,7 +305,7 @@ export async function hasActiveWorkout() {
 
 /** Uma escolha do perfil passa a valer já no que está guardado no aparelho. */
 export async function rememberProfile(
-  patch: Pick<TodayData, "hiddenToday" | "welcomed" | "checklistHidden" | "dayPeriods">,
+  patch: Pick<TodayData, "hiddenToday" | "welcomed" | "checklistHidden" | "dayPeriods" | "devotional">,
 ) {
   try {
     await transact((current) =>
@@ -317,6 +317,8 @@ export async function rememberProfile(
 }
 
 export const rememberDayPeriods = (dayPeriods: boolean) => rememberProfile({ dayPeriods });
+
+export const rememberDevotional = (devotional: boolean) => rememberProfile({ devotional });
 
 export const rememberHiddenToday = (hiddenToday: TodayData["hiddenToday"]) =>
   rememberProfile({ hiddenToday });

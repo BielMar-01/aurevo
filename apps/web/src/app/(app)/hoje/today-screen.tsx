@@ -24,6 +24,7 @@ import { EmptyState } from "@/components/page-header";
 import { useArea } from "@/lib/use-area";
 import { useTodayOrder } from "@/lib/today-order";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
+import { DevotionalCard } from "./devotional-card";
 import { ReviewPrompt } from "./review-prompt";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
@@ -135,6 +136,7 @@ export function TodayScreen({ userId }: { userId: string }) {
           <ChevronRight aria-hidden className="size-6 shrink-0" />
         </a>
       )}
+      {view?.devotional && <DevotionalCard today={today} />}
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">

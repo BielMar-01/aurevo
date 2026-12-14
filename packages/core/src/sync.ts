@@ -406,6 +406,8 @@ export interface TodayData {
   hiddenToday?: TodayCard[];
   /** Separar tarefas e hábitos por manhã, tarde e noite. Ausente no que foi guardado antes: desligado. */
   dayPeriods?: boolean;
+  /** Mini devocional ligado (recurso opcional). Ausente ou false: nada dele aparece. */
+  devotional?: boolean;
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
