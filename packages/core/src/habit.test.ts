@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { habitStreak, isHabitDay, isPaused } from "./habit";
+import { daysCount, habitStreak, isHabitDay, isPaused } from "./habit";
 
 const TODAY = "2026-03-02";
 
@@ -61,3 +61,31 @@ describe("pausa do hábito", () => {
   });
 });
 
+
+describe("daysCount", () => {
+  it("conta os dias feitos contra todos os dias do período", () => {
+    const checked = ["2026-03-01", "2026-03-02", "2026-03-02", "2026-02-27"];
+    expect(daysCount(checked, "2026-03-01", "2026-03-07")).toEqual({ done: 2, goal: 7 });
+  });
+
+  it("só os dias da semana escolhidos entram na meta", () => {
+    // 2026-03-02 é segunda-feira: de segunda a domingo há uma segunda e uma quarta.
+    expect(daysCount([], "2026-03-02", "2026-03-08", { weekdays: [1, 3] })).toEqual({ done: 0, goal: 2 });
+  });
+
+  it("com vezes por semana, a meta é o menor entre as vezes e os dias da semana dentro do período", () => {
+    expect(daysCount([], "2026-03-02", "2026-03-15", { timesPerWeek: 3 }).goal).toBe(6);
+    // Período curto: só 2 dias da semana cabem, então a meta é 2.
+    expect(daysCount([], "2026-03-02", "2026-03-03", { timesPerWeek: 3 }).goal).toBe(2);
+  });
+
+  it("dias em pausa não entram na meta", () => {
+    const pause = { from: "2026-03-03", to: "2026-03-05" };
+    expect(daysCount([], "2026-03-02", "2026-03-08", { pause }).goal).toBe(4);
+    expect(daysCount([], "2026-03-02", "2026-03-08", { timesPerWeek: 7, pause }).goal).toBe(4);
+  });
+
+  it("período invertido é zero", () => {
+    expect(daysCount(["2026-03-02"], "2026-03-05", "2026-03-01")).toEqual({ done: 0, goal: 0 });
+  });
+});

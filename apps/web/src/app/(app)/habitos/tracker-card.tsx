@@ -2,6 +2,8 @@
 
 import {
   amountIn,
+  daysBetween,
+  daysCount,
   HABIT_CATEGORIES,
   spaceOf,
   trackerProgress,
@@ -57,6 +59,25 @@ interface Props {
   today: string;
   waiting: boolean;
   spaces: SharedSpace[];
+}
+
+/** Dias em que a pessoa fez, contra os dias já passados da meta e o total do período. */
+export function DaysDone({ habit, today }: { habit: Habit & { tracker: Tracker }; today: string }) {
+  const { tracker } = habit;
+  if (today < tracker.start) return null;
+  const until = today < tracker.end ? today : tracker.end;
+  const days = daysCount(habit.days, tracker.start, until, habit);
+  const total = daysBetween(tracker.start, tracker.end);
+  return (
+    <p className="mt-1" data-days-done>
+      <span className="font-semibold tabular-nums">
+        Você fez em {days.done} {days.done === 1 ? "dia" : "dias"}
+      </span>{" "}
+      <span className="text-ink-muted">
+        de {days.goal} até hoje (o período tem {total} dias)
+      </span>
+    </p>
+  );
 }
 
 export function TrackerCard({ habit, today, waiting, spaces }: Props) {
@@ -120,6 +141,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
       >
         <div className="bar-x h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
       </div>
+      <DaysDone habit={habit} today={today} />
       <p className="mt-2 font-semibold">{paceText(tracker, progress)}</p>
       <p className="text-[0.8125rem] text-ink-muted">
         De {brDay(tracker.start)} a {brDay(tracker.end)} · {percent}%

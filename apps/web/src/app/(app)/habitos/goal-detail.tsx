@@ -16,7 +16,7 @@ import { useState } from "react";
 import { DayEditor } from "./day-editor";
 import { brDay, monthLabel, monthShort } from "./format";
 import { HabitImage } from "./habit-image";
-import { progressOf, unitOf } from "./tracker-card";
+import { DaysDone, progressOf, unitOf } from "./tracker-card";
 
 type Goal = Habit & { tracker: Tracker };
 
@@ -154,6 +154,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
                 de {tracker.target} {unitOf(tracker)}
               </span>
             </p>
+            <DaysDone habit={goal} today={today} />
           </div>
         </div>
         {progress.status === "complete" && (

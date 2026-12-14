@@ -2,6 +2,7 @@
 
 import {
   checksInWeek,
+  daysCount,
   habitStreak,
   isHabitDay,
   isPaused,
@@ -61,6 +62,9 @@ function status(habit: Habit, today: string): string {
       );
     }
   }
+  // A contagem do mês: quantos dias de fato foram feitos contra o que a meta pedia.
+  const month = daysCount(habit.days, `${today.slice(0, 7)}-01`, today, habit);
+  if (month.goal > 0) parts.push(`no mês: ${month.done} de ${month.goal} dias`);
   return parts.join(" · ");
 }
 

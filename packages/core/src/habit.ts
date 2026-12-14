@@ -153,3 +153,39 @@ export function habitStreak(
   }
   return streak;
 }
+
+export interface DaysCount {
+  /** Dias, dentro do período, em que a pessoa marcou o hábito. */
+  done: number;
+  /** Dias em que o hábito pedia para ser feito no período (a meta em dias). */
+  goal: number;
+}
+
+/**
+ * Contagem de dias do período de `from` a `to` (os dois valem): quantos dias a pessoa de fato
+ * fez o hábito e quantos a meta pedia. Sem meta de dias, todo dia fora de pausa conta; com dias
+ * da semana, só esses; com "vezes por semana", o menor entre as vezes e os dias livres da semana.
+ */
+export function daysCount(
+  checkedDays: Iterable<string>,
+  from: string,
+  to: string,
+  goal: HabitGoal = {},
+): DaysCount {
+  if (to < from) return { done: 0, goal: 0 };
+  const done = [...new Set(checkedDays)].filter((day) => day >= from && day <= to).length;
+  let wanted = 0;
+  if (goal.timesPerWeek) {
+    for (let week = mondayOf(from); week <= to; week = addDays(week, 7)) {
+      let free = 0;
+      for (let n = 0; n < 7; n++) {
+        const day = addDays(week, n);
+        if (day >= from && day <= to && !isPaused(day, goal.pause)) free++;
+      }
+      wanted += Math.min(goal.timesPerWeek, free);
+    }
+  } else {
+    for (let day = from; day <= to; day = addDays(day, 1)) if (isHabitDay(day, goal)) wanted++;
+  }
+  return { done, goal: wanted };
+}
