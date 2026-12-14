@@ -81,7 +81,8 @@ describe("o que cabe num registro", () => {
       [[], false],
       [Array.from({ length: 41 }, () => exercise()), false],
       [[one, one], false],
-      [[exercise({ sets: [] })], false],
+      // Sem séries marcadas o treino entra mesmo assim (RN-199).
+      [[exercise({ sets: [] })], true],
       [[exercise({ sets: Array.from({ length: 21 }, () => ({ reps: 1 })) })], false],
       [[exercise({ sets: undefined })], false],
       [[exercise({ sets: "x" })], false],

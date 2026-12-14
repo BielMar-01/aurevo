@@ -322,9 +322,17 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
     if (finishing) return;
     setError(undefined);
     const saved = finishWorkout(workout, Date.now());
-    if (!saved) return discard("Nenhuma série foi marcada, então não há o que guardar. Descartar o treino?");
+    if (!saved) return discard("Este treino não tem nenhum exercício, então não há o que guardar. Descartar o treino?");
     const pending = workout.exercises.reduce((sum, e) => sum + e.sets.length, 0) - doneCount(workout);
+    const nothingMarked = doneCount(workout) === 0;
     if (
+      nothingMarked &&
+      !window.confirm("Nenhuma série foi marcada. Guardar o treino assim mesmo, só com a data, a duração e os exercícios?")
+    ) {
+      return;
+    }
+    if (
+      !nothingMarked &&
       pending > 0 &&
       !window.confirm(
         `${pending === 1 ? "Falta 1 série" : `Faltam ${pending} séries`}. Terminar assim mesmo? Só o que foi marcado é guardado.`,

@@ -187,8 +187,23 @@ describe("terminar", () => {
     expect(workoutTotals(saved)).toEqual({ sets: 2, volumeGrams: 400000 });
   });
 
-  it("sem nada feito, não há registro", () => {
-    expect(finishWorkout(workout, at(30))).toBeNull();
+  it("sem série marcada, o treino é guardado mesmo assim: data, duração e exercícios, sem séries (RN-199)", () => {
+    const saved = finishWorkout(workout, at(30))!;
+    const { id: _id, ...log } = saved;
+    expect(workoutLogSchema.parse(log)).toEqual(log);
+    expect(log.seconds).toBe(30);
+    expect(log.exercises.length).toBe(workout.exercises.length);
+    expect(log.exercises.every((exercise) => exercise.sets.length === 0)).toBe(true);
+    expect(workoutTotals(saved)).toEqual({ sets: 0, volumeGrams: 0 });
+  });
+
+  it("só não há registro quando o treino nem tem exercício", () => {
+    expect(finishWorkout(startWorkout(null, {}, T0, newId), at(30))).toBeNull();
+  });
+
+  it("com séries marcadas em um exercício, os outros sem marca não entram", () => {
+    const saved = finishWorkout(run(workout, [10, mark(workout, 0, 0)]), at(60))!;
+    expect(saved.exercises.every((exercise) => exercise.sets.length > 0)).toBe(true);
   });
 
   it("com o relógio do aparelho atrasado, o treino não termina antes de começar", () => {

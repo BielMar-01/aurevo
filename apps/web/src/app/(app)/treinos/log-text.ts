@@ -20,7 +20,7 @@ export function duration(seconds: number) {
   return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`;
 }
 
-export const setsText = (n: number) => `${n} ${n === 1 ? "série" : "séries"}`;
+export const setsText = (n: number) => (n === 0 ? "sem séries" : `${n} ${n === 1 ? "série" : "séries"}`);
 
 const setText = (set: DoneSet) => {
   const amount = [
@@ -32,7 +32,7 @@ const setText = (set: DoneSet) => {
   return type ? `${type}: ${amount}` : amount;
 };
 
-export const setsList = (sets: DoneSet[]) => sets.map(setText).join(", ");
+export const setsList = (sets: DoneSet[]) => (sets.length === 0 ? "sem séries registradas" : sets.map(setText).join(", "));
 
 /** A linha de resumo de um treino feito. */
 export function workoutSummary(workout: SavedWorkout) {

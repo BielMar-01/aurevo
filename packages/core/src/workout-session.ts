@@ -62,7 +62,8 @@ const loggedExercise = z.strictObject({
   name: z.string().trim().min(1).max(SHEET_LIMITS.name),
   muscle,
   rest_s: z.number().int().min(0).max(SHEET_LIMITS.restSeconds),
-  sets: z.array(doneSet).min(1).max(SHEET_LIMITS.sets),
+  /** Pode estar vazia: o treino é guardado mesmo sem séries marcadas (RN-199). */
+  sets: z.array(doneSet).max(SHEET_LIMITS.sets),
 });
 export type LoggedExercise = z.infer<typeof loggedExercise>;
 
@@ -337,11 +338,13 @@ export const doneCount = (workout: Pick<ActiveWorkout, "exercises">) =>
   workout.exercises.reduce((sum, e) => sum + e.sets.filter((s) => s.done).length, 0);
 
 /**
- * O registro do treino, só com as séries feitas. Uma série sem repetições nem tempo (campo
- * apagado) fica de fora. null: nada foi feito.
+ * O registro do treino: as séries marcadas como feitas e, de cada exercício, só o que foi feito.
+ * Uma série sem repetições nem tempo (campo apagado) fica de fora. Nenhum treino se perde por
+ * falta de dados (RN-199): se nenhuma série foi marcada, o treino é guardado mesmo assim, com a
+ * data, a duração e os exercícios, sem séries. null só quando o treino não tem nem exercício.
  */
 export function finishWorkout(workout: ActiveWorkout, now: number): SavedWorkout | null {
-  const exercises = workout.exercises.flatMap(({ sets, ...exercise }) => {
+  const withSets = workout.exercises.flatMap(({ sets, ...exercise }) => {
     const done = sets
       .filter((s) => s.done && (s.reps !== undefined || s.seconds !== undefined))
       .map(({ reps, seconds, load_g, type }) => ({
@@ -351,6 +354,11 @@ export function finishWorkout(workout: ActiveWorkout, now: number): SavedWorkout
       }));
     return done.length > 0 ? [{ ...exercise, sets: done }] : [];
   });
+  // Sem nenhuma série feita, os exercícios do treino entram sem séries.
+  const exercises =
+    withSets.length > 0
+      ? withSets
+      : workout.exercises.map(({ sets: _sets, ...exercise }) => ({ ...exercise, sets: [] }));
   if (exercises.length === 0) return null;
   const started = Date.parse(workout.startedAt);
   return {

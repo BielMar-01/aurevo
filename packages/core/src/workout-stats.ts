@@ -80,6 +80,8 @@ export function exerciseProgress(workouts: readonly SavedWorkout[]): ExercisePro
       here.set(exercise, { name, muscle, sets: [...(known?.sets ?? []), ...sets] });
     }
     for (const [exercise, { name, muscle, sets }] of here) {
+      // Um exercício guardado sem séries fica no histórico do treino, mas não tem o que evoluir.
+      if (sets.length === 0) continue;
       const progress = found.get(exercise) ?? { exercise, name, muscle, sessions: [] };
       progress.name = name;
       progress.muscle = muscle;
