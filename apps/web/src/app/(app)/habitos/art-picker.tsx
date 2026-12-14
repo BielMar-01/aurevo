@@ -1,7 +1,7 @@
 "use client";
 
-import { ARTS, HABIT_ARTS, type ArtKey, type Sharing } from "@aurevo/core";
-import { Sparkle } from "lucide-react";
+import { ARTS, HABIT_ARTS, NO_ART, type ArtKey, type Sharing } from "@aurevo/core";
+import { ImageOff, Sparkle } from "lucide-react";
 import { useState } from "react";
 import { Art } from "@/components/art";
 import { shrinkPhoto } from "@/lib/shrink-photo";
@@ -10,17 +10,23 @@ import { enqueue, sync } from "@/lib/offline/store";
 const TILE =
   "flex cursor-pointer flex-col items-center gap-1 rounded-md border border-transparent p-1 text-center text-[0.6875rem] leading-3 has-checked:border-ink has-checked:bg-note has-focus-visible:outline-2";
 
+type Choice = ArtKey | "" | typeof NO_ART;
+
 interface GridProps {
   /** Nome do grupo: um por formulário na tela. */
   name: string;
-  value: ArtKey | "";
-  onChange: (value: ArtKey | "") => void;
+  value: Choice;
+  onChange: (value: Choice) => void;
   /** A parte da galeria que faz sentido na tela. */
   arts: ArtKey[];
+  /** Com isto, a primeira opção tira a imagem em vez de deixar o app escolher. */
+  autoLabel?: string;
+  /** Oferece "Sem imagem": nem a sugerida pelo nome aparece. */
+  allowNone?: boolean;
 }
 
-/** A galeria. "Automática" deixa o app escolher pelo nome. */
-function ArtGrid({ name, value, onChange, arts }: GridProps) {
+/** A galeria. "Automática" deixa o app escolher pelo nome; "Sem imagem" tira de vez. */
+export function ArtGrid({ name, value, onChange, arts, autoLabel = "Automática", allowNone }: GridProps) {
   return (
     <div role="radiogroup" aria-label="Imagem" className="grid grid-cols-4 gap-1 sm:grid-cols-7">
       <label className={TILE}>
@@ -28,10 +34,19 @@ function ArtGrid({ name, value, onChange, arts }: GridProps) {
         <span className="flex size-14 items-center justify-center rounded-md border border-dashed border-line-strong">
           <Sparkle aria-hidden className="size-6" strokeWidth={1.75} />
         </span>
-        Automática
+        {autoLabel}
       </label>
+      {allowNone && (
+        <label className={TILE}>
+          <input type="radio" name={name} value={NO_ART} checked={value === NO_ART} onChange={() => onChange(NO_ART)} className="sr-only" />
+          <span className="flex size-14 items-center justify-center rounded-md border border-line-strong">
+            <ImageOff aria-hidden className="size-6" strokeWidth={1.75} />
+          </span>
+          Sem imagem
+        </label>
+      )}
       {/* Uma escolha antiga de fora desta parte continua aparecendo. */}
-      {(value && ARTS[value] && !arts.includes(value) ? [value, ...arts] : arts).map((key) => (
+      {(value && value !== NO_ART && ARTS[value] && !arts.includes(value) ? [value, ...arts] : arts).map((key) => (
         <label key={key} className={TILE}>
           <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
           <Art name={key} className="size-14" />
@@ -44,11 +59,11 @@ function ArtGrid({ name, value, onChange, arts }: GridProps) {
 
 /** Na criação: a escolha vai junto no formulário, no campo "art". */
 export function ArtField() {
-  const [value, setValue] = useState<ArtKey | "">("");
+  const [value, setValue] = useState<Choice>("");
   return (
     <details>
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand">
-        Imagem: {value ? ARTS[value] : "automática"}
+        Imagem: {value === NO_ART ? "sem imagem" : value ? ARTS[value] : "automática"}
       </summary>
       <ArtGrid name="art" value={value} onChange={setValue} arts={HABIT_ARTS} />
     </details>
@@ -72,9 +87,9 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
   if (photo && !mine) {
     return <p className="text-[0.8125rem] text-ink-muted">A foto é de quem criou o {noun}.</p>;
   }
-  const chosen = item.image?.startsWith("art:") ? (item.image.slice(4) as ArtKey) : "";
+  const chosen = item.image?.startsWith("art:") ? (item.image.slice(4) as ArtKey | typeof NO_ART) : "";
 
-  const choose = (art: ArtKey | "") =>
+  const choose = (art: Choice) =>
     void enqueue({ id: crypto.randomUUID(), itemId: item.id, type: "setImage", art: art || null });
 
   async function upload(file: File) {
@@ -110,6 +125,7 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
           value={photo ? ("foto" as ArtKey) : chosen}
           onChange={choose}
           arts={arts}
+          allowNone
         />
         {mine && (
           <>

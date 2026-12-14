@@ -330,6 +330,10 @@ export async function applyOperation(
       return changed(
         await supabase.from("lists").update({ name: op.name }).eq("id", op.itemId).select("id"),
       );
+    case "setListIcon":
+      return changed(
+        await supabase.from("lists").update({ icon: op.art }).eq("id", op.itemId).select("id"),
+      );
     case "setListShared":
       return answered(
         await supabase.rpc("move_list", { p_list: op.itemId, p_to: op.to ?? "personal" }),

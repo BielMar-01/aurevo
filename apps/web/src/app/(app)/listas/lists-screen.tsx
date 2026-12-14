@@ -5,6 +5,7 @@ import {
   defaultSpace,
   groupAllLists,
   formatBRL,
+  FIXED_LIST_ARTS,
   isFixedList,
   itemsOfList,
   matches,
@@ -14,6 +15,7 @@ import {
   SHARED_SPACES,
   SHOPPING_ARTS,
   spaceOf,
+  type ArtKey,
   type ListItem,
   type ListKey,
   type SharedSpace,
@@ -29,7 +31,8 @@ import { Modal, ModalButton } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { deleteItems } from "@/lib/undo";
-import { ImageEditor } from "../habitos/art-picker";
+import { Art } from "@/components/art";
+import { ArtGrid, ImageEditor } from "../habitos/art-picker";
 import { Picture } from "../habitos/habit-image";
 import { EditButton, EditPanel } from "../hoje/edit-panel";
 import { DeleteButton, ShareControl, WaitingChip } from "../hoje/item-parts";
@@ -266,7 +269,7 @@ function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps)
 
 interface AllProps {
   items: ListItem[];
-  choices: { key: string; name: string; priced: boolean }[];
+  choices: { key: string; name: string; priced: boolean; icon: ArtKey | null }[];
   waiting: Set<string>;
   spaces: SharedSpace[];
   filter?: string;
@@ -312,7 +315,12 @@ function AllItems({ items, choices, waiting, spaces, filter, onOpen }: AllProps)
         return (
           <section key={group.key} className="card" aria-label={group.name}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[1.0625rem] font-semibold">{group.name}</h2>
+              <h2 className="flex items-center gap-2 text-[1.0625rem] font-semibold">
+                {choices.find((choice) => choice.key === group.key)?.icon && (
+                  <Art name={choices.find((choice) => choice.key === group.key)!.icon} className="size-7" />
+                )}
+                {group.name}
+              </h2>
               <button type="button" className="min-h-11 font-semibold text-brand" onClick={() => onOpen(group.key)}>
                 Abrir lista
               </button>
@@ -435,6 +443,26 @@ function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
             {message}
           </p>
         )}
+        <fieldset className="flex flex-col gap-1 border-t border-line pt-3">
+          <legend className="font-semibold">Ícone da lista</legend>
+          {/* Cada escolha já salva: não é rascunho. */}
+          <div data-no-draft>
+            <ArtGrid
+              name={`icon-${list.id}`}
+              value={list.icon ?? ""}
+              autoLabel="Sem ícone"
+              arts={SHOPPING_ARTS}
+              onChange={(art) =>
+                void enqueue({
+                  id: crypto.randomUUID(),
+                  itemId: list.id,
+                  type: "setListIcon",
+                  art: art && art !== "none" ? art : null,
+                })
+              }
+            />
+          </div>
+        </fieldset>
         {spaces.length > 0 && !list.author && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">Quem vê a lista</span>
@@ -525,7 +553,7 @@ function ListPicker({
   onSelect,
   onNew,
 }: {
-  options: { key: string; text: string }[];
+  options: { key: string; text: string; icon?: ArtKey | null }[];
   selected: string;
   onSelect: (key: string) => void;
   onNew: () => void;
@@ -538,8 +566,9 @@ function ListPicker({
           type="button"
           aria-pressed={option.key === selected}
           onClick={() => onSelect(option.key)}
-          className={`min-h-11 max-w-full rounded-full px-4 font-semibold break-words ${option.key === selected ? "bg-brand text-on-brand" : "bg-surface-300 text-ink"}`}
+          className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 font-semibold break-words ${option.key === selected ? "bg-brand text-on-brand" : "bg-surface-300 text-ink"}`}
         >
+          {option.icon && <Art name={option.icon} className="size-6" />}
           {option.text}
         </button>
       ))}
@@ -576,6 +605,8 @@ export function ListsScreen({ userId }: { userId: string }) {
     ...KEYS.map((key) => ({ key: key as string, name: LISTS[key] as string })),
     ...created.map((entry) => ({ key: entry.id, name: entry.name })),
   ];
+  const iconOf = (key: string): ArtKey | null =>
+    created.find((entry) => entry.id === key)?.icon ?? FIXED_LIST_ARTS[key] ?? null;
   const pricedOf = (key: string) => {
     const own = created.find((entry) => entry.id === key);
     return own ? own.priced : PRICED_LISTS.includes(key as ListKey);
@@ -611,6 +642,7 @@ export function ListsScreen({ userId }: { userId: string }) {
               { key: "all", text: `Todas (${listTotals(all).openCount})` },
               ...choices.map(({ key, name }) => ({
                 key,
+                icon: iconOf(key),
                 text: `${name} (${listTotals(itemsOfList(all, key)).openCount})`,
               })),
             ]}
@@ -639,7 +671,7 @@ export function ListsScreen({ userId }: { userId: string }) {
               {all.length > 3 && <SearchBox label="Buscar em todas as listas" value={filter} onChange={setFilter} />}
               <AllItems
                 items={all}
-                choices={choices.map((choice) => ({ ...choice, priced: pricedOf(choice.key) }))}
+                choices={choices.map((choice) => ({ ...choice, priced: pricedOf(choice.key), icon: iconOf(choice.key) }))}
                 waiting={waiting}
                 spaces={spaces}
                 filter={filter}

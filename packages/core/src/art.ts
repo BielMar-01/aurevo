@@ -34,10 +34,28 @@ export const ARTS = {
   hygiene: "Higiene",
   tool: "Ferramentas",
   gift: "Presente",
+  fish: "Peixes",
+  frozen: "Congelados",
+  snack: "Petiscos",
+  baby: "Bebê",
+  clothes: "Roupas",
+  electronics: "Eletrônicos",
+  office: "Papelaria",
+  car: "Carro",
+  party: "Festa",
+  travel: "Viagem",
+  kitchen: "Cozinha",
+  beauty: "Beleza",
 } as const;
+
+/** "Sem imagem": a pessoa tirou a ilustração e não quer a sugerida pelo nome. */
+export const NO_ART = "none";
 
 export type ArtKey = keyof typeof ARTS;
 export const ART_KEYS = Object.keys(ARTS) as ArtKey[];
+
+/** O ícone das listas fixas. As listas criadas começam sem ícone. */
+export const FIXED_LIST_ARTS: Record<string, ArtKey> = { market: "market", house: "home", wishes: "gift" };
 
 /** A parte da galeria oferecida em cada tela. */
 export const HABIT_ARTS: ArtKey[] = ART_KEYS.slice(0, ART_KEYS.indexOf("fruit"));

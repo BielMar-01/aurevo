@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dueAtFromDay, startOfDay, TIME_PATTERN, timeInSaoPaulo, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
-import { ART_KEYS, type ArtKey } from "./art";
+import { ART_KEYS, NO_ART, type ArtKey } from "./art";
 import type { Modality, Muscle, SheetEntry } from "./workout";
 import { lastSets, workoutLogSchema, type LastSets, type SavedWorkout } from "./workout-session";
 import { daysBetween, MAX_PAUSE_DAYS, MAX_TRACKER_DAYS, type HabitGoal, type Tracker } from "./habit";
@@ -212,7 +212,8 @@ export const operationSchema = z.discriminatedUnion("type", [
       (op) => op.note === undefined || (op.checked && op.amount !== undefined),
       "anotação pede o dia feito",
     ),
-  z.object({ ...base, type: z.literal("setImage"), art: art.nullable() }),
+  /** "none" tira a ilustração e impede a sugerida pelo nome. */
+  z.object({ ...base, type: z.literal("setImage"), art: art.or(z.literal(NO_ART)).nullable() }),
   /** Marca ou desmarca uma etapa da tarefa. */
   z.object({ ...base, type: z.literal("setStep"), stepId: z.string().regex(STEP_ID_PATTERN), done: z.boolean() }),
   // Nas operações de lista, itemId é o id da lista.
@@ -225,6 +226,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     to: sharedSpace.optional(),
   }),
   z.object({ ...base, type: z.literal("renameList"), name: listName }),
+  /** Ícone da lista criada; nulo tira o ícone. */
+  z.object({ ...base, type: z.literal("setListIcon"), art: art.nullable() }),
   z.object({ ...base, type: z.literal("setListShared"), to: sharedSpace.optional() }),
   z.object({ ...base, type: z.literal("deleteList"), deletedAt: instant }),
   // Nas operações de treino, itemId é o id do treino terminado.
@@ -307,6 +310,8 @@ export interface UserList extends Sharing {
   name: string;
   /** Cada item pode ter um preço estimado. */
   priced: boolean;
+  /** Chave da galeria; sem ela, a lista fica sem ícone. */
+  icon?: ArtKey | null;
   createdAt: string;
 }
 
@@ -662,6 +667,11 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
       case "renameList": {
         const list = lists.get(op.itemId);
         if (list) lists.set(list.id, { ...list, name: op.name });
+        break;
+      }
+      case "setListIcon": {
+        const list = lists.get(op.itemId);
+        if (list) lists.set(list.id, { ...list, icon: op.art });
         break;
       }
       case "setListShared": {

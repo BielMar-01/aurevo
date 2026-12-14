@@ -266,6 +266,22 @@ describe("listas criadas", () => {
     expect(await admin("select 1 from items where data->>'assignee' = $1", [temp])).toEqual([]);
   });
 
+  it("o ícone da lista é de quem está no espaço e aceita só nomes da galeria", async () => {
+    const list = await addList(BIA, family);
+    const icon = (user: string, value: string | null) =>
+      h.as(user, "update lists set icon = $2 where id = $1 returning id", [list, value]);
+    expect((await icon(ANA, "fruit")).rows).toHaveLength(1);
+    expect(await admin("select icon from lists where id = $1", [list])).toEqual([{ icon: "fruit" }]);
+    // Tirar o ícone volta ao nulo.
+    expect((await icon(BIA, null)).rows).toHaveLength(1);
+    expect(await admin("select icon from lists where id = $1", [list])).toEqual([{ icon: null }]);
+    // Quem é de fora não enxerga a lista e não altera nada.
+    expect((await icon(FORA, "home")).rows).toHaveLength(0);
+    // Só letras minúsculas e hífen.
+    await expect(icon(ANA, "Fruta 1")).rejects.toThrow();
+    await expect(h.as(ANA, "update lists set name = name, owner_id = $2 where id = $1", [list, ANA])).rejects.toThrow(/permission denied/);
+  });
+
   it("um espaço com lista criada não é descartado ao aceitar outro convite", async () => {
     const other = await value<string>(FORA, "select create_family_space()");
     await addList(FORA, other);

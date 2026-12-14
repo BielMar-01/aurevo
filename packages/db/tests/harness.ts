@@ -15,6 +15,12 @@ const SUPABASE_STUB = `
     select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
   $$;
   grant usage on schema auth, public to anon, authenticated;
+  -- O pg_cron aparece como disponível no PGlite, mas o esquema não existe: as migrações agendam avisos.
+  create schema if not exists cron;
+  create or replace function cron.schedule(job text, schedule text, command text) returns bigint
+    language sql as $$ select 1::bigint $$;
+  create or replace function cron.unschedule(job text) returns boolean
+    language sql as $$ select true $$;
   -- Reproduz os privilégios amplos que o Supabase concede por padrão,
   -- para os testes provarem que as migrações os removem.
   alter default privileges in schema public grant all on tables to anon, authenticated;

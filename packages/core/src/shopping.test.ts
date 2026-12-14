@@ -216,3 +216,46 @@ describe("visão de todas as listas", () => {
     expect(allListsSummary(groupAllLists([], lists)).itemCount).toBe(0);
   });
 });
+
+describe("ícones das listas e dos itens", () => {
+  const AT = "2026-11-10T15:00:00Z";
+  const listId = "00000000-0000-4000-8000-000000000501";
+  const itemId = "00000000-0000-4000-8000-000000000502";
+  const op = (n: number, rest: Record<string, unknown>) =>
+    ({ id: `00000000-0000-4000-8000-0000000007${n}0`, ...rest }) as Operation;
+
+  it("a lista criada aceita, troca e tira o ícone", () => {
+    const queue = [
+      op(1, { itemId: listId, type: "createList", name: "Festa", priced: true, createdAt: AT }),
+      op(2, { itemId: listId, type: "setListIcon", art: "party" }),
+    ];
+    const data: TodayData = { tasks: [], habits: [] };
+    expect(applyOperations(data, queue).lists?.[0]?.icon).toBe("party");
+    const swapped = [...queue, op(3, { itemId: listId, type: "setListIcon", art: "gift" })];
+    expect(applyOperations(data, swapped).lists?.[0]?.icon).toBe("gift");
+    const removed = [...swapped, op(4, { itemId: listId, type: "setListIcon", art: null })];
+    expect(applyOperations(data, removed).lists?.[0]?.icon).toBeNull();
+  });
+
+  it("recusa ícone fora da galeria", () => {
+    expect(operationSchema.safeParse(op(1, { itemId: listId, type: "setListIcon", art: "inexistente" })).success).toBe(false);
+    expect(operationSchema.safeParse(op(1, { itemId: listId, type: "setListIcon", art: "none" })).success).toBe(false);
+  });
+
+  it("o item pode ficar sem imagem, sem a sugerida pelo nome", () => {
+    const data: TodayData = {
+      tasks: [],
+      habits: [],
+      listItems: [{ id: itemId, list: "market", title: "Leite", priceCents: null, doneAt: null, createdAt: AT }],
+    };
+    expect(operationSchema.safeParse(op(1, { itemId, type: "setImage", art: "none" })).success).toBe(true);
+    const next = applyOperations(data, [op(1, { itemId, type: "setImage", art: "none" })]);
+    expect(next.listItems?.[0]?.image).toBe("art:none");
+    expect(suggestShoppingArt("Leite")).toBe("dairy");
+  });
+
+  it("a galeria de compras traz os novos desenhos", () => {
+    expect(SHOPPING_ARTS).toEqual(expect.arrayContaining(["fish", "frozen", "party", "travel"]));
+    expect(HABIT_ARTS).not.toContain("fish");
+  });
+});

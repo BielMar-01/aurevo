@@ -25,7 +25,7 @@ export function readPrice(text: string): { cents: number | undefined } | null {
 
 /** A ilustração escolhida ou, sem escolha, a sugerida pelo nome. */
 export const artFor = (title: string, image?: string | null): ArtKey | null =>
-  image?.startsWith("art:") ? (image.slice(4) as ArtKey) : suggestShoppingArt(title);
+  image === "art:none" ? null : image?.startsWith("art:") ? (image.slice(4) as ArtKey) : suggestShoppingArt(title);
 
 interface AddItemProps {
   list: string;
@@ -74,7 +74,7 @@ export function AddItemForm({ list, priced, space, suggest }: AddItemProps) {
     const saved = await add(bought.title, {
       ...(bought.quantity ? { quantity: bought.quantity } : {}),
       ...(priced && bought.priceCents !== null ? { priceCents: bought.priceCents } : {}),
-      ...(bought.image ? { art: bought.image.slice(4) as ArtKey } : {}),
+      ...(bought.image && bought.image !== "art:none" ? { art: bought.image.slice(4) as ArtKey } : {}),
     });
     if (!saved) return setError(`Não consegui salvar "${bought.title}". Tente de novo.`);
     setAdded(bought.title);
