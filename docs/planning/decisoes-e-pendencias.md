@@ -14,6 +14,14 @@
 - Tarefas e Hábitos têm telas próprias; Listas é uma aba de Tarefas; Espaços vai para o topo e o Assistente sai do menu até existir (2026-11-30).
 - Tarefas, hábitos e itens de lista novos nascem no espaço que a pessoa escolher, com a opção "Só você" (RN-031, 2026-11-30).
 - Numa meta de hábito compartilhada, escolhe-se em cada uma: cada pessoa a sua ou em conjunto (RN-049, 2026-11-30).
+- Lote de 2026-12-14 (RN-187 a RN-196): visão Todas as listas, ícones e galeria por categoria, campos de texto que crescem, receitas, dias feitos nas metas, como fazer e variações dos exercícios, tipos de série, mini devocional e Dia do casal.
+- **Receita é uma lista criada** marcada como receita (ingredientes são os itens; o passo a passo fica na lista). Não existia um recurso de receitas: o caminho mais simples foi estender as listas criadas (2026-12-14).
+- **Ícone de lista só nas listas criadas.** As três fixas têm ícone fixo; mudar o delas exigiria guardar uma escolha por pessoa (2026-12-14).
+- "Sem imagem" em itens e hábitos é guardada como `art:none`, para a ilustração sugerida pelo nome não voltar (2026-12-14).
+- A série sempre é guardada com tipo; "de trabalho" é o padrão. Aquecimento e preparatória ficam fora do volume e dos recordes (2026-12-14).
+- Variações são exercícios do catálogo agrupados em famílias, e não um campo dentro do exercício: assim cada uma tem texto próprio e entra na busca e nas fichas (2026-12-14).
+- Devocional e Dia do casal usam listas fixas no app (versículos, frases, perguntas e tarefas), escolhidas pela data; não há conteúdo no banco, só as marcações (2026-12-14).
+- O harness dos testes do banco ganhou um esquema `cron` de mentira, porque o PGlite lista o pg_cron como disponível e as migrações antigas agendam avisos (2026-12-14).
 
 ## Pendências do Casal
 - O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
@@ -35,6 +43,15 @@
 5. Conexões exigem aprovação do dono?
 
 ## Pendências de Listas, tarefas e hábitos
+- **Receitas:** não há porções, tempo de preparo, foto da receita nem conversão de medidas; os ingredientes são itens comuns (com quantidade). Reordenar é por setas, não arrastando. Duas pessoas editando os passos ao mesmo tempo: vale a última a chegar ao servidor (a lista toda de passos é trocada).
+- **Todas as listas:** não mistura espaços (Só minhas, Casal, Família), e não registra a compra daqui: é preciso abrir cada lista.
+- **Galeria de imagens:** as ilustrações novas são desenhos simples feitos no app, de uma revisão visual pela equipe de design. A tarefa aceita ilustração, mas não há sugestão automática pelo nome como nos hábitos.
+- **Campos de texto:** só o nome, as etapas, os passos de receita e o "como fazer" cresceram; os demais campos (dinheiro, quantidade, etiquetas) continuam de uma linha.
+- **Dias feitos:** num hábito com "vezes por semana", a meta em dias é aproximada (o menor entre as vezes e os dias livres de cada semana dentro do período).
+- **Devocional:** os 60 versículos foram escritos de memória, no estilo da Almeida Revista e Corrigida, **sem indicar a tradução na tela**. **Precisa de decisão:** escolher a tradução (e conferir a licença) e revisar os textos antes de divulgar; depois, ampliar para 365 versículos, porque hoje o ciclo repete a cada 60 dias. Não há lembrete do devocional nem compartilhamento da ofensiva.
+- **Dia do casal:** 60 frases, 60 perguntas e 60 tarefas (repete depois de 60 dias; ampliar). O texto de gênero é neutro ("obrigado(a)") por não haver o gênero das pessoas. Não há aviso nem histórico dos dias; o outro só vê o "já fez" do dia.
+- **Exercícios:** o espaço de imagem e vídeo está pronto no código, mas nenhum exercício tem o material ainda; os textos de como fazer são os resumos do catálogo (até 180 letras) e os do exercício próprio. A conferência dos textos das novas variações por um profissional de educação física está pendente.
+- **Testes do banco:** `money-complete.test.ts` tem dois testes que já falhavam antes deste lote (o de "saldo inicial" ficou velho depois da migração 54 que permite editar o valor inicial, e o de parcelas espera −100000 e recebe −99999). Não foram mexidos aqui.
 - As três listas fixas (Mercado, Casa, Desejos) não podem ser renomeadas nem excluídas. Numa lista criada, os itens mudam de "quem vê" só junto com a lista, e só quando todos são de quem a criou. Itens não mudam de lista.
 - Um item anotado por texto com vários produtos não é separado (RN-046), o que fica com o Assistente.
 - Tarefa concluída não é editada (reabra antes). Editar vale para a vez atual e as seguintes; as anteriores ficam como estavam. Não dá para pular uma vez sem concluir.
