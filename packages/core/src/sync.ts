@@ -215,6 +215,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     ),
   /** "none" tira a ilustração e impede a sugerida pelo nome. */
   z.object({ ...base, type: z.literal("setImage"), art: art.or(z.literal(NO_ART)).nullable() }),
+  /** Marca ou desmarca um dia do devocional (o itemId só identifica a operação). */
+  z.object({ ...base, type: z.literal("setDevotional"), day: z.iso.date(), done: z.boolean() }),
   /** Marca ou desmarca uma etapa da tarefa. */
   z.object({ ...base, type: z.literal("setStep"), stepId: z.string().regex(STEP_ID_PATTERN), done: z.boolean() }),
   // Nas operações de lista, itemId é o id da lista.
@@ -408,6 +410,8 @@ export interface TodayData {
   dayPeriods?: boolean;
   /** Mini devocional ligado (recurso opcional). Ausente ou false: nada dele aparece. */
   devotional?: boolean;
+  /** Os dias em que a pessoa fez o devocional. Só vem com o devocional ligado. */
+  devotionalDays?: string[];
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
@@ -542,6 +546,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   const lists = new Map((data.lists ?? []).map((list) => [list.id, list]));
   let bought = data.bought;
   let workouts = data.workouts;
+  let devotionalDays = data.devotionalDays ?? [];
 
   for (const op of withoutUndone(operations)) {
     switch (op.type) {
@@ -723,6 +728,15 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (item) listItems.set(item.id, { ...item, doneAt: op.doneAt });
         break;
       }
+      case "setDevotional": {
+        // Desligado, nada do devocional existe: a operação não muda nada.
+        if (!data.devotional) break;
+        const days = new Set(devotionalDays);
+        if (op.done) days.add(op.day);
+        else days.delete(op.day);
+        devotionalDays = [...days].sort();
+        break;
+      }
       case "setPrice": {
         const item = listItems.get(op.itemId);
         if (item) listItems.set(item.id, { ...item, priceCents: op.priceCents });
@@ -812,6 +826,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     listItems: [...listItems.values()],
     ...(bought ? { bought } : {}),
     ...(workouts ? { workouts } : {}),
+    ...(data.devotional ? { devotionalDays } : {}),
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
   };
 }

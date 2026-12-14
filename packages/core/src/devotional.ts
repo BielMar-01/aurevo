@@ -82,3 +82,46 @@ export function verseOfDay(day: string): Verse {
   const index = (((number * STEP) % VERSES.length) + VERSES.length) % VERSES.length;
   return VERSES[index]!;
 }
+
+const shift = (day: string, amount: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + amount * 86_400_000).toISOString().slice(0, 10);
+
+export interface DevotionalStats {
+  /** Dias seguidos até hoje; enquanto hoje não é marcado, a de ontem continua valendo. */
+  streak: number;
+  /** A maior sequência que já houve. */
+  best: number;
+  total: number;
+  doneToday: boolean;
+  /** Os últimos dias, do mais antigo para hoje, para o desenho da sequência. */
+  recent: { day: string; done: boolean }[];
+}
+
+/** A ofensiva do devocional: os dias marcados, a sequência atual e a melhor. */
+export function devotionalStats(days: Iterable<string>, today: string, recent = 14): DevotionalStats {
+  const done = new Set([...days].filter((day) => day <= today));
+  let cursor = done.has(today) ? today : shift(today, -1);
+  let streak = 0;
+  while (done.has(cursor)) {
+    streak += 1;
+    cursor = shift(cursor, -1);
+  }
+  let best = 0;
+  let run = 0;
+  let previous: string | null = null;
+  for (const day of [...done].sort()) {
+    run = previous && shift(previous, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  return {
+    streak,
+    best,
+    total: done.size,
+    doneToday: done.has(today),
+    recent: Array.from({ length: recent }, (_, i) => {
+      const day = shift(today, i - (recent - 1));
+      return { day, done: done.has(day) };
+    }),
+  };
+}

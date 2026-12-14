@@ -295,6 +295,14 @@ export async function applyOperation(
             .eq("user_id", userId);
       return outcome(error);
     }
+    case "setDevotional": {
+      if (op.day > todayInSaoPaulo()) return "rejected";
+      // Reenviar não duplica: o dia é a chave. A RLS recusa se o devocional estiver desligado.
+      const { error } = op.done
+        ? await supabase.from("devotional_days").insert({ user_id: userId, day: op.day })
+        : await supabase.from("devotional_days").delete().eq("user_id", userId).eq("day", op.day);
+      return outcome(error);
+    }
     case "setStep":
       return answered(
         await supabase.rpc("set_task_step", { p_item: op.itemId, p_step: op.stepId, p_done: op.done }),

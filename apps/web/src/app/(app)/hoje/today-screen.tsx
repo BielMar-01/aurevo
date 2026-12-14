@@ -136,7 +136,7 @@ export function TodayScreen({ userId }: { userId: string }) {
           <ChevronRight aria-hidden className="size-6 shrink-0" />
         </a>
       )}
-      {view?.devotional && <DevotionalCard today={today} />}
+      {view?.devotional && <DevotionalCard today={today} days={view.devotionalDays ?? []} />}
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">

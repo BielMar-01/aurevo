@@ -47,6 +47,17 @@ export async function GET(request: Request) {
   // Tarefas e listas vêm do Pessoal, do Casal e da Família; a RLS esconde o que é só de outros.
   const spaces = [personal.data.id, couple?.spaceId, family?.spaceId].filter(Boolean) as string[];
 
+  // Os dias do devocional, só para quem ligou (as últimas ofensivas cabem em um ano e pouco).
+  const devotionalRows = profile.data.devotional
+    ? await supabase
+        .from("devotional_days")
+        .select("day")
+        .eq("user_id", userId)
+        .gte("day", addDaysTo(todayInSaoPaulo(), -400))
+        .order("day")
+    : null;
+  const devotionalDays = (devotionalRows?.data ?? []).map((row) => String(row.day));
+
   // Só um aviso (RN-110): se não der para contar, o resto da tela continua valendo.
   const awaiting = family?.isGuardian ? await supabase.rpc("kids_awaiting") : null;
 
@@ -274,7 +285,7 @@ export async function GET(request: Request) {
     defaultShare: profile.data.default_share,
     hiddenToday: profile.data.hidden_today,
     dayPeriods: profile.data.day_periods,
-    ...(profile.data.devotional ? { devotional: true } : {}),
+    ...(profile.data.devotional ? { devotional: true, devotionalDays } : {}),
     firstName: firstNameOf(String(profile.data.display_name)),
   };
 
