@@ -1,8 +1,9 @@
 "use client";
 
-import type { Operation } from "@aurevo/core";
+import { oneLine, type Operation } from "@aurevo/core";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
+import { GrowingText } from "@/components/growing-text";
 import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 
@@ -51,7 +52,7 @@ export function EditPanel({ itemId, kind, title, children, read, onClose, extra 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    const name = String(values.get("title") ?? "").trim();
+    const name = oneLine(String(values.get("title") ?? ""));
     if (!name) return setError("Escreva um nome.");
     const changes = read(values);
     if ("error" in changes && changes.error) return setError(changes.error);
@@ -73,7 +74,7 @@ export function EditPanel({ itemId, kind, title, children, read, onClose, extra 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 font-semibold">
           Nome
-          <input className="field font-normal" name="title" defaultValue={title} maxLength={200} required />
+          <GrowingText single name="title" defaultValue={title} maxLength={200} required />
         </label>
         {children}
         <div className="flex flex-wrap gap-2">

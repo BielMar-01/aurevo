@@ -48,3 +48,4 @@ export * from "./review";
 export * from "./share";
 export * from "./subtasks";
 export * from "./exercise-info";
+export * from "./text";

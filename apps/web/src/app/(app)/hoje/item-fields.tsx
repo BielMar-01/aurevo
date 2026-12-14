@@ -29,6 +29,7 @@ import {
 } from "@aurevo/core";
 import { useState } from "react";
 import { CheckField, Field, SelectField } from "@/components/fields";
+import { GrowingText } from "@/components/growing-text";
 import { useDayPeriods } from "@/lib/offline/use-day-periods";
 
 const REPEAT_OPTIONS = [
@@ -172,10 +173,9 @@ function ExtrasFields({ task, repeating }: { task?: Task; repeating: boolean }) 
         <div>
           <label className="flex flex-col gap-1 font-semibold">
             Etapas (opcional)
-            <textarea
+            <GrowingText
               name="steps"
-              rows={3}
-              className="field font-normal"
+              minRows={3}
               placeholder={"Comprar a tinta"+String.fromCharCode(10)+"Lixar a parede"}
               defaultValue={stepsText(task?.steps)}
             />

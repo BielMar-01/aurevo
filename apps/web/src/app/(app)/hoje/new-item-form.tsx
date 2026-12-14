@@ -1,8 +1,9 @@
 "use client";
 
-import { SHARED_SPACES, type ArtKey, type Person, type SharedSpace } from "@aurevo/core";
+import { oneLine, SHARED_SPACES, type ArtKey, type Person, type SharedSpace } from "@aurevo/core";
 import { useRef, useState } from "react";
 import { SelectField } from "@/components/fields";
+import { GrowingText } from "@/components/growing-text";
 import { useModal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
 import { notify } from "@/lib/undo";
@@ -29,14 +30,14 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
   const to = picked ?? initial ?? "";
   // Trocar a chave devolve as opções ao padrão depois de salvar.
   const [round, setRound] = useState(0);
-  const nameInput = useRef<HTMLInputElement>(null);
+  const nameInput = useRef<HTMLTextAreaElement>(null);
   const modal = useModal();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    const title = String(values.get("title") ?? "").trim();
+    const title = oneLine(String(values.get("title") ?? ""));
     if (!title) return setError("Escreva um nome.");
     const extra = kind === "task" ? readTask(values) : { dueAt: null, ...readHabit(values) };
     if ("error" in extra && extra.error) return setError(extra.error);
@@ -71,9 +72,9 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
       <label className="flex flex-col gap-1 font-semibold">
         {label}
         {/* Pelo "+", o formulário chega depois de o modal abrir: o cursor vem para cá. */}
-        <input
+        <GrowingText
+          single
           ref={nameInput}
-          className="field font-normal"
           name="title"
           maxLength={200}
           required
