@@ -21,9 +21,14 @@
 - A série sempre é guardada com tipo; "de trabalho" é o padrão. Aquecimento e preparatória ficam fora do volume e dos recordes (2026-12-14).
 - Variações são exercícios do catálogo agrupados em famílias, e não um campo dentro do exercício: assim cada uma tem texto próprio e entra na busca e nas fichas (2026-12-14).
 - Devocional e Dia do casal usam listas fixas no app (versículos, frases, perguntas e tarefas), escolhidas pela data; não há conteúdo no banco, só as marcações (2026-12-14).
+- Lote de 2026-12-14, segundo (RN-197 a RN-199): tarefa feita sai de Hoje (fica em "Feitas hoje", em Tarefas, com desfazer), Dia do casal some só para quem terminou as três partes (histórico em Espaços → Casal → Dias do casal) e todo treino terminado entra no histórico, mesmo sem séries (2026-12-14).
+- **Treino sem série marcada:** guarda os exercícios do treino com a lista de séries vazia (a regra do banco passou a aceitar 0 a 20 séries, migração 66). Antes de guardar, o app pergunta. Só um treino sem exercício algum é descartado. Exercício sem séries não entra em gráficos nem recordes (2026-12-14).
+- **Dia do casal: "respostas".** O app não guarda texto de resposta; o histórico mostra o texto de cada dia (calculado pela data), quem marcou cada parte e só isso. Guardar respostas escritas exigiria tabela e decisão de privacidade (cada um vê a do outro?) (2026-12-14).
+- **Feita em Hoje:** o contador "X de Y feitas" continua contando o dia, mas a lista de Hoje mostra só as abertas (2026-12-14).
 - O harness dos testes do banco ganhou um esquema `cron` de mentira, porque o PGlite lista o pg_cron como disponível e as migrações antigas agendam avisos (2026-12-14).
 
 ## Pendências do Casal
+- Dia do casal: o histórico só abre com internet, olha os últimos 365 dias e não tem resposta escrita. Depois de terminar, só o "Desfazer" logo após a terceira marca traz o cartão de volta; o histórico não permite desmarcar.
 - O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
 - "Só o resumo" mostra só o mês atual, por categoria; não há histórico nem outros tipos de resumo.
 - Cada despesa guarda a divisão que valia quando foi marcada. Não há uma proporção diferente escolhida para uma despesa só. Na divisão pela renda, a média usada é a do momento em que a despesa é marcada.
@@ -52,7 +57,8 @@
 - **Dia do casal:** 60 frases, 60 perguntas e 60 tarefas (repete depois de 60 dias; ampliar). O texto de gênero é neutro ("obrigado(a)") por não haver o gênero das pessoas. Não há aviso nem histórico dos dias; o outro só vê o "já fez" do dia.
 - **Exercícios:** o espaço de imagem e vídeo está pronto no código, mas nenhum exercício tem o material ainda; os textos de como fazer são os resumos do catálogo (até 180 letras) e os do exercício próprio. A conferência dos textos das novas variações por um profissional de educação física está pendente.
 - **Testes do banco:** os 2 testes antigos de `money-complete.test.ts` foram corrigidos (o de saldo inicial seguia a regra anterior à RN-183; o de parcelas falhava por causa dele). A suíte do banco inteira passa. Em Windows, rodar tudo em paralelo às vezes derruba os workers do vitest; rodar por arquivo resolve.
-- **Publicação:** as migrações 59 a 65 precisam ser aplicadas no banco de produção **antes** do push, porque o site novo lê as colunas e tabelas delas (sem isso, o Hoje e o devocional não carregam). Foi o que aconteceu em 2026-12-14.
+- **Publicação:** a migração 66 (treino sem séries) precisa ser aplicada no banco de produção **antes** do push. Sem ela, um treino terminado sem séries marcadas é recusado pelo banco ao sincronizar. Ela só afrouxa uma regra e não muda dados existentes.
+- **Publicação (anterior):** as migrações 59 a 65 precisam ser aplicadas no banco de produção **antes** do push, porque o site novo lê as colunas e tabelas delas (sem isso, o Hoje e o devocional não carregam). Foi o que aconteceu em 2026-12-14.
 - As três listas fixas (Mercado, Casa, Desejos) não podem ser renomeadas nem excluídas. Numa lista criada, os itens mudam de "quem vê" só junto com a lista, e só quando todos são de quem a criou. Itens não mudam de lista.
 - Um item anotado por texto com vários produtos não é separado (RN-046), o que fica com o Assistente.
 - Tarefa concluída não é editada (reabra antes). Editar vale para a vez atual e as seguintes; as anteriores ficam como estavam. Não dá para pular uma vez sem concluir.
@@ -125,6 +131,9 @@
 - No armazenamento, as fotos contam no limite do plano do Supabase; cada uma tem no máximo 300 KB.
 
 ## Pendências técnicas
+- Tarefas feitas: a seção "Feitas hoje" mostra só o que a lista do aparelho já guarda (as concluídas hoje); o que foi feito em dias anteriores só aparece pela busca nos 7 dias recentes. O "Desfazer" logo após concluir vale 10 segundos e só para a última ação.
+- Treinos: um treino guardado sem séries aparece no histórico como "sem séries registradas"; não dá para acrescentar séries depois (treino terminado não é editável).
+- Receitas: "É uma receita" só vale na criação da lista; uma lista que já existe não vira receita. Passo a passo só em listas criadas, com no máximo 30 passos.
 - Bloco E (importar extrato e Agenda) publicado em 2026-12-01. Importação: não reconhece transferências entre contas próprias (entram como gasto e receita), não separa parcelas de cartão (cada linha vira uma compra à vista) e não lê PDF. CSVs de bancos com formato muito diferente podem exigir ajuste das colunas; um OFX com várias contas é lido como se fosse uma só. O que parece já lançado é uma estimativa. Agenda: uma tarefa que se repete aparece só na próxima data; as contas a vencer só aparecem com internet e são as atrasadas e as dos próximos dias; não há visão de semana nem convite para outra pessoa, e o lembrete é o das tarefas com horário.
 - Bloco D (primeiro acesso, busca e gráficos) publicado em 2026-12-01. A busca de tarefas só enxerga o que está no aparelho: as abertas e as feitas nos últimos 7 dias; uma tarefa antiga já concluída não aparece. A busca de lançamentos olha os 3000 mais recentes. A recepção precisa de internet para salvar a escolha. Os gráficos de gastos não incluem receitas nem o planejado, e o mês futuro só tem as parcelas já assumidas. Ainda não há gráficos em Hábitos além do que já existia, nem busca dentro de Hábitos e de Contas.
 - Treinos: T1 a T4 publicadas em 2026-12-01 (exercícios e fichas, treinar, por tempo e evolução). Plano em [treinos.md](treinos.md).
