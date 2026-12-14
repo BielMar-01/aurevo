@@ -303,6 +303,22 @@ export async function applyOperation(
         : await supabase.from("devotional_days").delete().eq("user_id", userId).eq("day", op.day);
       return outcome(error);
     }
+    case "setCoupleDay": {
+      if (op.day > todayInSaoPaulo()) return "rejected";
+      // O espaço é o do Casal de quem pede: a RLS recusa qualquer outro. O dia e a parte são a chave.
+      const { error } = op.done
+        ? await supabase
+            .from("couple_day_marks")
+            .insert({ space_id: op.itemId, user_id: userId, day: op.day, part: op.part })
+        : await supabase
+            .from("couple_day_marks")
+            .delete()
+            .eq("space_id", op.itemId)
+            .eq("user_id", userId)
+            .eq("day", op.day)
+            .eq("part", op.part);
+      return outcome(error);
+    }
     case "setStep":
       return answered(
         await supabase.rpc("set_task_step", { p_item: op.itemId, p_step: op.stepId, p_done: op.done }),

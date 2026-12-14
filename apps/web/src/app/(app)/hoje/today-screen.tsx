@@ -24,6 +24,7 @@ import { EmptyState } from "@/components/page-header";
 import { useArea } from "@/lib/use-area";
 import { useTodayOrder } from "@/lib/today-order";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
+import { CoupleDayCard } from "./couple-day-card";
 import { DevotionalCard } from "./devotional-card";
 import { ReviewPrompt } from "./review-prompt";
 import { MoneyPanel } from "./money-panel";
@@ -137,6 +138,15 @@ export function TodayScreen({ userId }: { userId: string }) {
         </a>
       )}
       {view?.devotional && <DevotionalCard today={today} days={view.devotionalDays ?? []} />}
+      {view?.couple && view.coupleDay && (
+        <CoupleDayCard
+          today={today}
+          spaceId={view.coupleDay.spaceId}
+          mine={view.coupleDay.mine}
+          partner={view.coupleDay.partner}
+          partnerName={view.couple.partnerName}
+        />
+      )}
       {view?.awaitingMissions ? (
         // Navegação completa: aprovar precisa de internet.
         <a href="/espacos/familia/kids" className="card mb-4 flex items-center justify-between gap-3">

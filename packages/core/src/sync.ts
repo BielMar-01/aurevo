@@ -10,6 +10,7 @@ import { nextTaskDay, type RepeatRule, type TaskRepeat } from "./recurrence";
 import { MAX_STEP_LENGTH, MAX_STEPS, MAX_TAG_LENGTH, MAX_TAGS, STEP_ID_PATTERN, TAG_PATTERN, type TaskStep } from "./task-extras";
 import { rememberBought, type BoughtItem } from "./shopping";
 import { recipeStepsSchema, type RecipeStep } from "./recipe";
+import { COUPLE_PARTS, type CouplePart, type CoupleMark } from "./couple-day";
 
 /** RN-045. */
 export const LISTS = { market: "Mercado", house: "Casa", wishes: "Desejos" } as const;
@@ -217,6 +218,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("setImage"), art: art.or(z.literal(NO_ART)).nullable() }),
   /** Marca ou desmarca um dia do devocional (o itemId só identifica a operação). */
   z.object({ ...base, type: z.literal("setDevotional"), day: z.iso.date(), done: z.boolean() }),
+  /** Dia do casal: cada pessoa marca a sua parte (o itemId é o id do espaço do Casal). */
+  z.object({ ...base, type: z.literal("setCoupleDay"), day: z.iso.date(), part: z.enum(COUPLE_PARTS as [CouplePart, ...CouplePart[]]), done: z.boolean() }),
   /** Marca ou desmarca uma etapa da tarefa. */
   z.object({ ...base, type: z.literal("setStep"), stepId: z.string().regex(STEP_ID_PATTERN), done: z.boolean() }),
   // Nas operações de lista, itemId é o id da lista.
@@ -412,6 +415,8 @@ export interface TodayData {
   devotional?: boolean;
   /** Os dias em que a pessoa fez o devocional. Só vem com o devocional ligado. */
   devotionalDays?: string[];
+  /** Só em quem está num espaço de Casal: o que cada um já marcou no Dia do casal. */
+  coupleDay?: { spaceId: string; mine: CoupleMark[]; partner: CoupleMark[] } | null;
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
@@ -547,6 +552,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   let bought = data.bought;
   let workouts = data.workouts;
   let devotionalDays = data.devotionalDays ?? [];
+  let coupleDay = data.coupleDay;
 
   for (const op of withoutUndone(operations)) {
     switch (op.type) {
@@ -737,6 +743,13 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         devotionalDays = [...days].sort();
         break;
       }
+      case "setCoupleDay": {
+        // Sem espaço de Casal, nada acontece; e só vale no espaço que a tela mostra.
+        if (!coupleDay || coupleDay.spaceId !== op.itemId) break;
+        const others = coupleDay.mine.filter((mark) => mark.day !== op.day || mark.part !== op.part);
+        coupleDay = { ...coupleDay, mine: op.done ? [...others, { day: op.day, part: op.part }] : others };
+        break;
+      }
       case "setPrice": {
         const item = listItems.get(op.itemId);
         if (item) listItems.set(item.id, { ...item, priceCents: op.priceCents });
@@ -827,6 +840,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     ...(bought ? { bought } : {}),
     ...(workouts ? { workouts } : {}),
     ...(data.devotional ? { devotionalDays } : {}),
+    ...(coupleDay ? { coupleDay } : {}),
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
   };
 }

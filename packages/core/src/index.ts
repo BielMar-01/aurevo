@@ -52,3 +52,4 @@ export * from "./text";
 export * from "./recipe";
 export * from "./exercise-variations";
 export * from "./devotional";
+export * from "./couple-day";

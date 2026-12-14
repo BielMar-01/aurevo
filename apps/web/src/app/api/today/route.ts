@@ -1,6 +1,7 @@
 import {
   addDaysTo,
   type ArtKey,
+  type CouplePart,
   type RecipeStep,
   firstNameOf,
   startOfDay,
@@ -57,6 +58,22 @@ export async function GET(request: Request) {
         .order("day")
     : null;
   const devotionalDays = (devotionalRows?.data ?? []).map((row) => String(row.day));
+
+  // Dia do casal: o que cada um marcou nos últimos dias. Só para quem está num espaço de Casal.
+  const coupleMarks = couple
+    ? await supabase
+        .from("couple_day_marks")
+        .select("user_id, day, part")
+        .eq("space_id", couple.spaceId)
+        .gte("day", addDaysTo(todayInSaoPaulo(), -7))
+    : null;
+  const coupleDay = couple
+    ? {
+        spaceId: couple.spaceId,
+        mine: (coupleMarks?.data ?? []).filter((row) => row.user_id === userId).map((row) => ({ day: String(row.day), part: row.part as CouplePart })),
+        partner: (coupleMarks?.data ?? []).filter((row) => row.user_id !== userId).map((row) => ({ day: String(row.day), part: row.part as CouplePart })),
+      }
+    : null;
 
   // Só um aviso (RN-110): se não der para contar, o resto da tela continua valendo.
   const awaiting = family?.isGuardian ? await supabase.rpc("kids_awaiting") : null;
@@ -286,6 +303,7 @@ export async function GET(request: Request) {
     hiddenToday: profile.data.hidden_today,
     dayPeriods: profile.data.day_periods,
     ...(profile.data.devotional ? { devotional: true, devotionalDays } : {}),
+    coupleDay,
     firstName: firstNameOf(String(profile.data.display_name)),
   };
 
