@@ -535,6 +535,273 @@ const DRAWINGS: Record<ArtKey, { ground: string; draw: React.ReactNode }> = {
       </>
     ),
   },
+  run: {
+    ground: LEAF,
+    draw: (
+      <>
+        <circle cx="40" cy="13" r="6" fill={YELLOW} {...shape} />
+        <path d="M37 22l-8 10 9 5-2 15M29 32l-12 2M38 24l11 5 5 9M37 37l10 6 7 12" stroke={GREEN} {...line} strokeWidth={4} />
+        <path d="M6 24h10M4 31h8" stroke={BLUE} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  swim: {
+    ground: MINT,
+    draw: (
+      <>
+        <circle cx="42" cy="22" r="6" fill={YELLOW} {...shape} />
+        <path d="M14 34c6-8 14-8 22-4l8-4" stroke={TEAL} {...line} strokeWidth={4} />
+        <path d="M6 44c5-4 9-4 13 0s9 4 13 0 9-4 13 0 9 4 13 0M6 54c5-4 9-4 13 0s9 4 13 0 9-4 13 0 9 4 13 0" stroke={BLUE} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  stretch: {
+    ground: SAND,
+    draw: (
+      <>
+        <circle cx="32" cy="14" r="6" fill={YELLOW} {...shape} />
+        <path d="M32 21v18M32 26L14 14M32 26l18-12M32 39L20 56M32 39l12 17" stroke={CLAY} {...line} strokeWidth={4} />
+      </>
+    ),
+  },
+  pill: {
+    ground: SKY,
+    draw: (
+      <>
+        <rect x="8" y="24" width="48" height="18" rx="9" transform="rotate(-35 32 33)" fill={PAPER} {...shape} />
+        <path d="M32 33L19 15a9 9 0 0 0-3 3l13 17z" fill={CLAY} {...shape} transform="rotate(0)" />
+        <path d="M29 45l-9-8" stroke={INK} {...line} strokeWidth={2} />
+        <circle cx="48" cy="48" r="6" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
+  tooth: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M32 14c-5-4-17-3-17 9 0 8 4 10 5 20 1 8 4 10 6 10 3 0 3-12 6-12s3 12 6 12c2 0 5-2 6-10 1-10 5-12 5-20 0-12-12-13-17-9z" fill={PAPER} {...shape} />
+        <path d="M22 22c1-3 3-4 6-4" stroke={BLUE} {...line} strokeWidth={2} />
+        <path d="M50 12l3 4M53 8l-6 0M54 18l5-2" stroke={YELLOW} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  shower: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M14 14h22a10 10 0 0 1 10 10" stroke={INK} {...line} strokeWidth={4} />
+        <path d="M38 24h18l-4 8H34z" fill={PAPER} {...shape} />
+        <path d="M38 38l-3 8M45 38v10M52 38l3 8M41 50l-2 6M49 50l2 6" stroke={BLUE} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  idea: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M32 8a16 16 0 0 1 9 29c-2 2-3 4-3 7H26c0-3-1-5-3-7A16 16 0 0 1 32 8z" fill={YELLOW} {...shape} />
+        <rect x="25" y="46" width="14" height="9" rx="3" fill={PAPER} {...shape} />
+        <path d="M28 20c2-3 6-4 8-3M32 36v-9M28 27l4 4 4-4" stroke={CLAY} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  laptop: {
+    ground: "#26325a",
+    draw: (
+      <>
+        <rect x="14" y="14" width="36" height="25" rx="3" fill={PAPER} {...shape} />
+        <path d="M20 22l6 5-6 5M30 32h8" stroke={TEAL} {...line} strokeWidth={2.5} />
+        <path d="M8 44h48l-4 7H12z" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
+  calendar: {
+    ground: ROSE,
+    draw: (
+      <>
+        <rect x="11" y="15" width="42" height="40" rx="4" fill={PAPER} {...shape} />
+        <path d="M11 27h42" stroke={INK} {...line} strokeWidth={2} />
+        <rect x="11" y="15" width="42" height="12" rx="4" fill={CLAY} {...shape} />
+        <path d="M21 9v10M43 9v10" stroke={INK} {...line} strokeWidth={4} />
+        <path d="M20 36h4M30 36h4M40 36h4M20 46h4M30 46h4" stroke={BLUE} {...line} strokeWidth={4} />
+      </>
+    ),
+  },
+  target: {
+    ground: SKY,
+    draw: (
+      <>
+        <circle cx="30" cy="34" r="21" fill={PAPER} {...shape} />
+        <circle cx="30" cy="34" r="14" fill={CLAY} {...shape} />
+        <circle cx="30" cy="34" r="7" fill={PAPER} {...shape} />
+        <path d="M30 34L52 12M46 10l8-2-2 8" stroke={INK} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  laundry: {
+    ground: MINT,
+    draw: (
+      <>
+        <rect x="10" y="10" width="44" height="46" rx="5" fill={PAPER} {...shape} />
+        <circle cx="32" cy="36" r="14" fill={TEAL} {...shape} />
+        <path d="M22 36c4-4 7 4 10 0s6-4 10 0" stroke={PAPER} {...line} strokeWidth={3} />
+        <circle cx="19" cy="19" r="2.5" fill={YELLOW} />
+        <path d="M27 19h20" stroke={INK} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  dishes: {
+    ground: SKY,
+    draw: (
+      <>
+        <ellipse cx="32" cy="38" rx="22" ry="9" fill={PAPER} {...shape} />
+        <ellipse cx="32" cy="36" rx="13" ry="5" fill={SKY} {...shape} />
+        <path d="M10 38v6c0 6 10 10 22 10s22-4 22-10v-6" stroke={INK} {...line} strokeWidth={2} />
+        <circle cx="22" cy="18" r="5" fill={PAPER} {...shape} />
+        <circle cx="38" cy="12" r="7" fill={PAPER} {...shape} />
+        <circle cx="46" cy="24" r="4" fill={PAPER} {...shape} />
+      </>
+    ),
+  },
+  trash: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M16 20h32l-3 36H19z" fill={GREEN} {...shape} />
+        <path d="M12 20h40M26 20v-6h12v6" stroke={INK} {...line} strokeWidth={4} />
+        <path d="M26 28v20M32 28v20M38 28v20" stroke={PAPER} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  bed: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M8 18v38M56 34v22M8 46h48" stroke={INK} {...line} strokeWidth={4} />
+        <rect x="12" y="30" width="16" height="10" rx="4" fill={PAPER} {...shape} />
+        <path d="M8 40h48v10H8z" fill={BLUE} {...shape} />
+        <path d="M30 38h26v-4a4 4 0 0 0-4-4H34a4 4 0 0 0-4 4z" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
+  child: {
+    ground: ROSE,
+    draw: (
+      <>
+        <circle cx="32" cy="22" r="12" fill={YELLOW} {...shape} />
+        <path d="M22 18c2-8 18-8 20 0" stroke={CLAY} {...line} strokeWidth={4} />
+        <circle cx="28" cy="23" r="1.5" fill={INK} />
+        <circle cx="36" cy="23" r="1.5" fill={INK} />
+        <path d="M28 28c2 2 6 2 8 0" stroke={INK} {...line} strokeWidth={2} />
+        <path d="M20 56c0-10 5-17 12-17s12 7 12 17z" fill={BLUE} {...shape} />
+      </>
+    ),
+  },
+  briefcase: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M24 20v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5" stroke={INK} {...line} strokeWidth={3} />
+        <rect x="9" y="20" width="46" height="34" rx="4" fill={CLAY} {...shape} />
+        <path d="M9 34h46" stroke={INK} {...line} strokeWidth={2} />
+        <rect x="28" y="31" width="8" height="7" rx="1" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
+  phone: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M18 12l8-2 6 14-6 4c3 6 7 10 13 13l4-6 14 6-2 8c-1 3-4 5-8 5C27 54 10 36 10 20c0-4 3-7 8-8z" fill={TEAL} {...shape} />
+        <path d="M40 10c7 1 12 6 13 13M40 18c3 1 5 3 6 6" stroke={INK} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  mail: {
+    ground: SKY,
+    draw: (
+      <>
+        <rect x="8" y="16" width="48" height="34" rx="4" fill={PAPER} {...shape} />
+        <path d="M8 20l24 18 24-18" stroke={BLUE} {...line} strokeWidth={3} />
+        <circle cx="52" cy="18" r="7" fill={CLAY} {...shape} />
+      </>
+    ),
+  },
+  card: {
+    ground: SAND,
+    draw: (
+      <>
+        <rect x="8" y="16" width="48" height="32" rx="4" fill={BLUE} {...shape} />
+        <path d="M8 26h48" stroke={INK} {...line} strokeWidth={6} />
+        <rect x="14" y="36" width="12" height="6" rx="1" fill={YELLOW} {...shape} />
+        <path d="M34 40h16" stroke={PAPER} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  game: {
+    ground: "#26325a",
+    draw: (
+      <>
+        <path d="M18 22h28c7 0 10 6 11 14l1 8c1 5-5 7-8 3l-5-6H19l-5 6c-3 4-9 2-8-3l1-8c1-8 4-14 11-14z" fill={PAPER} {...shape} />
+        <path d="M21 29v8M17 33h8" stroke={INK} {...line} strokeWidth={3} />
+        <circle cx="42" cy="30" r="2.5" fill={CLAY} />
+        <circle cx="47" cy="35" r="2.5" fill={TEAL} />
+      </>
+    ),
+  },
+  movie: {
+    ground: ROSE,
+    draw: (
+      <>
+        <rect x="8" y="22" width="48" height="32" rx="3" fill={INK} {...shape} />
+        <path d="M8 22l6-12 10 3-6 9zM26 14l10 3-6 9-10-3zM38 17l10 3-6 9-10-3z" fill={PAPER} {...shape} />
+        <path d="M28 32v14l12-7z" fill={YELLOW} {...shape} />
+      </>
+    ),
+  },
+  camera: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M8 22h12l4-7h16l4 7h12v32H8z" fill={INK} {...shape} />
+        <circle cx="32" cy="38" r="11" fill={PAPER} {...shape} />
+        <circle cx="32" cy="38" r="6" fill={BLUE} {...shape} />
+        <circle cx="48" cy="28" r="2" fill={YELLOW} />
+      </>
+    ),
+  },
+  paint: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M32 8C16 8 8 20 8 31c0 9 7 14 14 14 5 0 4-5 8-5s5 5 5 9c0 3 4 5 8 3 10-4 13-14 13-23C56 16 46 8 32 8z" fill={PAPER} {...shape} />
+        <circle cx="20" cy="28" r="4" fill={CLAY} />
+        <circle cx="30" cy="20" r="4" fill={YELLOW} />
+        <circle cx="42" cy="22" r="4" fill={GREEN} />
+        <circle cx="47" cy="34" r="4" fill={BLUE} />
+      </>
+    ),
+  },
+  sun: {
+    ground: SKY,
+    draw: (
+      <>
+        <circle cx="32" cy="32" r="12" fill={YELLOW} {...shape} />
+        <path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6" stroke={CLAY} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  smile: {
+    ground: ROSE,
+    draw: (
+      <>
+        <circle cx="32" cy="32" r="22" fill={YELLOW} {...shape} />
+        <circle cx="24" cy="27" r="2.5" fill={INK} />
+        <circle cx="40" cy="27" r="2.5" fill={INK} />
+        <path d="M21 38c4 8 18 8 22 0" stroke={INK} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
 };
 
 /** Sem assunto conhecido: uma folha marcada com marca-texto. */

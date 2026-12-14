@@ -46,6 +46,31 @@ export const ARTS = {
   travel: "Viagem",
   kitchen: "Cozinha",
   beauty: "Beleza",
+  run: "Corrida",
+  swim: "Natação",
+  stretch: "Alongamento",
+  pill: "Remédio",
+  tooth: "Dentes",
+  shower: "Banho",
+  idea: "Ideia",
+  laptop: "Computador",
+  calendar: "Agenda",
+  target: "Meta",
+  laundry: "Roupa lavada",
+  dishes: "Louça",
+  trash: "Lixo",
+  bed: "Cama",
+  child: "Filhos",
+  briefcase: "Trabalho",
+  phone: "Ligação",
+  mail: "E-mail",
+  card: "Contas",
+  game: "Jogos",
+  movie: "Filme",
+  camera: "Fotos",
+  paint: "Pintura",
+  sun: "Ar livre",
+  smile: "Gratidão",
 } as const;
 
 /** "Sem imagem": a pessoa tirou a ilustração e não quer a sugerida pelo nome. */
@@ -57,17 +82,38 @@ export const ART_KEYS = Object.keys(ARTS) as ArtKey[];
 /** O ícone das listas fixas. As listas criadas começam sem ícone. */
 export const FIXED_LIST_ARTS: Record<string, ArtKey> = { market: "market", house: "home", wishes: "gift" };
 
-/** A parte da galeria oferecida em cada tela. */
-export const HABIT_ARTS: ArtKey[] = ART_KEYS.slice(0, ART_KEYS.indexOf("fruit"));
-export const SHOPPING_ARTS: ArtKey[] = [
-  ...ART_KEYS.slice(ART_KEYS.indexOf("fruit")),
-  "market",
-  "water",
-  "health",
-  "home",
-  "pet",
-  "plant",
+export interface ArtCategory {
+  key: string;
+  label: string;
+  arts: ArtKey[];
+}
+
+/** Hábitos e tarefas: a galeria por assunto, para achar sem rolar tudo. */
+export const HABIT_CATEGORIES: ArtCategory[] = [
+  { key: "body", label: "Corpo e saúde", arts: ["gym", "run", "walk", "bike", "swim", "stretch", "meditate", "sleep", "health", "pill", "tooth", "shower"] },
+  { key: "food", label: "Comida e bebida", arts: ["water", "food", "coffee"] },
+  { key: "mind", label: "Mente e estudo", arts: ["book", "study", "language", "write", "idea", "target", "calendar"] },
+  { key: "home", label: "Casa e família", arts: ["home", "laundry", "dishes", "trash", "bed", "plant", "pet", "child", "heart"] },
+  { key: "work", label: "Trabalho e dinheiro", arts: ["briefcase", "laptop", "phone", "mail", "money", "card"] },
+  { key: "leisure", label: "Lazer e criação", arts: ["music", "game", "movie", "camera", "paint", "sun"] },
+  { key: "spirit", label: "Espírito e gratidão", arts: ["faith", "smile"] },
 ];
+
+/** Compras: a galeria por tipo de produto. */
+export const SHOPPING_CATEGORIES: ArtCategory[] = [
+  { key: "fresh", label: "Alimentos frescos", arts: ["fruit", "vegetable", "meat", "fish", "egg", "dairy", "bread"] },
+  { key: "pantry", label: "Mantimentos e doces", arts: ["grain", "sweet", "snack", "frozen"] },
+  { key: "drinks", label: "Bebidas", arts: ["drink", "coffee", "water"] },
+  { key: "clean", label: "Limpeza e casa", arts: ["cleaning", "kitchen", "tool", "home", "plant"] },
+  { key: "care", label: "Cuidados", arts: ["hygiene", "beauty", "health", "baby", "pet"] },
+  { key: "other", label: "Outros", arts: ["market", "clothes", "electronics", "office", "car", "party", "travel", "gift"] },
+];
+
+const flatten = (categories: ArtCategory[]) => [...new Set(categories.flatMap((category) => category.arts))];
+
+/** A parte da galeria oferecida em cada tela. */
+export const HABIT_ARTS: ArtKey[] = flatten(HABIT_CATEGORIES);
+export const SHOPPING_ARTS: ArtKey[] = flatten(SHOPPING_CATEGORIES);
 
 /** Começos de palavra que sugerem cada ilustração. */
 const HINTS: [ArtKey, string[]][] = [
@@ -91,6 +137,31 @@ const HINTS: [ArtKey, string[]][] = [
   ["market", ["mercado", "compra", "feira"]],
   ["heart", ["namor", "casal", "ligar para", "familia", "agradec"]],
   ["faith", ["orar", "rezar", "oracao", "devocional", "igreja"]],
+  ["run", ["corrida", "correr", "running"]],
+  ["swim", ["nata", "piscina", "nadar"]],
+  ["stretch", ["alongar", "alongamento", "pilates"]],
+  ["pill", ["remedio", "medicamento", "pilula", "vitamina", "suplemento"]],
+  ["tooth", ["dente", "dentista", "escovar", "fio dental"]],
+  ["shower", ["banho", "tomar banho", "skincare"]],
+  ["idea", ["ideia", "brainstorm", "planejar", "criar"]],
+  ["laptop", ["computador", "notebook", "programar", "codigo", "relatorio"]],
+  ["calendar", ["agenda", "consulta", "reuniao", "marcar", "agendar"]],
+  ["target", ["meta", "objetivo", "foco"]],
+  ["laundry", ["lavar roupa", "roupa", "varal", "passar roupa", "lavanderia"]],
+  ["dishes", ["lavar louca", "louca", "pratos"]],
+  ["trash", ["lixo", "tirar o lixo", "reciclar"]],
+  ["bed", ["arrumar a cama", "trocar roupa de cama", "lencol"]],
+  ["child", ["filho", "filha", "crianca", "escola", "bebe", "licao"]],
+  ["briefcase", ["trabalho", "projeto", "cliente", "proposta", "chefe"]],
+  ["phone", ["ligar", "telefonar", "telefone", "chamada"]],
+  ["mail", ["email", "e-mail", "carta", "responder mensagem", "correio"]],
+  ["card", ["pagar", "boleto", "fatura", "conta de", "imposto"]],
+  ["game", ["jogar", "videogame", "jogo", "tabuleiro"]],
+  ["movie", ["filme", "serie", "cinema", "assistir"]],
+  ["camera", ["foto", "fotografar", "camera", "album"]],
+  ["paint", ["pintar", "desenhar", "desenho", "arte", "artesanato"]],
+  ["sun", ["sol", "ao ar livre", "parque", "praia", "acampar"]],
+  ["smile", ["gratidao", "grato", "sorrir", "elogiar", "gentileza"]],
 ];
 
 /**

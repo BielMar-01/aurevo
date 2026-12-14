@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { HABIT_ARTS, SHOPPING_ARTS, suggestArt, suggestShoppingArt } from "./art";
+import {
+  ART_KEYS,
+  HABIT_ARTS,
+  HABIT_CATEGORIES,
+  SHOPPING_ARTS,
+  SHOPPING_CATEGORIES,
+  suggestArt,
+  suggestShoppingArt,
+} from "./art";
 import { dueAtFromDay, snoozeOptions, timeInSaoPaulo, timeLabel } from "./day";
 import {
   allListsSummary,
@@ -176,7 +184,7 @@ describe("compras", () => {
     expect(suggestShoppingArt("Coisa qualquer")).toBeNull();
     // As sugestões de hábito não mudam.
     expect(suggestArt("Comer fruta")).toBe("food");
-    expect(HABIT_ARTS).toHaveLength(20);
+    expect(HABIT_ARTS.length).toBeGreaterThanOrEqual(20);
     expect(new Set(SHOPPING_ARTS).size).toBe(SHOPPING_ARTS.length);
   });
 });
@@ -257,5 +265,50 @@ describe("ícones das listas e dos itens", () => {
   it("a galeria de compras traz os novos desenhos", () => {
     expect(SHOPPING_ARTS).toEqual(expect.arrayContaining(["fish", "frozen", "party", "travel"]));
     expect(HABIT_ARTS).not.toContain("fish");
+  });
+});
+
+describe("galeria por categoria", () => {
+  it("toda ilustração aparece em alguma galeria, e nenhuma categoria repete ou tem chave inválida", () => {
+    const seen = new Set<string>([...HABIT_ARTS, ...SHOPPING_ARTS]);
+    for (const key of ART_KEYS) expect(seen.has(key), key).toBe(true);
+    for (const category of [...HABIT_CATEGORIES, ...SHOPPING_CATEGORIES]) {
+      expect(new Set(category.arts).size, category.key).toBe(category.arts.length);
+      for (const key of category.arts) expect(ART_KEYS, `${category.key}/${key}`).toContain(key);
+      expect(category.arts.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("os nomes das ilustrações cabem na regra do banco (letras minúsculas e hífen)", () => {
+    for (const key of ART_KEYS) expect(key).toMatch(/^[a-z-]{1,30}$/);
+  });
+
+  it("hábitos têm mais opções que antes e as novas sugestões pelo nome funcionam", () => {
+    expect(HABIT_ARTS.length).toBeGreaterThanOrEqual(40);
+    expect(suggestArt("Correr no parque")).toBe("walk");
+    expect(suggestArt("Tirar o lixo")).toBe("trash");
+    expect(suggestArt("Pagar boleto")).toBe("card");
+    expect(suggestArt("Ligar para o João")).toBe("heart");
+  });
+
+  it("uma tarefa aceita ilustração ao criar e ao trocar, e perde ao tirar", () => {
+    const AT = "2026-11-10T15:00:00Z";
+    const id = "00000000-0000-4000-8000-000000000701";
+    const create = {
+      id: "00000000-0000-4000-8000-000000000711",
+      itemId: id,
+      type: "create",
+      kind: "task",
+      title: "Levar o lixo",
+      dueAt: null,
+      createdAt: AT,
+      art: "trash",
+    } as Operation;
+    const swap = { id: "00000000-0000-4000-8000-000000000712", itemId: id, type: "setImage", art: "home" } as Operation;
+    const clear = { id: "00000000-0000-4000-8000-000000000713", itemId: id, type: "setImage", art: null } as Operation;
+    const empty: TodayData = { tasks: [], habits: [] };
+    expect(applyOperations(empty, [create]).tasks[0]!.image).toBe("art:trash");
+    expect(applyOperations(empty, [create, swap]).tasks[0]!.image).toBe("art:home");
+    expect(applyOperations(empty, [create, swap, clear]).tasks[0]!.image).toBeNull();
   });
 });

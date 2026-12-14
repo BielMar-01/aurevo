@@ -555,6 +555,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
               doneAt: null,
               previousId: null,
               parentId: op.parentId ?? null,
+              image: op.art ? `art:${op.art}` : null,
               ...taskDetails(op, op.dueAt, null),
               ...sharingFor(targetOf(op)),
             });
@@ -764,9 +765,9 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (item) listItems.set(item.id, { ...item, image: op.art ? `art:${op.art}` : null });
         const habit = habits.get(op.itemId);
         if (habit) habits.set(habit.id, { ...habit, image: op.art ? `art:${op.art}` : null });
-        // Numa tarefa só existe foto: tirar a imagem é tirar a foto.
+        // Numa tarefa, sem ilustração a imagem some; "none" não faz sentido nela.
         const task = tasks.get(op.itemId);
-        if (task) tasks.set(task.id, { ...task, image: null });
+        if (task) tasks.set(task.id, { ...task, image: op.art && op.art !== NO_ART ? `art:${op.art}` : null });
         break;
       }
       case "delete": {

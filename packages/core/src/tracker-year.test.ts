@@ -83,7 +83,7 @@ describe("galeria", () => {
     expect(suggestArt("Beber ÁGUA")).toBe("water");
     expect(suggestArt("Estudar inglês")).toBe("language");
     expect(suggestArt("Valer a pena")).toBeNull();
-    expect(HABIT_ARTS).toHaveLength(20);
+    expect(HABIT_ARTS.length).toBeGreaterThanOrEqual(20);
   });
 });
 

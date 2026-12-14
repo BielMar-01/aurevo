@@ -95,7 +95,10 @@ export function NewItemForm({ kind, label, spaces = [], people = {}, initial = n
         />
       )}
       {kind === "task" ? (
-        <TaskFields key={round} people={to ? (people[to] ?? []) : []} defaultDay={defaultDay} />
+        <>
+          <TaskFields key={round} people={to ? (people[to] ?? []) : []} defaultDay={defaultDay} />
+          <ArtField key={`art-${round}`} plain />
+        </>
       ) : (
         <>
           <HabitFields key={round} shared={Boolean(to)} />

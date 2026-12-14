@@ -1,6 +1,6 @@
 "use client";
 
-import { ARTS, HABIT_ARTS, NO_ART, type ArtKey, type Sharing } from "@aurevo/core";
+import { ARTS, HABIT_CATEGORIES, NO_ART, type ArtCategory, type ArtKey, type Sharing } from "@aurevo/core";
 import { ImageOff, Sparkle } from "lucide-react";
 import { useState } from "react";
 import { Art } from "@/components/art";
@@ -17,18 +17,32 @@ interface GridProps {
   name: string;
   value: Choice;
   onChange: (value: Choice) => void;
-  /** A parte da galeria que faz sentido na tela. */
-  arts: ArtKey[];
+  /** A parte da galeria que faz sentido na tela, por assunto. */
+  categories: ArtCategory[];
   /** Com isto, a primeira opção tira a imagem em vez de deixar o app escolher. */
   autoLabel?: string;
   /** Oferece "Sem imagem": nem a sugerida pelo nome aparece. */
   allowNone?: boolean;
 }
 
-/** A galeria. "Automática" deixa o app escolher pelo nome; "Sem imagem" tira de vez. */
-export function ArtGrid({ name, value, onChange, arts, autoLabel = "Automática", allowNone }: GridProps) {
+function Tile({ name, art, value, onChange }: { name: string; art: ArtKey; value: Choice; onChange: (value: Choice) => void }) {
   return (
-    <div role="radiogroup" aria-label="Imagem" className="grid grid-cols-4 gap-1 sm:grid-cols-7">
+    <label className={TILE}>
+      <input type="radio" name={name} value={art} checked={value === art} onChange={() => onChange(art)} className="sr-only" />
+      <Art name={art} className="size-14" />
+      {ARTS[art]}
+    </label>
+  );
+}
+
+/** A galeria. "Automática" deixa o app escolher pelo nome; "Sem imagem" tira de vez. */
+export function ArtGrid({ name, value, onChange, categories, autoLabel = "Automática", allowNone }: GridProps) {
+  const listed = categories.some((category) => category.arts.includes(value as ArtKey));
+  // Uma escolha antiga de fora da galeria desta tela continua aparecendo.
+  const outside = value && value !== NO_ART && ARTS[value] && !listed ? [value] : [];
+  return (
+    <div role="radiogroup" aria-label="Imagem" className="flex flex-col gap-3">
+      <div className="grid grid-cols-4 gap-1 sm:grid-cols-7">
       <label className={TILE}>
         <input type="radio" name={name} value="" checked={value === ""} onChange={() => onChange("")} className="sr-only" />
         <span className="flex size-14 items-center justify-center rounded-md border border-dashed border-line-strong">
@@ -45,27 +59,39 @@ export function ArtGrid({ name, value, onChange, arts, autoLabel = "Automática"
           Sem imagem
         </label>
       )}
-      {/* Uma escolha antiga de fora desta parte continua aparecendo. */}
-      {(value && value !== NO_ART && ARTS[value] && !arts.includes(value) ? [value, ...arts] : arts).map((key) => (
-        <label key={key} className={TILE}>
-          <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
-          <Art name={key} className="size-14" />
-          {ARTS[key]}
-        </label>
+      {outside.map((key) => (
+        <Tile key={key} name={name} art={key} value={value} onChange={onChange} />
+      ))}
+      </div>
+      {categories.map((category) => (
+        <div key={category.key} role="group" aria-label={category.label}>
+          <p className="mb-1 text-[0.8125rem] font-semibold text-ink-muted">{category.label}</p>
+          <div className="grid grid-cols-4 gap-1 sm:grid-cols-7">
+            {category.arts.map((key) => (
+              <Tile key={key} name={name} art={key} value={value} onChange={onChange} />
+            ))}
+          </div>
+        </div>
       ))}
     </div>
   );
 }
 
 /** Na criação: a escolha vai junto no formulário, no campo "art". */
-export function ArtField() {
+export function ArtField({ plain }: { plain?: boolean }) {
   const [value, setValue] = useState<Choice>("");
   return (
     <details>
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand">
-        Imagem: {value === NO_ART ? "sem imagem" : value ? ARTS[value] : "automática"}
+        Imagem: {value === NO_ART ? "sem imagem" : value ? ARTS[value] : plain ? "nenhuma" : "automática"}
       </summary>
-      <ArtGrid name="art" value={value} onChange={setValue} arts={HABIT_ARTS} />
+      <ArtGrid
+        name="art"
+        value={value}
+        onChange={setValue}
+        categories={HABIT_CATEGORIES}
+        autoLabel={plain ? "Sem imagem" : undefined}
+      />
     </details>
   );
 }
@@ -73,12 +99,14 @@ export function ArtField() {
 interface EditorProps {
   item: Sharing & { id: string; image?: string | null };
   /** "hábito" ou "item", para os textos. */
-  noun: "hábito" | "item";
-  arts: ArtKey[];
+  noun: "hábito" | "item" | "tarefa";
+  categories: ArtCategory[];
 }
 
 /** Na edição: cada escolha vale na hora. A foto precisa de internet e é de quem criou. */
-export function ImageEditor({ item, noun, arts }: EditorProps) {
+export function ImageEditor({ item, noun, categories }: EditorProps) {
+  // A tarefa não tem imagem sugerida pelo nome: sem escolha, fica sem imagem.
+  const plain = noun === "tarefa";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ error?: string; done?: string }>({});
   const photo = item.image?.startsWith("photo:");
@@ -124,8 +152,9 @@ export function ImageEditor({ item, noun, arts }: EditorProps) {
           name={`art-${item.id}`}
           value={photo ? ("foto" as ArtKey) : chosen}
           onChange={choose}
-          arts={arts}
-          allowNone
+          categories={categories}
+          autoLabel={plain ? "Sem imagem" : undefined}
+          allowNone={!plain}
         />
         {mine && (
           <>

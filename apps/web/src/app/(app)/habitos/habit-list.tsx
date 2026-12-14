@@ -5,7 +5,7 @@ import {
   habitStreak,
   isHabitDay,
   isPaused,
-  HABIT_ARTS,
+  HABIT_CATEGORIES,
   spaceOf,
   WEEKDAYS,
   type Habit,
@@ -166,7 +166,7 @@ function HabitRow({ habit, today, waiting, spaces }: RowProps) {
           onClose={() => setEditing(false)}
           extra={
             <>
-              <ImageEditor item={habit} noun="hábito" arts={HABIT_ARTS} />
+              <ImageEditor item={habit} noun="hábito" categories={HABIT_CATEGORIES} />
               {spaces.length > 0 && !habit.author && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                   <span className="text-[0.8125rem] text-ink-muted">Quem vê. Cada pessoa marca o próprio dia.</span>

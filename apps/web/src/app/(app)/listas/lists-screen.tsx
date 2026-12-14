@@ -13,7 +13,7 @@ import {
   LISTS,
   PRICED_LISTS,
   SHARED_SPACES,
-  SHOPPING_ARTS,
+  SHOPPING_CATEGORIES,
   spaceOf,
   type ArtKey,
   type ListItem,
@@ -178,7 +178,7 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
           onClose={() => setEditing(false)}
           extra={
             <>
-              <ImageEditor item={item} noun="item" arts={SHOPPING_ARTS} />
+              <ImageEditor item={item} noun="item" categories={SHOPPING_CATEGORIES} />
               {canShare && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
                   <span className="text-[0.8125rem] text-ink-muted">Quem vê este item</span>
@@ -457,7 +457,7 @@ function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) {
               name={`icon-${list.id}`}
               value={list.icon ?? ""}
               autoLabel="Sem ícone"
-              arts={SHOPPING_ARTS}
+              categories={SHOPPING_CATEGORIES}
               onChange={(art) =>
                 void enqueue({
                   id: crypto.randomUUID(),
