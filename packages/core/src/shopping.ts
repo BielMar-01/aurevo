@@ -144,3 +144,97 @@ export function allListsSummary(groups: ListGroup[]) {
     openWithoutPrice: open.filter((item) => item.priceCents === null).length,
   };
 }
+
+// ---------- Soma dos produtos (visão "Todas as listas") ----------
+
+/** Unidades que se somam entre si (g com kg, ml com l); o resto soma só com a mesma palavra. */
+const UNIT_ALIASES: Record<string, string> = {
+  un: "un", unid: "un", unids: "un", unidade: "un", unidades: "un", und: "un", x: "un",
+  g: "g", gr: "g", grama: "g", gramas: "g",
+  kg: "kg", kilo: "kg", kilos: "kg", quilo: "kg", quilos: "kg",
+  ml: "ml", l: "l", lt: "l", litro: "l", litros: "l",
+};
+
+export interface Quantity {
+  amount: number;
+  /** "un", "g", "ml" ou, para o que não se converte, a palavra que a pessoa escreveu ("pacote"). */
+  unit: string;
+}
+
+/**
+ * Lê "2", "2 un", "500g", "1,5 kg", "2 pacotes". Sem quantidade, vale 1 unidade. Texto que não
+ * começa com número ("um pouco") não dá para somar: null.
+ */
+export function parseQuantity(text?: string | null): Quantity | null {
+  const typed = (text ?? "").trim();
+  if (!typed) return { amount: 1, unit: "un" };
+  const match = /^(\d+(?:[.,]\d+)?)\s*([\p{L}.]*)$/u.exec(typed);
+  if (!match) return null;
+  const amount = Number(match[1]!.replace(",", "."));
+  const word = match[2]!.toLowerCase().replace(/\.$/, "");
+  const unit = word ? (UNIT_ALIASES[word] ?? word.replace(/s$/, "")) : "un";
+  if (unit === "kg") return { amount: amount * 1000, unit: "g" };
+  if (unit === "l") return { amount: amount * 1000, unit: "ml" };
+  return { amount, unit };
+}
+
+const trim = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
+
+function formatQuantity({ amount, unit }: Quantity): string {
+  if (unit === "g") return amount >= 1000 ? `${trim(amount / 1000)} kg` : `${trim(amount)} g`;
+  if (unit === "ml") return amount >= 1000 ? `${trim(amount / 1000)} l` : `${trim(amount)} ml`;
+  if (unit === "un") return `${trim(amount)} un`;
+  return `${trim(amount)} ${unit}`;
+}
+
+/** A soma de várias quantidades: "3 un", "1,5 kg" ou, se as unidades não se misturam, "2 un + 500 g". */
+export function sumQuantities(texts: (string | null | undefined)[]): string {
+  const totals = new Map<string, number>();
+  let loose = 0;
+  for (const text of texts) {
+    const parsed = parseQuantity(text);
+    if (!parsed) loose += 1;
+    else totals.set(parsed.unit, (totals.get(parsed.unit) ?? 0) + parsed.amount);
+  }
+  const parts = [...totals].map(([unit, amount]) => formatQuantity({ amount, unit }));
+  // O que não dá para somar ("um pouco") aparece como está, uma vez.
+  if (loose > 0) parts.push(loose === 1 ? "+ 1 sem quantidade exata" : `+ ${loose} sem quantidade exata`);
+  return parts.join(" + ").replace("+ +", "+");
+}
+
+export interface ProductTotal {
+  key: string;
+  /** O nome como foi escrito na primeira vez. */
+  title: string;
+  /** "3 un", "1,5 kg". */
+  quantity: string;
+  /** Os itens que faltam comprar, de todas as listas. */
+  items: ListItem[];
+  /** As listas em que ele aparece, na ordem recebida. */
+  lists: { key: string; name: string }[];
+  /** O preço estimado de tudo o que falta; null se nenhum tem preço. */
+  priceCents: number | null;
+}
+
+/**
+ * Soma o mesmo produto de várias listas: 1 chocolate no brigadeiro e 2 no pavê são 3 chocolates.
+ * Só o que ainda falta comprar entra. Ordem alfabética.
+ */
+export function sumProducts(items: ListItem[], lists: { key: string; name: string }[]): ProductTotal[] {
+  const names = new Map(lists.map((list) => [list.key, list.name]));
+  const found = new Map<string, ProductTotal>();
+  for (const item of items) {
+    if (item.doneAt) continue;
+    const key = itemKey(item.title);
+    const product = found.get(key) ?? { key, title: item.title, quantity: "", items: [], lists: [], priceCents: null };
+    product.items.push(item);
+    if (!product.lists.some((list) => list.key === item.list)) {
+      product.lists.push({ key: item.list, name: names.get(item.list) ?? item.list });
+    }
+    if (item.priceCents !== null) product.priceCents = (product.priceCents ?? 0) + item.priceCents;
+    found.set(key, product);
+  }
+  return [...found.values()]
+    .map((product) => ({ ...product, quantity: sumQuantities(product.items.map((item) => item.quantity)) }))
+    .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+}

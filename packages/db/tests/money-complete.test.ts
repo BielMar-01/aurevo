@@ -44,10 +44,22 @@ describe("cartão", () => {
     await expect(h.as(ANA, "update accounts set limit_cents = 1 where id = $1", [account.checking])).rejects.toThrow(/card_fields_only_on_cards/);
   });
 
-  it("não deixa mudar saldo inicial, tipo nem dono", async () => {
-    for (const change of ["opening_balance_cents = 1", "kind = 'wallet'", `owner_id = '${BIA}'`]) {
+  it("deixa corrigir o saldo inicial (RN-183), mas não o tipo nem o dono", async () => {
+    const opening = async () =>
+      Number(await value(ANA, "select opening_balance_cents from accounts where id = $1", [account.card]));
+    const before = await opening();
+    // O saldo de hoje acompanha o valor inicial na mesma quantia.
+    const balanceBefore = await balance(account.card);
+    await h.as(ANA, "update accounts set opening_balance_cents = $2 where id = $1", [account.card, before + 500]);
+    expect(await balance(account.card)).toBe(balanceBefore + 500);
+    // Volta ao que era, para os outros testes.
+    await h.as(ANA, "update accounts set opening_balance_cents = $2 where id = $1", [account.card, before]);
+    expect(await balance(account.card)).toBe(balanceBefore);
+    for (const change of ["kind = 'wallet'", `owner_id = '${BIA}'`]) {
       await expect(h.as(ANA, `update accounts set ${change} where id = $1`, [account.card])).rejects.toThrow(/permission denied/);
     }
+    // Só a dona corrige o valor inicial.
+    expect((await h.as(BIA, "update accounts set opening_balance_cents = 1 where id = $1 returning id", [account.card])).rows).toEqual([]);
   });
 });
 

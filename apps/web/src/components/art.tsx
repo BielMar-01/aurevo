@@ -802,6 +802,328 @@ const DRAWINGS: Record<ArtKey, { ground: string; draw: React.ReactNode }> = {
       </>
     ),
   },
+  apple: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M32 21c-6-6-20-3-20 12 0 12 8 22 14 22 3 0 4-1 6-1s3 1 6 1c6 0 14-10 14-22 0-15-14-18-20-12z" fill="#c8453f" {...shape} />
+        <path d="M32 21c0-6 2-10 6-13" stroke={INK} {...line} strokeWidth={3} />
+        <path d="M34 14c4-5 10-4 12-2-3 5-9 6-12 2z" fill={GREEN} {...shape} />
+        <path d="M20 30c1-4 3-6 6-7" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  banana: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M14 18c2 20 14 34 38 34 2 0 3-2 2-3-18-2-24-14-26-31z" fill={YELLOW} {...shape} />
+        <path d="M14 18c0-4 2-6 5-6l3 1c0 4 1 7 2 10z" fill={GREEN} {...shape} />
+        <path d="M24 30c4 8 10 13 18 16" stroke="#c9a52d" {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  orange: {
+    ground: SAND,
+    draw: (
+      <>
+        <circle cx="32" cy="35" r="21" fill="#e8973a" {...shape} />
+        <path d="M32 14c0-4 2-6 5-7" stroke={INK} {...line} strokeWidth={3} />
+        <path d="M33 13c5-4 11-3 13 0-4 4-10 4-13 0z" fill={GREEN} {...shape} />
+        <path d="M22 30c1-4 4-7 8-8" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  grape: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M32 8c0 6-2 8-6 10" stroke={GREEN} {...line} strokeWidth={3} />
+        <path d="M34 10c5-3 10-1 12 3-5 3-10 2-12-3z" fill={GREEN} {...shape} />
+        <circle cx="22" cy="26" r="7" fill="#6b3f8a" {...shape} />
+        <circle cx="36" cy="26" r="7" fill="#6b3f8a" {...shape} />
+        <circle cx="29" cy="37" r="7" fill="#6b3f8a" {...shape} />
+        <circle cx="43" cy="37" r="7" fill="#6b3f8a" {...shape} />
+        <circle cx="36" cy="48" r="7" fill="#6b3f8a" {...shape} />
+        <circle cx="21" cy="47" r="7" fill="#6b3f8a" {...shape} />
+      </>
+    ),
+  },
+  strawberry: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M12 24c0-6 8-8 20-8s20 2 20 8c0 14-10 30-20 34-10-4-20-20-20-34z" fill="#c8453f" {...shape} />
+        <path d="M22 16l10 6 10-6-4-6-6 4-6-4z" fill={GREEN} {...shape} />
+        <path d="M22 28v2M32 32v2M42 28v2M27 42v2M37 42v2M32 50v1" stroke={YELLOW} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  watermelon: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M6 26a26 26 0 0 0 52 0z" fill={GREEN} {...shape} />
+        <path d="M11 26a21 21 0 0 0 42 0z" fill="#e0524a" />
+        <path d="M6 26h52" stroke={INK} {...line} strokeWidth={3} />
+        <ellipse cx="24" cy="34" rx="2" ry="3" fill={INK} />
+        <ellipse cx="32" cy="40" rx="2" ry="3" fill={INK} />
+        <ellipse cx="40" cy="34" rx="2" ry="3" fill={INK} />
+      </>
+    ),
+  },
+  lemon: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M8 32c4-12 14-18 24-18s20 6 24 18c-4 12-14 18-24 18S12 44 8 32z" fill={YELLOW} {...shape} />
+        <path d="M8 32l-3-1M56 32l3 1" stroke={INK} {...line} strokeWidth={3} />
+        <path d="M20 26c3-4 7-6 11-6" stroke={PAPER} {...line} strokeWidth={3} />
+        <path d="M34 14c3-5 8-6 11-4-2 5-7 6-11 4z" fill={GREEN} {...shape} />
+      </>
+    ),
+  },
+  pineapple: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M32 22l-7-14 7 6 7-6z" fill={GREEN} {...shape} />
+        <path d="M24 16l-8-8 12 4zM40 16l8-8-12 4z" fill={GREEN} {...shape} />
+        <ellipse cx="32" cy="40" rx="15" ry="19" fill="#e8b73a" {...shape} />
+        <path d="M20 30l24 20M44 30L20 50M17 40h30" stroke={CLAY} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  tomato: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M32 18C14 14 8 28 10 38c2 10 12 18 22 18s20-8 22-18c2-10-4-24-22-20z" fill="#d24a3f" {...shape} />
+        <path d="M32 18l-8-4 4 6-8 2 8 2-2 6 6-4 6 4-2-6 8-2-8-2 4-6z" fill={GREEN} {...shape} />
+        <path d="M18 34c1-4 3-6 6-8" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  carrot: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M44 20L12 52c-3 3-1 5 2 4l32-14c6-3 6-9 2-13z" fill="#e8812f" {...shape} transform="rotate(0)" />
+        <path d="M44 20c-2-6 0-10 4-14 1 6 4 8 8 8-3 3-7 6-12 6zM48 24c6 0 10 2 14 6-6 2-10 0-14-6z" fill={GREEN} {...shape} />
+        <path d="M30 34l5 5M22 42l4 4M38 28l3 3" stroke="#a94f12" {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  onion: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M32 8c3 8 3 10 0 14-3-4-3-6 0-14z" fill={GREEN} {...shape} />
+        <path d="M32 20c-16 2-24 14-22 24 2 8 12 14 22 14s20-6 22-14c2-10-6-22-22-24z" fill="#b66aa0" {...shape} />
+        <path d="M32 22c-8 8-10 22 0 34M32 22c8 8 10 22 0 34" stroke={PAPER} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  potato: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M10 34c-2-12 8-20 22-20s24 6 22 20c-2 12-12 18-24 18S12 46 10 34z" fill="#b98a55" {...shape} />
+        <circle cx="24" cy="30" r="2" fill="#7a5530" />
+        <circle cx="38" cy="26" r="2" fill="#7a5530" />
+        <circle cx="42" cy="40" r="2" fill="#7a5530" />
+        <circle cx="28" cy="42" r="2" fill="#7a5530" />
+      </>
+    ),
+  },
+  broccoli: {
+    ground: MINT,
+    draw: (
+      <>
+        <path d="M26 56V40h12v16z" fill="#9dc46a" {...shape} />
+        <circle cx="20" cy="28" r="10" fill={GREEN} {...shape} />
+        <circle cx="32" cy="20" r="11" fill={GREEN} {...shape} />
+        <circle cx="44" cy="28" r="10" fill={GREEN} {...shape} />
+        <path d="M22 36c4 4 16 4 20 0" stroke={INK} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  lettuce: {
+    ground: LEAF,
+    draw: (
+      <>
+        <path d="M32 56C10 54 6 30 16 20c4-4 8-4 10-2 2-6 10-8 14-4 6-2 12 2 12 8 6 4 6 12 2 20-4 10-12 16-22 14z" fill="#8cc152" {...shape} />
+        <path d="M32 54V26M32 40l-10-10M32 44l12-10" stroke="#5f8f2e" {...line} strokeWidth={2.5} />
+      </>
+    ),
+  },
+  corn: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M32 6c10 4 14 16 14 28 0 10-6 18-14 18S18 44 18 34C18 22 22 10 32 6z" fill={YELLOW} {...shape} />
+        <path d="M26 18h12M24 26h16M24 34h16M26 42h12M32 8v42" stroke="#c9a52d" {...line} strokeWidth={2} />
+        <path d="M32 58C18 52 10 42 12 24c6 6 10 14 20 20zM32 58c14-6 22-16 20-34-6 6-10 14-20 20z" fill={GREEN} {...shape} />
+      </>
+    ),
+  },
+  garlic: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M32 6c2 6 2 8 0 12" stroke={INK} {...line} strokeWidth={3} />
+        <path d="M32 16c-14 4-22 14-20 26 2 8 10 14 20 14s18-6 20-14c2-12-6-22-20-26z" fill={PAPER} {...shape} />
+        <path d="M32 18c-8 8-10 24-2 36M32 18c8 8 10 24 2 36" stroke="#c8b9a0" {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  milk: {
+    ground: SKY,
+    draw: (
+      <>
+        <path d="M22 8h20l4 12v34H18V20z" fill={PAPER} {...shape} />
+        <path d="M18 20h28" stroke={INK} {...line} strokeWidth={2} />
+        <path d="M18 28h28v16H18z" fill={BLUE} />
+        <path d="M32 31c-3 3-3 8 0 10 3-2 3-7 0-10z" fill={PAPER} />
+      </>
+    ),
+  },
+  cheese: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M6 26L50 12l8 20v18H6z" fill={YELLOW} {...shape} />
+        <path d="M6 26h52" stroke={INK} {...line} strokeWidth={2} />
+        <circle cx="20" cy="38" r="5" fill="#e0b63a" stroke={INK} strokeWidth="2" />
+        <circle cx="38" cy="42" r="4" fill="#e0b63a" stroke={INK} strokeWidth="2" />
+        <circle cx="46" cy="32" r="3" fill="#e0b63a" stroke={INK} strokeWidth="2" />
+      </>
+    ),
+  },
+  yogurt: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M14 20h36l-5 34H19z" fill={PAPER} {...shape} />
+        <rect x="12" y="14" width="40" height="8" rx="2" fill={BLUE} {...shape} />
+        <path d="M17 32h30l-2 14H19z" fill="#e58aa6" />
+        <circle cx="32" cy="39" r="4" fill="#c8453f" />
+      </>
+    ),
+  },
+  butter: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M8 30l10-10h38v20L46 50H8z" fill={YELLOW} {...shape} />
+        <path d="M8 30h38l10-10M46 30v20" stroke={INK} {...line} strokeWidth={2} />
+        <path d="M16 40h22" stroke="#c9a52d" {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  chicken: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M22 14c10-6 26 0 28 14 2 12-8 18-16 18l-6 8-8-6 4-8c-8-6-10-20-2-26z" fill="#e8b073" {...shape} />
+        <path d="M24 52l-6 6M30 56l-4 4" stroke={INK} {...line} strokeWidth={4} />
+        <circle cx="19" cy="60" r="3" fill={PAPER} {...shape} />
+        <circle cx="25" cy="63" r="3" fill={PAPER} {...shape} />
+        <path d="M30 22c4-2 10 0 12 5" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  steak: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M8 30c0-12 12-20 26-20 14 0 22 8 22 20 0 14-12 24-28 24C14 54 8 42 8 30z" fill="#c8453f" {...shape} />
+        <path d="M18 32c4-8 12-10 18-8 6 2 8 8 4 12-4 4-14 4-18 0-2-2-4-3-4-4z" fill="#e58aa6" stroke={INK} strokeWidth="2" />
+        <path d="M44 22c3 0 6 3 6 6" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  sausage: {
+    ground: SAND,
+    draw: (
+      <>
+        <path d="M10 44c-6-6-4-14 2-18L36 8c6-4 14-4 18 2 4 6 2 12-4 16L26 46c-6 4-12 4-16-2z" fill="#c8603f" {...shape} />
+        <path d="M24 38l4 4M32 30l4 4M40 22l4 4" stroke="#8a3a22" {...line} strokeWidth={3} />
+        <path d="M18 24c4-4 8-6 12-8" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
+  ham: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M8 22c10-8 24-8 34 0l14 12c2 8-6 16-16 16H20C10 50 4 34 8 22z" fill="#e58aa6" {...shape} />
+        <path d="M18 30c4-4 12-4 16 0M16 40h22" stroke={PAPER} {...line} strokeWidth={3} />
+        <circle cx="52" cy="42" r="5" fill={PAPER} {...shape} />
+      </>
+    ),
+  },
+  chocolate: {
+    ground: SAND,
+    draw: (
+      <>
+        <rect x="12" y="8" width="40" height="48" rx="4" fill="#7a4a2b" {...shape} />
+        <path d="M12 24h40M12 40h40M25 8v48M38 8v48" stroke="#4d2c16" {...line} strokeWidth={2} />
+        <path d="M16 12h6M29 28h6" stroke="#a46d45" {...line} strokeWidth={3} />
+        <path d="M12 8h40v8H12z" fill={BLUE} opacity="0.0" />
+      </>
+    ),
+  },
+  icecream: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M20 30l12 28 12-28z" fill="#e8b073" {...shape} />
+        <path d="M24 36l8 12M32 32l4 10M40 34l-6 10" stroke="#b98a55" {...line} strokeWidth={2} />
+        <circle cx="32" cy="22" r="14" fill="#e58aa6" {...shape} />
+        <path d="M19 26c2 6 10 8 13 6 3 2 10 0 13-6" fill="#f2d9a8" stroke={INK} strokeWidth="2" />
+        <circle cx="32" cy="7" r="4" fill="#c8453f" {...shape} />
+      </>
+    ),
+  },
+  cake: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M10 34h44v20H10z" fill="#e0a56d" {...shape} />
+        <path d="M10 34c0-8 8-12 22-12s22 4 22 12c-4 4-6 0-11 0s-6 4-11 4-6-4-11-4-7 4-11 0z" fill={PAPER} {...shape} />
+        <path d="M32 22v-8" stroke={INK} {...line} strokeWidth={3} />
+        <path d="M32 6c3 3 3 6 0 8-3-2-3-5 0-8z" fill={YELLOW} {...shape} />
+        <circle cx="20" cy="44" r="2" fill="#c8453f" />
+        <circle cx="32" cy="46" r="2" fill="#c8453f" />
+        <circle cx="44" cy="44" r="2" fill="#c8453f" />
+      </>
+    ),
+  },
+  cookie: {
+    ground: SAND,
+    draw: (
+      <>
+        <circle cx="32" cy="32" r="22" fill="#d9a35f" {...shape} />
+        <circle cx="24" cy="26" r="3" fill="#5a3418" />
+        <circle cx="38" cy="24" r="3" fill="#5a3418" />
+        <circle cx="42" cy="38" r="3" fill="#5a3418" />
+        <circle cx="26" cy="40" r="3" fill="#5a3418" />
+        <circle cx="33" cy="33" r="2" fill="#5a3418" />
+        <path d="M16 38c-2-4-1-9 1-12" stroke={PAPER} {...line} strokeWidth={2} />
+      </>
+    ),
+  },
+  candy: {
+    ground: ROSE,
+    draw: (
+      <>
+        <path d="M20 24L8 18v16zM44 40l12 6V30z" fill={YELLOW} {...shape} />
+        <circle cx="32" cy="32" r="14" fill="#c8453f" {...shape} />
+        <path d="M22 28c4-4 10-6 14-4M24 38c6 3 12 2 16-2" stroke={PAPER} {...line} strokeWidth={3} />
+      </>
+    ),
+  },
 };
 
 /** Sem assunto conhecido: uma folha marcada com marca-texto. */

@@ -44,14 +44,15 @@
 
 ## Pendências de Listas, tarefas e hábitos
 - **Receitas:** não há porções, tempo de preparo, foto da receita nem conversão de medidas; os ingredientes são itens comuns (com quantidade). Reordenar é por setas, não arrastando. Duas pessoas editando os passos ao mesmo tempo: vale a última a chegar ao servidor (a lista toda de passos é trocada).
-- **Todas as listas:** não mistura espaços (Só minhas, Casal, Família), e não registra a compra daqui: é preciso abrir cada lista.
+- **Todas as listas:** soma só o que falta comprar e não mistura espaços (Só minhas, Casal, Família). A soma lê quantidades como "2", "500 g", "1,5 kg", "1 l"; textos como "um pouco" aparecem como "sem quantidade exata". Para mudar um item é preciso abrir a lista dele.
 - **Galeria de imagens:** as ilustrações novas são desenhos simples feitos no app, de uma revisão visual pela equipe de design. A tarefa aceita ilustração, mas não há sugestão automática pelo nome como nos hábitos.
 - **Campos de texto:** só o nome, as etapas, os passos de receita e o "como fazer" cresceram; os demais campos (dinheiro, quantidade, etiquetas) continuam de uma linha.
 - **Dias feitos:** num hábito com "vezes por semana", a meta em dias é aproximada (o menor entre as vezes e os dias livres de cada semana dentro do período).
 - **Devocional:** os 60 versículos foram escritos de memória, no estilo da Almeida Revista e Corrigida, **sem indicar a tradução na tela**. **Precisa de decisão:** escolher a tradução (e conferir a licença) e revisar os textos antes de divulgar; depois, ampliar para 365 versículos, porque hoje o ciclo repete a cada 60 dias. Não há lembrete do devocional nem compartilhamento da ofensiva.
 - **Dia do casal:** 60 frases, 60 perguntas e 60 tarefas (repete depois de 60 dias; ampliar). O texto de gênero é neutro ("obrigado(a)") por não haver o gênero das pessoas. Não há aviso nem histórico dos dias; o outro só vê o "já fez" do dia.
 - **Exercícios:** o espaço de imagem e vídeo está pronto no código, mas nenhum exercício tem o material ainda; os textos de como fazer são os resumos do catálogo (até 180 letras) e os do exercício próprio. A conferência dos textos das novas variações por um profissional de educação física está pendente.
-- **Testes do banco:** `money-complete.test.ts` tem dois testes que já falhavam antes deste lote (o de "saldo inicial" ficou velho depois da migração 54 que permite editar o valor inicial, e o de parcelas espera −100000 e recebe −99999). Não foram mexidos aqui.
+- **Testes do banco:** os 2 testes antigos de `money-complete.test.ts` foram corrigidos (o de saldo inicial seguia a regra anterior à RN-183; o de parcelas falhava por causa dele). A suíte do banco inteira passa. Em Windows, rodar tudo em paralelo às vezes derruba os workers do vitest; rodar por arquivo resolve.
+- **Publicação:** as migrações 59 a 65 precisam ser aplicadas no banco de produção **antes** do push, porque o site novo lê as colunas e tabelas delas (sem isso, o Hoje e o devocional não carregam). Foi o que aconteceu em 2026-12-14.
 - As três listas fixas (Mercado, Casa, Desejos) não podem ser renomeadas nem excluídas. Numa lista criada, os itens mudam de "quem vê" só junto com a lista, e só quando todos são de quem a criou. Itens não mudam de lista.
 - Um item anotado por texto com vários produtos não é separado (RN-046), o que fica com o Assistente.
 - Tarefa concluída não é editada (reabra antes). Editar vale para a vez atual e as seguintes; as anteriores ficam como estavam. Não dá para pular uma vez sem concluir.

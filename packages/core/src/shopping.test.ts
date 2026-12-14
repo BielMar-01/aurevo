@@ -12,6 +12,8 @@ import { dueAtFromDay, snoozeOptions, timeInSaoPaulo, timeLabel } from "./day";
 import {
   allListsSummary,
   groupAllLists,
+  parseQuantity,
+  sumProducts,
   rememberBought,
   suggestPurchases,
   summarizeBought,
@@ -175,10 +177,16 @@ describe("compras", () => {
 
   it("sugere a ilustração pelo nome do item", () => {
     const cases = {
-      "Maçã": "fruit", "Macarrão": "grain", "Água sanitária": "cleaning", "Água com gás": "water",
-      "Pão de forma": "bread", "Leite integral": "dairy", "Ovos": "egg", "Papel higiênico": "hygiene",
-      "Ração do gato": "pet", "Peito de frango": "meat", "Pó de café": "coffee", "Cheiro-verde": "vegetable",
-      "Lâmpada": "tool", "Sal grosso": "grain", "Salsicha": "meat",
+      "Maçã": "apple", "Macarrão": "grain", "Água sanitária": "cleaning", "Água com gás": "water",
+      "Pão de forma": "bread", "Leite integral": "milk", "Ovos": "egg", "Papel higiênico": "hygiene",
+      "Ração do gato": "pet", "Peito de frango": "chicken", "Pó de café": "coffee", "Cheiro-verde": "lettuce",
+      "Lâmpada": "tool", "Sal grosso": "grain", "Salsicha": "sausage",
+      "Creme de leite": "dairy", "Leite condensado": "sweet", "Queijo mussarela": "cheese", "Iogurte natural": "yogurt",
+      "Manteiga": "butter", "Picanha": "steak", "Presunto": "ham", "Salmão": "fish", "Chocolate meio amargo": "chocolate",
+      "Sorvete": "icecream", "Bolo de cenoura": "cake", "Bolacha recheada": "cookie", "Balas": "candy",
+      "Banana prata": "banana", "Laranja": "orange", "Uva": "grape", "Morango": "strawberry", "Melancia": "watermelon",
+      "Limão": "lemon", "Abacaxi": "pineapple", "Tomate": "tomato", "Cenoura": "carrot", "Cebola": "onion",
+      "Batata": "potato", "Brócolis": "broccoli", "Alface": "lettuce", "Milho verde": "corn", "Alho": "garlic",
     };
     for (const [title, art] of Object.entries(cases)) expect(suggestShoppingArt(title), title).toBe(art);
     expect(suggestShoppingArt("Coisa qualquer")).toBeNull();
@@ -259,7 +267,7 @@ describe("ícones das listas e dos itens", () => {
     expect(operationSchema.safeParse(op(1, { itemId, type: "setImage", art: "none" })).success).toBe(true);
     const next = applyOperations(data, [op(1, { itemId, type: "setImage", art: "none" })]);
     expect(next.listItems?.[0]?.image).toBe("art:none");
-    expect(suggestShoppingArt("Leite")).toBe("dairy");
+    expect(suggestShoppingArt("Leite")).toBe("milk");
   });
 
   it("a galeria de compras traz os novos desenhos", () => {
@@ -310,5 +318,53 @@ describe("galeria por categoria", () => {
     expect(applyOperations(empty, [create]).tasks[0]!.image).toBe("art:trash");
     expect(applyOperations(empty, [create, swap]).tasks[0]!.image).toBe("art:home");
     expect(applyOperations(empty, [create, swap, clear]).tasks[0]!.image).toBeNull();
+  });
+});
+
+describe("soma dos produtos entre listas", () => {
+  const mk = (list: string, title: string, quantity: string | null, priceCents: number | null = null, doneAt: string | null = null) =>
+    ({ id: `${list}-${title}-${quantity}`, list, title, quantity, priceCents, doneAt, createdAt: "2026-11-10T10:00:00Z" }) as ListItem;
+  const lists = [{ key: "a", name: "Brigadeiro" }, { key: "b", name: "Pavê" }];
+
+  it("1 chocolate no brigadeiro e 2 no pavê são 3 chocolates", () => {
+    const [chocolate] = sumProducts([mk("a", "Chocolate", "1"), mk("b", "chocolate ", "2")], lists);
+    expect(chocolate).toMatchObject({ quantity: "3 un", lists: [{ key: "a" }, { key: "b" }] });
+    expect(chocolate!.items).toHaveLength(2);
+  });
+
+  it("junta o mesmo produto escrito com acento, caixa ou espaço diferente", () => {
+    expect(sumProducts([mk("a", "Pão Francês", "2"), mk("b", "pao  frances", "3")], lists)).toHaveLength(1);
+  });
+
+  it("sem quantidade conta 1; soma g com kg e ml com l", () => {
+    expect(sumProducts([mk("a", "Leite", null), mk("b", "Leite", "2")], lists)[0]!.quantity).toBe("3 un");
+    expect(sumProducts([mk("a", "Açúcar", "500 g"), mk("b", "Açúcar", "1,5kg")], lists)[0]!.quantity).toBe("2 kg");
+    expect(sumProducts([mk("a", "Leite", "500ml"), mk("b", "Leite", "1 l")], lists)[0]!.quantity).toBe("1,5 l");
+  });
+
+  it("unidades que não se misturam ficam lado a lado, e o que não é número aparece avisado", () => {
+    expect(sumProducts([mk("a", "Farinha", "2"), mk("b", "Farinha", "500 g")], lists)[0]!.quantity).toBe("2 un + 500 g");
+    expect(sumProducts([mk("a", "Sal", "um pouco"), mk("b", "Sal", "2")], lists)[0]!.quantity).toBe("2 un + 1 sem quantidade exata");
+    expect(sumProducts([mk("a", "Ovo", "2 pacotes"), mk("b", "Ovo", "1 pacote")], lists)[0]!.quantity).toBe("3 pacote");
+  });
+
+  it("só soma o que falta comprar e soma o preço estimado", () => {
+    const [arroz] = sumProducts(
+      [mk("a", "Arroz", "1", 2000), mk("b", "Arroz", "1", 2500), mk("b", "Arroz", "9", 9999, "2026-11-10T12:00:00Z")],
+      lists,
+    );
+    expect(arroz).toMatchObject({ quantity: "2 un", priceCents: 4500 });
+    expect(sumProducts([mk("a", "Sal", null)], lists)[0]!.priceCents).toBeNull();
+  });
+
+  it("vem em ordem alfabética", () => {
+    expect(sumProducts([mk("a", "Uva", "1"), mk("a", "Açúcar", "1")], lists).map((p) => p.title)).toEqual(["Açúcar", "Uva"]);
+  });
+
+  it("lê quantidades escritas de formas comuns", () => {
+    expect(parseQuantity("500g")).toEqual({ amount: 500, unit: "g" });
+    expect(parseQuantity("2,5 Kg")).toEqual({ amount: 2500, unit: "g" });
+    expect(parseQuantity("3 unidades")).toEqual({ amount: 3, unit: "un" });
+    expect(parseQuantity("dois")).toBeNull();
   });
 });

@@ -14,6 +14,7 @@ import {
   PRICED_LISTS,
   SHARED_SPACES,
   SHOPPING_CATEGORIES,
+  sumProducts,
   spaceOf,
   type ArtKey,
   type ListItem,
@@ -274,18 +275,19 @@ function Items({ priced, items, waiting, spaces, purchase, filter, heading }: It
 interface AllProps {
   items: ListItem[];
   choices: { key: string; name: string; priced: boolean; icon: ArtKey | null }[];
-  waiting: Set<string>;
-  spaces: SharedSpace[];
   filter?: string;
-  onOpen: (key: string) => void;
 }
 
-/** "Todas as listas": soma e mostra juntas as listas do grupo escolhido. */
-function AllItems({ items, choices, waiting, spaces, filter, onOpen }: AllProps) {
+/**
+ * "Todas as listas": a soma dos produtos que faltam comprar, de todas as listas do grupo.
+ * 1 chocolate no brigadeiro e 2 no pavê aparecem como 3 chocolates, com as listas de onde vêm.
+ */
+function AllItems({ items, choices, filter }: AllProps) {
   const groups = groupAllLists(items, choices);
   const summary = allListsSummary(groups);
   const anyPriced = groups.some((group) => choices.find((choice) => choice.key === group.key)?.priced);
   const query = filter?.trim();
+  const products = sumProducts(items, choices).filter((product) => !query || matches(product.title, query));
 
   if (summary.itemCount === 0) return <p className="card text-ink-muted">Nenhuma lista tem itens ainda.</p>;
 
@@ -311,40 +313,64 @@ function AllItems({ items, choices, waiting, spaces, filter, onOpen }: AllProps)
             .join(" · ")}
         </p>
       </section>
-      {groups.map((group) => {
-        const priced = choices.find((choice) => choice.key === group.key)!.priced;
-        const totals = listTotals(group.items);
-        const shown = query ? group.items.filter((item) => matches(item.title, query)) : group.items;
-        if (shown.length === 0) return null;
-        return (
-          <section key={group.key} className="card" aria-label={group.name}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-[1.0625rem] font-semibold">
-                {choices.find((choice) => choice.key === group.key)?.icon && (
-                  <Art name={choices.find((choice) => choice.key === group.key)!.icon} className="size-7" />
-                )}
-                {group.name}
-              </h2>
-              <button type="button" className="min-h-11 font-semibold text-brand" onClick={() => onOpen(group.key)}>
-                Abrir lista
-              </button>
-            </div>
-            <p className="text-[0.8125rem] text-ink-muted">
-              {[
-                `${group.items.length} ${group.items.length === 1 ? "item" : "itens"}`,
-                priced && totals.openCents > 0 && `${formatBRL(totals.openCents)} estimado`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <ul className="ruled mt-2">
-              {itemsOfList(shown, group.key).map((item) => (
-                <ItemRow key={item.id} item={item} priced={priced} waiting={waiting.has(item.id)} spaces={spaces} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <section className="card" aria-label="Produtos somados">
+        <h2 className="text-[1.0625rem] font-semibold">
+          {products.length === 1 ? "1 produto para comprar" : `${products.length} produtos para comprar`}
+        </h2>
+        <p className="text-[0.8125rem] text-ink-muted">O mesmo produto de várias listas aparece uma vez, com a quantidade somada.</p>
+        {products.length === 0 ? (
+          <p role="status" className="mt-2 text-ink-muted">
+            {query ? "Nenhum produto com esse texto." : "Nada falta comprar."}
+          </p>
+        ) : (
+          <ul className="ruled mt-2">
+            {products.map((product) => (
+              <li key={product.key} className="flex flex-wrap items-center gap-1 py-2">
+                <button
+                  type="button"
+                  aria-label={`Marcar tudo como comprado: ${product.title}`}
+                  onClick={() => {
+                    const doneAt = new Date().toISOString();
+                    for (const item of product.items) {
+                      void enqueue({ id: crypto.randomUUID(), itemId: item.id, type: "setDone", doneAt });
+                    }
+                  }}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-md text-brand"
+                >
+                  <Square aria-hidden className="size-6" />
+                </button>
+                <Picture
+                  id={product.items[0]!.id}
+                  image={product.items.find((item) => item.image)?.image}
+                  art={artFor(product.title, product.items.find((item) => item.image)?.image)}
+                  className="mr-1 size-11"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold break-words">
+                    {product.title} <span className="text-brand tabular-nums">· {product.quantity}</span>
+                  </p>
+                  <p className="text-[0.8125rem] text-ink-muted">
+                    {[
+                      `em ${product.lists.map((list) => list.name).join(", ")}`,
+                      product.priceCents !== null && `${formatBRL(product.priceCents)} estimado`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-[0.8125rem] text-ink-muted">Para mudar um item, abra a lista dele.</p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {groups.map((group) => (
+            <span key={group.key} className="rounded-full bg-surface-300 px-3 py-1 text-[0.8125rem] font-semibold">
+              {group.name}: {listTotals(group.items).openCount}
+            </span>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -678,13 +704,7 @@ export function ListsScreen({ userId }: { userId: string }) {
               <AllItems
                 items={all}
                 choices={choices.map((choice) => ({ ...choice, priced: pricedOf(choice.key), icon: iconOf(choice.key) }))}
-                waiting={waiting}
-                spaces={spaces}
                 filter={filter}
-                onOpen={(key) => {
-                  setFilter("");
-                  setList(key);
-                }}
               />
             </>
           ) : (
