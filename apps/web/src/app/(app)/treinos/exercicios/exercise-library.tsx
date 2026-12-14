@@ -1,6 +1,14 @@
 "use client";
 
-import { MAX_EXERCISE_DESCRIPTION, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
+import {
+  familyOf,
+  MAX_EXERCISE_DESCRIPTION,
+  MODALITIES,
+  MUSCLES,
+  SHEET_LIMITS,
+  variationsOf,
+  type Exercise,
+} from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
@@ -67,7 +75,44 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
   );
 }
 
-function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id: string; name: string }[] }) {
+/** As variações do exercício (a mesma família), cada uma com os próprios detalhes. */
+function Variations({ exercise, all, plans }: { exercise: Exercise; all: Exercise[]; plans: { id: string; name: string }[] }): React.ReactNode {
+  const family = familyOf(exercise.id);
+  const variations = variationsOf(exercise.id)
+    .map((id: string) => all.find((other: Exercise) => other.id === id))
+    .filter((other: Exercise | undefined): other is Exercise => Boolean(other));
+  if (!family || variations.length === 0) return null;
+  return (
+    <section aria-label={`Variações: ${family.label}`}>
+      <h3 className="text-[0.8125rem] font-semibold text-ink-muted">Variações ({family.label})</h3>
+      <ul className="ruled">
+        {variations.map((variation: Exercise) => (
+          <li key={variation.id} className="py-1">
+            <DetailRow
+              title={variation.name}
+              summary={<span className="block min-w-0 font-semibold break-words">{variation.name}</span>}
+            >
+              <ExerciseDetails exercise={variation} plans={plans} all={all} nested />
+            </DetailRow>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ExerciseDetails({
+  exercise,
+  plans,
+  all,
+  nested,
+}: {
+  exercise: Exercise;
+  plans: { id: string; name: string }[];
+  all: Exercise[];
+  /** Dentro de uma variação: não repete a lista de variações. */
+  nested?: boolean;
+}) {
   return (
     <>
       <MuscleFigure muscles={exercise.muscles} className="mx-auto max-w-xs" />
@@ -86,6 +131,7 @@ function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id:
       ) : (
         <p className="text-ink-muted">Crie uma ficha para guardar este exercício nela.</p>
       )}
+      {!nested && <Variations exercise={exercise} all={all} plans={plans} />}
       {exercise.custom && (
         <ModalButton label="Editar exercício" title={`Editar: ${exercise.name}`} variant="ghost">
           <EditExerciseForm exercise={exercise} />
@@ -130,7 +176,7 @@ export function ExerciseLibrary({
                   </span>
                 }
               >
-                <ExerciseDetails exercise={exercise} plans={plans} />
+                <ExerciseDetails exercise={exercise} plans={plans} all={exercises} />
               </DetailRow>
             </li>
           ))}

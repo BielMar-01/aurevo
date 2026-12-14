@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exerciseGuide, exerciseSummary, SUMMARY_IDS } from "./exercise-info";
+import { familyOf, FAMILIES, variationsOf, VARIATION_ROWS } from "./exercise-variations";
 import {
   CATALOG,
   changeSheet,
@@ -67,7 +68,10 @@ describe("busca de exercícios", () => {
   const names = (...args: Parameters<typeof findExercises>) => findExercises(...args).map((e) => e.name);
 
   it("ignora acento e maiúscula e aceita as palavras em qualquer ordem", () => {
-    expect(names(CATALOG, { text: "TRICEPS polia" })).toEqual(["Tríceps na polia"]);
+    // Há variações na polia (unilateral, francês): a busca acha todas, e a base está entre elas.
+    expect(names(CATALOG, { text: "TRICEPS polia" })).toEqual(
+      expect.arrayContaining(["Tríceps na polia", "Tríceps unilateral na polia", "Tríceps francês na polia"]),
+    );
     expect(names(CATALOG, { text: "barra supino" })).toContain("Supino reto com barra");
     expect(names(CATALOG, { text: "supino reto barra" })).toEqual(["Supino reto com barra"]);
     expect(names(CATALOG, { text: "xyz" })).toEqual([]);
@@ -159,5 +163,53 @@ describe("guia do exercício", () => {
 
   it("deixa o espaço de mídia vazio por enquanto", () => {
     expect(exerciseGuide("prancha").media).toBeNull();
+  });
+});
+
+describe("variações de exercícios", () => {
+  it("toda variação está no catálogo, com texto de como fazer", () => {
+    for (const [id, , , , howTo] of VARIATION_ROWS) {
+      expect(CATALOG.some((e) => e.id === id), id).toBe(true);
+      expect(howTo.length, id).toBeGreaterThan(20);
+    }
+  });
+
+  it("os ids do catálogo são únicos", () => {
+    const ids = CATALOG.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("cada família tem a base e ao menos uma variação, só com exercícios do catálogo, sem repetir entre famílias", () => {
+    const known = new Set(CATALOG.map((e) => e.id));
+    const seen = new Map<string, string>();
+    for (const [key, { members }] of Object.entries(FAMILIES)) {
+      expect(members.length, key).toBeGreaterThanOrEqual(2);
+      for (const id of members) {
+        expect(known.has(id), `${key}/${id}`).toBe(true);
+        expect(seen.get(id), `${id} em ${key} e em ${seen.get(id)}`).toBeUndefined();
+        seen.set(id, key);
+      }
+    }
+  });
+
+  it("as variações pedidas existem e se achem pela busca", () => {
+    const names = (text: string) => findExercises(CATALOG, { text }).map((e) => e.name);
+    expect(names("abdução polia")).toContain("Abdução de quadril na polia");
+    expect(names("desenvolvimento sentado")).toContain("Desenvolvimento sentado com barra");
+    expect(names("desenvolvimento em pé")).toContain("Desenvolvimento em pé com halteres");
+  });
+
+  it("de um exercício, vêm os outros da família e nunca ele mesmo", () => {
+    expect(variationsOf("desenvolvimento")).toEqual(expect.arrayContaining(["desenvolvimento-em-pe", "arnold"]));
+    expect(variationsOf("desenvolvimento")).not.toContain("desenvolvimento");
+    expect(familyOf("abducao-polia")).toEqual({ key: "abducao", label: "Abdução de quadril" });
+    expect(variationsOf("prancha-hollow-inexistente")).toEqual([]);
+    expect(familyOf("corrida")).toBeNull();
+  });
+
+  it("o catálogo cresceu e cada exercício continua com resumo curto", () => {
+    expect(CATALOG.length).toBeGreaterThan(220);
+    expect(CATALOG.filter((e) => !exerciseSummary(e.id)).map((e) => e.id)).toEqual([]);
+    for (const id of SUMMARY_IDS) expect(exerciseSummary(id)!.length, id).toBeLessThanOrEqual(180);
   });
 });

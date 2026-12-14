@@ -1,3 +1,5 @@
+import { VARIATION_ROWS } from "./exercise-variations";
+
 /**
  * Resumo curto de cada exercício do catálogo: como fazer e o cuidado principal. Texto de orientação geral,
  * não substitui um profissional. Quem cria um exercício próprio não tem resumo.
@@ -187,6 +189,8 @@ const INFO: Record<string, string> = {
   "alongamento-posterior": "Estenda a perna e incline o tronco à frente até sentir a parte de trás da coxa alongar.",
   "gato-vaca": "Em quatro apoios, alterne arredondar e arquear a coluna, respirando devagar.",
 };
+
+for (const [id, , , , howTo] of VARIATION_ROWS) INFO[id] = howTo;
 
 /** O resumo curto de um exercício do catálogo, se houver. */
 export const exerciseSummary = (id: string): string | undefined => INFO[id];

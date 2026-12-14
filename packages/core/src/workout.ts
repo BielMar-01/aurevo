@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VARIATION_ROWS } from "./exercise-variations";
 
 /** Grupos musculares usados na busca e nos filtros. */
 export const MUSCLES = {
@@ -240,7 +241,11 @@ const ROWS: Row[] = [
   ["gato-vaca", "Gato e vaca", ["core", "back"], ["mobility"], "timed"],
 ];
 
-export const CATALOG: readonly Exercise[] = ROWS.map(([id, name, muscles, modalities, timed]) => ({
+export const CATALOG: readonly Exercise[] = [
+  ...ROWS,
+  // As variações (sentado, em pé, na polia...) são exercícios do catálogo, com família própria.
+  ...VARIATION_ROWS.map(([id, name, muscles, modalities, , timed]): Row => [id, name, muscles, modalities, timed]),
+].map(([id, name, muscles, modalities, timed]) => ({
   id,
   name,
   muscles,
