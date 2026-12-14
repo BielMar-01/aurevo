@@ -193,3 +193,28 @@ export const exerciseSummary = (id: string): string | undefined => INFO[id];
 
 /** Os ids que têm resumo, para os testes. */
 export const SUMMARY_IDS = Object.keys(INFO);
+
+/** O tamanho máximo do "como fazer" de um exercício criado pela pessoa. A mesma regra está no banco. */
+export const MAX_EXERCISE_DESCRIPTION = 1000;
+
+/**
+ * Espaço reservado para imagem ou vídeo de demonstração: o endereço entra aqui, por exercício,
+ * quando houver o material. Hoje nenhum exercício tem, e a tela só mostra o que existir.
+ */
+export interface ExerciseMedia {
+  image?: string;
+  video?: string;
+}
+const MEDIA: Record<string, ExerciseMedia> = {};
+
+export interface ExerciseGuide {
+  /** O texto de como fazer: o do catálogo ou o que a pessoa escreveu no próprio exercício. */
+  howTo: string | null;
+  media: ExerciseMedia | null;
+}
+
+/** O guia de um exercício: catálogo (pelo id) ou criado pela pessoa (pela descrição dela). */
+export function exerciseGuide(id: string, own?: string | null): ExerciseGuide {
+  const text = (own ?? "").trim();
+  return { howTo: INFO[id] ?? (text || null), media: MEDIA[id] ?? null };
+}

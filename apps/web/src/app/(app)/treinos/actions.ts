@@ -7,6 +7,7 @@ import {
   MUSCLES,
   parseMeasure,
   sheetChangeSchema,
+  MAX_EXERCISE_DESCRIPTION,
   SHEET_LIMITS,
   todayInSaoPaulo,
   type SheetChange,
@@ -212,10 +213,12 @@ export async function createExercise(form: FormData): Promise<Result> {
   const name = text(form, "name");
   const muscle = text(form, "muscle");
   const modality = text(form, "modality");
+  const description = text(form, "description");
   if (
     !isUuid(exerciseId) ||
     !name ||
     name.length > SHEET_LIMITS.name ||
+    description.length > MAX_EXERCISE_DESCRIPTION ||
     !Object.hasOwn(MUSCLES, muscle) ||
     !Object.hasOwn(MODALITIES, modality)
   ) {
@@ -224,7 +227,7 @@ export async function createExercise(form: FormData): Promise<Result> {
   const { supabase, userId } = await session();
   const { error } = await supabase
     .from("custom_exercises")
-    .insert({ id: exerciseId, owner_id: userId, name, muscle, modality });
+    .insert({ id: exerciseId, owner_id: userId, name, muscle, modality, description: description || null });
   if (error && error.code !== DUPLICATE) return { error: GENERIC };
   refresh();
   return {};
@@ -235,10 +238,12 @@ export async function updateExercise(form: FormData): Promise<Result> {
   const name = text(form, "name");
   const muscle = text(form, "muscle");
   const modality = text(form, "modality");
+  const description = text(form, "description");
   if (
     !isUuid(exerciseId) ||
     !name ||
     name.length > SHEET_LIMITS.name ||
+    description.length > MAX_EXERCISE_DESCRIPTION ||
     !Object.hasOwn(MUSCLES, muscle) ||
     !Object.hasOwn(MODALITIES, modality)
   ) {
@@ -248,7 +253,7 @@ export async function updateExercise(form: FormData): Promise<Result> {
   // A segurança em linhas garante que só mexe no que é seu.
   const { data, error } = await supabase
     .from("custom_exercises")
-    .update({ name, muscle, modality })
+    .update({ name, muscle, modality, description: description || null })
     .eq("id", exerciseId)
     .select("id");
   if (error || !data?.length) return { error: GENERIC };

@@ -5,7 +5,6 @@ import {
   formatLoad,
   formatSeconds,
   CATALOG,
-  exerciseSummary,
   MUSCLES,
   SHEET_LIMITS,
   type Exercise,
@@ -20,6 +19,7 @@ import { ModalButton } from "@/components/modal";
 import { changePlan, copyPlan } from "../../actions";
 import { EntryForm } from "../../entry-form";
 import { ExerciseTags, useExerciseFilter } from "../../exercise-filter";
+import { ExerciseHowTo } from "../../exercise-guide";
 
 /** Escolhe o exercício e, em seguida, como fazer. */
 function AddExercise({ planId, exercises }: { planId: string; exercises: Exercise[] }) {
@@ -65,7 +65,7 @@ function EntryDetails({ entry }: { entry: SheetEntry }) {
   return (
     <>
       <MuscleFigure muscles={CATALOG.find((e) => e.id === entry.exercise)?.muscles ?? [entry.muscle]} className="mx-auto max-w-xs" />
-      {exerciseSummary(entry.exercise) && <p className="text-ink-muted">{exerciseSummary(entry.exercise)}</p>}
+      <ExerciseHowTo id={entry.exercise} />
       <Facts
         items={[
           ["Séries", entry.sets],

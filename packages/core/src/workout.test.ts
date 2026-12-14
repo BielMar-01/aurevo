@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exerciseSummary, SUMMARY_IDS } from "./exercise-info";
+import { exerciseGuide, exerciseSummary, SUMMARY_IDS } from "./exercise-info";
 import {
   CATALOG,
   changeSheet,
@@ -143,5 +143,21 @@ describe("ficha", () => {
     expect(parseLoad("vinte")).toBeNull();
     expect(parseLoad("-5")).toBeNull();
     expect(parseLoad("2000")).toBeNull();
+  });
+});
+
+describe("guia do exercício", () => {
+  it("o do catálogo vem do resumo e não aceita texto de fora", () => {
+    expect(exerciseGuide("prancha", "outro texto").howTo).toBe(exerciseSummary("prancha"));
+  });
+
+  it("o exercício da pessoa usa a descrição dela, sem espaços sobrando", () => {
+    expect(exerciseGuide("id-proprio", "  Segure firme.  ").howTo).toBe("Segure firme.");
+    expect(exerciseGuide("id-proprio", "   ").howTo).toBeNull();
+    expect(exerciseGuide("id-proprio").howTo).toBeNull();
+  });
+
+  it("deixa o espaço de mídia vazio por enquanto", () => {
+    expect(exerciseGuide("prancha").media).toBeNull();
   });
 });

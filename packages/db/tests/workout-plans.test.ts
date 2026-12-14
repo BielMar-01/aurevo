@@ -148,6 +148,17 @@ describe("exercícios próprios", () => {
     await expect(h.as(ANA, "insert into custom_exercises (owner_id, name, muscle, modality) values ($1,'X','nuca','gym')", [ANA])).rejects.toThrow(/check constraint/);
     expect(await rows(ANA, "delete from custom_exercises where id=$1 returning id", [id])).toHaveLength(1);
   });
+
+  it("o como fazer do exercício próprio é só de quem criou e tem limite", async () => {
+    const id = randomUUID();
+    await h.as(ANA, "insert into custom_exercises (id, owner_id, name, muscle, modality, description) values ($1,$2,'TRX','back','bodyweight','Puxe o corpo.')", [id, ANA]);
+    expect(await rows(ANA, "select description from custom_exercises where id=$1", [id])).toEqual([{ description: "Puxe o corpo." }]);
+    expect(await rows(BIA, "select description from custom_exercises where id=$1", [id])).toEqual([]);
+    expect(await rows(BIA, "update custom_exercises set description='x' where id=$1 returning id", [id])).toEqual([]);
+    expect(await rows(ANA, "update custom_exercises set description=$2 where id=$1 returning id", [id, "x".repeat(1000)])).toHaveLength(1);
+    await expect(h.as(ANA, "update custom_exercises set description=$2 where id=$1", [id, "x".repeat(1001)])).rejects.toThrow(/check constraint/);
+    expect(await rows(ANA, "update custom_exercises set description=null where id=$1 returning id", [id])).toHaveLength(1);
+  });
 });
 
 describe("sair, acabar o espaço e excluir a conta", () => {

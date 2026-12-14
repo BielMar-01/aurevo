@@ -90,13 +90,13 @@ export async function loadPlans(supabase: SupabaseClient, userId: string, known?
   return { plans: rows.map((row) => toPlan(row, spaces, userId)), spaces: sharedWith };
 }
 
-type CustomRow = { id: string; name: string; muscle: Muscle; modality: Modality };
+type CustomRow = { id: string; name: string; muscle: Muscle; modality: Modality; description: string | null };
 
 const loadCustom = (supabase: SupabaseClient, userId: string) =>
   fetchAll<CustomRow>((from, to) =>
     supabase
       .from("custom_exercises")
-      .select("id, name, muscle, modality")
+      .select("id, name, muscle, modality, description")
       .eq("owner_id", userId)
       .order("created_at")
       .order("id")
@@ -228,6 +228,7 @@ export async function loadExercises(supabase: SupabaseClient, userId: string): P
       muscles: [row.muscle],
       modalities: [row.modality],
       custom: true,
+      ...(row.description ? { description: row.description } : {}),
     })),
   ];
 }

@@ -4,7 +4,7 @@ import {
   activeExercise,
   CATALOG,
   doneCount,
-  exerciseSummary,
+  exerciseGuide,
   finishWorkout,
   formatLoad,
   formatSeconds,
@@ -143,7 +143,7 @@ function ExerciseSlide({
   const timed = exercise.sets[0]?.seconds !== undefined;
   const done = exercise.sets.filter((s) => s.done).length;
   const all = done === exercise.sets.length;
-  const summary = exerciseSummary(exercise.exercise);
+  const { howTo: summary } = exerciseGuide(exercise.exercise, info?.description);
   const muscles = info?.muscles ?? [exercise.muscle];
   return (
     <section aria-label={exercise.name} className="card flex h-full flex-col py-3">

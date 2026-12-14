@@ -1,19 +1,36 @@
 "use client";
 
-import { exerciseSummary, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
+import { MAX_EXERCISE_DESCRIPTION, MODALITIES, MUSCLES, SHEET_LIMITS, type Exercise } from "@aurevo/core";
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { DetailRow, Facts } from "@/components/detail-row";
 import { MuscleFigure } from "@/components/muscle-figure";
 import { Field, SelectField } from "@/components/fields";
+import { GrowingText } from "@/components/growing-text";
 import { ModalButton } from "@/components/modal";
 import { createExercise, deleteExercise, updateExercise } from "../actions";
 import { EntryForm } from "../entry-form";
+import { ExerciseHowTo } from "../exercise-guide";
 import { ExerciseTags, useExerciseFilter } from "../exercise-filter";
 
 const options = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
+
+function DescriptionField({ value }: { value?: string }) {
+  return (
+    <label className="flex flex-col gap-1 font-semibold">
+      Como fazer (opcional)
+      <GrowingText
+        name="description"
+        minRows={3}
+        maxLength={MAX_EXERCISE_DESCRIPTION}
+        defaultValue={value ?? ""}
+        placeholder="Posição inicial, o movimento e o cuidado principal"
+      />
+    </label>
+  );
+}
 
 function NewExerciseForm() {
   const [firstId] = useState(() => crypto.randomUUID());
@@ -27,6 +44,7 @@ function NewExerciseForm() {
       <Field label="Nome do exercício" name="name" maxLength={SHEET_LIMITS.name} autoComplete="off" required />
       <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} />
       <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} />
+      <DescriptionField />
       <p className="text-[0.8125rem] text-ink-muted">
         Só você vê os exercícios que criar. O desenho do corpo mostra o músculo principal que você escolher.
       </p>
@@ -41,6 +59,7 @@ function EditExerciseForm({ exercise }: { exercise: Exercise }) {
       <Field label="Nome do exercício" name="name" maxLength={SHEET_LIMITS.name} autoComplete="off" defaultValue={exercise.name} required />
       <SelectField label="Músculo principal" name="muscle" options={options(MUSCLES)} defaultValue={exercise.muscles[0]} />
       <SelectField label="Modalidade" name="modality" options={options(MODALITIES)} defaultValue={exercise.modalities[0]} />
+      <DescriptionField value={exercise.description} />
       <p className="text-[0.8125rem] text-ink-muted">
         As fichas em que ele já está guardam o nome de quando foi adicionado; para mudar lá, adicione de novo.
       </p>
@@ -52,7 +71,7 @@ function ExerciseDetails({ exercise, plans }: { exercise: Exercise; plans: { id:
   return (
     <>
       <MuscleFigure muscles={exercise.muscles} className="mx-auto max-w-xs" />
-      {exerciseSummary(exercise.id) && <p className="text-ink-muted">{exerciseSummary(exercise.id)}</p>}
+      <ExerciseHowTo id={exercise.id} description={exercise.description} />
       <Facts
         items={[
           ["Trabalha mais", MUSCLES[exercise.muscles[0]!]],

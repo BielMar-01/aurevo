@@ -40,6 +40,8 @@ export interface Exercise {
   timed?: boolean;
   /** Criado pela própria pessoa. */
   custom?: boolean;
+  /** O "como fazer" que a pessoa escreveu no próprio exercício. */
+  description?: string;
 }
 
 type Row = [id: string, name: string, muscles: Muscle[], modalities: Modality[], timed?: "timed"];
