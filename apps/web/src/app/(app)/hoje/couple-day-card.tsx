@@ -1,8 +1,9 @@
 "use client";
 
-import { COUPLE_PART_LABEL, COUPLE_PARTS, coupleDayOf, marksOn, type CoupleMark, type CouplePart } from "@aurevo/core";
+import { COUPLE_PART_LABEL, COUPLE_PARTS, coupleDayDone, coupleDayOf, marksOn, type CoupleMark, type CouplePart } from "@aurevo/core";
 import { Check, Heart } from "lucide-react";
 import { enqueue } from "@/lib/offline/store";
+import { offerUndo } from "@/lib/undo";
 
 interface Props {
   today: string;
@@ -16,11 +17,13 @@ interface Props {
 /**
  * O Dia do casal: uma frase, uma pergunta e uma tarefa, iguais para os dois e diferentes a cada dia.
  * Cada pessoa marca por si; a outra vê se já marcou. Só existe para quem está num espaço de Casal.
+ * Quando a pessoa marca as três partes, o cartão some só para ela; o histórico fica em Espaços.
  */
 export function CoupleDayCard({ today, spaceId, mine, partner, partnerName }: Props) {
   const content = coupleDayOf(spaceId, today);
   const myDone = marksOn(mine, today);
   const partnerDone = marksOn(partner, today);
+  if (coupleDayDone(mine, today)) return null;
   const text: Record<CouplePart, string> = { phrase: content.phrase, question: content.question, task: content.task };
 
   return (
@@ -41,16 +44,22 @@ export function CoupleDayCard({ today, spaceId, mine, partner, partnerName }: Pr
                   type="button"
                   aria-pressed={done}
                   aria-label={`${done ? "Desmarcar" : "Marcar como feito"}: ${COUPLE_PART_LABEL[part]}`}
-                  onClick={() =>
-                    void enqueue({
-                      id: crypto.randomUUID(),
-                      itemId: spaceId,
-                      type: "setCoupleDay",
-                      day: today,
-                      part,
-                      done: !done,
-                    })
-                  }
+                  onClick={() => {
+                    const send = (value: boolean) =>
+                      void enqueue({
+                        id: crypto.randomUUID(),
+                        itemId: spaceId,
+                        type: "setCoupleDay",
+                        day: today,
+                        part,
+                        done: value,
+                      });
+                    send(!done);
+                    // A terceira parte esconde o cartão: "Desfazer" o traz de volta.
+                    if (!done && myDone.length === COUPLE_PARTS.length - 1) {
+                      offerUndo("Dia do casal feito. O histórico está em Espaços.", () => send(false));
+                    }
+                  }}
                   className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold ${
                     done ? "bg-brand text-on-brand" : "border border-line-strong bg-surface-200"
                   }`}

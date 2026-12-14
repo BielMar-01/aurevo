@@ -243,3 +243,38 @@ export interface CoupleMark {
 /** O que cada pessoa já marcou no dia. */
 export const marksOn = (marks: readonly CoupleMark[], day: string): CouplePart[] =>
   COUPLE_PARTS.filter((part) => marks.some((mark) => mark.day === day && mark.part === part));
+
+/** A pessoa já marcou as três partes do dia: o cartão some de Hoje para ela (RN-197). */
+export const coupleDayDone = (marks: readonly CoupleMark[], day: string): boolean =>
+  marksOn(marks, day).length === COUPLE_PARTS.length;
+
+export interface CoupleHistoryDay {
+  day: string;
+  content: CoupleDay;
+  /** O que cada pessoa marcou, na ordem de COUPLE_PARTS. */
+  marks: { userId: string; parts: CouplePart[] }[];
+}
+
+/**
+ * Os dias já marcados por alguém, do mais novo para o mais antigo, com o texto daquele dia (que
+ * vem da data, então não precisa ser guardado) e quem marcou o quê.
+ */
+export function coupleHistory(
+  spaceId: string,
+  rows: readonly { userId: string; day: string; part: CouplePart }[],
+): CoupleHistoryDay[] {
+  const days = [...new Set(rows.map((row) => row.day))].sort().reverse();
+  return days.map((day) => {
+    const users = [...new Set(rows.filter((row) => row.day === day).map((row) => row.userId))];
+    return {
+      day,
+      content: coupleDayOf(spaceId, day),
+      marks: users.map((userId) => ({
+        userId,
+        parts: COUPLE_PARTS.filter((part) =>
+          rows.some((row) => row.day === day && row.userId === userId && row.part === part),
+        ),
+      })),
+    };
+  });
+}

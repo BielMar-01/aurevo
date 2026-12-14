@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOperations, operationSchema, type Operation, type TodayData } from "./sync";
-import { COUPLE_PARTS, COUPLE_TASKS, coupleDayOf, marksOn, PHRASES, QUESTIONS } from "./couple-day";
+import { COUPLE_PARTS, COUPLE_TASKS, coupleDayDone, coupleDayOf, coupleHistory, marksOn, PHRASES, QUESTIONS } from "./couple-day";
 
 const SPACE = "00000000-0000-4000-8000-0000000000aa";
 const addDays = (day: string, n: number) =>
@@ -80,5 +80,30 @@ describe("dia do casal na fila sem internet", () => {
   it("recusa parte desconhecida", () => {
     expect(operationSchema.safeParse(op(1, { type: "setCoupleDay", day: "2026-12-07", part: "beijo", done: true })).success).toBe(false);
     expect(operationSchema.safeParse(op(1, { type: "setCoupleDay", day: "2026-12-07", part: "question", done: true })).success).toBe(true);
+  });
+});
+
+describe("dia do casal: preenchido e histórico", () => {
+  const all = COUPLE_PARTS.map((part) => ({ day: "2026-12-07", part }));
+
+  it("só some quando a pessoa marcou as três partes do dia", () => {
+    expect(coupleDayDone(all, "2026-12-07")).toBe(true);
+    expect(coupleDayDone(all.slice(0, 2), "2026-12-07")).toBe(false);
+    expect(coupleDayDone(all, "2026-12-08")).toBe(false);
+  });
+
+  it("o histórico guarda os dias, o texto de cada um e quem marcou", () => {
+    const rows = [
+      { userId: "a", day: "2026-12-06", part: "phrase" as const },
+      { userId: "a", day: "2026-12-07", part: "task" as const },
+      { userId: "b", day: "2026-12-07", part: "phrase" as const },
+    ];
+    const history = coupleHistory(SPACE, rows);
+    expect(history.map((entry) => entry.day)).toEqual(["2026-12-07", "2026-12-06"]);
+    expect(history[0]!.content).toEqual(coupleDayOf(SPACE, "2026-12-07"));
+    expect(history[0]!.marks).toEqual([
+      { userId: "a", parts: ["task"] },
+      { userId: "b", parts: ["phrase"] },
+    ]);
   });
 });

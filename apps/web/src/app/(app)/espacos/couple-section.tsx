@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
 import type { Couple } from "@/lib/server/couple";
 import { createCoupleSpace, leaveCouple, removeCoupleMember } from "./actions";
@@ -56,6 +57,10 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
           Listas do casal
           <ChevronRight aria-hidden className="size-5" />
         </a>
+        <Link href="/espacos/casal" className="flex min-h-11 items-center justify-between font-semibold text-brand">
+          Dias do casal (histórico)
+          <ChevronRight aria-hidden className="size-5" />
+        </Link>
         <p className="text-[0.8125rem] text-ink-muted">
           Para compartilhar uma tarefa ou um hábito, escolha “Casal” ao criar ou em Editar. Contas a
           pagar e metas se compartilham em Dinheiro, uma a uma. Saldos e lançamentos continuam
