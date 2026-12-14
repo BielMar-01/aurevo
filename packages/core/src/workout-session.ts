@@ -11,7 +11,41 @@ export const FREE_WORKOUT = "Treino livre";
 
 const muscle = z.enum(Object.keys(MUSCLES) as [Muscle, ...Muscle[]]);
 
+/** O tipo de cada série. Sem tipo, vale "de trabalho" (os treinos antigos não têm). */
+export const SET_TYPES = {
+  work: "De trabalho",
+  warmup: "Aquecimento",
+  prep: "Preparatória",
+  drop: "Drop set",
+  biset: "Bi-set",
+  triset: "Tri-set",
+  restpause: "Rest-pause",
+  failure: "Até a falha",
+} as const;
+export type SetType = keyof typeof SET_TYPES;
+export const SET_TYPE_KEYS = Object.keys(SET_TYPES) as [SetType, ...SetType[]];
+
+/** Uma frase curta de como a série é feita, para a pessoa escolher o tipo certo. */
+export const SET_TYPE_HINTS: Record<SetType, string> = {
+  work: "A série principal do exercício, na carga e nas repetições da meta.",
+  warmup: "Leve, para aquecer o músculo e a articulação. Não entra no volume.",
+  prep: "Carga intermediária, para chegar às séries de trabalho. Não entra no volume.",
+  drop: "Sem descansar, baixe a carga e continue até cansar de novo.",
+  biset: "Dois exercícios seguidos, quase sem descanso entre eles.",
+  triset: "Três exercícios seguidos, quase sem descanso entre eles.",
+  restpause: "Vá até cansar, descanse alguns segundos e faça mais repetições com a mesma carga.",
+  failure: "Repetições até não conseguir mais com boa execução.",
+};
+
+/** Aquecimento e preparatória não contam no volume nem nos recordes. */
+export const countsForVolume = (set: { type?: SetType }) => set.type !== "warmup" && set.type !== "prep";
+
+/** O nome do tipo, ou nada quando é de trabalho (o comum, que não precisa aparecer). */
+export const setTypeLabel = (set: { type?: SetType }) =>
+  set.type && set.type !== "work" ? SET_TYPES[set.type] : null;
+
 const amountShape = {
+  type: z.enum(SET_TYPE_KEYS).optional(),
   reps: z.number().int().min(1).max(SHEET_LIMITS.reps).optional(),
   seconds: z.number().int().min(1).max(SHEET_LIMITS.seconds).optional(),
   load_g: z.number().int().min(0).max(SHEET_LIMITS.loadGrams).optional(),
@@ -66,8 +100,10 @@ export function lastSets(workouts: readonly Pick<WorkoutLog, "exercises">[]): La
   for (const workout of workouts) {
     const here: LastSets = {};
     for (const { exercise, sets } of workout.exercises) {
-      // O mesmo exercício duas vezes no treino: as séries se somam, em ordem.
-      here[exercise] = [...(here[exercise] ?? []), ...sets];
+      // O mesmo exercício duas vezes no treino: as séries se somam, em ordem. Aquecimento e
+      // preparatória não indicam a carga da próxima vez.
+      const main = sets.filter(countsForVolume);
+      here[exercise] = [...(here[exercise] ?? []), ...(main.length > 0 ? main : sets)];
     }
     for (const [exercise, sets] of Object.entries(here)) last[exercise] ??= sets;
   }
@@ -79,6 +115,7 @@ export function lastSets(workouts: readonly Pick<WorkoutLog, "exercises">[]): La
 export interface ActiveSet {
   /** Identifica a linha na tela, mesmo quando outra é tirada. */
   key: string;
+  type?: SetType;
   reps?: number;
   seconds?: number;
   load_g?: number;
@@ -183,6 +220,8 @@ export type WorkoutAction =
    */
   | { type: "value"; exercise: string; set: string; field: "reps" | "seconds" | "load_g"; value: number | undefined }
   | { type: "addSet"; exercise: string; key: string }
+  /** Muda o tipo da série (aquecimento, drop set...). */
+  | { type: "setType"; exercise: string; set: string; value: SetType }
   | { type: "removeSet"; exercise: string; set: string }
   | { type: "addExercise"; value: ActiveExercise }
   | { type: "removeExercise"; exercise: string }
@@ -251,10 +290,16 @@ export function reduceWorkout(workout: ActiveWorkout, action: WorkoutAction, now
         });
       });
     case "addSet":
+      return inExercise(workout, action.exercise, (sets) => {
+        if (sets.length >= SHEET_LIMITS.sets || sets.some((s) => s.key === action.key)) return sets;
+        const { type, ...rest } = sets.at(-1) ?? { reps: 10 };
+        // A nova série repete a anterior; depois do aquecimento, ela é de trabalho.
+        const keep = type && countsForVolume({ type }) ? { type } : {};
+        return [...sets, { ...rest, ...keep, key: action.key, done: false }];
+      });
+    case "setType":
       return inExercise(workout, action.exercise, (sets) =>
-        sets.length >= SHEET_LIMITS.sets || sets.some((s) => s.key === action.key)
-          ? sets
-          : [...sets, { ...(sets.at(-1) ?? { reps: 10 }), key: action.key, done: false }],
+        sets.map((s) => (s.key === action.set ? { ...s, type: action.value } : s)),
       );
     case "removeSet":
       return inExercise(workout, action.exercise, (sets) =>
@@ -299,9 +344,10 @@ export function finishWorkout(workout: ActiveWorkout, now: number): SavedWorkout
   const exercises = workout.exercises.flatMap(({ sets, ...exercise }) => {
     const done = sets
       .filter((s) => s.done && (s.reps !== undefined || s.seconds !== undefined))
-      .map(({ reps, seconds, load_g }) => ({
+      .map(({ reps, seconds, load_g, type }) => ({
         ...(reps !== undefined ? { reps } : { seconds }),
         ...(load_g !== undefined ? { load_g } : {}),
+        type: type ?? "work",
       }));
     return done.length > 0 ? [{ ...exercise, sets: done }] : [];
   });
@@ -326,7 +372,7 @@ export function workoutTotals(workout: Pick<WorkoutLog, "exercises">) {
   for (const exercise of workout.exercises) {
     for (const set of exercise.sets) {
       sets += 1;
-      volumeGrams += (set.reps ?? 0) * (set.load_g ?? 0);
+      if (countsForVolume(set)) volumeGrams += (set.reps ?? 0) * (set.load_g ?? 0);
     }
   }
   return { sets, volumeGrams };

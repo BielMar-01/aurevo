@@ -128,3 +128,19 @@ describe("dias ativos e exclusão", () => {
     expect((await admin("select 1 from workout_logs where owner_id=$1", [ANA])).length).toBeGreaterThan(0);
   });
 });
+
+describe("tipo da série", () => {
+  const typed = (type: unknown) => [exercise({ sets: [{ reps: 10, load_g: 10000, type }] })];
+
+  it.each(["work", "warmup", "prep", "drop", "biset", "triset", "restpause", "failure"])("aceita %s", async (type) => {
+    await expect(log(ANA, { exercises: typed(type) })).resolves.toBeTruthy();
+  });
+
+  it.each(["turbo", "", 3, null])("recusa %j", async (type) => {
+    await expect(log(ANA, { exercises: typed(type) })).rejects.toThrow(/check constraint/);
+  });
+
+  it("o treino sem tipo, de antes, continua valendo", async () => {
+    await expect(log(ANA, { exercises: [exercise()] })).resolves.toBeTruthy();
+  });
+});

@@ -4,6 +4,7 @@ import {
   formatDistance,
   formatLoad,
   formatSeconds,
+  setTypeLabel,
   timerSummary,
   workoutTotals,
   type DoneSet,
@@ -21,11 +22,15 @@ export function duration(seconds: number) {
 
 export const setsText = (n: number) => `${n} ${n === 1 ? "série" : "séries"}`;
 
-const setText = (set: DoneSet) =>
-  [
+const setText = (set: DoneSet) => {
+  const amount = [
     set.reps !== undefined ? `${set.reps} rep.` : formatSeconds(set.seconds!),
     ...(set.load_g ? [formatLoad(set.load_g)] : []),
   ].join(" com ");
+  const type = setTypeLabel(set);
+  // O tipo vem na frente, e a série de trabalho (o comum) fica como sempre foi.
+  return type ? `${type}: ${amount}` : amount;
+};
 
 export const setsList = (sets: DoneSet[]) => sets.map(setText).join(", ");
 

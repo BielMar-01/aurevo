@@ -1,7 +1,7 @@
 /** Evolução: o que os treinos feitos mostram. Tudo calculado a partir do registro. */
 import { todayInSaoPaulo } from "./day";
 import type { Muscle } from "./workout";
-import { workoutTotals, type DoneSet, type SavedWorkout } from "./workout-session";
+import { countsForVolume, workoutTotals, type DoneSet, type SavedWorkout } from "./workout-session";
 import { formatDistance, formatPace } from "./workout-timer";
 
 /** O dia do treino no horário de Brasília. */
@@ -87,10 +87,13 @@ export function exerciseProgress(workouts: readonly SavedWorkout[]): ExercisePro
         startedAt: workout.startedAt,
         day: workoutDay(workout),
         sets,
-        maxLoad: most(sets, (s) => s.load_g),
-        maxReps: most(sets, (s) => s.reps),
-        maxSeconds: most(sets, (s) => s.seconds),
-        volumeGrams: sets.reduce((sum, s) => sum + (s.reps ?? 0) * (s.load_g ?? 0), 0),
+        // Aquecimento e preparatória aparecem no histórico, mas não valem como recorde.
+        maxLoad: most(sets.filter(countsForVolume), (s) => s.load_g),
+        maxReps: most(sets.filter(countsForVolume), (s) => s.reps),
+        maxSeconds: most(sets.filter(countsForVolume), (s) => s.seconds),
+        volumeGrams: sets
+          .filter(countsForVolume)
+          .reduce((sum, s) => sum + (s.reps ?? 0) * (s.load_g ?? 0), 0),
       });
       found.set(exercise, progress);
     }

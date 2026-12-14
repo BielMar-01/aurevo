@@ -11,6 +11,9 @@ import {
   MUSCLES,
   parseLoad,
   reduceWorkout,
+  SET_TYPE_HINTS,
+  SET_TYPE_KEYS,
+  SET_TYPES,
   SHEET_LIMITS,
   workoutLogSchema,
   type ActiveExercise,
@@ -19,6 +22,7 @@ import {
   type Exercise,
   type LastSets,
   type SavedWorkout,
+  type SetType,
   type WorkoutAction,
 } from "@aurevo/core";
 import { Check, ChevronLeft, ChevronRight, Flag } from "lucide-react";
@@ -97,7 +101,8 @@ function SetRow({ exercise, set, index, act }: {
   const save = (field: Field) => (value: number | undefined) =>
     act({ type: "value", exercise: exercise.id, set: set.key, field, value });
   return (
-    <li className={`${COLUMNS} py-1`}>
+    <li className="py-1">
+    <div className={COLUMNS}>
       <span aria-hidden className="text-center font-display text-lg font-semibold text-ink-muted">
         {index + 1}
       </span>
@@ -120,6 +125,28 @@ function SetRow({ exercise, set, index, act }: {
       >
         <Check aria-hidden className="size-6" strokeWidth={set.done ? 3 : 1.5} />
       </button>
+    </div>
+    <label className="mt-1 flex items-center gap-2 pl-9 text-[0.8125rem] text-ink-muted">
+      Tipo
+      <select
+        aria-label={`Tipo da série: ${of}`}
+        title={SET_TYPE_HINTS[set.type ?? "work"]}
+        value={set.type ?? "work"}
+        onChange={(event) =>
+          act({ type: "setType", exercise: exercise.id, set: set.key, value: event.target.value as SetType })
+        }
+        className="field min-h-11 w-auto max-w-full py-1 text-[0.9375rem]"
+      >
+        {SET_TYPE_KEYS.map((key) => (
+          <option key={key} value={key}>
+            {SET_TYPES[key]}
+          </option>
+        ))}
+      </select>
+    </label>
+    {set.type && set.type !== "work" && (
+      <p className="pl-9 text-[0.75rem] text-ink-muted">{SET_TYPE_HINTS[set.type]}</p>
+    )}
     </li>
   );
 }

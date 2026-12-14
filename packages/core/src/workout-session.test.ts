@@ -179,7 +179,11 @@ describe("terminar", () => {
     expect(workoutLogSchema.parse(log)).toEqual(log);
     expect(log.seconds).toBe(300);
     expect(log.exercises).toHaveLength(1);
-    expect(log.exercises[0]!.sets).toEqual([{ reps: 10, load_g: 20000 }, { reps: 10, load_g: 20000 }]);
+    // Sem escolha, a série é de trabalho.
+    expect(log.exercises[0]!.sets).toEqual([
+      { reps: 10, load_g: 20000, type: "work" },
+      { reps: 10, load_g: 20000, type: "work" },
+    ]);
     expect(workoutTotals(saved)).toEqual({ sets: 2, volumeGrams: 400000 });
   });
 
@@ -216,7 +220,7 @@ describe("a fila sem internet", () => {
     expect(operationSchema.parse(op(700))).toEqual(op(700));
     const view = applyOperations(data, [op(700), op(701)]);
     expect(view.workouts!.recent.map((w: SavedWorkout) => w.id)).toEqual([workoutId]);
-    expect(view.workouts!.last["supino-reto"]).toEqual([{ reps: 10, load_g: 20000 }]);
+    expect(view.workouts!.last["supino-reto"]).toEqual([{ reps: 10, load_g: 20000, type: "work" }]);
     expect(data.workouts!.recent).toEqual([]);
   });
 
@@ -229,5 +233,70 @@ describe("a fila sem internet", () => {
   it("dados guardados antes dos treinos continuam valendo", () => {
     const old: TodayData = { tasks: [], habits: [] };
     expect(applyOperations(old, [op(700)]).workouts).toBeUndefined();
+  });
+});
+
+describe("tipos de série", () => {
+  const start = () => startWorkout(plan, {}, T0, newId);
+
+  it("a série muda de tipo e o tipo vai para o treino guardado, de trabalho quando não escolhido", () => {
+    const workout = start();
+    const typed = run(
+      workout,
+      [1, { type: "setType", exercise: workout.exercises[0]!.id, set: setKey(workout, 0, 0), value: "warmup" }],
+      [2, { type: "setType", exercise: workout.exercises[0]!.id, set: setKey(workout, 0, 2), value: "drop" }],
+      [3, mark(workout, 0, 0)],
+      [4, mark(workout, 0, 1)],
+      [5, mark(workout, 0, 2)],
+    );
+    const { id: _id, ...saved } = finishWorkout(typed, at(60))!;
+    expect(saved.exercises[0]!.sets.map((s) => s.type)).toEqual(["warmup", "work", "drop"]);
+    expect(workoutLogSchema.safeParse(saved).success).toBe(true);
+  });
+
+  it("recusa um tipo que não existe", () => {
+    const workout = start();
+    const { id: _id, ...saved } = finishWorkout(run(workout, [1, mark(workout, 0, 0)]), at(60))!;
+    saved.exercises[0]!.sets[0] = { ...saved.exercises[0]!.sets[0]!, type: "turbo" as never };
+    expect(workoutLogSchema.safeParse(saved).success).toBe(false);
+  });
+
+  it("treinos antigos, sem tipo, continuam válidos", () => {
+    const old = {
+      planId: null, name: "Antigo", startedAt: "2026-01-10T10:00:00Z", finishedAt: "2026-01-10T10:45:00Z", seconds: 2700,
+      exercises: [{ id: id(900), exercise: "supino-reto", name: "Supino", muscle: "chest", rest_s: 60, sets: [{ reps: 10, load_g: 20000 }] }],
+    };
+    expect(workoutLogSchema.safeParse(old).success).toBe(true);
+  });
+
+  it("aquecimento e preparatória aparecem nas séries, mas não entram no volume", () => {
+    const saved = {
+      exercises: [{ sets: [
+        { reps: 10, load_g: 10000, type: "warmup" as const },
+        { reps: 8, load_g: 15000, type: "prep" as const },
+        { reps: 10, load_g: 20000, type: "work" as const },
+        { reps: 6, load_g: 15000, type: "drop" as const },
+      ] }],
+    } as unknown as SavedWorkout;
+    expect(workoutTotals(saved)).toEqual({ sets: 4, volumeGrams: 10 * 20000 + 6 * 15000 });
+  });
+
+  it("a carga da próxima vez vem da série de trabalho, não do aquecimento", () => {
+    const earlier = {
+      exercises: [{ ...entry(5), sets: [{ reps: 10, load_g: 5000, type: "warmup" }, { reps: 10, load_g: 20000, type: "work" }] }],
+    } as unknown as SavedWorkout;
+    const next = startWorkout(plan, lastSets([earlier]), T0, newId);
+    expect(next.exercises[0]!.sets.map((s) => s.load_g)).toEqual([20000, 20000, 20000]);
+  });
+
+  it("uma série nova repete a anterior, mas não herda aquecimento", () => {
+    const workout = start();
+    const e = workout.exercises[0]!;
+    const warmed = run(workout, [1, { type: "setType", exercise: e.id, set: setKey(workout, 0, 2), value: "warmup" }]);
+    const added = run(warmed, [2, { type: "addSet", exercise: e.id, key: newId() }]);
+    expect(added.exercises[0]!.sets.at(-1)!.type).toBeUndefined();
+    const dropped = run(added, [3, { type: "setType", exercise: e.id, set: added.exercises[0]!.sets.at(-1)!.key, value: "drop" }]);
+    const again = run(dropped, [4, { type: "addSet", exercise: e.id, key: newId() }]);
+    expect(again.exercises[0]!.sets.at(-1)!.type).toBe("drop");
   });
 });
