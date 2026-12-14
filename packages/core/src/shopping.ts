@@ -111,3 +111,36 @@ export function suggestPurchases({ history, items, list, space, typed = "", limi
     .sort((a, b) => b.times - a.times || Date.parse(b.lastAt) - Date.parse(a.lastAt))
     .slice(0, limit);
 }
+
+export interface ListGroup {
+  /** Chave de uma lista fixa ou id de uma lista criada. */
+  key: string;
+  name: string;
+  items: ListItem[];
+}
+
+/**
+ * A visão "Todas as listas": junta as listas que têm itens, na ordem recebida, sem somar
+ * listas de espaços diferentes (quem chama já filtra o espaço).
+ */
+export function groupAllLists(items: ListItem[], lists: { key: string; name: string }[]): ListGroup[] {
+  return lists
+    .map(({ key, name }) => ({ key, name, items: items.filter((item) => item.list === key) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** Totais da visão geral: itens de todas as listas e o preço estimado do que falta. */
+export function allListsSummary(groups: ListGroup[]) {
+  const items = groups.flatMap((group) => group.items);
+  const open = items.filter((item) => !item.doneAt);
+  const sum = (some: ListItem[]) => some.reduce((total, item) => total + (item.priceCents ?? 0), 0);
+  return {
+    lists: groups.length,
+    itemCount: items.length,
+    openCount: open.length,
+    doneCount: items.length - open.length,
+    openCents: sum(open),
+    doneCents: sum(items.filter((item) => item.doneAt)),
+    openWithoutPrice: open.filter((item) => item.priceCents === null).length,
+  };
+}

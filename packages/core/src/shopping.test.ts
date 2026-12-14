@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { HABIT_ARTS, SHOPPING_ARTS, suggestArt, suggestShoppingArt } from "./art";
 import { dueAtFromDay, snoozeOptions, timeInSaoPaulo, timeLabel } from "./day";
-import { rememberBought, suggestPurchases, summarizeBought, type Purchase } from "./shopping";
+import {
+  allListsSummary,
+  groupAllLists,
+  rememberBought,
+  suggestPurchases,
+  summarizeBought,
+  type Purchase,
+} from "./shopping";
 import {
   applyOperations,
   operationSchema,
@@ -171,5 +178,41 @@ describe("compras", () => {
     expect(suggestArt("Comer fruta")).toBe("food");
     expect(HABIT_ARTS).toHaveLength(20);
     expect(new Set(SHOPPING_ARTS).size).toBe(SHOPPING_ARTS.length);
+  });
+});
+
+describe("visão de todas as listas", () => {
+  const item = (list: string, title: string, priceCents: number | null, doneAt: string | null = null) =>
+    ({ id: title, list, title, priceCents, doneAt, createdAt: "2026-11-10T10:00:00Z" }) as ListItem;
+  const items = [
+    item("market", "Arroz", 2500),
+    item("market", "Leite", null),
+    item("market", "Pão", 800, "2026-11-10T12:00:00Z"),
+    item("house", "Lâmpada", 1500),
+  ];
+  const lists = [
+    { key: "market", name: "Mercado" },
+    { key: "house", name: "Casa" },
+    { key: "wishes", name: "Desejos" },
+  ];
+
+  it("agrupa só as listas que têm itens, na ordem dada", () => {
+    expect(groupAllLists(items, lists).map((group) => group.key)).toEqual(["market", "house"]);
+  });
+
+  it("soma itens e o preço estimado do que falta", () => {
+    expect(allListsSummary(groupAllLists(items, lists))).toEqual({
+      lists: 2,
+      itemCount: 4,
+      openCount: 3,
+      doneCount: 1,
+      openCents: 4000,
+      doneCents: 800,
+      openWithoutPrice: 1,
+    });
+  });
+
+  it("sem itens, tudo zerado", () => {
+    expect(allListsSummary(groupAllLists([], lists)).itemCount).toBe(0);
   });
 });

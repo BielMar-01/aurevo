@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  allListsSummary,
   defaultSpace,
+  groupAllLists,
   formatBRL,
   isFixedList,
   itemsOfList,
@@ -262,6 +264,79 @@ function Items({ priced, items, waiting, spaces, purchase, filter }: ItemsProps)
   );
 }
 
+interface AllProps {
+  items: ListItem[];
+  choices: { key: string; name: string; priced: boolean }[];
+  waiting: Set<string>;
+  spaces: SharedSpace[];
+  filter?: string;
+  onOpen: (key: string) => void;
+}
+
+/** "Todas as listas": soma e mostra juntas as listas do grupo escolhido. */
+function AllItems({ items, choices, waiting, spaces, filter, onOpen }: AllProps) {
+  const groups = groupAllLists(items, choices);
+  const summary = allListsSummary(groups);
+  const anyPriced = groups.some((group) => choices.find((choice) => choice.key === group.key)?.priced);
+  const query = filter?.trim();
+
+  if (summary.itemCount === 0) return <p className="card text-ink-muted">Nenhuma lista tem itens ainda.</p>;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="card" aria-label="Resumo de todas as listas">
+        <p className="font-semibold">
+          {summary.openCount === 0
+            ? "Tudo marcado"
+            : summary.openCount === 1
+              ? "Falta 1 item"
+              : `Faltam ${summary.openCount} itens`}
+          {` em ${summary.lists === 1 ? "1 lista" : `${summary.lists} listas`}`}
+        </p>
+        <p className="text-[0.8125rem] text-ink-muted">
+          {[
+            `${summary.itemCount} ${summary.itemCount === 1 ? "item" : "itens"} no total`,
+            anyPriced && summary.openCents > 0 && `${formatBRL(summary.openCents)} estimado`,
+            anyPriced && summary.doneCents > 0 && `marcados: ${formatBRL(summary.doneCents)}`,
+            anyPriced && summary.openWithoutPrice > 0 && `sem preço: ${summary.openWithoutPrice}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </section>
+      {groups.map((group) => {
+        const priced = choices.find((choice) => choice.key === group.key)!.priced;
+        const totals = listTotals(group.items);
+        const shown = query ? group.items.filter((item) => matches(item.title, query)) : group.items;
+        if (shown.length === 0) return null;
+        return (
+          <section key={group.key} className="card" aria-label={group.name}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[1.0625rem] font-semibold">{group.name}</h2>
+              <button type="button" className="min-h-11 font-semibold text-brand" onClick={() => onOpen(group.key)}>
+                Abrir lista
+              </button>
+            </div>
+            <p className="text-[0.8125rem] text-ink-muted">
+              {[
+                `${group.items.length} ${group.items.length === 1 ? "item" : "itens"}`,
+                priced && totals.openCents > 0 && `${formatBRL(totals.openCents)} estimado`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <ul className="ruled mt-2">
+              {itemsOfList(shown, group.key).map((item) => (
+                <ItemRow key={item.id} item={item} priced={priced} waiting={waiting.has(item.id)} spaces={spaces} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 function NewListForm({
   space,
   onDone,
@@ -494,12 +569,17 @@ export function ListsScreen({ userId }: { userId: string }) {
   const created = (view?.lists ?? []).filter((entry) => spaceOf(entry) === space);
   const custom = created.find((entry) => entry.id === list);
   // Lista excluída ou de outro grupo: volta para o Mercado.
-  const current = custom || isFixedList(list) ? list : "market";
+  const current = list === "all" || custom || isFixedList(list) ? list : "market";
+  const everything = current === "all";
   const priced = custom ? custom.priced : PRICED_LISTS.includes(current as ListKey);
   const choices = [
     ...KEYS.map((key) => ({ key: key as string, name: LISTS[key] as string })),
     ...created.map((entry) => ({ key: entry.id, name: entry.name })),
   ];
+  const pricedOf = (key: string) => {
+    const own = created.find((entry) => entry.id === key);
+    return own ? own.priced : PRICED_LISTS.includes(key as ListKey);
+  };
 
   return (
     <>
@@ -527,10 +607,13 @@ export function ListsScreen({ userId }: { userId: string }) {
             </>
           )}
           <ListPicker
-            options={choices.map(({ key, name }) => ({
-              key,
-              text: `${name} (${listTotals(itemsOfList(all, key)).openCount})`,
-            }))}
+            options={[
+              { key: "all", text: `Todas (${listTotals(all).openCount})` },
+              ...choices.map(({ key, name }) => ({
+                key,
+                text: `${name} (${listTotals(itemsOfList(all, key)).openCount})`,
+              })),
+            ]}
             selected={current}
             onSelect={(key) => {
               setCreating(false);
@@ -551,6 +634,22 @@ export function ListsScreen({ userId }: { userId: string }) {
               />
             </Modal>
           )}
+          {everything ? (
+            <>
+              {all.length > 3 && <SearchBox label="Buscar em todas as listas" value={filter} onChange={setFilter} />}
+              <AllItems
+                items={all}
+                choices={choices.map((choice) => ({ ...choice, priced: pricedOf(choice.key) }))}
+                waiting={waiting}
+                spaces={spaces}
+                filter={filter}
+                onOpen={(key) => {
+                  setFilter("");
+                  setList(key);
+                }}
+              />
+            </>
+          ) : (
           <>
               {/* A chave fecha o modal ao trocar de lista. */}
               <ModalButton
@@ -598,6 +697,7 @@ export function ListsScreen({ userId }: { userId: string }) {
                 />
               )}
           </>
+          )}
         </div>
       ) : (
         <EmptyState>
