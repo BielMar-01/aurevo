@@ -4,6 +4,7 @@ import { defaultSpace, inArea, sortHabits, type Habit, type Tracker } from "@aur
 import { useSyncExternalStore } from "react";
 import { AreaChips } from "@/components/area-chips";
 import { useArea } from "@/lib/use-area";
+import { Heading } from "@/components/ui/heading";
 import { PageHeader, NoDataState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { NewItemButton } from "../hoje/new-item-button";
@@ -57,7 +58,7 @@ export function HabitsScreen({ userId }: { userId: string }) {
           )}
           {trackers.length > 0 && (
             <section aria-label="Metas" className="flex flex-col gap-4">
-              <h2 className="font-display text-2xl font-semibold">Metas</h2>
+              <Heading level={2}>Metas</Heading>
               {trackers.map((habit) => (
                 <TrackerCard
                   key={habit.id}

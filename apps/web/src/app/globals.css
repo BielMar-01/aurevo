@@ -189,11 +189,6 @@ body {
   .card {
     @apply rounded-xl border border-line bg-surface-200 p-5 shadow-sm;
   }
-  /* Um bilhete colado na página. */
-  .sticky-note {
-    @apply rounded-md bg-note p-5 text-ink shadow-md;
-    transform: rotate(-0.8deg);
-  }
   .field {
     @apply min-h-11 w-full rounded-md border border-line-strong bg-surface-200 px-4 text-base text-ink;
   }
@@ -221,11 +216,13 @@ body {
     background: linear-gradient(transparent 56%, color-mix(in srgb, var(--aura) 55%, transparent) 56%);
   }
   /* Bilhete com fita adesiva no topo (o .sticky-note continua valendo sem fita). */
-  .note {
+  .note,
+  .sticky-note {
     @apply relative rounded-md bg-note p-5 text-ink shadow-md;
     transform: rotate(-0.6deg);
   }
-  .note::before {
+  .note::before,
+  .sticky-note::before {
     content: "";
     position: absolute;
     top: -9px;

@@ -3,6 +3,8 @@
 import { checksInWeek, isHabitDay, type Habit, type SharedSpace, type Tracker } from "@aurevo/core";
 import { Circle, CircleCheck, Plus } from "lucide-react";
 import { PeriodSections } from "@/components/period-sections";
+import { Heading } from "@/components/ui/heading";
+import { Progress } from "@/components/ui/progress";
 import { setDay } from "../habitos/check";
 import { HabitImage } from "../habitos/habit-image";
 import { progressOf, unitOf } from "../habitos/tracker-card";
@@ -60,7 +62,15 @@ export function TodayHabits({ habits, today, waiting, spaces, initial }: Props) 
   const due = habitsForToday(habits, today);
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">Hábitos de hoje</h2>
+      <Heading level={2}>Hábitos de hoje</Heading>
+      {due.length > 0 && (
+        <Progress
+          className="mt-2"
+          value={due.filter((habit) => habit.days.includes(today)).length}
+          max={due.length}
+          label="Hábitos de hoje marcados"
+        />
+      )}
       {due.length === 0 ? (
         <p className="mt-2 text-ink-muted">
           {habits.length === 0 ? "Nenhum hábito ainda." : "Nada para marcar hoje."}

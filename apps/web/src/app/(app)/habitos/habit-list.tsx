@@ -15,6 +15,7 @@ import {
 import { Circle, CircleCheck, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { WorkBadge } from "@/components/area-chips";
+import { Heading } from "@/components/ui/heading";
 import { ShareButton } from "@/components/share-button";
 import { useSwipe } from "@/lib/swipe";
 import { PeriodSections } from "@/components/period-sections";
@@ -197,7 +198,7 @@ interface Props {
 export function HabitList({ habits, today, waiting, spaces }: Props) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">Rotina</h2>
+      <Heading level={2}>Rotina</Heading>
       <PeriodSections
         items={habits}
         render={(list) => (

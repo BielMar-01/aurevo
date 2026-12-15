@@ -4,6 +4,7 @@ import { defaultSpace, filterTasks, inArea, splitTasks, TASK_STATUS, tagsInUse, 
 import { useState } from "react";
 import { AreaChips } from "@/components/area-chips";
 import { useArea } from "@/lib/use-area";
+import { Chip } from "@/components/ui/chip";
 import { SearchBox } from "@/components/search-box";
 import { SelectField } from "@/components/fields";
 import { PageHeader, NoDataState } from "@/components/page-header";
@@ -54,15 +55,9 @@ export function TasksScreen({ userId }: { userId: string }) {
           {tags.length > 0 && (
             <div role="group" aria-label="Filtrar por etiqueta" className="mb-3 flex flex-wrap gap-1.5">
               {tags.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={tag === name}
-                  onClick={() => setTag(tag === name ? "" : name)}
-                  className={`min-h-11 rounded-full px-4 text-[0.8125rem] font-semibold ${tag === name ? "bg-brand text-on-brand" : "bg-surface-300 text-ink-muted"}`}
-                >
+                <Chip key={name} pressed={tag === name} onClick={() => setTag(tag === name ? "" : name)}>
                   #{name}
-                </button>
+                </Chip>
               ))}
             </div>
           )}

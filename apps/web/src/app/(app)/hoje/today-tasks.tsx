@@ -1,6 +1,9 @@
 "use client";
 
 import { todayInSaoPaulo, type Person, type SharedSpace, type Task } from "@aurevo/core";
+import { Badge } from "@/components/ui/chip";
+import { Heading } from "@/components/ui/heading";
+import { Progress } from "@/components/ui/progress";
 import { NewItemButton } from "./new-item-button";
 import { TaskRows } from "./task-list";
 
@@ -32,13 +35,14 @@ export function TodayTasks({ tasks, today, initial, ...rows }: Props) {
   return (
     <section className="card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-semibold">Tarefas de hoje</h2>
+        <Heading level={2}>Tarefas de hoje</Heading>
         {due.length > 0 && (
-          <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
+          <Badge tone="info" className="!px-3 py-1 text-[0.8125rem]">
             {done} de {due.length} feitas
-          </p>
+          </Badge>
         )}
       </div>
+      {due.length > 0 && <Progress className="mt-2" value={done} max={due.length} label="Tarefas de hoje feitas" />}
       {open.length === 0 ? (
         <p className="mt-2 text-ink-muted">
           {done > 0 ? "Tudo feito por hoje. As concluídas estão em Tarefas." : "Nada para hoje."}

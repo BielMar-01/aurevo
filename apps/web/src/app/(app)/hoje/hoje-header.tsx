@@ -1,4 +1,6 @@
 import { Search } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Mark } from "@/components/ui/mark";
 
 const part = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "America/Sao_Paulo" });
@@ -11,9 +13,15 @@ function greeting(now: Date) {
   return hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 }
 
+/** O que falta, com o número no marca-texto. */
 function summary(pending: number) {
   if (pending === 0) return "Tudo em dia por hoje.";
-  return pending === 1 ? "Uma coisa para hoje." : `${pending} coisas para hoje.`;
+  if (pending === 1) return <>Uma coisa para hoje.</>;
+  return (
+    <>
+      <Mark>{pending} coisas</Mark> para hoje.
+    </>
+  );
 }
 
 interface Props {
@@ -40,10 +48,10 @@ export function HojeHeader({ shown, name, pending }: Props) {
         <span className="sr-only">Hoje{shown && ", "}</span>
         {shown ? (
           <>
-            <span aria-hidden className="block font-sans text-[0.8125rem] leading-5 font-normal text-ink-muted">
+            <Label aria-hidden className="!leading-5 font-sans">
               {weekday.format(now)}
-            </span>
-            {day.format(now)} de <em className="font-normal">{month.format(now)}</em>
+            </Label>
+            {day.format(now)} de <em className="font-medium text-brand">{month.format(now)}</em>
           </>
         ) : (
           <span aria-hidden>Hoje</span>

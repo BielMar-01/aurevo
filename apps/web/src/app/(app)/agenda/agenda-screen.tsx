@@ -18,6 +18,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ModalButton } from "@/components/modal";
 import { PeriodSections } from "@/components/period-sections";
+import { Heading } from "@/components/ui/heading";
 import { EmptyState, PageHeader, NoDataState } from "@/components/page-header";
 import type { MoneySummary } from "@/lib/money-summary";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
@@ -263,7 +264,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
                 <button type="button" aria-label="Mês anterior" onClick={() => setShown(shiftMonthKey(month, -1))} className="flex size-11 items-center justify-center rounded-full border border-line-strong">
                   <ChevronLeft aria-hidden className="size-5" />
                 </button>
-                <h2 className="font-display text-2xl font-semibold first-letter:uppercase">{monthTitle.format(at(`${month}-01`))}</h2>
+                <Heading level={2} className="first-letter:uppercase">{monthTitle.format(at(`${month}-01`))}</Heading>
                 <button type="button" aria-label="Mês seguinte" onClick={() => setShown(shiftMonthKey(month, 1))} className="flex size-11 items-center justify-center rounded-full border border-line-strong">
                   <ChevronRight aria-hidden className="size-5" />
                 </button>

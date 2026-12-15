@@ -23,6 +23,7 @@ import { DayEditor } from "./day-editor";
 import { brDay } from "./format";
 import { HabitImage } from "./habit-image";
 import { MonthCalendar } from "./month-calendar";
+import { Progress } from "@/components/ui/progress";
 
 export const unitOf = (tracker: Tracker) => tracker.unit || "vezes";
 
@@ -131,16 +132,7 @@ export function TrackerCard({ habit, today, waiting, spaces }: Props) {
           de {tracker.target} {unit}
         </span>
       </p>
-      <div
-        role="progressbar"
-        aria-label={`Progresso de ${habit.title}`}
-        aria-valuemin={0}
-        aria-valuemax={tracker.target}
-        aria-valuenow={Math.min(progress.done, tracker.target)}
-        className="mt-2 h-3 overflow-hidden rounded-full bg-surface-300"
-      >
-        <div className="bar-x h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
-      </div>
+      <Progress className="mt-2 !h-3" label={`Progresso de ${habit.title}`} value={progress.done} max={tracker.target} />
       <DaysDone habit={habit} today={today} />
       <p className="mt-2 font-semibold">{paceText(tracker, progress)}</p>
       <p className="text-[0.8125rem] text-ink-muted">
