@@ -1,4 +1,5 @@
 import type { ArtKey } from "@aurevo/core";
+import { JOURNAL_DRAWINGS } from "./art-journal";
 
 /*
  * As ilustrações da galeria, desenhadas para o visual Caderno. São como figurinhas: têm o
@@ -22,7 +23,8 @@ const ROSE = "#f7e1ea";
 const line = { fill: "none", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const shape = { stroke: INK, strokeWidth: 2, strokeLinejoin: "round" } as const;
 
-const DRAWINGS: Record<ArtKey, { ground: string; draw: React.ReactNode }> = {
+/** As ilustrações originais, em viewBox 64. As do Journal 2.0 ficam em art-journal.ts (viewBox 100). */
+const DRAWINGS: Partial<Record<ArtKey, { ground: string; draw: React.ReactNode }>> = {
   book: {
     ground: SKY,
     draw: (
@@ -1138,15 +1140,21 @@ const PLAIN = {
   ),
 };
 
+const GROUNDS = { SKY, SAND, MINT, LEAF, ROSE } as const;
+
 export function Art({ name, className = "size-16" }: { name: ArtKey | null; className?: string }) {
+  const journal = name ? JOURNAL_DRAWINGS[name] : undefined;
+  if (journal) {
+    return (
+      <svg aria-hidden viewBox="0 0 100 100" data-art={name} className={`shrink-0 rounded-md ${className}`}>
+        <rect width="100" height="100" fill={GROUNDS[journal.ground]} />
+        <g stroke="#34435a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: journal.svg }} />
+      </svg>
+    );
+  }
   const { ground, draw } = (name && DRAWINGS[name]) || PLAIN;
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 64 64"
-      data-art={name ?? "plain"}
-      className={`shrink-0 rounded-md ${className}`}
-    >
+    <svg aria-hidden viewBox="0 0 64 64" data-art={name ?? "plain"} className={`shrink-0 rounded-md ${className}`}>
       <rect width="64" height="64" fill={ground} />
       {draw}
     </svg>

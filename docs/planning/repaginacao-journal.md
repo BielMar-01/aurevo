@@ -10,7 +10,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | 3 | Casca e navegação (`nav-items.ts`, `mobile-bar.tsx`, `app-nav.tsx`, layout `(app)`) | feita (2026-12-15) |
 | 4 | Modais (faixa de marca-texto no topo), aviso de desfazer, barra do cronômetro, tela offline | feita (2026-12-15) |
 | 5 | Telas em ondas (5a a 5f feitas em 2026-12-15): 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas/Receitas/Mercado, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
-| 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | a fazer |
+| 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | feita (2026-12-15) |
 | 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | a fazer |
 | 8 | Revisão por breakpoint, acessibilidade, offline (`sw.js` SHELLS), `pnpm check` | a fazer |
 
@@ -93,3 +93,12 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 - 8 arquivos: títulos de bloco viraram `Heading` (Perfil: Dias ativos, Dados do cadastro; Configurações: Tema, Tamanho do texto, Animações, Seus dados, Sua chave; Busca: grupos e Lançamentos; Avisos: Neste aparelho, O que avisar).
 - Ficaram: os títulos com `id` de âncora (Conexões ativas, Segurança, Ordem dos blocos, Trocar senha/e-mail, Duas etapas), os com ícone e os do convite. Pendência: `Heading` aceitar `id` e ícone.
 - Lançar abre em modal e já herda a Etapa 4. Não conferido na tela; `pnpm check` 8/8. Etapa 5 completa.
+
+## Etapa 6: ilustrações novas
+
+- 46 ilustrações do Journal (`icones/journal`) entraram na galeria: `ARTS` no core (chaves como `green-apple`, `rice`, `bible`, compatíveis com a validação do sync, que lê `ART_KEYS`, e com o `check` de `lists.icon`), categorias das galerias de hábitos e compras, e sugestão pelo nome ("Arroz" → `rice`, "Macarrão" → `pasta`, "Sal grosso" → `salt`). Nenhuma chave antiga mudou; itens já guardados seguem iguais.
+- Os desenhos estão em `components/art-journal.ts` (gerados dos SVG do mock, viewBox 100, sem script nem link externo), desenhados por `Art` sobre o fundo de papel da família. Teste garante que toda chave da galeria tem desenho e que os SVG são seguros.
+- Sem migration: o banco não restringe a chave (só o formato do ícone da lista).
+- **12 mapas musculares**: o mock os exportou do próprio app (`muscle-figure.tsx`), então já existem; nada a migrar. Os **9 esboços de exercício** são, pelo LEIA-ME do mock, referência visual sem validação para instrução física: não entram (a mídia do catálogo de exercícios segue como item do roadmap).
+- **Atlas, Diário e Devocional**: ficam só como aparência por ora, sem telas novas (decisão recomendada, sem objeção); `devocional.svg` pode servir à tela de Fé numa etapa futura.
+- Não conferido na tela (a galeria só aparece com dados); `pnpm check` 8/8, 678 testes no core.

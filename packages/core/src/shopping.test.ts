@@ -177,10 +177,10 @@ describe("compras", () => {
 
   it("sugere a ilustração pelo nome do item", () => {
     const cases = {
-      "Maçã": "apple", "Macarrão": "grain", "Água sanitária": "cleaning", "Água com gás": "water",
+      "Maçã": "apple", "Macarrão": "pasta", "Arroz": "rice", "Feijão preto": "beans", "Abacate": "avocado", "Maçã verde": "green-apple", "Cebola roxa": "red-onion", "Batata doce": "sweet-potato", "Água de coco": "coconut-water", "Pasta de dente": "hygiene", "Água sanitária": "cleaning", "Água com gás": "water",
       "Pão de forma": "bread", "Leite integral": "milk", "Ovos": "egg", "Papel higiênico": "hygiene",
       "Ração do gato": "pet", "Peito de frango": "chicken", "Pó de café": "coffee", "Cheiro-verde": "lettuce",
-      "Lâmpada": "tool", "Sal grosso": "grain", "Salsicha": "sausage",
+      "Lâmpada": "tool", "Sal grosso": "salt", "Salsicha": "sausage",
       "Creme de leite": "dairy", "Leite condensado": "sweet", "Queijo mussarela": "cheese", "Iogurte natural": "yogurt",
       "Manteiga": "butter", "Picanha": "steak", "Presunto": "ham", "Salmão": "fish", "Chocolate meio amargo": "chocolate",
       "Sorvete": "icecream", "Bolo de cenoura": "cake", "Bolacha recheada": "cookie", "Balas": "candy",
