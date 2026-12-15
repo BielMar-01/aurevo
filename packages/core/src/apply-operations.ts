@@ -269,6 +269,14 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (list) lists.set(list.id, { ...list, name: op.name });
         break;
       }
+      case "setListRecipe": {
+        const list = lists.get(op.itemId);
+        if (!list) break;
+        const { recipe: _recipe, steps: _steps, ...plain } = list;
+        // Ligar mantém o que já houver; desligar tira a marca e os passos (a lista volta a ser comum).
+        lists.set(list.id, op.recipe ? { ...plain, recipe: true, steps: list.steps ?? [] } : plain);
+        break;
+      }
       case "setListSteps": {
         const list = lists.get(op.itemId);
         if (list?.recipe) lists.set(list.id, { ...list, steps: op.steps });

@@ -90,6 +90,28 @@ export function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) 
     setMessage(saved ? "Nome salvo." : "Não consegui salvar. Tente de novo.");
   }
 
+  /** Liga ou desliga "é uma receita" (RN-209). Voltar a ser lista comum apaga os passos, então pergunta. */
+  async function toggleRecipe() {
+    const steps = list.steps?.length ?? 0;
+    if (
+      list.recipe &&
+      steps > 0 &&
+      !window.confirm(
+        `Voltar a ser lista comum apaga ${steps === 1 ? "o passo" : `os ${steps} passos`} da receita. Os ingredientes continuam na lista. Continuar?`,
+      )
+    ) {
+      return;
+    }
+    const saved = await enqueue({ id: crypto.randomUUID(), itemId: list.id, type: "setListRecipe", recipe: !list.recipe });
+    setMessage(
+      !saved
+        ? "Não consegui salvar. Tente de novo."
+        : list.recipe
+          ? "Agora é uma lista comum."
+          : "Agora é uma receita: os itens são os ingredientes e há o passo a passo.",
+    );
+  }
+
   function remove() {
     const count = items.length;
     const extra = count > 0 ? ` Os itens dela (${count}) saem junto.` : "";
@@ -116,6 +138,17 @@ export function ListOptions({ list, items, spaces, onMoved }: ListOptionsProps) 
             {message}
           </p>
         )}
+        <fieldset className="flex flex-col gap-1 border-t border-line pt-3">
+          <legend className="font-semibold">Receita</legend>
+          <p className="text-[0.8125rem] text-ink-muted">
+            {list.recipe
+              ? "Os itens são os ingredientes e a lista tem o passo a passo."
+              : "Transforme em receita: os itens viram ingredientes e a lista ganha o passo a passo."}
+          </p>
+          <button type="button" className="button-ghost self-start" onClick={() => void toggleRecipe()}>
+            {list.recipe ? "Voltar a ser lista comum" : "Transformar em receita"}
+          </button>
+        </fieldset>
         <fieldset className="flex flex-col gap-1 border-t border-line pt-3">
           <legend className="font-semibold">Ícone da lista</legend>
           {/* Cada escolha já salva: não é rascunho. */}

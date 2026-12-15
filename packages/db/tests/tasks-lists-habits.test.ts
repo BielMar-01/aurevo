@@ -350,4 +350,49 @@ describe("receitas", () => {
     const list = await newRecipe(ANA, personal[ANA]!);
     await expect(setSteps(null as unknown as string, list, [])).rejects.toThrow(/permission denied/);
   });
+
+  describe("converter uma lista em receita e voltar (RN-209)", () => {
+    const setRecipe = (user: string, list: string, recipe: boolean, steps?: unknown) =>
+      h.as(
+        user,
+        steps === undefined
+          ? "update lists set recipe = $2 where id = $1 returning id"
+          : "update lists set recipe = $2, steps = $3::jsonb where id = $1 returning id",
+        steps === undefined ? [list, recipe] : [list, recipe, JSON.stringify(steps)],
+      );
+
+    it("quem está no espaço transforma a lista comum em receita, e ela passa a aceitar passos", async () => {
+      const list = await newRecipe(BIA, family, false);
+      expect((await setRecipe(ANA, list, true)).rows).toHaveLength(1);
+      expect((await setSteps(BIA, list, [step("aaaa1111")])).rows).toHaveLength(1);
+      expect(await admin("select recipe from lists where id = $1", [list])).toEqual([{ recipe: true }]);
+    });
+
+    it("quem é de fora não converte", async () => {
+      const list = await newRecipe(BIA, family, false);
+      expect((await setRecipe(FORA, list, true)).rows).toHaveLength(0);
+      expect(await admin("select recipe from lists where id = $1", [list])).toEqual([{ recipe: false }]);
+    });
+
+    it("voltar a ser lista comum exige apagar os passos no mesmo comando", async () => {
+      const list = await newRecipe(ANA, personal[ANA]!);
+      await setSteps(ANA, list, [step("aaaa1111")]);
+      await expect(setRecipe(ANA, list, false)).rejects.toThrow(/list_steps_are_valid/);
+      expect((await setRecipe(ANA, list, false, [])).rows).toHaveLength(1);
+      expect(await admin("select recipe, steps from lists where id = $1", [list])).toEqual([{ recipe: false, steps: [] }]);
+    });
+
+    it("os itens da lista continuam onde estavam, nos dois sentidos", async () => {
+      const list = await newRecipe(ANA, personal[ANA]!, false);
+      await add(ANA, personal[ANA]!, "list_item", { list }, {});
+      await setRecipe(ANA, list, true);
+      await setRecipe(ANA, list, false, []);
+      expect(await admin("select count(*)::int as n from items where kind = 'list_item' and data->>'list' = $1", [list])).toEqual([{ n: 1 }]);
+    });
+
+    it("sem sessão, nada", async () => {
+      const list = await newRecipe(ANA, personal[ANA]!, false);
+      await expect(setRecipe(null as unknown as string, list, true)).rejects.toThrow(/permission denied/);
+    });
+  });
 });

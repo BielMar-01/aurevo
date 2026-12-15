@@ -241,6 +241,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   /** Troca o passo a passo da receita inteiro: reordenar, editar e apagar mandam a lista nova. */
   z.object({ ...base, type: z.literal("setListSteps"), steps: recipeStepsSchema }),
   z.object({ ...base, type: z.literal("renameList"), name: listName }),
+  /** Liga ou desliga "é uma receita" numa lista criada. Desligar apaga o passo a passo. */
+  z.object({ ...base, type: z.literal("setListRecipe"), recipe: z.boolean() }),
   /** Ícone da lista criada; nulo tira o ícone. */
   z.object({ ...base, type: z.literal("setListIcon"), art: art.nullable() }),
   z.object({ ...base, type: z.literal("setListShared"), to: sharedSpace.optional() }),

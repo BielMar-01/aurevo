@@ -67,3 +67,43 @@ describe("receita como operação offline", () => {
     expect(operationSchema.safeParse(op(2, { type: "setListSteps", steps: [] })).success).toBe(true);
   });
 });
+
+describe("converter lista em receita e voltar (RN-209)", () => {
+  const list = "00000000-0000-4000-8000-000000000601";
+  const op = (n: number, rest: Record<string, unknown>) =>
+    ({ id: `00000000-0000-4000-8000-0000000009${n}0`, itemId: list, ...rest }) as Operation;
+  const data: TodayData = { tasks: [], habits: [] };
+  const plain = op(1, { type: "createList", name: "Jantar", priced: false, createdAt: "2026-11-10T15:00:00Z" });
+
+  it("a lista comum vira receita sem passos, com os itens como ingredientes", () => {
+    const result = applyOperations(data, [plain, op(2, { type: "setListRecipe", recipe: true })]).lists![0]!;
+    expect(result.recipe).toBe(true);
+    expect(result.steps).toEqual([]);
+    expect(result.name).toBe("Jantar");
+  });
+
+  it("depois de virar receita, aceita passos", () => {
+    const result = applyOperations(data, [plain, op(2, { type: "setListRecipe", recipe: true }), op(3, { type: "setListSteps", steps: [A, B] })]).lists![0]!;
+    expect(result.steps!.map((s) => s.id)).toEqual([A.id, B.id]);
+  });
+
+  it("voltar a ser lista comum apaga os passos e a marca", () => {
+    const queue = [plain, op(2, { type: "setListRecipe", recipe: true }), op(3, { type: "setListSteps", steps: [A] }), op(4, { type: "setListRecipe", recipe: false })];
+    const result = applyOperations(data, queue).lists![0]!;
+    expect(result.recipe).toBeUndefined();
+    expect(result.steps).toBeUndefined();
+  });
+
+  it("ligar de novo não apaga os passos que já existem (reenvio da fila)", () => {
+    const queue = [plain, op(2, { type: "setListRecipe", recipe: true }), op(3, { type: "setListSteps", steps: [A] })];
+    const result = applyOperations(data, [...queue, op(4, { type: "setListRecipe", recipe: true })]).lists![0]!;
+    expect(result.steps).toHaveLength(1);
+  });
+
+  it("numa lista que não existe, não faz nada; e o formato é conferido", () => {
+    expect(applyOperations(data, [op(2, { type: "setListRecipe", recipe: true })]).lists ?? []).toEqual([]);
+    expect(operationSchema.safeParse(op(2, { type: "setListRecipe", recipe: true })).success).toBe(true);
+    expect(operationSchema.safeParse(op(2, { type: "setListRecipe" })).success).toBe(false);
+    expect(operationSchema.safeParse(op(2, { type: "setListRecipe", recipe: "sim" })).success).toBe(false);
+  });
+});

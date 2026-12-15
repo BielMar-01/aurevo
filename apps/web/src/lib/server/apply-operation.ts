@@ -355,6 +355,15 @@ export async function applyOperation(
       return changed(
         await supabase.from("lists").update({ name: op.name }).eq("id", op.itemId).select("id"),
       );
+    case "setListRecipe":
+      // Desligar apaga os passos no mesmo comando: a restrição do banco só aceita passos em receita.
+      return changed(
+        await supabase
+          .from("lists")
+          .update({ recipe: op.recipe, ...(op.recipe ? {} : { steps: [] }) })
+          .eq("id", op.itemId)
+          .select("id"),
+      );
     case "setListSteps":
       // Só numa receita: a restrição do banco recusa passos numa lista comum.
       return changed(
