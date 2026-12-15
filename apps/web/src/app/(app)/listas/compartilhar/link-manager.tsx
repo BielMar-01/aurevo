@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { CopyBox } from "@/components/copy-box";
 import { SelectField } from "@/components/fields";
+import { Heading } from "@/components/ui";
 import { createListLink, revokeListLink, type LinkResult } from "./actions";
 
 export interface ListOption {
@@ -27,7 +28,7 @@ export function LinkManager({ options, active }: { options: ListOption[]; active
   return (
     <>
       <section aria-label="Novo link" className="card mb-4 flex flex-col gap-3 py-3">
-        <h2 className="font-display text-2xl font-semibold">Novo link</h2>
+        <Heading level={2}>Novo link</Heading>
         <p className="text-ink-muted">
           Quem receber o link abre só esta lista, sem precisar de conta. Você escolhe por quanto tempo vale e pode desligar quando quiser.
         </p>
@@ -60,7 +61,7 @@ export function LinkManager({ options, active }: { options: ListOption[]; active
       </section>
 
       <section aria-label="Links ativos" className="card py-3">
-        <h2 className="font-display text-2xl font-semibold">Links ativos</h2>
+        <Heading level={2}>Links ativos</Heading>
         {active.length === 0 ? (
           <p className="text-ink-muted">Nenhum link ativo.</p>
         ) : (

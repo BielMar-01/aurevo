@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   findDurations,
   MAX_RECIPE_STEP_TEXT,
@@ -122,7 +123,7 @@ export function RecipeSteps({ list }: { list: UserList }) {
   return (
     <section className="card" aria-label="Passo a passo">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[1.0625rem] font-semibold">Passo a passo</h2>
+        <Heading level={3}>Passo a passo</Heading>
         <button
           type="button"
           disabled={full}

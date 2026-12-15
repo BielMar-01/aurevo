@@ -20,6 +20,7 @@ import { Square, SquareCheck } from "lucide-react";
 import { useState } from "react";
 import { Field } from "@/components/fields";
 import { Modal } from "@/components/modal";
+import { Badge, Heading, Progress } from "@/components/ui";
 import { enqueue } from "@/lib/offline/store";
 import { deleteItems } from "@/lib/undo";
 import { ImageEditor } from "../habitos/art-picker";
@@ -211,7 +212,7 @@ export function Items({ priced, items, waiting, spaces, purchase, filter, headin
 
   return (
     <section className="card">
-      {heading && <h2 className="text-[1.0625rem] font-semibold">{heading}</h2>}
+      {heading && <Heading level={3}>{heading}</Heading>}
       <p className="font-semibold">
         {totals.openCount === 0
           ? "Tudo marcado."
@@ -230,6 +231,7 @@ export function Items({ priced, items, waiting, spaces, purchase, filter, headin
             .join(" · ")}
         </p>
       )}
+      <Progress className="mt-2" label="Itens marcados da lista" value={items.length - totals.openCount} max={items.length} />
       {shown.length === 0 && (
         <p role="status" className="mt-2 text-ink-muted">
           Nenhum item com esse texto.
@@ -302,9 +304,9 @@ export function AllItems({ items, choices, filter }: AllProps) {
         </p>
       </section>
       <section className="card" aria-label="Produtos somados">
-        <h2 className="text-[1.0625rem] font-semibold">
+        <Heading level={3}>
           {products.length === 1 ? "1 produto para comprar" : `${products.length} produtos para comprar`}
-        </h2>
+        </Heading>
         <p className="text-[0.8125rem] text-ink-muted">O mesmo produto de várias listas aparece uma vez, com a quantidade somada.</p>
         {products.length === 0 ? (
           <p role="status" className="mt-2 text-ink-muted">
@@ -353,9 +355,9 @@ export function AllItems({ items, choices, filter }: AllProps) {
         <p className="mt-2 text-[0.8125rem] text-ink-muted">Para mudar um item, abra a lista dele.</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {groups.map((group) => (
-            <span key={group.key} className="rounded-full bg-surface-300 px-3 py-1 text-[0.8125rem] font-semibold">
+            <Badge key={group.key}>
               {group.name}: {listTotals(group.items).openCount}
-            </span>
+            </Badge>
           ))}
         </div>
       </section>
