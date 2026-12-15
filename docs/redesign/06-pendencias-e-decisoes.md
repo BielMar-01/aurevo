@@ -1,6 +1,10 @@
 # Pendências e decisões
 
-## Decisões que preciso de você (antes da R0)
+## Decisões (respondidas em 2026-12-15)
+
+D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com alternativas do sistema); D2 a D4 conforme a recomendação; D5 ambiente local sem tocar produção; D6 `Aurevo-Lab` versionado na branch, sem alterações. Abaixo, o texto original das decisões.
+
+## Decisões originais
 
 | # | Decisão | Opções | Recomendação |
 |---|---|---|---|
@@ -25,3 +29,8 @@
 - A pasta `Aurevo-Lab/android` (WebView de teste) não é usada; o app Android existente (TWA) segue.
 - Os dados do Lab são fictícios: nunca entram no app real.
 - Cores, raios e sombras do Lab já estão nos tokens (Journal 2.0); o trabalho novo é casca, composição, estados e telas novas.
+
+## Achados da R0
+
+- O modo demonstração só tem a tela Hoje com dados; Tarefas, Treinos e as demais mostram "aparecem aqui quando as contas estiverem ativadas". Ver as telas com dados exige um banco: **proposta** em vez de simular 25 telas: Supabase local em Docker (migrations reais + dados Ana/Bruno/Carla do Lab), sem tocar produção. O Docker está instalado mas parado, e a primeira subida baixa cerca de 2 GB de imagens. Aguardando seu OK.
+- Em `e2e/` já existem 50 roteiros Playwright, `axe-core` e `run.sh` (banco de teste via `PGHOST`), reaproveitados na matriz de testes.

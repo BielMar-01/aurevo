@@ -25,7 +25,7 @@ Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila o
 
 ## Checklist de progresso
 
-- [ ] R0 Base de verificação
+- [~] R0 Base de verificação: feito o gabarito do Lab e o `scripts/comparar-lab.mjs` (9 larguras x 2 temas, rolagem lateral e erros de página; a acessibilidade usa o `axe-core` que o `e2e/` já tem); falta o ambiente com dados (D5)
 - [ ] R1 Tokens e Design System
 - [ ] R2 Casca e navegação
 - [ ] R3 Primitivas, modais e estados
