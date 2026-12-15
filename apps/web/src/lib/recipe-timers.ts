@@ -10,6 +10,20 @@ import {
 import { useMemo, useSyncExternalStore } from "react";
 import { primeAlarm } from "./alarm";
 
+/** Só espelha no servidor quem já deu a permissão de avisos neste aparelho. */
+const pushWanted = () => typeof Notification !== "undefined" && Notification.permission === "granted";
+
+/** Avisa o servidor (RN-212). Sem rede ou com erro, o cronômetro segue só no aparelho. */
+function mirror(method: "POST" | "DELETE", body: object) {
+  if (!pushWanted()) return;
+  void fetch("/api/recipe-timers", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 /**
  * Os cronômetros dos passos das receitas (RN-211) ficam só neste aparelho (localStorage), então
  * continuam certos ao trocar de tela e ao recarregar: o que vale é a hora em que acabam.
@@ -55,14 +69,25 @@ export function useRecipeTimers(): RecipeTimer[] {
 /** Começa (ou reinicia) o cronômetro de um passo. Chamar num toque: o navegador só libera o som assim. */
 export function startStepTimer(input: { id: string; title: string; seconds: number }) {
   primeAlarm();
-  save(startRecipeTimer(current(), input, Date.now()));
+  const next = startRecipeTimer(current(), input, Date.now());
+  save(next);
+  const started = next.find((timer) => timer.id === input.id);
+  // O servidor manda o aviso se o app estiver fechado quando acabar.
+  if (started) mirror("POST", { id: started.id, title: started.title, endsAt: started.endsAt });
 }
 
-export const stopStepTimer = (id: string) => save(stopRecipeTimer(current(), id));
+export function stopStepTimer(id: string) {
+  save(stopRecipeTimer(current(), id));
+  mirror("DELETE", { id });
+}
 
 /** Marca como tocados; devolve só os que ainda não tinham tocado (duas abas não tocam em dobro). */
 export function claimRing(ids: string[]): string[] {
   const fresh = current().filter((timer) => ids.includes(timer.id) && !timer.rung).map((timer) => timer.id);
-  if (fresh.length > 0) save(markRecipeRung(current(), fresh));
+  if (fresh.length > 0) {
+    save(markRecipeRung(current(), fresh));
+    // Tocou aqui, com o app aberto: o servidor não precisa mandar o aviso de novo.
+    for (const id of fresh) mirror("DELETE", { id });
+  }
   return fresh;
 }

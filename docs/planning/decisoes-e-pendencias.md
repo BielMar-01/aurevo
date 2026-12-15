@@ -91,6 +91,7 @@
 - Um adulto só participa de um Casal e de uma Família por vez.
 
 ## Pendências dos Avisos
+- Push do cronômetro (RN-212): em produção, até 2026-12-15 não havia nenhum aparelho inscrito em push, então a entrega real (inclusive esta) nunca foi vista num celular. O agendador novo roda a cada 5 segundos (`aurevo-cronometros`) e só faz uma consulta quando nada venceu; o envio chega de 3 a 8 segundos depois do fim. O aviso do cronômetro ignora o silêncio de propósito. Se a Vercel demorar para acordar (função fria), o aviso atrasa.
 - Um aviso pode atrasar cerca de 5 minutos. O horário é sempre o de Brasília.
 - Novidades das outras pessoas chegam alguns minutos depois (de 3 a 8 sem outra novidade; até uns 20 se a pessoa não parar). Não avisam: exclusões, itens marcados nas listas, hábitos marcados, contas e reaberturas; isso aparece só no histórico. Ficam de fora as novidades com mais de 24 horas.
 - Os nomes de itens e tarefas das outras pessoas aparecem na tela bloqueada.

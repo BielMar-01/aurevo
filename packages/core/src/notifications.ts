@@ -19,6 +19,10 @@ export const NOTIFICATION_KINDS = {
     hint: "Itens que entram nas listas, tarefas e hábitos novos e tarefas concluídas por outra pessoa, juntos num aviso só.",
   },
   weekly: { label: "Resumo da semana", hint: "O que foi feito, as metas e o que vem pela frente." },
+  timers: {
+    label: "Cronômetros de receita",
+    hint: "Quando o cronômetro de um passo acaba, mesmo com o app fechado. Chega também no horário de silêncio.",
+  },
 } as const;
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
