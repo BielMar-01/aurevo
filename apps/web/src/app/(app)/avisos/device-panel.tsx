@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { useEffect, useState, useTransition } from "react";
 import {
   currentSubscription,
@@ -79,7 +80,7 @@ export function DevicePanel({ publicKey }: { publicKey: string }) {
 
   return (
     <section className="card flex flex-col items-start gap-3">
-      <h2 className="font-display text-2xl font-semibold">Neste aparelho</h2>
+      <Heading level={2}>Neste aparelho</Heading>
       {status === "checking" && <p className="text-ink-muted">Verificando…</p>}
       {status === "unsupported" && <p>Este navegador não recebe avisos com o app fechado.</p>}
       {status === "apple" && (

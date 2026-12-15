@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { todayInSaoPaulo } from "@aurevo/core";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -63,7 +64,7 @@ export default async function ProfilePage() {
         </section>
 
         <section className="card">
-          <h2 className="font-display text-2xl font-semibold">Dados do cadastro</h2>
+          <Heading level={2}>Dados do cadastro</Heading>
           <dl className="mt-2 mb-4 flex flex-col gap-2">
             <div>
               <dt className="text-[0.8125rem] text-ink-muted">E-mail</dt>

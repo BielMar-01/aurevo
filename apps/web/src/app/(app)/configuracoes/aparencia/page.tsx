@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import { MotionChooser } from "@/components/motion-chooser";
 import { TextSizeChooser } from "@/components/text-size-chooser";
@@ -10,7 +11,7 @@ export default function AppearancePage() {
   return (
     <SettingsPage title="Aparência">
       <section className="card">
-        <h2 className="font-display text-2xl font-semibold">Tema</h2>
+        <Heading level={2}>Tema</Heading>
         <p className="mt-1 mb-3 text-ink-muted">
           Vale para este aparelho. Automático acompanha o tema do celular ou do computador.
         </p>
@@ -20,12 +21,12 @@ export default function AppearancePage() {
         </p>
       </section>
       <section className="card">
-        <h2 className="font-display text-2xl font-semibold">Tamanho do texto</h2>
+        <Heading level={2}>Tamanho do texto</Heading>
         <p className="mt-1 mb-3 text-ink-muted">Aumenta as letras e o espaço em volta. Vale para este aparelho.</p>
         <TextSizeChooser />
       </section>
       <section className="card">
-        <h2 className="font-display text-2xl font-semibold">Animações</h2>
+        <Heading level={2}>Animações</Heading>
         <p className="mt-1 mb-3 text-ink-muted">
           Automático segue o pedido de menos movimento do seu aparelho. Reduzidas tira as animações; Ligadas as mantém mesmo
           que o aparelho peça menos.

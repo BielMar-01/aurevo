@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { activeSummary, recentWeeks } from "@aurevo/core";
 
 const WEEKS = 16;
@@ -15,7 +16,7 @@ export function ActiveDays({ days, today }: { days: string[]; today: string }) {
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">Dias ativos</h2>
+      <Heading level={2}>Dias ativos</Heading>
       <p className="mt-1 text-ink-muted">
         Contam os dias em que você fez algo: concluiu, marcou ou anotou. Só entrar no app não conta.
       </p>

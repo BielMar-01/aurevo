@@ -9,7 +9,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | 2 | Primitivas em `components/ui/` (Button, Card, Note, Label, Heading, Mark, Progress, Chip, Badge, Tabs, RuledTextarea, campos), docs em `docs/design/design-system.md`; `AreaChips`, `WorkBadge` e `PageHeader` já usam | feita (2026-12-15) |
 | 3 | Casca e navegação (`nav-items.ts`, `mobile-bar.tsx`, `app-nav.tsx`, layout `(app)`) | feita (2026-12-15) |
 | 4 | Modais (faixa de marca-texto no topo), aviso de desfazer, barra do cronômetro, tela offline | feita (2026-12-15) |
-| 5 | Telas em ondas (5a a 5e feitas em 2026-12-15): 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas/Receitas/Mercado, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
+| 5 | Telas em ondas (5a a 5f feitas em 2026-12-15): 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas/Receitas/Mercado, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
 | 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | a fazer |
 | 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | a fazer |
 | 8 | Revisão por breakpoint, acessibilidade, offline (`sw.js` SHELLS), `pnpm check` | a fazer |
@@ -87,3 +87,9 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 - 9 arquivos: títulos de bloco viraram `Heading` (Espaços: Casal, Família, Pessoal, Acerto do casal, Atividade; Casa: Novo cuidado; Foco concluído; Resumo: Últimos 7 dias, Feito, Metas, Pela frente).
 - Ficaram como estavam os títulos com `id` de âncora (Grupos, Desafios, Convidar, Gerenciar), os com ícone ao lado e os de várias linhas: o `Heading` ainda não aceita `id`/ícone, e trocar sem isso mudaria os links de âncora. Fica como melhoria do `Heading`.
 - Assistente não tem título de bloco a migrar. Não conferido na tela; `pnpm check` 8/8.
+
+## Etapa 5f: Perfil, Configurações, Busca, Avisos e Lançar
+
+- 8 arquivos: títulos de bloco viraram `Heading` (Perfil: Dias ativos, Dados do cadastro; Configurações: Tema, Tamanho do texto, Animações, Seus dados, Sua chave; Busca: grupos e Lançamentos; Avisos: Neste aparelho, O que avisar).
+- Ficaram: os títulos com `id` de âncora (Conexões ativas, Segurança, Ordem dos blocos, Trocar senha/e-mail, Duas etapas), os com ícone e os do convite. Pendência: `Heading` aceitar `id` e ícone.
+- Lançar abre em modal e já herda a Etapa 4. Não conferido na tela; `pnpm check` 8/8. Etapa 5 completa.

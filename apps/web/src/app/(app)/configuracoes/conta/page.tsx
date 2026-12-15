@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ScrollText } from "lucide-react";
 import type { Metadata } from "next";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -12,7 +13,7 @@ export default async function AccountSettingsPage() {
   return (
     <SettingsPage title="Conta e dados">
       <section className="card">
-        <h2 className="font-display text-2xl font-semibold">Seus dados</h2>
+        <Heading level={2}>Seus dados</Heading>
         <p className="mt-1 text-ink-muted">
           Baixe uma cópia do que é seu. O arquivo tem informações pessoais: guarde com cuidado.
         </p>

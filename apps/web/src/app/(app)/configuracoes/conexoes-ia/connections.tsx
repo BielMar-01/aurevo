@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { Copy, KeyRound, ShieldCheck } from "lucide-react";
 import { useState, useTransition } from "react";
 import { createApiToken, revokeApiToken } from "./actions";
@@ -116,7 +117,7 @@ export function Connections({ rows, siteUrl }: { rows: TokenRow[]; siteUrl: stri
 
       {created && (
         <section role="status" className="sticky-note mt-4">
-          <h2 className="font-display text-2xl font-semibold">Sua chave</h2>
+          <Heading level={2}>Sua chave</Heading>
           <p className="font-display text-lg">Copie agora: ela não aparece de novo. Quem tem a chave age como você, nos limites escolhidos.</p>
           <pre className="mt-2 overflow-x-auto rounded-md bg-surface-200 p-3 text-[0.8125rem] break-all whitespace-pre-wrap">{created}</pre>
           <button type="button" className="button-ghost mt-2" onClick={() => void navigator.clipboard?.writeText(created)}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { formatBRL, MIN_SEARCH, plain, searchLocal, todayInSaoPaulo, type HitGroup } from "@aurevo/core";
 import { useEffect, useState } from "react";
 import { PageHeader, NoDataState } from "@/components/page-header";
@@ -64,7 +65,7 @@ function useMoneyHits(query: string): Money {
 function Group({ group }: { group: HitGroup }) {
   return (
     <section aria-label={group.label} className="card">
-      <h2 className="font-display text-2xl font-semibold">{group.label}</h2>
+      <Heading level={2}>{group.label}</Heading>
       <ul className="ruled mt-1">
         {group.hits.map((hit) => (
           <li key={hit.id}>
@@ -87,7 +88,7 @@ function Group({ group }: { group: HitGroup }) {
 
 function MoneyGroup({ money, query }: { money: Money; query: string }) {
   if (money.state === "idle") return null;
-  const heading = <h2 className="font-display text-2xl font-semibold">Lançamentos</h2>;
+  const heading = <Heading level={2}>Lançamentos</Heading>;
   if (money.state === "loading") {
     return <section className="card">{heading}<p className="text-ink-muted">Procurando…</p></section>;
   }
