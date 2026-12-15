@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparar telas · Aurevo</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#e8e5dc;font:15px system-ui;color:#1c293d}header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px;background:#1c293d;color:white}a{color:inherit}button,select{border:0;border-radius:8px;background:#fffdf7;color:#142339;font:inherit;padding:12px;cursor:pointer;max-width:100%}button{background:#f3d66e}h1{font:24px Georgia;margin:0 auto 0 0}section{padding:18px;overflow:auto;display:flex;gap:24px;align-items:start}figure{margin:0;flex:none}iframe{display:block;border:0;background:white;transform-origin:top left}figure div{overflow:hidden;box-shadow:0 4px 12px #0002;border-radius:10px}figcaption{margin-bottom:8px}p{margin:14px 18px;line-height:1.6}progress{width:min(450px,90%);display:block;margin:14px 18px}</style>
+<header><h1>Aurevo / Comparar telas</h1><a href="index.html">Voltar</a><select id="view" aria-label="Tela"></select><select id="scale" aria-label="Zoom"><option value=".56">56%</option><option value=".75">75%</option><option value="1">100%</option></select><button id="run">Testar 82 telas</button></header>
+<p>Prévias independentes com dados iniciais. Arraste a área para os lados ou use a barra de rolagem. Alterações aqui não afetam o mock principal.</p>
+<progress max="82" value="0"></progress><p id="out">O teste automático mede o excesso de largura e confere o título de cada página. Use o servidor local para rodar.</p><section></section>
+<script src="mapa.js"></script><script>
+const view=document.querySelector('#view'),scale=document.querySelector('#scale'),run=document.querySelector('#run'),out=document.querySelector('#out'),progress=document.querySelector('progress')
+const screens=[[360,800],[390,844],[768,1024],[1440,900]]
+for(let [n,p] of Object.entries(map))view.add(new Option(n,p))
+const frames=screens.map(([w,h])=>{let fig=document.createElement('figure');fig.innerHTML='<figcaption>'+w+' × '+h+'</figcaption><div><iframe title="Prévia '+w+'" width="'+w+'" height="'+h+'"></iframe></div>';document.querySelector('section').append(fig);return fig.querySelector('iframe')})
+function resize(){frames.forEach((f,i)=>{let s=+scale.value;f.style.transform='scale('+s+')';f.parentElement.style.width=s*screens[i][0]+'px';f.parentElement.style.height=s*screens[i][1]+'px'})}
+function show(){frames.forEach((f,i)=>f.src='index.html?preview='+i+'#'+view.value)}
+scale.onchange=resize;view.onchange=show;resize();show()
+run.onclick=async()=>{run.disabled=view.disabled=true;let errors=[],count=0;progress.value=0
+try{for(let [title,path] of Object.entries(map)){
+view.value=path
+await Promise.all(frames.map(async(f,i)=>{let win=f.contentWindow;if(!win.previewScreen)await new Promise(r=>f.addEventListener("load",r,{once:true}));win.previewScreen(title);let start=Date.now()
+while(win.document.title!==title+' · Aurevo Lab'&&Date.now()-start<1200)await new Promise(r=>setTimeout(r,20))
+await new Promise(r=>setTimeout(r,45))
+let doc=win.document,delta=doc.documentElement.scrollWidth-doc.documentElement.clientWidth
+if(delta>1||!doc.querySelector('#screen h1')||doc.title!==title+' · Aurevo Lab')errors.push(title+' '+screens[i][0]+'px ('+delta+'px)')
+count++}))
+progress.value++;out.textContent=count+' combinações verificadas · '+errors.length+' ocorrências'}
+out.textContent=count+' combinações verificadas · '+(errors.length?errors.join(' | '):'sem excesso horizontal ou título ausente.')}
+catch(e){out.textContent='Abra o comparador pelo servidor local. '+e.message}
+finally{run.disabled=view.disabled=false;view.selectedIndex=0;show()}}
+</script></html>
+
