@@ -319,6 +319,12 @@ export async function applyOperation(
             .eq("part", op.part);
       return outcome(error);
     }
+    case "setCoupleAnswer": {
+      if (op.day > todayInSaoPaulo()) return "rejected";
+      // O banco confere o Casal, a janela de dias e o tamanho; nula ou vazia apaga. Reenviar dá o mesmo resultado.
+      const { error } = await supabase.rpc("set_couple_answer", { p_space: op.itemId, p_day: op.day, p_answer: op.answer });
+      return outcome(error);
+    }
     case "setStep":
       return answered(
         await supabase.rpc("set_task_step", { p_item: op.itemId, p_step: op.stepId, p_done: op.done }),

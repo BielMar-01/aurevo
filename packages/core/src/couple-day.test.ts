@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOperations, operationSchema, type Operation, type TodayData } from "./sync";
-import { COUPLE_PARTS, COUPLE_TASKS, coupleDayDone, coupleDayOf, coupleHistory, coupleStreak, marksOn, PHRASES, QUESTIONS } from "./couple-day";
+import { answerOn, cleanAnswer, COUPLE_PARTS, COUPLE_TASKS, coupleDayDone, coupleDayOf, coupleHistory, coupleStreak, groupCoupleAnswers, marksOn, MAX_COUPLE_ANSWER, PHRASES, QUESTIONS } from "./couple-day";
 
 const SPACE = "00000000-0000-4000-8000-0000000000aa";
 const addDays = (day: string, n: number) =>
@@ -148,5 +148,74 @@ describe("ofensiva do casal (RN-206)", () => {
     expect(coupleStreak([], ["a", "b"], "2026-12-15")).toEqual({ current: 0, best: 0 });
     expect(coupleStreak(both("2026-12-15"), [], "2026-12-15")).toEqual({ current: 0, best: 0 });
     expect(coupleStreak(both("2026-12-20"), ["a", "b"], "2026-12-15")).toEqual({ current: 0, best: 0 });
+  });
+});
+
+describe("respostas escritas do Dia do casal (RN-213)", () => {
+  const SPACE_ID = "00000000-0000-4000-8000-0000000000aa";
+  const base: TodayData = { tasks: [], habits: [], coupleDay: { spaceId: SPACE_ID, mine: [], partner: [], answers: [] } };
+  const op = (n: number, rest: Record<string, unknown>) =>
+    ({ id: `00000000-0000-4000-8000-0000000007${n}0`, itemId: SPACE_ID, type: "setCoupleAnswer", ...rest }) as Operation;
+
+  it("limpa a resposta: tira os espaços das pontas, corta em 500 e vazio vira nada", () => {
+    expect(cleanAnswer("  oi  ")).toBe("oi");
+    expect(cleanAnswer("   ")).toBeNull();
+    expect(cleanAnswer(null)).toBeNull();
+    expect(cleanAnswer("x".repeat(600))).toHaveLength(MAX_COUPLE_ANSWER);
+  });
+
+  it("escrever a própria resposta aparece na hora, sem inventar a do outro", () => {
+    const result = applyOperations(base, [op(1, { day: "2026-12-15", answer: "A caminhada." })]);
+    expect(answerOn(result.coupleDay!.answers, "2026-12-15")).toEqual({ day: "2026-12-15", mine: "A caminhada.", partner: null });
+  });
+
+  it("trocar a resposta mantém a do outro que já tinha chegado", () => {
+    const data: TodayData = { ...base, coupleDay: { ...base.coupleDay!, answers: [{ day: "2026-12-15", mine: "antiga", partner: "da Bia" }] } };
+    const result = applyOperations(data, [op(1, { day: "2026-12-15", answer: "nova" })]);
+    expect(answerOn(result.coupleDay!.answers, "2026-12-15")).toEqual({ day: "2026-12-15", mine: "nova", partner: "da Bia" });
+  });
+
+  it("apagar a própria esconde a do outro, como no banco", () => {
+    const data: TodayData = { ...base, coupleDay: { ...base.coupleDay!, answers: [{ day: "2026-12-15", mine: "a", partner: "da Bia" }] } };
+    for (const answer of [null, "", "   "]) {
+      expect(applyOperations(data, [op(1, { day: "2026-12-15", answer })]).coupleDay!.answers).toEqual([]);
+    }
+  });
+
+  it("reenviar a mesma operação dá o mesmo resultado, e os outros dias ficam como estavam", () => {
+    const data: TodayData = { ...base, coupleDay: { ...base.coupleDay!, answers: [{ day: "2026-12-14", mine: "ontem", partner: null }] } };
+    const once = applyOperations(data, [op(1, { day: "2026-12-15", answer: "hoje" })]);
+    const twice = applyOperations(data, [op(1, { day: "2026-12-15", answer: "hoje" }), op(1, { day: "2026-12-15", answer: "hoje" })]);
+    expect(twice.coupleDay!.answers).toEqual(once.coupleDay!.answers);
+    expect(once.coupleDay!.answers).toHaveLength(2);
+  });
+
+  it("só vale no espaço que a tela mostra, e sem Casal não faz nada", () => {
+    const wrong = applyOperations(base, [{ ...op(1, { day: "2026-12-15", answer: "x" }), itemId: "00000000-0000-4000-8000-0000000000bb" }]);
+    expect(wrong.coupleDay!.answers).toEqual([]);
+    expect(applyOperations({ tasks: [], habits: [] }, [op(1, { day: "2026-12-15", answer: "x" })]).coupleDay).toBeUndefined();
+  });
+
+  it("a operação confere o formato", () => {
+    expect(operationSchema.safeParse(op(1, { day: "2026-12-15", answer: "ok" })).success).toBe(true);
+    expect(operationSchema.safeParse(op(1, { day: "2026-12-15", answer: null })).success).toBe(true);
+    expect(operationSchema.safeParse(op(1, { day: "2026-12-15", answer: "x".repeat(501) })).success).toBe(false);
+    expect(operationSchema.safeParse(op(1, { day: "15/12", answer: "x" })).success).toBe(false);
+    expect(operationSchema.safeParse(op(1, { day: "2026-12-15" })).success).toBe(false);
+  });
+});
+
+describe("juntar as respostas do banco (RN-213)", () => {
+  it("separa o que é meu e o que é do outro em cada dia, em ordem de data", () => {
+    const rows = [
+      { user_id: "b", day: "2026-12-15", answer: "da Bia" },
+      { user_id: "a", day: "2026-12-14", answer: "minha de ontem" },
+      { user_id: "a", day: "2026-12-15", answer: "minha de hoje" },
+    ];
+    expect(groupCoupleAnswers(rows, "a")).toEqual([
+      { day: "2026-12-14", mine: "minha de ontem", partner: null },
+      { day: "2026-12-15", mine: "minha de hoje", partner: "da Bia" },
+    ]);
+    expect(groupCoupleAnswers([], "a")).toEqual([]);
   });
 });

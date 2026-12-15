@@ -4,6 +4,7 @@ import { NO_ART } from "./art";
 import { nextTaskDay, type RepeatRule } from "./recurrence";
 import { rememberBought } from "./shopping";
 import type { Operation, SharedSpace } from "./sync-operations";
+import { cleanAnswer } from "./couple-day";
 import { RECENT_WORKOUTS, type Sharing, type Task, type TodayData } from "./today-data";
 import { lastSets } from "./workout-session";
 
@@ -327,6 +328,18 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         if (!coupleDay || coupleDay.spaceId !== op.itemId) break;
         const others = coupleDay.mine.filter((mark) => mark.day !== op.day || mark.part !== op.part);
         coupleDay = { ...coupleDay, mine: op.done ? [...others, { day: op.day, part: op.part }] : others };
+        break;
+      }
+      case "setCoupleAnswer": {
+        if (!coupleDay || coupleDay.spaceId !== op.itemId) break;
+        const mine = cleanAnswer(op.answer);
+        const known = coupleDay.answers ?? [];
+        const before = known.find((entry) => entry.day === op.day);
+        const rest = known.filter((entry) => entry.day !== op.day);
+        // Sem a própria resposta, a do outro some da tela, como no banco; ao escrever a sua, a do
+        // outro só chega na próxima sincronização.
+        const next = mine === null ? null : { day: op.day, mine, partner: before?.partner ?? null };
+        coupleDay = { ...coupleDay, answers: next ? [...rest, next] : rest };
         break;
       }
       case "setPrice": {

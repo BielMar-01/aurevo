@@ -225,6 +225,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("setDevotional"), day: z.iso.date(), done: z.boolean() }),
   /** Dia do casal: cada pessoa marca a sua parte (o itemId é o id do espaço do Casal). */
   z.object({ ...base, type: z.literal("setCoupleDay"), day: z.iso.date(), part: z.enum(COUPLE_PARTS as [CouplePart, ...CouplePart[]]), done: z.boolean() }),
+  /** Dia do casal: a resposta escrita da pergunta do dia; nula ou vazia apaga (itemId é o id do espaço do Casal). */
+  z.object({ ...base, type: z.literal("setCoupleAnswer"), day: z.iso.date(), answer: z.string().max(500).nullable() }),
   /** Marca ou desmarca uma etapa da tarefa. */
   z.object({ ...base, type: z.literal("setStep"), stepId: z.string().regex(STEP_ID_PATTERN), done: z.boolean() }),
   // Nas operações de lista, itemId é o id da lista.

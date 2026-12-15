@@ -34,6 +34,8 @@ const TABLES = [
   { name: "activity_days", owner: "user_id", order: ["day"] },
   { name: "habit_notes", owner: "user_id", order: ["item_id", "day"] },
   { name: "app_errors", owner: "user_id", order: ["at", "id"] },
+  // As respostas escritas do Dia do casal: só as da própria pessoa (RN-213).
+  { name: "couple_day_answers", owner: "user_id", order: ["day"] },
   // O que a própria pessoa fez no que é compartilhado.
   { name: "activity_log", owner: "actor_id", order: ["id"] },
 ] as const;

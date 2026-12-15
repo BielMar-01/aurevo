@@ -28,6 +28,7 @@
 - O harness dos testes do banco ganhou um esquema `cron` de mentira, porque o PGlite lista o pg_cron como disponível e as migrações antigas agendam avisos (2026-12-14).
 
 ## Pendências do Casal
+- Dia do casal (RN-213): as respostas escritas são só da pergunta (frase e tarefa não têm), de até 500 letras. Não há aviso de "o outro respondeu" (revelaria a existência da resposta antes de você escrever a sua). Quem sai do Casal e volta não recupera o que escreveu. O texto não é moderado nem criptografado além do que o banco já faz.
 - Dia do casal: o histórico só abre com internet, olha os últimos 365 dias e não tem resposta escrita. Depois de terminar, só o "Desfazer" logo após a terceira marca traz o cartão de volta; o histórico não permite desmarcar.
 - O compartilhamento continua item a item. No convite dá para escolher os totais por categoria ("Só o resumo") e o uso da renda na divisão (RN-023).
 - "Só o resumo" mostra só o mês atual, por categoria; não há histórico nem outros tipos de resumo.

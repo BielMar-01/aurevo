@@ -1,6 +1,7 @@
 import {
   addDaysTo,
   type ArtKey,
+  groupCoupleAnswers,
   type CouplePart,
   type RecipeStep,
   firstNameOf,
@@ -68,11 +69,23 @@ export async function GET(request: Request) {
         .eq("space_id", couple.spaceId)
         .gte("day", addDaysTo(todayInSaoPaulo(), -7))
     : null;
+  // As respostas escritas: o banco só entrega a do outro a quem já escreveu a sua (RN-213).
+  const coupleAnswers = couple
+    ? await supabase
+        .from("couple_day_answers")
+        .select("user_id, day, answer")
+        .eq("space_id", couple.spaceId)
+        .gte("day", addDaysTo(todayInSaoPaulo(), -7))
+    : null;
   const coupleDay = couple
     ? {
         spaceId: couple.spaceId,
         mine: (coupleMarks?.data ?? []).filter((row) => row.user_id === userId).map((row) => ({ day: String(row.day), part: row.part as CouplePart })),
         partner: (coupleMarks?.data ?? []).filter((row) => row.user_id !== userId).map((row) => ({ day: String(row.day), part: row.part as CouplePart })),
+        answers: groupCoupleAnswers(
+          (coupleAnswers?.data ?? []).map((row) => ({ user_id: row.user_id, day: String(row.day), answer: row.answer })),
+          userId,
+        ),
       }
     : null;
 

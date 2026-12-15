@@ -323,3 +323,41 @@ export function coupleStreak(
   for (let day = done.has(today) ? today : dayBefore(today); done.has(day); day = dayBefore(day)) current += 1;
   return { current, best };
 }
+
+/** Tamanho máximo da resposta escrita (RN-213). */
+export const MAX_COUPLE_ANSWER = 500;
+
+/** O que cada um escreveu num dia. A do outro só vem quando a própria já foi escrita. */
+export interface CoupleAnswer {
+  day: string;
+  mine: string | null;
+  partner: string | null;
+}
+
+/** Tira os espaços das pontas e corta no limite; vazio vira null (apaga a resposta). */
+export function cleanAnswer(text: string | null | undefined): string | null {
+  const clean = (text ?? "").trim().slice(0, MAX_COUPLE_ANSWER).trim();
+  return clean === "" ? null : clean;
+}
+
+/** As respostas de um dia, ou nada quando ninguém escreveu. */
+export const answerOn = (answers: readonly CoupleAnswer[] | undefined, day: string): CoupleAnswer | null =>
+  answers?.find((entry) => entry.day === day) ?? null;
+
+/**
+ * Junta as linhas do banco (uma por pessoa e dia) em "o que eu escrevi" e "o que o outro escreveu"
+ * em cada dia. O banco só entrega a do outro a quem já escreveu a sua; aqui não se decide nada.
+ */
+export function groupCoupleAnswers(
+  rows: readonly { user_id: string; day: string; answer: string }[],
+  me: string,
+): CoupleAnswer[] {
+  const byDay = new Map<string, CoupleAnswer>();
+  for (const row of rows) {
+    const entry = byDay.get(row.day) ?? { day: row.day, mine: null, partner: null };
+    if (row.user_id === me) entry.mine = row.answer;
+    else entry.partner = row.answer;
+    byDay.set(row.day, entry);
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
+}

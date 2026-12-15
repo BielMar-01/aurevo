@@ -144,6 +144,7 @@ export function TodayScreen({ userId }: { userId: string }) {
           spaceId={view.coupleDay.spaceId}
           mine={view.coupleDay.mine}
           partner={view.coupleDay.partner}
+          answers={view.coupleDay.answers}
           partnerName={view.couple.partnerName}
         />
       )}

@@ -8,7 +8,7 @@ import type { TaskRepeat } from "./recurrence";
 import type { TaskStep } from "./task-extras";
 import type { BoughtItem } from "./shopping";
 import type { RecipeStep } from "./recipe";
-import type { CoupleMark } from "./couple-day";
+import type { CoupleAnswer, CoupleMark } from "./couple-day";
 import type { SharedSpace } from "./sync-operations";
 
 /** Presentes só quando o item é compartilhado. */
@@ -166,7 +166,7 @@ export interface TodayData {
   /** Os dias em que a pessoa fez o devocional. Só vem com o devocional ligado. */
   devotionalDays?: string[];
   /** Só em quem está num espaço de Casal: o que cada um já marcou no Dia do casal. */
-  coupleDay?: { spaceId: string; mine: CoupleMark[]; partner: CoupleMark[] } | null;
+  coupleDay?: { spaceId: string; mine: CoupleMark[]; partner: CoupleMark[]; answers?: CoupleAnswer[] } | null;
   tasks: Task[];
   habits: Habit[];
   /** Ausente no que foi guardado antes das listas. */
