@@ -238,3 +238,28 @@ export function sumProducts(items: ListItem[], lists: { key: string; name: strin
     .map((product) => ({ ...product, quantity: sumQuantities(product.items.map((item) => item.quantity)) }))
     .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 }
+
+export interface MarketLine {
+  title: string;
+  quantity: string | null;
+}
+
+/**
+ * Os ingredientes de uma receita que ainda faltam na lista de Mercado (RN-207): os que já estão
+ * abertos lá (mesmo nome, sem diferença de maiúsculas ou acentos) não entram de novo, e um
+ * ingrediente repetido na receita vale uma vez. Os já marcados na receita ficam de fora.
+ */
+export function ingredientsForMarket(
+  ingredients: readonly { title: string; quantity?: string | null; doneAt: string | null }[],
+  marketOpen: readonly { title: string }[],
+): MarketLine[] {
+  const have = new Set(marketOpen.map((item) => itemKey(item.title)));
+  const lines: MarketLine[] = [];
+  for (const ingredient of ingredients) {
+    const key = itemKey(ingredient.title);
+    if (ingredient.doneAt || !key || have.has(key)) continue;
+    have.add(key);
+    lines.push({ title: ingredient.title, quantity: ingredient.quantity ?? null });
+  }
+  return lines;
+}

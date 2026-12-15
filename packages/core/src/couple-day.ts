@@ -278,3 +278,48 @@ export function coupleHistory(
     };
   });
 }
+
+export interface CoupleStreak {
+  /** Dias seguidos em que todos fizeram as três partes, contando até hoje (ou até ontem, se hoje ainda não fechou). */
+  current: number;
+  /** A maior sequência que há nos dias lidos. */
+  best: number;
+}
+
+const dayBefore = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * A ofensiva do casal (RN-206): um dia só conta quando cada pessoa do casal marcou as três partes.
+ * Hoje ainda aberto não quebra a sequência; ela só zera quando passa um dia inteiro sem fechar.
+ * `members` são as pessoas que estão no casal agora (uma só, enquanto a outra não entrou).
+ */
+export function coupleStreak(
+  rows: readonly { userId: string; day: string; part: CouplePart }[],
+  members: readonly string[],
+  today: string,
+): CoupleStreak {
+  if (members.length === 0) return { current: 0, best: 0 };
+  const done = new Set<string>();
+  const parts = new Map<string, Set<CouplePart>>();
+  for (const row of rows) {
+    if (!members.includes(row.userId) || row.day > today) continue;
+    const key = `${row.day}|${row.userId}`;
+    parts.set(key, (parts.get(key) ?? new Set()).add(row.part));
+  }
+  for (const key of parts.keys()) {
+    const day = key.slice(0, 10);
+    if (members.every((id) => (parts.get(`${day}|${id}`)?.size ?? 0) === COUPLE_PARTS.length)) done.add(day);
+  }
+  const days = [...done].sort();
+  let best = 0;
+  let run = 0;
+  let previous: string | null = null;
+  for (const day of days) {
+    run = previous && dayBefore(day) === previous ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  let current = 0;
+  for (let day = done.has(today) ? today : dayBefore(today); done.has(day); day = dayBefore(day)) current += 1;
+  return { current, best };
+}

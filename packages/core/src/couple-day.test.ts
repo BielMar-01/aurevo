@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOperations, operationSchema, type Operation, type TodayData } from "./sync";
-import { COUPLE_PARTS, COUPLE_TASKS, coupleDayDone, coupleDayOf, coupleHistory, marksOn, PHRASES, QUESTIONS } from "./couple-day";
+import { COUPLE_PARTS, COUPLE_TASKS, coupleDayDone, coupleDayOf, coupleHistory, coupleStreak, marksOn, PHRASES, QUESTIONS } from "./couple-day";
 
 const SPACE = "00000000-0000-4000-8000-0000000000aa";
 const addDays = (day: string, n: number) =>
@@ -105,5 +105,48 @@ describe("dia do casal: preenchido e histórico", () => {
       { userId: "a", parts: ["task"] },
       { userId: "b", parts: ["phrase"] },
     ]);
+  });
+});
+
+describe("ofensiva do casal (RN-206)", () => {
+  const both = (day: string) =>
+    ["a", "b"].flatMap((userId) => COUPLE_PARTS.map((part) => ({ userId, day, part })));
+  const only = (userId: string, day: string, count = 3) =>
+    COUPLE_PARTS.slice(0, count).map((part) => ({ userId, day, part }));
+
+  it("conta os dias seguidos em que os dois fizeram as três partes", () => {
+    const rows = [...both("2026-12-13"), ...both("2026-12-14"), ...both("2026-12-15")];
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-15")).toEqual({ current: 3, best: 3 });
+  });
+
+  it("um dia só de um dos dois, ou incompleto, não conta", () => {
+    const rows = [...both("2026-12-13"), ...only("a", "2026-12-14"), ...both("2026-12-15")];
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-15")).toEqual({ current: 1, best: 1 });
+    const partial = [...both("2026-12-14"), ...only("a", "2026-12-15"), ...only("b", "2026-12-15", 2)];
+    expect(coupleStreak(partial, ["a", "b"], "2026-12-15")).toEqual({ current: 1, best: 1 });
+  });
+
+  it("hoje ainda aberto não quebra a sequência; um dia inteiro sem fechar zera", () => {
+    const rows = [...both("2026-12-13"), ...both("2026-12-14")];
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-15").current).toBe(2);
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-16").current).toBe(0);
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-16").best).toBe(2);
+  });
+
+  it("o recorde guarda a maior sequência, mesmo depois de quebrada", () => {
+    const rows = [...both("2026-12-01"), ...both("2026-12-02"), ...both("2026-12-03"), ...both("2026-12-10")];
+    expect(coupleStreak(rows, ["a", "b"], "2026-12-10")).toEqual({ current: 1, best: 3 });
+  });
+
+  it("enquanto a outra pessoa não entrou, vale só a ofensiva de quem está; quem saiu não conta", () => {
+    expect(coupleStreak([...only("a", "2026-12-14"), ...only("a", "2026-12-15")], ["a"], "2026-12-15").current).toBe(2);
+    // "b" saiu: as marcas dele não entram, e "a" sozinho fecha o dia.
+    expect(coupleStreak([...both("2026-12-15")], ["a"], "2026-12-15").current).toBe(1);
+  });
+
+  it("sem ninguém no casal ou sem marcas, é zero; dias do futuro são ignorados", () => {
+    expect(coupleStreak([], ["a", "b"], "2026-12-15")).toEqual({ current: 0, best: 0 });
+    expect(coupleStreak(both("2026-12-15"), [], "2026-12-15")).toEqual({ current: 0, best: 0 });
+    expect(coupleStreak(both("2026-12-20"), ["a", "b"], "2026-12-15")).toEqual({ current: 0, best: 0 });
   });
 });

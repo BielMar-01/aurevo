@@ -27,6 +27,7 @@ import { SyncBanner } from "../hoje/sync-banner";
 import { TaskTabs } from "../tarefas/task-tabs";
 import { AddItemForm, suggestionsFor } from "./add-item-form";
 import { RecipeSteps } from "./recipe-steps";
+import { RecipeToMarket } from "./recipe-to-market";
 import { Items, AllItems } from "./list-items";
 import { NewListForm, ListOptions } from "./list-options";
 
@@ -247,6 +248,14 @@ export function ListsScreen({ userId }: { userId: string }) {
                       }
                 }
               />
+              {custom?.recipe && (
+                <RecipeToMarket
+                  key={`market-${custom.id}`}
+                  list={custom}
+                  ingredients={itemsOfList(all, custom.id)}
+                  everything={all}
+                />
+              )}
               {custom?.recipe && <RecipeSteps key={`steps-${custom.id}`} list={custom} />}
               {custom && (
                 <ListOptions

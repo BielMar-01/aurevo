@@ -1,6 +1,7 @@
 import {
   COUPLE_PART_LABEL,
   coupleHistory,
+  coupleStreak,
   todayInSaoPaulo,
   addDaysTo,
   type CouplePart,
@@ -54,6 +55,13 @@ export default async function CoupleHistoryPage() {
         (rows?.data ?? []).map((row) => ({ userId: row.user_id, day: String(row.day), part: row.part as CouplePart })),
       )
     : [];
+  // Quem está no casal agora: só essas pessoas fecham o dia (RN-206).
+  const members = couple ? [userId, ...(couple.partner ? [couple.partner.userId] : [])] : [];
+  const streak = coupleStreak(
+    (rows?.data ?? []).map((row) => ({ userId: row.user_id, day: String(row.day), part: row.part as CouplePart })),
+    members,
+    todayInSaoPaulo(),
+  );
   const nameOf = (id: string) => (id === userId ? "Você" : (couple?.partner?.userId === id ? couple.partner.name : "Ex-membro"));
 
   return (
@@ -70,6 +78,17 @@ export default async function CoupleHistoryPage() {
           <EmptyState>Nada marcado ainda. Quando vocês marcarem o Dia do casal em Hoje, ele fica guardado aqui.</EmptyState>
         ) : (
           <>
+            <section aria-label="Ofensiva do casal" className="card">
+              <h2 className="font-display text-2xl font-semibold">
+                {streak.current === 0
+                  ? "Sem ofensiva agora"
+                  : `${streak.current} ${streak.current === 1 ? "dia seguido" : "dias seguidos"}`}
+              </h2>
+              <p className="text-[0.8125rem] text-ink-muted">
+                Conta o dia em que {couple?.partner ? "os dois fizeram" : "você fez"} a frase, a pergunta e a tarefa.
+                {streak.best > 0 && ` Maior sequência: ${streak.best} ${streak.best === 1 ? "dia" : "dias"}.`}
+              </p>
+            </section>
             <p className="text-ink-muted">
               A frase, a pergunta e a tarefa de cada dia já marcado, e quem fez cada uma. O app guarda só a marcação; as respostas ficam entre vocês.
             </p>
