@@ -33,6 +33,7 @@ export async function GET(request: Request) {
   const same = etag ? notModified(request, etag) : null;
   if (same) return same;
 
+  const startedAt = performance.now();
   const start = new Date();
   start.setUTCDate(start.getUTCDate() - HISTORY_DAYS);
 
@@ -334,5 +335,20 @@ export async function GET(request: Request) {
     }));
   }
 
-  return jsonWithEtag({ userId, data }, etag);
+  // Medição (B2/A4b): quanto custa refazer o Hoje quando a versão sobe. Sem dados da pessoa: só
+  // tamanhos e tempos. Base para decidir se vale um sync incremental.
+  const body = JSON.stringify({ userId, data });
+  const ms = Math.round(performance.now() - startedAt);
+  console.info(
+    JSON.stringify({
+      event: "today_payload",
+      bytes: body.length,
+      ms,
+      tasks: data.tasks.length,
+      habits: data.habits.length,
+      checks: checks.length,
+      listItems: data.listItems?.length ?? 0,
+    }),
+  );
+  return jsonWithEtag(body, etag, `today;dur=${ms}`);
 }

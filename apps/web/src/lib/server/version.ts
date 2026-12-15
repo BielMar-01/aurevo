@@ -25,10 +25,15 @@ export function notModified(request: Request, etag: string): Response | null {
   return new Response(null, { status: 304, headers: { ETag: etag, "Cache-Control": "private, no-cache" } });
 }
 
-export function jsonWithEtag(body: unknown, etag: string | null) {
-  return Response.json(body, {
-    headers: { "Cache-Control": etag ? "private, no-cache" : "no-store", ...(etag ? { ETag: etag } : {}) },
-  });
+/** `body` pode já vir como texto JSON (quem mede o tamanho serializa uma vez só). */
+export function jsonWithEtag(body: unknown, etag: string | null, timing?: string) {
+  const headers: Record<string, string> = {
+    "Cache-Control": etag ? "private, no-cache" : "no-store",
+    ...(etag ? { ETag: etag } : {}),
+    ...(timing ? { "Server-Timing": timing } : {}),
+  };
+  if (typeof body === "string") return new Response(body, { headers: { ...headers, "Content-Type": "application/json" } });
+  return Response.json(body, { headers });
 }
 
 // ---------- Memória do servidor: o mesmo cálculo não se repete enquanto nada mudou ----------
