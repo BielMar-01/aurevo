@@ -6,6 +6,7 @@ import { activeAccounts, loadAccounts, loadCategories, loadCategoryHints } from 
 import { pageSession } from "../money-session";
 import { MoneyTabs } from "../money-tabs";
 import { ImportScreen } from "./import-screen";
+import { Heading } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Importar extrato" };
 
@@ -24,7 +25,7 @@ export default async function ImportPage() {
       <PageHeader title="Dinheiro" />
       <MoneyTabs />
       <div className="mx-auto max-w-2xl">
-        <h2 className="font-display text-[30px] leading-9 font-semibold">Importar extrato</h2>
+        <Heading level={2}>Importar extrato</Heading>
         <ImportScreen
           accounts={accounts.map(({ id, name, kind }) => ({ id, name, card: kind === "credit_card" }))}
           categories={categories}

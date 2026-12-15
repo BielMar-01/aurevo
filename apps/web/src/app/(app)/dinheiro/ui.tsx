@@ -1,8 +1,10 @@
+import { Heading } from "@/components/ui";
+
 /** Peças de tela repetidas nas páginas de Dinheiro. */
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">{title}</h2>
+      <Heading level={2}>{title}</Heading>
       {children}
     </section>
   );

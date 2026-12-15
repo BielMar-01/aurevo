@@ -1,6 +1,7 @@
 import { formatBRL, type MonthSummary } from "@aurevo/core";
 import { BarChart } from "@/components/bar-chart";
 import { monthName } from "./month-nav";
+import { Heading } from "@/components/ui";
 
 /** Quantas categorias aparecem; o resto vira "Outras". */
 const TOP = 6;
@@ -62,7 +63,7 @@ export function SpendingCharts({
   if (!any) return null;
   return (
     <section aria-label="Gráficos de gastos" className="card flex flex-col gap-4">
-      <h2 className="font-display text-2xl font-semibold">Para onde foi o dinheiro</h2>
+      <Heading level={2}>Para onde foi o dinheiro</Heading>
       <Categories byCategory={byCategory} />
       <div>
         <h3 className="font-semibold">Gastos por mês</h3>

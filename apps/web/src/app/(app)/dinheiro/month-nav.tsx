@@ -1,6 +1,7 @@
 import { startOfMonth } from "@aurevo/core";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { Heading } from "@/components/ui";
 
 export const monthName = (month: string) =>
   new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -31,7 +32,7 @@ export function MonthNav({
   return (
     <div className="flex items-center justify-between gap-3">
       {link(-1, "Mês anterior", ChevronLeft)}
-      <h2 className="font-display text-2xl font-semibold first-letter:uppercase">{monthName(month)}</h2>
+      <Heading level={2} className="first-letter:uppercase">{monthName(month)}</Heading>
       {link(1, "Mês seguinte", ChevronRight)}
     </div>
   );

@@ -18,6 +18,7 @@ import { Field, SelectField } from "@/components/fields";
 import { EmptyState } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import type { Candidate, GoalRow } from "@/lib/server/goals";
+import { Heading, Progress } from "@/components/ui";
 import { addSaved, createGoal, deleteGoal, linkItem, setGoalDone, unlinkItem } from "./actions";
 import { useState, useTransition } from "react";
 
@@ -45,7 +46,7 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
   const free = candidates.filter((c) => !goal.items.some((i) => i.id === c.id));
   return (
     <section aria-label={goal.title} className={`card mb-4 py-3 ${goal.done ? "opacity-80" : ""}`}>
-      <h2 className="font-display text-2xl font-semibold break-words">
+      <Heading level={2} className="break-words">
         {goal.title}
         {goal.area === "work" && (
           <span className="ml-2 align-middle">
@@ -53,7 +54,7 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
           </span>
         )}
         {goal.done && <span className="ml-2 text-[0.8125rem] font-semibold text-positive">Concluída</span>}
-      </h2>
+      </Heading>
       {goal.why && <p className="text-ink-muted break-words">{goal.why}</p>}
       {goal.done && <ShareButton label="Compartilhar a conquista" card={{ kind: "goal", title: goal.title }} />}
       <p className="text-[0.8125rem] text-ink-muted">
@@ -61,9 +62,7 @@ function Goal({ goal, candidates, today }: { goal: GoalRow; candidates: Candidat
       </p>
       {progress.percent !== null && (
         <div className="mt-2">
-          <div role="progressbar" aria-label={`Andamento de ${goal.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} className="h-3 overflow-hidden rounded-full bg-surface-300">
-            <div className="h-full bg-brand" style={{ width: `${progress.percent}%` }} />
-          </div>
+          <Progress className="!h-3" label={`Andamento de ${goal.title}`} value={progress.percent} max={100} />
           <p className="mt-1 font-semibold">{progress.percent}%</p>
         </div>
       )}
@@ -134,7 +133,7 @@ export function GoalsScreen({ goals, candidates, today }: { goals: GoalRow[]; ca
         open.map((g) => <Goal key={g.id} goal={g} candidates={candidates} today={today} />)
       )}
       <section aria-label="Nova meta" className="card mb-4 py-3">
-        <h2 className="font-display text-2xl font-semibold">Nova meta</h2>
+        <Heading level={2}>Nova meta</Heading>
         <ActionForm action={createGoal} submitLabel="Criar a meta" successMessage="Meta criada.">
           <Field label="Nome da meta" name="title" maxLength={MAX_GOAL_TITLE} placeholder="Viajar em julho" autoComplete="off" required />
           <Field label="Por que importa (opcional)" name="why" maxLength={MAX_GOAL_WHY} autoComplete="off" />
