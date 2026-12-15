@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { dueAtFromDay, dueStatus, formatBRL, inArea, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
 import { useEffect, useState } from "react";
 import { AreaChips } from "@/components/area-chips";
@@ -107,7 +108,7 @@ export function WeekScreen({ userId }: { userId: string }) {
             )}
           </div>
           <section className="sticky-note">
-            <h2 className="font-display text-2xl font-semibold">Últimos 7 dias</h2>
+            <Heading level={2}>Últimos 7 dias</Heading>
             <p className="font-display text-lg">
               {plural(review.done.length, "tarefa feita", "tarefas feitas")} e{" "}
               {plural(
@@ -134,7 +135,7 @@ export function WeekScreen({ userId }: { userId: string }) {
           )}
 
           <section className="card">
-            <h2 className="font-display text-2xl font-semibold">Feito</h2>
+            <Heading level={2}>Feito</Heading>
             {review.done.length === 0 && review.habits.length === 0 && (
               <p className="mt-2 text-ink-muted">Nada marcado nesses dias. A semana que vem é nova.</p>
             )}
@@ -176,7 +177,7 @@ export function WeekScreen({ userId }: { userId: string }) {
 
           {review.goals.length > 0 && (
             <section className="card">
-              <h2 className="font-display text-2xl font-semibold">Metas</h2>
+              <Heading level={2}>Metas</Heading>
               <ul aria-label="Metas em andamento" className="ruled mt-2">
                 {review.goals.map((goal) => (
                   <li key={goal.habit.id} className="py-2">
@@ -198,7 +199,7 @@ export function WeekScreen({ userId }: { userId: string }) {
           )}
 
           <section className="card">
-            <h2 className="font-display text-2xl font-semibold">Pela frente</h2>
+            <Heading level={2}>Pela frente</Heading>
             {review.upcoming.length === 0 ? (
               <p className="mt-2 text-ink-muted">Nenhuma tarefa com data para os próximos 7 dias.</p>
             ) : (

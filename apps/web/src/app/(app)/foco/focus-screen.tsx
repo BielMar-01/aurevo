@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   FOCUS_MAX_MINUTES,
   FOCUS_PRESETS,
@@ -114,7 +115,7 @@ export function FocusScreen({ userId }: { userId: string }) {
           </section>
         ) : finished ? (
           <section role="status" className="sticky-note text-center">
-            <h2 className="font-display text-2xl font-semibold">Foco concluído</h2>
+            <Heading level={2}>Foco concluído</Heading>
             <p className="font-display text-lg">{finished.minutes} minutos sem se distrair.</p>
             {taskNow && !taskNow.doneAt && (
               <button

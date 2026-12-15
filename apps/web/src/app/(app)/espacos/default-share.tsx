@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { SHARED_SPACES, type SharedSpace } from "@aurevo/core";
 import { Fragment } from "react";
 import { ActionForm } from "@/components/action-form";
@@ -14,7 +15,7 @@ interface Props {
 export function DefaultShare({ current, spaces }: Props) {
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">O que é novo</h2>
+      <Heading level={2}>O que é novo</Heading>
       <p className="mt-1 mb-3 text-ink-muted">
         Vale para tarefas, hábitos e itens de lista que você criar daqui em diante. Dá para mudar em
         cada um. O que já existe e o Dinheiro continuam como estão.

@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default async function SpacesPage() {
       <PageHeader title="Espaços" />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <section className="card">
-          <h2 className="font-display text-2xl font-semibold">Pessoal</h2>
+          <Heading level={2}>Pessoal</Heading>
           <p className="text-ink-muted">Só você vê.</p>
         </section>
         {shared === undefined ? (

@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { formatBRL, startOfMonth, todayInSaoPaulo } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -76,7 +77,7 @@ export async function Settlement({ supabase, couple }: { supabase: SupabaseClien
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">Acerto do casal</h2>
+      <Heading level={2}>Acerto do casal</Heading>
       {months.length === 0 && (
         <p className="mt-2 text-ink-muted">
           Nenhuma despesa do casal ainda. Em Lançar, marque “Despesa do casal”.
@@ -248,7 +249,7 @@ export async function Summaries({ supabase, couple }: { supabase: SupabaseClient
 
   return (
     <section className="card">
-      <h2 className="font-display text-2xl font-semibold">Só o resumo</h2>
+      <Heading level={2}>Só o resumo</Heading>
       <p className="mt-1 text-ink-muted">
         O total do mês de uma categoria dos gastos pessoais, sem os lançamentos. Nada aparece sem a
         pessoa escolher.

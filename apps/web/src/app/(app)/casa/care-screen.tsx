@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   CARE_KIND_KEYS,
   CARE_KINDS,
@@ -84,7 +85,7 @@ export function CareScreen({ userId }: { userId: string }) {
       <SyncBanner {...banner} />
       <div className="mx-auto max-w-2xl">
         <form onSubmit={(e) => void add(e)} aria-label="Novo cuidado" className="card mb-4 flex flex-col gap-3">
-          <h2 className="font-display text-2xl font-semibold">Novo cuidado</h2>
+          <Heading level={2}>Novo cuidado</Heading>
           <p className="text-ink-muted">
             Vira uma tarefa com lembrete, repetida quando faz sentido. Você ajusta depois como qualquer tarefa.
           </p>

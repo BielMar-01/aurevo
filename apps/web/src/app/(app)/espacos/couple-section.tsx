@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -12,7 +13,7 @@ function NoCouple() {
   return (
     <section className="card flex flex-col gap-4">
       <div>
-        <h2 className="font-display text-2xl font-semibold">Casal</h2>
+        <Heading level={2}>Casal</Heading>
         <p className="mt-1 text-ink-muted">
           Um espaço para duas pessoas: listas, tarefas e o acerto das despesas. O que é seu continua
           só seu até você compartilhar.
@@ -35,7 +36,7 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
     <>
       <section className="card flex flex-col gap-4">
         <div>
-          <h2 className="font-display text-2xl font-semibold">Casal</h2>
+          <Heading level={2}>Casal</Heading>
           <p className="text-ink-muted">
             {partner ? `Você e ${partner}` : "Falta a outra pessoa entrar."}
           </p>

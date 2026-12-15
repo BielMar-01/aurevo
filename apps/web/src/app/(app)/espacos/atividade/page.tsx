@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import {
   describeActivity,
   groupActivity,
@@ -142,7 +143,7 @@ export default async function ActivityPage({
         ) : (
           days.map(({ day, entries }) => (
             <section key={day} className="card">
-              <h2 className="font-display text-2xl font-semibold">{dayTitle(day, today)}</h2>
+              <Heading level={2}>{dayTitle(day, today)}</Heading>
               <ul className="ruled mt-1">
                 {entries.map((group) => (
                   <li key={group.id} className="py-2">

@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -36,7 +37,7 @@ export function FamilySection({
     return (
       <section className="card flex flex-col gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold">Família</h2>
+          <Heading level={2}>Família</Heading>
           <p className="mt-1 text-ink-muted">
             Tarefas e listas de mais pessoas, e o Modo Kids. Recebeu um convite? Use o campo de
             código ou abra o link.
@@ -58,7 +59,7 @@ export function FamilySection({
 
   return (
     <section className="card flex flex-col gap-4">
-      <h2 className="font-display text-2xl font-semibold">Família</h2>
+      <Heading level={2}>Família</Heading>
       <ul aria-label="Pessoas da Família" className="divide-y divide-line">
         <li className="py-2 font-semibold">Você</li>
         {family.others.map((member) => {
