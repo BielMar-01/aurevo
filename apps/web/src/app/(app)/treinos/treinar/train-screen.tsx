@@ -24,6 +24,7 @@ import { SyncBanner } from "../../hoje/sync-banner";
 import { workoutFacts, workoutSummary } from "../log-text";
 import { WorkoutTabs } from "../workout-tabs";
 import { ActiveWorkoutView } from "./active-workout";
+import { EditWorkout } from "./edit-workout";
 import { TimerSetup } from "./timer-setup";
 import { TimerView } from "./timer-view";
 
@@ -103,6 +104,7 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
             >
               <Facts items={workoutFacts(workout)} />
               <RepeatWorkout workout={workout} />
+              <EditWorkout workout={workout} />
               <ShareButton label="Compartilhar o treino" card={shareCardOf(workout)} />
               <RemoveWorkout workout={workout} />
             </DetailRow>

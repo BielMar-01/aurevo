@@ -3,7 +3,7 @@ import { z } from "zod";
 import { TIME_PATTERN, timeInSaoPaulo, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
 import { ART_KEYS, NO_ART, type ArtKey } from "./art";
-import { workoutLogSchema } from "./workout-session";
+import { loggedExercisesSchema, workoutLogSchema } from "./workout-session";
 import { daysBetween, MAX_PAUSE_DAYS, MAX_TRACKER_DAYS } from "./habit";
 import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
 import {
@@ -251,6 +251,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("deleteList"), deletedAt: instant }),
   // Nas operações de treino, itemId é o id do treino terminado.
   z.object({ ...base, type: z.literal("logWorkout"), log: workoutLogSchema }),
+  /** Troca os exercícios e séries de um treino já guardado (RN-215). O dia, a duração e o nome não mudam. */
+  z.object({ ...base, type: z.literal("editWorkout"), exercises: loggedExercisesSchema }),
   z.object({ ...base, type: z.literal("deleteWorkout") }),
 ]);
 

@@ -243,6 +243,15 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         };
         break;
       }
+      case "editWorkout": {
+        if (!workouts) break;
+        const target = workouts.recent.find((w) => w.id === op.itemId);
+        // Treino por tempo não se edita; um que não está entre os recentes se atualiza na próxima sincronização.
+        if (!target || target.timer) break;
+        const recent = workouts.recent.map((w) => (w.id === target.id ? { ...w, exercises: op.exercises } : w));
+        workouts = { ...workouts, recent, last: { ...workouts.last, ...lastSets(recent) } };
+        break;
+      }
       case "deleteWorkout":
         if (workouts) {
           workouts = {

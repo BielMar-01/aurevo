@@ -402,6 +402,10 @@ export async function applyOperation(
       });
       return outcome(error);
     }
+    case "editWorkout":
+      // Só o dono, e só de um treino de séries: a função devolve falso se o treino não é dele, não
+      // existe mais ou é por tempo. Reenviar a mesma lista dá o mesmo resultado.
+      return answered(await supabase.rpc("edit_workout_log", { p_id: op.itemId, p_exercises: op.exercises }));
     case "deleteWorkout": {
       // Apagar o que já foi apagado não é erro. A RLS só alcança os da própria pessoa.
       const { error } = await supabase.from("workout_logs").delete().eq("id", op.itemId);

@@ -68,6 +68,16 @@ const loggedExercise = z.strictObject({
 export type LoggedExercise = z.infer<typeof loggedExercise>;
 
 /**
+ * A lista de exercícios de um treino de séries já terminado, ao editá-lo (RN-215): de 1 a 40
+ * exercícios, cada um com até 20 séries (ou nenhuma). A mesma regra está no banco.
+ */
+export const loggedExercisesSchema = z
+  .array(loggedExercise)
+  .min(1)
+  .max(SHEET_LIMITS.entries)
+  .refine((list) => new Set(list.map((e) => e.id)).size === list.length, "exercício repetido");
+
+/**
  * Um treino terminado: as séries marcadas como feitas ou o resultado de um treino por tempo.
  * A mesma regra está no banco.
  */
