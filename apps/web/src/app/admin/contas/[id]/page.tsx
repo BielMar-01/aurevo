@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,14 +38,14 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
   return (
     <>
       <Link href="/admin/contas" className="inline-flex min-h-11 items-center font-semibold text-brand">← Contas</Link>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold break-words">
+      <Heading level={1} className="break-words">
         {account.name}
         {account.admin_level && <span className="ml-2 rounded-full bg-aura px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-on-aura">{account.admin_level === "owner" ? "admin geral" : "admin"}</span>}
-      </h1>
+      </Heading>
       <p className="break-all text-ink-muted">{account.email}</p>
 
       <section aria-labelledby="dados" className="card mt-4">
-        <h2 id="dados" className="font-display text-2xl font-semibold">Dados da conta</h2>
+        <Heading level={2} id="dados">Dados da conta</Heading>
         <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
           <dt className="text-ink-muted">Criada em</dt><dd>{formatDate(account.created_at)}</dd>
           <dt className="text-ink-muted">Último acesso</dt><dd>{account.last_sign_in_at ? formatDateTime(account.last_sign_in_at) : "ainda não acessou"}</dd>
@@ -56,7 +57,7 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
       </section>
 
       <section aria-labelledby="assinatura" className="card mt-4">
-        <h2 id="assinatura" className="font-display text-2xl font-semibold">Assinatura</h2>
+        <Heading level={2} id="assinatura">Assinatura</Heading>
         <p className="mt-1">
           <b>{account.plan_name}</b> · {status === "free" ? "sem assinatura (Grátis)" : (STATUS_LABEL[status] ?? status)}
           {account.subscription?.ends_at && ` · até ${formatDate(account.subscription.ends_at)}`}
@@ -71,7 +72,7 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
       </section>
 
       <section aria-labelledby="historico" className="card mt-4">
-        <h2 id="historico" className="font-display text-2xl font-semibold">Histórico de ações</h2>
+        <Heading level={2} id="historico">Histórico de ações</Heading>
         {account.history.length === 0 ? (
           <p className="mt-2 text-ink-muted">Nenhuma ação do painel sobre esta conta.</p>
         ) : (

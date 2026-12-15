@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { PASSWORD_RULES } from "@aurevo/core";
 import { Check, Circle } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -12,7 +13,7 @@ export function NewPasswordForm() {
 
   return (
     <form action={action} className="card flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-semibold">Escolha uma senha nova</h1>
+      <Heading level={2} as="h1">Escolha uma senha nova</Heading>
       <PasswordInput label="Senha nova" name="password" autoComplete="new-password" value={password} onChange={setPassword} />
       <ul className="space-y-1 text-[0.8125rem]">
         {PASSWORD_RULES.map((rule) => {

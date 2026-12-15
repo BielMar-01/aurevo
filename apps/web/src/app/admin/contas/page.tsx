@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -32,7 +33,7 @@ export default async function AdminAccountsPage({
 
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Contas</h1>
+      <Heading level={1}>Contas</Heading>
       <form role="search" className="mt-4 flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-1 flex-col gap-1 font-semibold">
           Buscar por e-mail ou nome

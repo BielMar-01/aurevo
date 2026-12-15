@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { PeriodSections } from "@/components/period-sections";
 
 import {
@@ -485,7 +486,7 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
           {open.length > 0 ? (
             <section className="card">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-2xl font-semibold">Tarefas</h2>
+                <Heading level={2}>Tarefas</Heading>
                 <p className="rounded-full bg-info-soft px-3 py-1 text-[0.8125rem] font-semibold text-info">
                   {done} de {tasks.length} feitas
                 </p>
@@ -497,7 +498,7 @@ export function TaskList({ tasks, later, waiting, spaces, people, userId, initia
           )}
           {finished.length > 0 && (
             <section aria-label="Feitas hoje" className="card">
-              <h2 className="font-display text-2xl font-semibold">Feitas hoje ({finished.length})</h2>
+              <Heading level={2}>Feitas hoje ({finished.length})</Heading>
               <p className="text-[0.8125rem] text-ink-muted">Toque no quadrado marcado para desfazer e reabrir.</p>
               {rows(finished)}
             </section>

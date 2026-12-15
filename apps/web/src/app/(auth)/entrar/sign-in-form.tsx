@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import Link from "next/link";
 import { useActionState } from "react";
 import { PasswordInput } from "@/components/password-input";
@@ -10,7 +11,7 @@ export function SignInForm() {
 
   return (
     <form action={action} className="card flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-semibold">Entrar</h1>
+      <Heading level={2} as="h1">Entrar</Heading>
       <label className="flex flex-col gap-1 font-semibold">
         E-mail
         <input className="field font-normal" type="email" name="email" autoComplete="email" defaultValue={state.email} required />

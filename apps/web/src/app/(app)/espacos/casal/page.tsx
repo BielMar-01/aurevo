@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import {
   COUPLE_PART_LABEL,
   answerOn,
@@ -139,11 +140,11 @@ export default async function CoupleHistoryPage() {
         ) : (
           <>
             <section aria-label="Ofensiva do casal" className="card">
-              <h2 className="font-display text-2xl font-semibold">
+              <Heading level={2}>
                 {streak.current === 0
                   ? "Sem ofensiva agora"
                   : `${streak.current} ${streak.current === 1 ? "dia seguido" : "dias seguidos"}`}
-              </h2>
+              </Heading>
               <p className="text-[0.8125rem] text-ink-muted">
                 Conta o dia em que {couple?.partner ? "os dois fizeram" : "você fez"} a frase, a pergunta e a tarefa.
                 {streak.best > 0 && ` Maior sequência: ${streak.best} ${streak.best === 1 ? "dia" : "dias"}.`}

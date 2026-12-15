@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { PASSWORD_RULES } from "@aurevo/core";
 import { Check, Circle } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export function SignUpForm() {
   return (
     // O React limpa o formulário após o envio; a senha controlada volta a ficar vazia junto.
     <form action={action} onReset={() => setPassword("")} className="card flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-semibold">Criar conta</h1>
+      <Heading level={2} as="h1">Criar conta</Heading>
       <label className="flex flex-col gap-1 font-semibold">
         Nome
         <input className="field font-normal" name="name" autoComplete="name" maxLength={80} defaultValue={state.name} required />

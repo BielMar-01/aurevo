@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { inArea, reviewOverdue, snoozeOptions, weekReview } from "@aurevo/core";
 import { ArrowLeft, ArrowRight, Check, PartyPopper } from "lucide-react";
 import { useState } from "react";
@@ -83,10 +84,10 @@ export function ReviewScreen({ userId }: { userId: string }) {
             </li>
           ))}
         </ol>
-        <h2 className="font-display text-2xl font-semibold">
+        <Heading level={2}>
           <span className="text-ink-muted">{step + 1} de {STEPS.length} · </span>
           {STEPS[step]}
-        </h2>
+        </Heading>
 
         {step === 0 && (
           <section className="mt-3 flex flex-col gap-3">

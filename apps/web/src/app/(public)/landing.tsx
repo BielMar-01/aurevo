@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ArrowRight, CalendarDays, Dumbbell, ListTodo, Lock, Target, UserRoundPlus, Users, UsersRound, Wallet, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { PhoneShot } from "@/components/phone-shot";
@@ -111,7 +112,7 @@ export function Landing() {
             <li key={title} className="sticky-note reveal flex gap-3">
               <Icon aria-hidden className="mt-1 size-6 shrink-0" strokeWidth={1.75} />
               <div>
-                <h3 className="font-display text-xl font-semibold">{title}</h3>
+                <Heading level={3}>{title}</Heading>
                 <p>{text}</p>
               </div>
             </li>

@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, requireAdmin, STATUS_LABEL, type AdminOverview } from "@/lib/server/admin";
@@ -20,7 +21,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Visão geral</h1>
+      <Heading level={1}>Visão geral</Heading>
       <div className="stagger mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Figure label="Contas" value={Number(o.accounts)} />
         <Figure label="Novas em 7 dias" value={Number(o.new_7d)} hint={`${Number(o.new_30d)} em 30 dias`} />
@@ -30,7 +31,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       <section aria-labelledby="atencao" className="card mt-6">
-        <h2 id="atencao" className="font-display text-2xl font-semibold">Precisa de atenção</h2>
+        <Heading level={2} id="atencao">Precisa de atenção</Heading>
         {Number(o.attention.past_due) + Number(o.attention.ending_7d) + Number(o.attention.unconfirmed_2d) === 0 ? (
           <p className="mt-2 text-ink-muted">Nada pendente agora.</p>
         ) : (
@@ -60,7 +61,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       <section aria-labelledby="estados" className="card mt-4">
-        <h2 id="estados" className="font-display text-2xl font-semibold">Assinaturas por estado</h2>
+        <Heading level={2} id="estados">Assinaturas por estado</Heading>
         <ul className="ruled mt-2">
           <li className="flex justify-between py-2">
             <span>Grátis (sem assinatura)</span>
@@ -78,9 +79,9 @@ export default async function AdminOverviewPage() {
       </section>
 
       <section aria-labelledby="planos" className="card mt-4">
-        <h2 id="planos" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="planos">
           Contas por plano
-        </h2>
+        </Heading>
         <ul className="ruled mt-2">
           {o.by_plan.map((plan) => (
             <li key={plan.plan} className="flex items-center justify-between py-2">

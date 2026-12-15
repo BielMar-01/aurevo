@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -32,16 +33,16 @@ export default function DownloadPage() {
   const { megabytes, code } = apkFacts();
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold text-balance sm:text-5xl">Baixar o aplicativo</h1>
+      <Heading level={1} className="text-balance">Baixar o aplicativo</Heading>
       <p className="mt-3 text-lg text-ink-muted text-pretty">
         O Aurevo abre em tela cheia no celular, com ícone próprio, e continua funcionando sem internet. Você usa a mesma
         conta e os mesmos dados do site.
       </p>
 
       <section aria-labelledby="android" className="card mt-6">
-        <h2 id="android" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="android">
           Celular Android
-        </h2>
+        </Heading>
         <ol className="mt-2 list-decimal space-y-2 pl-5 text-ink-muted">
           {STEPS.map((step) => (
             <li key={step}>{step}</li>
@@ -64,9 +65,9 @@ export default function DownloadPage() {
       </section>
 
       <section aria-labelledby="outros" className="card mt-4">
-        <h2 id="outros" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="outros">
           iPhone e computador
-        </h2>
+        </Heading>
         <p className="mt-2 text-ink-muted">
           No iPhone, abra o Aurevo no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No computador, o
           navegador mostra um botão de instalar na barra de endereço. Nos dois casos fica um ícone, como um aplicativo.

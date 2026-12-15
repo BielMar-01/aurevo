@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { useState, useTransition } from "react";
 import { CopyBox } from "@/components/copy-box";
 import { createFeed, revokeFeed } from "./actions";
@@ -18,7 +19,7 @@ export function FeedManager({ feeds }: { feeds: Feed[] }) {
   return (
     <>
       <section aria-label="Nova assinatura" className="card mb-4 flex flex-col gap-3 py-3">
-        <h2 className="font-display text-2xl font-semibold">Assinar no seu calendário</h2>
+        <Heading level={2}>Assinar no seu calendário</Heading>
         <p className="text-ink-muted">
           O Google Agenda, o calendário da Apple e outros buscam o endereço sozinhos e se atualizam. Entram as suas tarefas e contas em aberto que têm data, sem valores em reais. Não entra o que outras pessoas compartilharam com você.
         </p>
@@ -44,7 +45,7 @@ export function FeedManager({ feeds }: { feeds: Feed[] }) {
         {path && <CopyBox path={path} label="Endereço criado" />}
       </section>
       <section aria-label="Assinaturas ativas" className="card py-3">
-        <h2 className="font-display text-2xl font-semibold">Assinaturas ativas</h2>
+        <Heading level={2}>Assinaturas ativas</Heading>
         {feeds.length === 0 ? (
           <p className="text-ink-muted">Nenhuma assinatura ativa.</p>
         ) : (

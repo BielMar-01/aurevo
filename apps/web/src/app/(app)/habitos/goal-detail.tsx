@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   addByDay,
   cumulative,
@@ -180,7 +181,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
 
       <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-2xl font-semibold">O ano de {year}</h3>
+          <Heading level={2} as="h3">O ano de {year}</Heading>
           {years.length > 1 && (
             <div role="group" aria-label="Escolher o ano" className="flex gap-1">
               {years.map((option) => (
@@ -206,7 +207,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
       </section>
 
       <section className="card">
-        <h3 className="font-display text-2xl font-semibold">Mês a mês</h3>
+        <Heading level={2} as="h3">Mês a mês</Heading>
         <ul aria-label="Etapas por mês" className="ruled mt-2">
           {stages.map((stage) => (
             <li key={stage.month} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 py-1">
@@ -235,7 +236,7 @@ export function GoalDetail({ goal, today }: { goal: Goal; today: string }) {
       </section>
 
       <section className="card">
-        <h3 className="font-display text-2xl font-semibold">Suas anotações</h3>
+        <Heading level={2} as="h3">Suas anotações</Heading>
         <p className="mt-1 text-[0.8125rem] text-ink-muted">Só você vê, mesmo num hábito compartilhado.</p>
         {notes.length === 0 ? (
           <p className="mt-2 text-ink-muted">

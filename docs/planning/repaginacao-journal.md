@@ -11,7 +11,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | 4 | Modais (faixa de marca-texto no topo), aviso de desfazer, barra do cronômetro, tela offline | feita (2026-12-15) |
 | 5 | Telas em ondas (5a a 5f feitas em 2026-12-15): 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas/Receitas/Mercado, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
 | 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | feita (2026-12-15) |
-| 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | a fazer |
+| 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | feita (2026-12-15) |
 | 8 | Revisão por breakpoint, acessibilidade, offline (`sw.js` SHELLS), `pnpm check` | a fazer |
 
 ## Etapa 0: o que ficou
@@ -102,3 +102,10 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 - **12 mapas musculares**: o mock os exportou do próprio app (`muscle-figure.tsx`), então já existem; nada a migrar. Os **9 esboços de exercício** são, pelo LEIA-ME do mock, referência visual sem validação para instrução física: não entram (a mídia do catálogo de exercícios segue como item do roadmap).
 - **Atlas, Diário e Devocional**: ficam só como aparência por ora, sem telas novas (decisão recomendada, sem objeção); `devocional.svg` pode servir à tela de Fé numa etapa futura.
 - Não conferido na tela (a galeria só aparece com dados); `pnpm check` 8/8, 678 testes no core.
+
+## Etapa 7: fora do app
+
+- Cores fixas para a paleta do Journal: `icon.svg` (fundo `#213453`, papel `#f6f2e8`, marca-texto `#f3d66e`), ícones PWA 192/512/maskable e `apple-icon.png` regerados do SVG (maskable com o desenho a 72%, na zona segura), `share-card.ts`, `twa-manifest.json` (Android) e os 6 modelos de e-mail do Supabase (gerados por `templates/gerar-emails.mjs`, que também foi atualizado).
+- `Heading` ganhou `as` (tag separada do tamanho) e `id` (âncora). 80 títulos migrados: login e cadastro, site público, Kids, admin, `/verificar`, convite e os de âncora que tinham ficado nas etapas 5e/5f. Telas /l/[token] mantêm o título grande próprio.
+- **Ação sua**: os e-mails só mudam no Supabase quando os `.html` de `packages/db/supabase/templates/` forem colados no painel (docs/tech/emails-do-supabase.md). O APK do Android só muda de cor ao ser regerado; `public/aurevo.apk` não foi tocado.
+- Conferido na tela (desktop, modo demonstração): login e página inicial pública. Kids, admin e `/l` não foram vistos. `pnpm check` 8/8.

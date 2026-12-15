@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -10,16 +11,16 @@ export const metadata: Metadata = {
 export default function PlansPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold text-balance sm:text-5xl">Planos</h1>
+      <Heading level={1} className="text-balance">Planos</Heading>
       <p className="mt-3 text-lg text-ink-muted text-pretty">
         Estamos definindo os planos do Aurevo. Esta página vai mostrar o que cada um inclui e quanto custa,
         com tudo explicado antes de você decidir qualquer coisa.
       </p>
 
       <section aria-labelledby="como-sera" className="card mt-6">
-        <h2 id="como-sera" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="como-sera">
           O que você vai encontrar aqui
-        </h2>
+        </Heading>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-muted">
           <li>O que cada plano inclui, lado a lado.</li>
           <li>Os valores e a forma de pagar.</li>

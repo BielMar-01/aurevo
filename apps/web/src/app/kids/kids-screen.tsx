@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { applyKidsOperations, missionPeriod, missionsToday, todayInSaoPaulo } from "@aurevo/core";
 import { Star } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
@@ -93,7 +94,7 @@ export function KidsScreen() {
       )}
 
       <section className="mt-4">
-        <h2 className="font-display text-2xl font-semibold">Missões de hoje</h2>
+        <Heading level={2}>Missões de hoje</Heading>
         {missions.length === 0 ? (
           <p className="card mt-3">Nenhuma missão por aqui hoje.</p>
         ) : (
@@ -114,7 +115,7 @@ export function KidsScreen() {
 
       {snapshot.rewards.length > 0 && (
         <section className="card mt-6">
-          <h2 className="font-display text-2xl font-semibold">Recompensas</h2>
+          <Heading level={2}>Recompensas</Heading>
           <ul className="mt-2 divide-y divide-line">
             {snapshot.rewards.map((r) => (
               <li key={r.id} className="flex min-h-14 items-center justify-between gap-3 py-2">

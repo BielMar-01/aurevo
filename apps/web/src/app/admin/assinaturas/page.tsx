@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, formatDate, requireAdmin, STATUS_LABEL } from "@/lib/server/admin";
@@ -35,7 +36,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: { searchP
 
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Assinaturas</h1>
+      <Heading level={1}>Assinaturas</Heading>
       <nav aria-label="Estado" className="mt-3 flex flex-wrap gap-1.5">
         {[null, ...STATES].map((state) => (
           <Link

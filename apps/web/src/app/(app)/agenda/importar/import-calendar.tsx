@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   dueAtFromDay,
   firstTaskDay,
@@ -102,7 +103,7 @@ export function ImportCalendar({ userId }: { userId: string }) {
     <section aria-label="Importar calendário" className="mx-auto flex max-w-2xl flex-col gap-3">
       <SyncBanner {...banner} />
       <div className="card flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-semibold">Importar de outro calendário</h2>
+        <Heading level={2}>Importar de outro calendário</Heading>
         <p className="text-ink-muted">
           Exporte o calendário do Google, da Apple ou do Outlook como arquivo <strong>.ics</strong> e escolha-o aqui.
           Cada compromisso vira uma tarefa com data. Nada é enviado a terceiros: o arquivo é lido neste aparelho.
@@ -125,9 +126,9 @@ export function ImportCalendar({ userId }: { userId: string }) {
 
       {parsed && (
         <div className="card flex flex-col gap-2">
-          <h3 className="font-display text-xl font-semibold">
+          <Heading level={3}>
             {rows.length} {rows.length === 1 ? "compromisso encontrado" : "compromissos encontrados"}
-          </h3>
+          </Heading>
           {(parsed.skipped > 0 || parsed.truncated) && (
             <p className="text-[0.8125rem] text-ink-muted">
               {parsed.skipped > 0 && `${parsed.skipped} sem título ou data foram ignorados. `}

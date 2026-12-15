@@ -128,7 +128,7 @@ export function Connections({ rows, siteUrl }: { rows: TokenRow[]; siteUrl: stri
       )}
 
       <section aria-labelledby="ativas" className="card mt-4">
-        <h2 id="ativas" className="font-display text-2xl font-semibold">Conexões ativas</h2>
+        <Heading level={2} id="ativas">Conexões ativas</Heading>
         {rows.filter((row) => !revoked.has(row.id)).length === 0 ? (
           <p className="mt-2 text-ink-muted">Nenhuma ainda.</p>
         ) : (

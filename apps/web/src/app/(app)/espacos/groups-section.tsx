@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
@@ -9,9 +10,9 @@ export function GroupsSection({ groups }: { groups: GroupListItem[] }) {
   return (
     <section aria-labelledby="grupos" className="card flex flex-col gap-3">
       <div>
-        <h2 id="grupos" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="grupos">
           Grupos
-        </h2>
+        </Heading>
         <p className="mt-1 text-ink-muted">
           Amigos, turma de treino, clube de leitura: até 20 pessoas acompanham os avanços uns dos
           outros. Cada um escolhe o que mostra; carga, repetições e fichas nunca saem de você.

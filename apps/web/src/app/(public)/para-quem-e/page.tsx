@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function ForWhomPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold text-balance sm:text-5xl">Para quem é o Aurevo</h1>
+      <Heading level={1} className="text-balance">Para quem é o Aurevo</Heading>
       <p className="mt-3 max-w-2xl text-lg text-ink-muted text-pretty">
         Para quem quer menos confusão e mais clareza, sozinho ou com quem vive e treina por perto.
       </p>

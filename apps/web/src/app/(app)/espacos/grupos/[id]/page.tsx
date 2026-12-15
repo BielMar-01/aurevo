@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import {
   formatWorkoutTime,
   groupTotals,
@@ -74,11 +75,11 @@ function MemberCard({ member }: { member: MemberSummary }) {
   const { week } = member.workouts;
   return (
     <article aria-label={member.name} className="card flex flex-col gap-2">
-      <h3 className="font-display text-2xl font-semibold break-words">
+      <Heading level={2} as="h3" className="break-words">
         {member.name}
         {member.isMe && <span className="ml-2 text-[0.8125rem] font-normal text-ink-muted">você</span>}
         {member.isOwner && <span className="ml-2 text-[0.8125rem] font-normal text-ink-muted">criou o grupo</span>}
-      </h3>
+      </Heading>
       {member.sharesNothing && <p className="text-ink-muted">Ainda não compartilha nada.</p>}
       {member.habits.length > 0 && <ul className="ruled">{member.habits.map((h) => <HabitRow key={h.id} habit={h} />)}</ul>}
       {member.workouts.shared && (
@@ -158,9 +159,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
         {group.isOwner && (
           <section className="card flex flex-col gap-3" aria-labelledby="convidar">
-            <h2 id="convidar" className="font-display text-2xl font-semibold">
+            <Heading level={2} id="convidar">
               Convidar pessoas
-            </h2>
+            </Heading>
             <p className="text-ink-muted">
               Até 20 pessoas. Quem receber o código ou o link entra no grupo, sem ver nada além do que
               cada um escolher mostrar.
@@ -170,9 +171,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         )}
 
         <section className="card flex flex-col gap-3" aria-labelledby="gerenciar">
-          <h2 id="gerenciar" className="font-display text-2xl font-semibold">
+          <Heading level={2} id="gerenciar">
             Gerenciar
-          </h2>
+          </Heading>
           {group.isOwner && (
             <>
               <ActionForm action={renameGroup.bind(null, group.id)} submitLabel="Renomear" successMessage="Nome salvo." className="flex flex-wrap items-end gap-3">

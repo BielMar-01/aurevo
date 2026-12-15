@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import { adminCall, formatDateTime, requireAdmin, type AdminError } from "@/lib/server/admin";
 
@@ -10,7 +11,7 @@ export default async function AdminErrorsPage() {
   const errors = await adminCall<AdminError[]>(supabase, "admin_errors", { p_days: 7 });
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Falhas do aplicativo</h1>
+      <Heading level={1}>Falhas do aplicativo</Heading>
       <p className="mt-2 text-ink-muted">Os últimos 7 dias, agrupadas. Sem nome de ninguém e sem detalhes do que a pessoa guarda.</p>
       {errors.length === 0 ? (
         <p role="status" className="card mt-4 text-ink-muted">

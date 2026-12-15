@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { type TodaySection } from "@aurevo/core";
 import { ArrowDown, ArrowUp, RotateCcw } from "lucide-react";
 import { useTodayOrder } from "@/lib/today-order";
@@ -25,7 +26,7 @@ export function TodayOrder() {
   };
   return (
     <section aria-labelledby="ordem" className="card mt-4">
-      <h2 id="ordem" className="font-display text-2xl font-semibold">Ordem dos blocos</h2>
+      <Heading level={2} id="ordem">Ordem dos blocos</Heading>
       <p className="text-ink-muted">Suba o que você quer ver primeiro. Vale só neste aparelho.</p>
       <ol className="ruled mt-2">
         {order.map((key, index) => (

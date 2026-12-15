@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset } from "../actions";
@@ -10,7 +11,7 @@ export function ForgotForm() {
   if (state.notice) {
     return (
       <div role="status" className="card flex flex-col gap-3">
-        <h1 className="font-display text-2xl font-semibold">Veja o seu e-mail</h1>
+        <Heading level={2} as="h1">Veja o seu e-mail</Heading>
         <p>{state.notice}</p>
         <p className="text-[0.8125rem] text-ink-muted">
           Não chegou? Olhe a caixa de spam. O link vale por 1 hora e só funciona uma vez.
@@ -24,7 +25,7 @@ export function ForgotForm() {
 
   return (
     <form action={action} className="card flex flex-col gap-4">
-      <h1 className="font-display text-2xl font-semibold">Esqueci minha senha</h1>
+      <Heading level={2} as="h1">Esqueci minha senha</Heading>
       <p className="text-ink-muted">Escreva o e-mail da sua conta. Se ele existir, enviamos um link para criar uma senha nova.</p>
       <label className="flex flex-col gap-1 font-semibold">
         E-mail

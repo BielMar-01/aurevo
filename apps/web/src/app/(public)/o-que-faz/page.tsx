@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ArrowRight, CalendarDays, Dumbbell, ListTodo, Target, Users, UsersRound, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,7 +15,7 @@ const ICONS = { tarefas: ListTodo, habitos: Target, dinheiro: Wallet, treinos: D
 export default function WhatItDoesPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold text-balance sm:text-5xl">O que o Aurevo faz</h1>
+      <Heading level={1} className="text-balance">O que o Aurevo faz</Heading>
       <p className="mt-3 max-w-2xl text-lg text-ink-muted text-pretty">
         Sete áreas que funcionam juntas. Use só as que precisar: o resto fica fora do caminho.
       </p>

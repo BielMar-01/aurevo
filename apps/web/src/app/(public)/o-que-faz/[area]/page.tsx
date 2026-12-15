@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
           <ul className="stagger mt-6 grid gap-3">
             {area.points.map((point) => (
               <li key={point.title} className="card">
-                <h2 className="font-display text-xl font-semibold">{point.title}</h2>
+                <Heading level={3} as="h2">{point.title}</Heading>
                 <p className="mt-1 text-ink-muted">{point.text}</p>
               </li>
             ))}
@@ -61,9 +62,9 @@ export default async function AreaPage({ params }: { params: Promise<{ area: str
 
       {audiences.length > 0 && (
         <section aria-labelledby="quem" className="mt-8">
-          <h2 id="quem" className="font-display text-2xl font-semibold">
+          <Heading level={2} id="quem">
             Faz sentido para
-          </h2>
+          </Heading>
           <ul className="mt-2 flex flex-wrap gap-x-4">
             {audiences.map((audience) => (
               <li key={audience.slug}>

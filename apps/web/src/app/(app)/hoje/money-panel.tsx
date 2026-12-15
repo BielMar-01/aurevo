@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { dueAtFromDay, dueStatus, formatBRL } from "@aurevo/core";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -82,7 +83,7 @@ function SuggestedPayment({
 function BudgetCard({ lines }: { lines: MoneySummary["budgets"] }) {
   return (
     <section className="card" aria-label="Orçamento do mês">
-      <h2 className="font-display text-2xl font-semibold">Orçamento do mês</h2>
+      <Heading level={2}>Orçamento do mês</Heading>
       <ul className="mt-2 divide-y divide-line">
         {lines.slice(0, BUDGETS_SHOWN).map((line) => (
           <li key={line.category} className="py-3">
@@ -239,7 +240,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
       {showMoney && budgets.length > 0 && <BudgetCard lines={budgets} />}
       {showBills && (
       <section className="card">
-        <h2 className="font-display text-2xl font-semibold">Contas a vencer</h2>
+        <Heading level={2}>Contas a vencer</Heading>
         {bills.length === 0 && (
           <p className="mt-3 text-ink-muted">Nada atrasado nem vencendo nos próximos 7 dias.</p>
         )}

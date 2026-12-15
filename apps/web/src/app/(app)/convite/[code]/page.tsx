@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -44,9 +45,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       <>
         <PageHeader title="Convite" />
         <div className="card mx-auto flex max-w-xl flex-col gap-3">
-          <h2 className="font-display text-2xl font-semibold break-words">
+          <Heading level={2} className="break-words">
             {invite.inviter_name} convidou você para um grupo
-          </h2>
+          </Heading>
           <ul className="list-disc space-y-1 pl-5">
             <li>Os membros acompanham os avanços uns dos outros: dias marcados, sequências e metas.</li>
             <li>
@@ -67,9 +68,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       <>
         <PageHeader title="Convite" />
         <div className="card mx-auto flex max-w-xl flex-col gap-3">
-          <h2 className="font-display text-2xl font-semibold break-words">
+          <Heading level={2} className="break-words">
             {invite.inviter_name} convidou você para uma Família
-          </h2>
+          </Heading>
           <p>
             Você entra como{" "}
             <strong>{invite.invite_role === "guardian" ? "Responsável" : "Membro"}</strong>.
@@ -97,9 +98,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
     <>
       <PageHeader title="Convite" />
       <div className="card mx-auto flex max-w-xl flex-col gap-3">
-        <h2 className="font-display text-2xl font-semibold break-words">
+        <Heading level={2} className="break-words">
           {invite.inviter_name} convidou você para um Casal
-        </h2>
+        </Heading>
         <ul className="list-disc space-y-1 pl-5">
           <li>Vocês veem as tarefas e listas marcadas como “Casal”, inclusive as já criadas.</li>
           <li>Os dois podem marcar e editar o que é compartilhado.</li>

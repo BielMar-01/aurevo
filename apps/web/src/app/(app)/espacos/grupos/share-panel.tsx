@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { useState, useTransition } from "react";
 import { setGroupHabit, setGroupWorkouts } from "./actions";
 
@@ -36,9 +37,9 @@ export function SharePanel({ spaceId, workouts, habits }: Props) {
   return (
     <section aria-labelledby="meu-compartilhar" className="card flex flex-col gap-3">
       <div>
-        <h2 id="meu-compartilhar" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="meu-compartilhar">
           O que você mostra ao grupo
-        </h2>
+        </Heading>
         <p className="text-ink-muted">
           Nada é compartilhado até você marcar. Os outros veem só os dias marcados, a sequência e o
           progresso da meta.

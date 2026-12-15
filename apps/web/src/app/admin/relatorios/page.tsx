@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { FEATURE_LABELS } from "@aurevo/core";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Relatórios</h1>
+      <Heading level={1}>Relatórios</Heading>
       <nav aria-label="Período" className="mt-3 flex flex-wrap gap-1.5">
         {PERIODS.map((p) => (
           <Link
@@ -57,7 +58,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
       </div>
 
       <section aria-labelledby="novos" className="card mt-6">
-        <h2 id="novos" className="font-display text-2xl font-semibold">Novos membros por dia</h2>
+        <Heading level={2} id="novos">Novos membros por dia</Heading>
         <BarChart
           title="Novos membros por dia"
           valueHeader="Novos membros"
@@ -66,7 +67,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
       </section>
 
       <section aria-labelledby="ativos" className="card mt-4">
-        <h2 id="ativos" className="font-display text-2xl font-semibold">Contas ativas por dia</h2>
+        <Heading level={2} id="ativos">Contas ativas por dia</Heading>
         <BarChart
           title="Contas ativas por dia"
           valueHeader="Contas ativas"
@@ -75,7 +76,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
       </section>
 
       <section aria-labelledby="funil" className="card mt-4">
-        <h2 id="funil" className="font-display text-2xl font-semibold">Do cadastro ao uso</h2>
+        <Heading level={2} id="funil">Do cadastro ao uso</Heading>
         <ul className="ruled mt-2">
           <li className="flex justify-between py-2"><span>Se cadastraram</span><strong className="tabular-nums">{Number(r.funnel.signed_up)}</strong></li>
           <li className="flex justify-between py-2"><span>Criaram alguma coisa</span><strong className="tabular-nums">{Number(r.funnel.created_something)} ({percent(Number(r.funnel.created_something), Number(r.funnel.signed_up))})</strong></li>
@@ -84,7 +85,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
       </section>
 
       <section aria-labelledby="funcoes" className="card mt-4">
-        <h2 id="funcoes" className="font-display text-2xl font-semibold">O que mais se usa</h2>
+        <Heading level={2} id="funcoes">O que mais se usa</Heading>
         <p className="text-[0.8125rem] text-ink-muted">Pessoas que já usaram cada função e o que foi criado em {days} dias.</p>
         <table className="mt-2 w-full text-left">
           <thead>
@@ -110,7 +111,7 @@ export default async function AdminReportPage({ searchParams }: { searchParams: 
       </section>
 
       <section aria-labelledby="telas" className="card mt-4">
-        <h2 id="telas" className="font-display text-2xl font-semibold">Telas mais abertas</h2>
+        <Heading level={2} id="telas">Telas mais abertas</Heading>
         {r.screens.length === 0 ? (
           <p className="mt-2 text-ink-muted">Ainda sem aberturas contadas neste período. A contagem começa a partir da publicação desta tela.</p>
         ) : (

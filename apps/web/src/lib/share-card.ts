@@ -1,12 +1,12 @@
 import { cardText, SHARE_FORMATS, type ShareCard, type ShareFormat } from "@aurevo/core";
 
 /** As cores do papel e da tinta da marca, fixas: a imagem sai igual em qualquer tema do aparelho. */
-const PAPER = "#f3eee2";
-const INK = "#1b2430";
-const MUTED = "#4a5265";
-const BRAND = "#2747a8";
-const AURA = "#f2d45c";
-const DOT = "#cbbfa4";
+const PAPER = "#f6f2e8";
+const INK = "#20304a";
+const MUTED = "#525a66";
+const BRAND = "#31549a";
+const AURA = "#f3d66e";
+const DOT = "#d3cdbe";
 
 function fontFamilies() {
   const style = getComputedStyle(document.body);

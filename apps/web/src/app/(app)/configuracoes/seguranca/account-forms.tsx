@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { PASSWORD_RULES } from "@aurevo/core";
 import { Check, Circle } from "lucide-react";
 import { useState } from "react";
@@ -12,9 +13,9 @@ export function AccountForms({ email }: { email: string }) {
   return (
     <>
       <section aria-labelledby="trocar-senha" className="card flex flex-col gap-3">
-        <h2 id="trocar-senha" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="trocar-senha">
           Trocar a senha
-        </h2>
+        </Heading>
         <ActionForm
           submitLabel="Trocar a senha"
           successMessage="Senha trocada. Os outros aparelhos vão pedir a senha nova."
@@ -44,9 +45,9 @@ export function AccountForms({ email }: { email: string }) {
       </section>
 
       <section aria-labelledby="trocar-email" className="card flex flex-col gap-3">
-        <h2 id="trocar-email" className="font-display text-2xl font-semibold">
+        <Heading level={2} id="trocar-email">
           Trocar o e-mail
-        </h2>
+        </Heading>
         <p className="text-ink-muted">
           E-mail de agora: <strong className="break-all text-ink">{email}</strong>. Enviamos um link para o endereço novo, e a troca só vale
           depois que você o abrir.

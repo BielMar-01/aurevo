@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   decodeStatement,
   detectFormat,
@@ -71,7 +72,7 @@ function Mapping({ table, header, columns, onChange }: {
   const names = table[header] ?? [];
   return (
     <section aria-label="Colunas do arquivo" className="card">
-      <h3 className="font-display text-xl font-semibold">Colunas do arquivo</h3>
+      <Heading level={3}>Colunas do arquivo</Heading>
       <p className="text-[0.8125rem] text-ink-muted">Confira o que é cada coluna. Mudou? A lista abaixo se refaz.</p>
       <div className="mt-2 grid grid-cols-2 gap-3">
         {COLUMN_LABELS.map(([key, label]) => (
@@ -295,7 +296,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
 
       {summary && (
         <section role="status" className="sticky-note">
-          <h3 className="font-display text-2xl font-semibold">Importação concluída</h3>
+          <Heading level={2} as="h3">Importação concluída</Heading>
           <p className="font-display text-lg">
             {summary.result.imported} {summary.result.imported === 1 ? "lançamento importado" : "lançamentos importados"}
             {summary.result.existing > 0 && `, ${summary.result.existing} já existiam`}
@@ -345,7 +346,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
       {lines.length > 0 && (
         <section aria-label="Lançamentos do arquivo" className="card py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-semibold">{lines.length} no arquivo</h3>
+            <Heading level={3}>{lines.length} no arquivo</Heading>
             <div className="flex gap-3">
               <button type="button" className="min-h-11 font-semibold text-brand" onClick={() => setSelected(new Set(lines.flatMap((l, i) => (l.locked ? [] : [i]))))}>
                 Marcar todos

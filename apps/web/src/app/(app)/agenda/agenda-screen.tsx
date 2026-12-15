@@ -99,7 +99,7 @@ function Bills({ userId }: { userId: string }) {
   if (bills.length === 0) return null;
   return (
     <section aria-label="Contas a vencer" className="card">
-      <h3 className="font-display text-xl font-semibold">Contas a vencer</h3>
+      <Heading level={3}>Contas a vencer</Heading>
       <ul className="ruled mt-1">
         {bills.map((bill) => (
           <li key={bill.id}>
@@ -242,7 +242,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
               )}
               <Bills userId={userId} />
               <section aria-label="Calendário externo" className="card">
-                <h3 className="font-display text-xl font-semibold">Calendário externo</h3>
+                <Heading level={3}>Calendário externo</Heading>
                 <p className="text-ink-muted">
                   Leve as tarefas e contas em aberto para o Google, a Apple ou o Outlook, ou traga compromissos de lá.
                 </p>

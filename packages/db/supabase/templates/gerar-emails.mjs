@@ -10,18 +10,18 @@ import { writeFileSync } from "node:fs";
 export const SITE = "https://aurevo-one-pied.vercel.app";
 
 const C = {
-  paper: "#f3eee2",
+  paper: "#f6f2e8",
   card: "#fffdf7",
-  line: "#d8cdb4",
-  ink: "#1b2430",
-  muted: "#4a5265",
-  sun: "#f2d45c",
+  line: "#ded9ca",
+  ink: "#20304a",
+  muted: "#525a66",
+  sun: "#f3d66e",
   // No modo escuro do programa de e-mail.
-  darkPaper: "#151a23",
-  darkCard: "#1e2532",
-  darkLine: "#394357",
-  darkInk: "#efe8d8",
-  darkMuted: "#bdb7a8",
+  darkPaper: "#151b26",
+  darkCard: "#202a39",
+  darkLine: "#394657",
+  darkInk: "#f3eddf",
+  darkMuted: "#b8bdc8",
 };
 const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
 const SANS = "'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -42,7 +42,7 @@ const button = (href, label) => `
 
 /** O endereço por extenso, para quem não consegue tocar no botão. */
 const fallback = (href) =>
-  paragraph(`Se o botão não abrir, copie este endereço no navegador:<br><a href="${href}" class="link" style="color:#2747a8;word-break:break-all">${href}</a>`, true);
+  paragraph(`Se o botão não abrir, copie este endereço no navegador:<br><a href="${href}" class="link" style="color:#31549a;word-break:break-all">${href}</a>`, true);
 
 /** Um código curto, no estilo de um recado colado no caderno. */
 const code = (token) => `
@@ -69,7 +69,7 @@ const layout = ({ title, preheader, body, reason }) => `<!doctype html>
     .card { background: ${C.darkCard} !important; border-color: ${C.darkLine} !important; }
     .ink, h1 { color: ${C.darkInk} !important; }
     .muted { color: ${C.darkMuted} !important; }
-    .link { color: #a3b8ff !important; }
+    .link { color: #adc3ff !important; }
     .btn { background: ${C.sun} !important; }
     .btn-link { color: ${C.ink} !important; }
     .rule { border-color: ${C.darkLine} !important; }

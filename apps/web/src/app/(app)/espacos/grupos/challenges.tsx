@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { CHALLENGE_METRICS, challengeProgress, type Challenge, type GroupFeed } from "@aurevo/core";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
@@ -12,7 +13,7 @@ export function Challenges({ spaceId, challenges, feed, isOwner }: { spaceId: st
   if (challenges.length === 0 && !isOwner) return null;
   return (
     <section className="card flex flex-col gap-3" aria-labelledby="desafios">
-      <h2 id="desafios" className="font-display text-2xl font-semibold">Desafios</h2>
+      <Heading level={2} id="desafios">Desafios</Heading>
       {challenges.length === 0 && <p className="text-ink-muted">Nenhum desafio ainda. Crie um para o grupo fazer junto.</p>}
       {challenges.map((c) => {
         const p = challengeProgress(c, feed);

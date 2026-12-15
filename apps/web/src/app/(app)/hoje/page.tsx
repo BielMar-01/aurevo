@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { calculateFreeMoney } from "@aurevo/core";
 import { Circle, CircleCheck, Lock, Users } from "lucide-react";
 import type { Metadata } from "next";
@@ -35,7 +36,7 @@ export default async function TodayPage() {
       <div className="flex flex-col gap-4">
         <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} />
         <section className="card">
-          <h2 className="font-display text-2xl font-semibold">Agenda e tarefas</h2>
+          <Heading level={2}>Agenda e tarefas</Heading>
           <ul className="mt-2 divide-y divide-line">
             {DEMO_TASKS.map((task) => {
               const personal = task.space === "Pessoal";

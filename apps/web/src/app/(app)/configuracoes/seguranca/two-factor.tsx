@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/action-button";
@@ -15,9 +16,9 @@ export function TwoFactor({ factors }: { factors: { id: string }[] }) {
 
   return (
     <section aria-labelledby="duas-etapas" className="card flex flex-col gap-3">
-      <h2 id="duas-etapas" className="font-display text-2xl font-semibold">
+      <Heading level={2} id="duas-etapas">
         Verificação em duas etapas
-      </h2>
+      </Heading>
       <p className="text-ink-muted">
         Além da senha, ao entrar você digita um código de 6 números de um aplicativo no celular. É uma
         camada a mais para proteger a sua conta.

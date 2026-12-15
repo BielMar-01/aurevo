@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   DAY_PERIOD_KEYS,
   DAY_PERIODS,
@@ -83,7 +84,7 @@ export function RoutineBuilder({ userId }: { userId: string }) {
     <section aria-label="Montar uma rotina" className="mx-auto flex max-w-2xl flex-col gap-3">
       <SyncBanner {...banner} />
       <div className="card flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-semibold">Montar uma rotina</h2>
+        <Heading level={2}>Montar uma rotina</Heading>
         <p className="text-ink-muted">
           Escolha a parte do dia e o que costuma fazer nela. A Aurevo cria uma tarefa para cada linha,
           todas repetidas, e você ajusta cada uma depois.

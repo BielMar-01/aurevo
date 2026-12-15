@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -15,7 +16,7 @@ export default async function PairPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-8">
       <Logo />
-      <h1 className="font-display text-2xl font-semibold">Aparelho da criança</h1>
+      <Heading level={2} as="h1">Aparelho da criança</Heading>
       {signedIn ? (
         <div className="card">
           <p>

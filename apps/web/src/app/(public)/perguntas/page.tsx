@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FAQ } from "@/lib/marketing";
@@ -26,7 +27,7 @@ export default function FaqPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold text-balance sm:text-5xl">Perguntas frequentes</h1>
+      <Heading level={1} className="text-balance">Perguntas frequentes</Heading>
       <p className="mt-3 text-lg text-ink-muted text-pretty">As dúvidas mais comuns, em poucas palavras.</p>
       <div className="stagger mt-6 flex flex-col gap-3">
         {FAQ.map((item) => (

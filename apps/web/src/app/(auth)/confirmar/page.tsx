@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONFIRM_KINDS, isConfirmType } from "@/lib/confirm";
@@ -24,7 +25,7 @@ export default async function ConfirmPage({
   if (!tokenHash || !isConfirmType(type) || !/^[\w-]{10,200}$/.test(tokenHash)) {
     return (
       <div className="card flex flex-col gap-3">
-        <h1 className="font-display text-2xl font-semibold">Link incompleto</h1>
+        <Heading level={2} as="h1">Link incompleto</Heading>
         <p className="text-ink-muted">
           Este link está incompleto ou foi alterado. Abra de novo o e-mail e use o botão que veio nele.
         </p>
@@ -38,7 +39,7 @@ export default async function ConfirmPage({
   const { title, text, button } = CONFIRM_KINDS[type];
   return (
     <div className="card flex flex-col gap-3">
-      <h1 className="font-display text-2xl font-semibold">{title}</h1>
+      <Heading level={2} as="h1">{title}</Heading>
       <p className="text-ink-muted">{text}</p>
       <ConfirmForm type={type} tokenHash={tokenHash} button={button} />
     </div>

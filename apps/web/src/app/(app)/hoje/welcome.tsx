@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { firstSteps, WELCOME_CHOICES, type TodayData } from "@aurevo/core";
 import { Check, Circle } from "lucide-react";
 import { useState } from "react";
@@ -89,7 +90,7 @@ export function FirstSteps({ data }: { data: TodayData }) {
 
   return (
     <section aria-label="Primeiros passos" className="sticky-note mb-4">
-      <h2 className="font-display text-2xl font-semibold">Primeiros passos</h2>
+      <Heading level={2}>Primeiros passos</Heading>
       <p className="font-display text-lg">
         {left === 1 ? "Falta 1 passo." : `Faltam ${left} passos.`}
       </p>

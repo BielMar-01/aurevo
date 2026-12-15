@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { adminCall, formatDateTime, requireAdmin } from "@/lib/server/admin";
@@ -37,7 +38,7 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Pro
   const pages = Math.max(1, Math.ceil(Number(result.total) / PER_PAGE));
   return (
     <>
-      <h1 className="font-display text-[40px] leading-[44px] font-semibold">Registro de ações</h1>
+      <Heading level={1}>Registro de ações</Heading>
       <p className="mt-1 text-ink-muted">Tudo o que os administradores fizeram no painel. Só leitura.</p>
       <ul aria-label="Ações" className="card ruled mt-3">
         {result.rows.map((row) => (
