@@ -2,7 +2,7 @@
 
 import { formatBRL, MIN_SEARCH, plain, searchLocal, todayInSaoPaulo, type HitGroup } from "@aurevo/core";
 import { useEffect, useState } from "react";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { SyncBanner } from "../hoje/sync-banner";
 
@@ -175,11 +175,7 @@ export function SearchScreen({ userId }: { userId: string }) {
             <MoneyGroup money={money} query={query} />
           </>
         ) : (
-          <EmptyState>
-            {loading
-              ? "Carregando…"
-              : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-          </EmptyState>
+          <NoDataState loading={loading} />
         )}
       </div>
     </>

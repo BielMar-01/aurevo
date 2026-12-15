@@ -4,7 +4,7 @@ import { inArea, reviewOverdue, snoozeOptions, weekReview } from "@aurevo/core";
 import { ArrowLeft, ArrowRight, Check, PartyPopper } from "lucide-react";
 import { useState } from "react";
 import { AreaChips } from "@/components/area-chips";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import { useLocalValue } from "@/lib/local-value";
 import { enqueue } from "@/lib/offline/store";
@@ -41,7 +41,7 @@ export function ReviewScreen({ userId }: { userId: string }) {
       <>
         <PageHeader title="Revisão da semana" />
         <SyncBanner {...banner} />
-        <EmptyState>{loading ? "Carregando…" : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}</EmptyState>
+        <NoDataState loading={loading} />
       </>
     );
   }

@@ -18,7 +18,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ModalButton } from "@/components/modal";
 import { PeriodSections } from "@/components/period-sections";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, NoDataState } from "@/components/page-header";
 import type { MoneySummary } from "@/lib/money-summary";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { NewItemForm } from "../hoje/new-item-form";
@@ -284,9 +284,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
           )}
         </div>
       ) : (
-        <EmptyState>
-          {loading ? "Carregando…" : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-        </EmptyState>
+        <NoDataState loading={loading} />
       )}
     </>
   );

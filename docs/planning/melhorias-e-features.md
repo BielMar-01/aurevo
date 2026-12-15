@@ -17,7 +17,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 - [ ] **B2. IndexedDB em lojas separadas.** Hoje tudo (dados, fila, treino, timers) é um registro só, regravado inteiro a cada toque. Separar `tasks`, `queue`, `workout`.
 - [ ] **B3. Realtime no lugar do polling** (Casal e Família): um canal por espaço avisando só "versão mudou".
 - [ ] **B4. Fichas e Exercícios offline** (treino acontece onde o sinal é ruim).
-- [ ] **B5. Esqueletos e `loading.tsx`** por rota; prefetch de rota no menu inferior.
+- [x] **B5. Esqueletos e `loading.tsx`** por rota; prefetch de rota no menu inferior. Feito em 2026-12-15: `loading.tsx` no grupo `(app)` (também habilita o prefetch das rotas de servidor pelo menu), componente `Skeleton`/`ScreenSkeleton` e `NoDataState` nas 9 telas offline (Hoje, Tarefas, Listas, Hábitos, Agenda, Casa, Busca e as duas de Resumo). Não verificado visualmente com sessão logada; falta o esqueleto no Treinar e no Modo Kids.
 - [ ] **B6. Listas longas:** virtualizar ou paginar "Feitas" e usar `content-visibility: auto` abaixo da dobra.
 - [ ] **B7. Quebrar arquivos grandes:** `lists-screen.tsx` (771), `item-fields.tsx` (558), `money.ts` (560), `sync.ts` (901).
 
@@ -45,4 +45,5 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 ## Registro de sessões
 | Data | Feito | Próximo |
 |---|---|---|
-| 2026-12-15 | Arquivo criado. A1 a A3: migration `…067` aplicada em produção (ensaio com ROLLBACK antes; 71 policies reescritas, 3 índices criados). A5 conferida (já existia). B1 e A4 fechados: menu "+" e lançamento sob demanda, e `sideEffects: false` no core (−40 a −100 KB por tela). | B2 (IndexedDB em lojas) e o sync incremental. |
+| 2026-12-15 | Arquivo criado. A1 a A3: migration `…067` aplicada em produção (ensaio com ROLLBACK antes; 71 policies reescritas, 3 índices criados). A5 conferida (já existia). B1 e A4 fechados: menu "+" e lançamento sob demanda, e `sideEffects: false` no core (−40 a −100 KB por tela). | B2 (IndexedDB em lojas) e o sync incremental; olhar o esqueleto de B5 logado num aparelho. |
+| 2026-12-15 (3) | B5: esqueletos e `loading.tsx`. | B2 e sync incremental. |

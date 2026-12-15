@@ -6,7 +6,7 @@ import { AreaChips } from "@/components/area-chips";
 import { useArea } from "@/lib/use-area";
 import { SearchBox } from "@/components/search-box";
 import { SelectField } from "@/components/fields";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
@@ -82,11 +82,7 @@ export function TasksScreen({ userId }: { userId: string }) {
           />
         </div>
       ) : (
-        <EmptyState>
-          {loading
-            ? "Carregando…"
-            : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-        </EmptyState>
+        <NoDataState loading={loading} />
       )}
     </>
   );

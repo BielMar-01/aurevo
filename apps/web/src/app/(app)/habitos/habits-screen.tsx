@@ -4,7 +4,7 @@ import { defaultSpace, inArea, sortHabits, type Habit, type Tracker } from "@aur
 import { useSyncExternalStore } from "react";
 import { AreaChips } from "@/components/area-chips";
 import { useArea } from "@/lib/use-area";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { NewItemButton } from "../hoje/new-item-button";
 import { sharedSpacesIn } from "../hoje/spaces";
@@ -76,11 +76,7 @@ export function HabitsScreen({ userId }: { userId: string }) {
           <YearReview habits={habits} today={today} />
         </div>
       ) : (
-        <EmptyState>
-          {loading
-            ? "Carregando…"
-            : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-        </EmptyState>
+        <NoDataState loading={loading} />
       )}
     </>
   );

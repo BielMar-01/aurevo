@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { AreaChips } from "@/components/area-chips";
 import { ShareButton } from "@/components/share-button";
 import { useArea } from "@/lib/use-area";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { shortDay } from "@/lib/format-day";
 import type { MoneySummary } from "@/lib/money-summary";
@@ -224,11 +224,7 @@ export function WeekScreen({ userId }: { userId: string }) {
           </section>
         </div>
       ) : (
-        <EmptyState>
-          {loading
-            ? "Carregando…"
-            : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-        </EmptyState>
+        <NoDataState loading={loading} />
       )}
     </>
   );

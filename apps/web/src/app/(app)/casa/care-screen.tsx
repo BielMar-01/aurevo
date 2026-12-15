@@ -18,7 +18,7 @@ import {
 } from "@aurevo/core";
 import { useState } from "react";
 import { Field, SelectField } from "@/components/fields";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, NoDataState } from "@/components/page-header";
 import { enqueue } from "@/lib/offline/store";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { notify } from "@/lib/undo";
@@ -161,7 +161,7 @@ export function CareScreen({ userId }: { userId: string }) {
             </section>
           )
         ) : (
-          <EmptyState>{loading ? "Carregando…" : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}</EmptyState>
+          <NoDataState loading={loading} />
         )}
       </div>
     </>

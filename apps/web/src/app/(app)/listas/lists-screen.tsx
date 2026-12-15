@@ -26,7 +26,7 @@ import {
 import { Plus, Square, SquareCheck } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { CheckField, Field } from "@/components/fields";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { PageHeader, NoDataState } from "@/components/page-header";
 import { SearchBox } from "@/components/search-box";
 import { Modal, ModalButton } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
@@ -760,11 +760,7 @@ export function ListsScreen({ userId }: { userId: string }) {
           )}
         </div>
       ) : (
-        <EmptyState>
-          {loading
-            ? "Carregando…"
-            : "Ainda não há dados neste aparelho. Conecte-se uma vez para carregar."}
-        </EmptyState>
+        <NoDataState loading={loading} />
       )}
     </>
   );
