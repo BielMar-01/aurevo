@@ -1,0 +1,35 @@
+name: Migrações do banco
+
+# Aplica no Supabase de produção as migrações novas que chegarem ao main. O job espera a aprovação
+# de quem está em Settings → Environments → production → Required reviewers, então nada vai ao banco
+# sem alguém olhar. Aprove logo: o site novo já pode estar no ar lendo as colunas novas.
+on:
+  push:
+    branches: [main]
+    paths: ["packages/db/supabase/migrations/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Migrações pendentes (ensaio)
+        run: supabase db push --db-url "$DATABASE_URL" --workdir packages/db --dry-run
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Aplicar
+        run: supabase db push --db-url "$DATABASE_URL" --workdir packages/db --yes
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

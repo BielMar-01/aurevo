@@ -34,6 +34,12 @@ Os testes do banco simulam o schema `auth` do Supabase.
 
 Para aplicar migrações novas num projeto real: `pnpm dlx supabase db push --db-url "$DATABASE_URL" --workdir packages/db` (porta 5432 do pooler). Não edite uma migração já aplicada; crie outra.
 
+**Migrações em produção pelo CI.** O workflow `.github/workflows/db-migrate.yml` roda quando um commit com migração nova chega ao `main`: faz um ensaio (`--dry-run`), espera a aprovação e aplica. Para ele funcionar, configure uma vez no GitHub (Settings):
+1. *Environments → New environment* com o nome `production` e, em *Required reviewers*, você.
+2. *Secrets and variables → Actions → New repository secret*: `DATABASE_URL` com a connection string do **session pooler** (porta 5432) do projeto Supabase da Aurevo.
+
+Quando o aviso de aprovação chegar, aprove logo: o site novo já pode estar no ar lendo as colunas novas. Por isso, escreva as migrações compatíveis com o site anterior (acrescente antes, remova só num deploy seguinte). Não edite uma migração já aplicada.
+
 ### Modo offline
 Hoje, Tarefas, Listas e Hábitos leem e gravam primeiro no aparelho (IndexedDB). Cada ação entra numa fila, enviada em ordem a `POST /api/sync`; reenviar não duplica. O service worker (`apps/web/public/sw.js`) só funciona no build de produção (`pnpm build` e `pnpm --filter @aurevo/web start`). Para mudar o formato dos caches ou do registro local, troque o nome ou a versão.
 
