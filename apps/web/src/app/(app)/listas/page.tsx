@@ -19,7 +19,7 @@ export default async function ListsPage() {
 
   return (
     <>
-      <PageHeader title="Listas" />
+      <PageHeader title="Minhas" accent="listas" />
       <EmptyState>As listas aparecem aqui quando as contas estiverem ativadas.</EmptyState>
     </>
   );

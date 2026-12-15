@@ -56,3 +56,10 @@ D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com
 - Abas de "Meu dia": Tarefas, Rotinas, Agenda, Listas, Foco, Resumo, Revisão semanal (o Lab não tem Listas nas abas; mantida para não tirar o acesso). A tela de Listas dizia "Tarefas" no título; corrigido.
 - **Não feito, por depender de dados reais para validar** (o modo demonstração só mostra Hoje): trocar as linhas de `TaskRows`/`TodayHabits` por `Row` com ilustração e caixa quadrada; "Agenda" por dia ao lado de Prioridades em Hoje; "Lembrete para mim" e "Momento de pausa" (não existem no app; só entram se houver dado real). Ao tocar nas linhas, a lógica de fila offline, desfazer e edição precisa ser preservada: fazer com o banco de teste ligado.
 - Cabeçalho: abaixo de 400px o caminho some para os 4 botões caberem.
+
+## Registro da R5
+
+- As abas ficam **antes** do título, como no Lab (`TaskTabs` em Meu dia, `ListTabs` em Listas). `current` é opcional: Hábitos e Metas mostram as abas sem nenhuma marcada, igual ao Lab.
+- Título de Listas virou "Minhas *listas*": o nome acessível do `h1` agora é "Minhas listas"; roteiros e2e que procuram o título "Listas" precisam ajustar.
+- Metas: o Lab mostra metas financeiras em cartões com ilustração e barra; o app tem "Metas de vida" com itens (outro modelo). Mantido o do app; os cartões só entram se você pedir (mudaria o modelo).
+- Pendente com dados reais: galeria de capas de Listas (`Gallery`/`Tile`), linhas de produto com `Row`, Resumo em `StatGrid` + cartão marinho, Revisão semanal.

@@ -23,8 +23,8 @@ export default async function ImportCalendarPage() {
   if (!data?.claims) redirect("/entrar");
   return (
     <>
-      <PageHeader title="Tarefas" />
       <TaskTabs current="/agenda" />
+      <PageHeader title="Tarefas" />
       <ImportCalendar userId={data.claims.sub} />
     </>
   );

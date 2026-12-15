@@ -30,7 +30,7 @@ Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila o
 - [x] R2 Casca e navegação: menu lateral com grupos (≥1000px, recolhe para 76px e lembra), "Novo registro", Índice com busca (`menu-dialog.tsx`, 6 capítulos, teste de alcance das telas), cabeçalho com caminho, Buscar, Avisos, Tema e Perfil, barra de baixo com Menu; `scripts/verificar-casca.mjs` e matriz de larguras sem problemas; e2e adaptados (não rodados: pedem banco de teste)
 - [x] R3 Primitivas, modais e estados: Subtitle, Row, Gallery/Tile, Stat/StatGrid, Cover e PageState (catálogo em `02-design-system.md`), aviso no estilo do Lab, teste; conferidas numa página provisória (320, 390, 1440, claro e escuro, sem rolagem lateral); as telas passam a usá-las a partir da R4
 - [~] R4 Meu dia 1: Hoje com os 3 cartões-resumo (Dinheiro livre com "Ver o cálculo" em diálogo, Tarefas e Hábitos x/y com barra), título fluido, abas do Lab (Tarefas, Rotinas, Agenda, Listas, Foco, Resumo, Revisão semanal) em Tarefas, Rotinas, Agenda, Importar, Listas, Foco, Resumo e Revisão. Falta: linhas com ilustração (Row) nas listas, faixa de dias da Agenda em Hoje, conferência com dados reais (ver 06)
-- [ ] R5 Meu dia 2 (Listas, Hábitos, Metas, Foco, Resumo, Revisão)
+- [~] R5 Meu dia 2: abas do Lab no alto (Meu dia em Hábitos, Metas, Foco, Resumo e Revisão; Listas e Compartilhar lista em Listas) antes do título, título "Minhas listas" com destaque, `PageHeader` com destaque e subtítulo; matriz de 9 larguras sem problemas. Falta: linhas com ilustração e galeria de capas de Listas, cartões de Metas e composição de Resumo, que dependem de dados reais (ver 06)
 - [ ] R6 Finanças (6 telas)
 - [ ] R7 Treino e saúde (+ Saúde, Casa)
 - [ ] R8 Pessoas e ferramentas

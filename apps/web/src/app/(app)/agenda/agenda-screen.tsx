@@ -206,8 +206,8 @@ export function AgendaScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Tarefas" />
       <TaskTabs current="/agenda" />
+      <PageHeader title="Tarefas" />
       <SyncBanner {...banner} />
       {view && rows ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">

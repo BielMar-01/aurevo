@@ -24,7 +24,7 @@ import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { Art } from "@/components/art";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
-import { TaskTabs } from "../tarefas/task-tabs";
+import { ListTabs } from "./list-tabs";
 import { AddItemForm, suggestionsFor } from "./add-item-form";
 import { RecipeSteps } from "./recipe-steps";
 import { RecipePortions } from "./recipe-portions";
@@ -151,8 +151,8 @@ export function ListsScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Listas" />
-      <TaskTabs current="/listas" />
+      <ListTabs current="/listas" />
+      <PageHeader title="Minhas" accent="listas" />
       <SyncBanner {...banner} />
       {view ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">

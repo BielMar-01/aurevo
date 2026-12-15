@@ -89,8 +89,8 @@ export function WeekScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Resumo da semana" />
       <TaskTabs current="/resumo" />
+      <PageHeader title="Resumo da semana" />
       <SyncBanner {...banner} />
       {review ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">

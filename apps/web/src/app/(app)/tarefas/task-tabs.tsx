@@ -9,7 +9,7 @@ const TABS = [
 ] as const;
 
 /** As partes de "Meu dia" que andam juntas (abas do Aurevo-Lab), no alto de Tarefas, Agenda e Listas. */
-export function TaskTabs({ current }: { current: (typeof TABS)[number]["href"] }) {
+export function TaskTabs({ current }: { current?: (typeof TABS)[number]["href"] }) {
   return (
     <nav aria-label="Tarefas, listas e agenda" className="mb-4 flex flex-wrap gap-1.5">
       {TABS.map((tab) => (

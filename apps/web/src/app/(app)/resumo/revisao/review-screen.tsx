@@ -41,8 +41,8 @@ export function ReviewScreen({ userId }: { userId: string }) {
   if (!review) {
     return (
       <>
-        <PageHeader title="Revisão da semana" />
       <TaskTabs current="/resumo/revisao" />
+        <PageHeader title="Revisão da semana" />
         <SyncBanner {...banner} />
         <NoDataState loading={loading} />
       </>
@@ -52,8 +52,8 @@ export function ReviewScreen({ userId }: { userId: string }) {
   if (finished) {
     return (
       <>
-        <PageHeader title="Revisão da semana" />
       <TaskTabs current="/resumo/revisao" />
+        <PageHeader title="Revisão da semana" />
         <div className="mx-auto max-w-2xl">
           <section className="sticky-note text-center">
             <PartyPopper aria-hidden className="mx-auto size-10" />
@@ -72,8 +72,8 @@ export function ReviewScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Revisão da semana" />
       <TaskTabs current="/resumo/revisao" />
+      <PageHeader title="Revisão da semana" />
       <SyncBanner {...banner} />
       <div className="mx-auto max-w-2xl">
         <AreaChips />

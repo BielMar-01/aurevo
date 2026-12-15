@@ -32,8 +32,8 @@ export function TasksScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Tarefas" />
       <TaskTabs current="/tarefas" />
+      <PageHeader title="Tarefas" />
       <SyncBanner {...banner} />
       {view && tasks ? (
         <div className="mx-auto max-w-2xl">

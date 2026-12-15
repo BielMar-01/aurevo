@@ -89,8 +89,8 @@ export function FocusScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Foco" />
       <TaskTabs current="/foco" />
+      <PageHeader title="Foco" />
       <div className="mx-auto max-w-md">
         {run ? (
           <section aria-label="Foco em andamento" className="card text-center">
