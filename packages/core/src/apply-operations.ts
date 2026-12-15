@@ -31,7 +31,7 @@ export const targetOf = (op: { shared?: boolean; to?: SharedSpace }): SharedSpac
 const sharingFor = (target: SharedSpace | null) =>
   target ? { shared: true, space: target } : {};
 
-const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
+export const repeatDayOf = (dueAt: string) => Number(todayInSaoPaulo(new Date(dueAt)).slice(8));
 
 export const ruleOf = (task: Task): RepeatRule | null =>
   task.repeat

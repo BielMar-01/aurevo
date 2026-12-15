@@ -1,6 +1,7 @@
 export * from "./sync-operations";
 export * from "./today-data";
 export * from "./apply-operations";
+export * from "./task-skip";
 import { startOfDay, todayInSaoPaulo } from "./day";
 import type { ListItem, Task } from "./today-data";
 import type { Habit } from "./today-data";

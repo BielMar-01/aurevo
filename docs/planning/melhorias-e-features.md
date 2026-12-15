@@ -36,7 +36,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 ## E. Novas features (precisam de decisão do dono do produto)
 - [~] **Treinos:** ~~progressão de carga sugerida~~ (feito, RN-205); ~~copiar treino anterior~~ (feito como "Treinar de novo", RN-204); descanso entre séries já existia (alarme do fim do descanso). **Faltam:** editar treino terminado (acrescentar séries) e foto/vídeo dos exercícios (precisa de decisão: onde guardar a mídia).
 - [~] **Dia do casal:** ~~ofensiva do casal~~ (feito, RN-206, só no histórico); **falta** respostas escritas visíveis aos dois (decidir privacidade: o outro vê a resposta? quando?).
-- [ ] **Tarefas:** "pular esta vez" em recorrentes; rodízio de responsável.
+- [~] **Tarefas:** ~~"pular esta vez" em recorrentes~~ (feito, RN-208, sem migration: é um `setDue` para a próxima data da regra); **falta** rodízio de responsável (a tarefa já tem `rotation` e passa ao próximo ao concluir; conferir o que falta antes de decidir).
 - [~] **Receitas:** ~~ingredientes para a lista de mercado~~ (feito, RN-207); **faltam** converter lista existente em receita (precisa de operação nova e migração), ajustar porções (as quantidades são texto livre; só dá para multiplicar o número do começo) e cronômetro por passo.
 - [ ] **Dinheiro:** categorização aprendida das escolhas da pessoa; leitura de fatura em PDF.
 - [ ] **IA / caixa de entrada:** foto de nota fiscal, áudio e WhatsApp (n8n).
@@ -47,6 +47,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 |---|---|---|
 | 2026-12-15 | Arquivo criado. A1 a A3: migration `…067` aplicada em produção (ensaio com ROLLBACK antes; 71 policies reescritas, 3 índices criados). A5 conferida (já existia). B1 e A4 fechados: menu "+" e lançamento sob demanda, e `sideEffects: false` no core (−40 a −100 KB por tela). | B2 e o sync incremental; olhar o esqueleto de B5 logado num aparelho. |
 | 2026-12-15 (3) | B5: esqueletos e `loading.tsx`. | B2 e sync incremental. |
+| 2026-12-15 (10) | Tarefas: pular esta vez. | Decisões suas do bloco E; conferir o rodízio. |
 | 2026-12-15 (9) | Bloco E: Treinar de novo, sugestão de carga, ofensiva do casal, ingredientes para o Mercado. | Decisões suas: respostas do casal, mídia dos exercícios, converter lista em receita. |
 | 2026-12-15 (8) | B7: arquivos grandes divididos. | Bloco E (features) ou B3 (ponte SSE); você: C4 e o secret do C3. |
 | 2026-12-15 (7) | B4: Fichas e Exercícios de leitura offline. | B7 (arquivos grandes) ou features do bloco E; decidir B3 (ponte SSE). |

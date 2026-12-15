@@ -18,8 +18,10 @@ import {
   type Person,
   type SharedSpace,
   type Task,
+  skippedDueAt,
+  skipTarget,
 } from "@aurevo/core";
-import { AlarmClock, ChevronRight, ListTree, Plus, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
+import { AlarmClock, ChevronRight, SkipForward, ListTree, Plus, Target, ListChecks, Repeat, Square, SquareCheck, UserCheck } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
@@ -85,6 +87,27 @@ function Snooze({ task, onDone }: { task: Task; onDone: () => void }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** Pula a vez de uma tarefa que se repete: vai para a próxima data da regra, sem contar como feita (RN-208). */
+function SkipOnce({ task, onDone }: { task: Task; onDone: () => void }) {
+  const day = skipTarget(task, todayInSaoPaulo());
+  const nextDue = day && skippedDueAt(task, day);
+  if (!day || !nextDue) return null;
+  const dueDay = todayInSaoPaulo(new Date(task.dueAt!));
+
+  async function skip() {
+    onDone();
+    if (await setDue(task.id, day!)) {
+      offerUndo(`Pulada até ${formatShortDate(nextDue!)}: ${task.title}`, () => void setDue(task.id, dueDay));
+    }
+  }
+
+  return (
+    <button type="button" className="button-ghost self-start" onClick={() => void skip()}>
+      <SkipForward aria-hidden className="size-4" /> Pular esta vez (próxima: {formatShortDate(nextDue)})
+    </button>
   );
 }
 
@@ -335,6 +358,7 @@ function TaskRow({ task, inside = false, defer = false, all, waiting, spaces, pe
             ) : null}
             <ImageEditor item={task} noun="tarefa" categories={HABIT_CATEGORIES} />
             {canSnooze && <Snooze task={task} onDone={() => setOpen(false)} />}
+            {canSnooze && <SkipOnce task={task} onDone={() => setOpen(false)} />}
             {!isDone && (
               // Navegação completa: a tela de foco também funciona sem internet.
               <a href={`/foco?tarefa=${task.id}`} className="button-ghost self-start">
