@@ -12,7 +12,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | 5 | Telas em ondas (5a a 5f feitas em 2026-12-15): 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas/Receitas/Mercado, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
 | 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | feita (2026-12-15) |
 | 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | feita (2026-12-15) |
-| 8 | Revisão por breakpoint, acessibilidade, offline (`sw.js` SHELLS), `pnpm check` | a fazer |
+| 8 | Revisão por breakpoint, acessibilidade, offline (`sw.js` SHELLS), `pnpm check` | feita (2026-12-15) |
 
 ## Etapa 0: o que ficou
 
@@ -22,7 +22,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 ## Limites encontrados
 
 - `next dev` não sobe: `next.config.ts` devolve `headers: []` para `/offline` fora de produção e o Next recusa. Para ver o app local, use `next build` e `next start` com as variáveis do Supabase vazias (modo demonstração).
-- A extensão do Chrome não muda a largura da janela de captura, então não gera as capturas de tablet e celular. Para o "antes/depois" por tamanho, o caminho é o Playwright (item C5 do roadmap), com viewports 390, 768 e 1280.
+- A extensão do Chrome não muda a largura da janela. Resolvido na Etapa 8 com `scripts/capturas.mjs` (playwright-core usando o Chrome instalado): capturas em 390, 768 e 1280, claro e escuro.
 
 ## Etapa 1: o que mudou
 
@@ -109,3 +109,11 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 - `Heading` ganhou `as` (tag separada do tamanho) e `id` (âncora). 80 títulos migrados: login e cadastro, site público, Kids, admin, `/verificar`, convite e os de âncora que tinham ficado nas etapas 5e/5f. Telas /l/[token] mantêm o título grande próprio.
 - **Ação sua**: os e-mails só mudam no Supabase quando os `.html` de `packages/db/supabase/templates/` forem colados no painel (docs/tech/emails-do-supabase.md). O APK do Android só muda de cor ao ser regerado; `public/aurevo.apk` não foi tocado.
 - Conferido na tela (desktop, modo demonstração): login e página inicial pública. Kids, admin e `/l` não foram vistos. `pnpm check` 8/8.
+
+## Etapa 8: revisão final
+
+- `scripts/capturas.mjs` (+ `playwright-core` como devDependency, sem baixar navegador): 5 rotas do modo demonstração (/, /entrar, /hoje, /planos, /offline) x 3 tamanhos x 2 temas, em `docs/design/depois/` (30 capturas). Nenhuma tem rolagem lateral.
+- Visto pela primeira vez em celular e tablet: topo do celular com atalhos (Etapa 3), barra de baixo, menu de 96px, Hoje claro e escuro, landing e login. Tudo conforme o desenho.
+- Achado e corrigido: no escuro o cartão "Dinheiro livre" (`--brand-deep` `#0f1520`) sumia no fundo `#151b26`. Agora `#1b2a45`; o teste de contraste (53 casos) segue verde.
+- Offline: nenhuma rota nova; `SHELLS` do `sw.js` não muda. Acessibilidade: contraste coberto por teste; rótulos e `role=progressbar` preservados nas migrações.
+- **Não visto** (sem dados no modo demonstração): telas com conteúdo real de Tarefas, Hábitos, Listas, Dinheiro, Metas, Treinos, Espaços, Kids, admin e `/l/[token]`. Para isso falta um Supabase de teste com a conta mock (C5 completo).
