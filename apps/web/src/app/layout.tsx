@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 // Uma cor só: o script do tema a troca para a do tema escolhido, que pode não ser a do aparelho.
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f3eee2" };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f6f2e8" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // O número de uso único da política de conteúdo: sem ele o navegador não roda o script do tema.

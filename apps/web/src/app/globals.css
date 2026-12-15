@@ -2,42 +2,42 @@
 
 /*
  * Aurevo "Caderno": papel pontilhado, tinta azul e marca-texto.
- * Tokens de docs/design/tokens.json. Use sempre os tokens, nunca valores fixos.
+ * Tokens do Journal 2.0 (docs/design/Aurevo-Journal/tokens-journal.json, com a Newsreader no lugar da Georgia). Use sempre os tokens, nunca valores fixos.
  */
 :root {
   /* Claro é o padrão; a pessoa pode escolher Escuro ou Automático em Perfil. */
   color-scheme: light;
-  --surface-100: light-dark(#f3eee2, #151a23);
-  --surface-200: light-dark(#fffdf7, #1e2532);
-  --surface-300: light-dark(#ebe4d3, #2a3243);
-  --line: light-dark(#d8cdb4, #394357);
-  --line-strong: light-dark(#8a7e62, #7c8aa6);
-  --ink: light-dark(#1b2430, #efe8d8);
-  --ink-muted: light-dark(#4a5265, #bdb7a8);
-  --ink-subtle: light-dark(#5a6173, #a8a394);
-  --brand: light-dark(#2747a8, #a3b8ff);
-  --on-brand: light-dark(#fffdf7, #151a23);
-  --brand-soft: light-dark(#e4e9f6, #2a3558);
-  --brand-soft-ink: light-dark(#1d3787, #d3ddff);
-  --brand-deep: light-dark(#1b2430, #0f131b);
-  --on-brand-deep: #f3eee2;
-  --on-brand-deep-muted: #cfc8b6;
-  --aura: light-dark(#f2d45c, #f2d45c);
-  --on-aura: #1b2430;
-  --positive: light-dark(#1f6b45, #6fd3a2);
+  --surface-100:light-dark(#f6f2e8, #151b26);
+  --surface-200:light-dark(#fffdf7, #202a39);
+  --surface-300:light-dark(#ece6d6, #2b3649);
+  --line:light-dark(#ded9ca, #394657);
+  --line-strong:light-dark(#857a60, #7c8aa6);
+  --ink:light-dark(#20304a, #f3eddf);
+  --ink-muted:light-dark(#525a66, #b8bdc8);
+  --ink-subtle:light-dark(#5e6571, #a9aeb9);
+  --brand:light-dark(#31549a, #adc3ff);
+  --on-brand:light-dark(#fffdf7, #151b26);
+  --brand-soft:light-dark(#e8edf7, #2e4060);
+  --brand-soft-ink:light-dark(#243f7c, #d3ddff);
+  --brand-deep:light-dark(#213453, #0f1520);
+  --on-brand-deep:#f6f2e8;
+  --on-brand-deep-muted:#ced9ee;
+  --aura:light-dark(#f3d66e, #f3d66e);
+  --on-aura:#20304a;
+  --positive:light-dark(#357454, #91d9b3);
   --negative: light-dark(#a3302b, #ff9a8f);
-  --warning: light-dark(#6d4a00, #f2d45c);
-  --warning-soft: light-dark(#f8e9a6, #453a12);
+  --warning:light-dark(#6d4a00, #f3d66e);
+  --warning-soft:light-dark(#faebae, #493f25);
   --info: light-dark(#1d4a94, #9cc2ff);
-  --info-soft: light-dark(#e4e9f6, #1f3052);
+  --info-soft:light-dark(#e8edf7, #1f3052);
   --space-couple: light-dark(#942a59, #ffa3c8);
   --space-couple-soft: light-dark(#f7e1ea, #43203a);
   --space-family: light-dark(#1a5d61, #7fd8dc);
   --space-family-soft: light-dark(#ddece9, #143a3d);
   /* Pautas das listas e pontos do papel. */
-  --rule: light-dark(#c9d3ea, #35405a);
-  --dot: light-dark(#cbbfa4, #2e3749);
-  --note: light-dark(#f8e9a6, #453a12);
+  --rule:light-dark(#d4dcec, #35405a);
+  --dot:light-dark(#d3cdbe, #344052);
+  --note:light-dark(#faebae, #493f25);
 }
 
 :root[data-theme="dark"] {
@@ -81,14 +81,17 @@
   --font-sans: var(--font-plex), system-ui, sans-serif;
   --font-display: var(--font-newsreader), Georgia, serif;
 
-  /* Cantos de papel: quase retos. */
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 6px;
+  /* Cantos do Journal: campos e botões 8px, cartões 11px, folhas e diálogos 15px. */
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 11px;
+  --radius-2xl: 15px;
 
-  --shadow-sm: 0 2px 0 var(--line);
-  --shadow-md: 0 8px 18px rgb(27 36 48 / 0.16);
+  /* Rótulos pequenos em caixa alta ("TAREFAS"). */
+  --tracking-label: 0.14em;
+
+  --shadow-sm: 0 2px 0 color-mix(in srgb, var(--line) 55%, transparent);
+  --shadow-md: 0 8px 18px rgb(32 48 74 / 0.16);
 
   --animate-pop: pop 360ms cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-rise: rise 220ms ease-out both;
@@ -212,7 +215,7 @@ body {
     animation: sheet-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
   .modal::backdrop {
-    background: rgb(15 20 30 / 0.55);
+    background: rgb(16 27 45 / 0.55);
   }
   .modal[open]::backdrop {
     animation: fade-in 0.2s ease-out;

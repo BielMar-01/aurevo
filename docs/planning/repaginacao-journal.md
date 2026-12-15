@@ -5,7 +5,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | Etapa | O que | Estado |
 |---|---|---|
 | 0 | Base de verificação: teste de contraste dos tokens, captura "antes" | feita (2026-12-15) |
-| 1 | Tokens do Journal em `globals.css`, `tokens.json`, `themeColor`, `appearance.ts` | a fazer |
+| 1 | Tokens do Journal em `globals.css` (cores, raios 8/10/11/15px, sombras, `tracking-label`), `themeColor`, `appearance.ts`, `manifest` | feita (2026-12-15) |
 | 2 | Primitivas em `components/ui/` (Button, Card, Note, Label, Field, Chip, Tabs, Progress, Mark, Heading) | a fazer |
 | 3 | Casca e navegação (`app-nav`, layout `(app)`) | a fazer |
 | 4 | Modais, folhas, toasts, estado offline | a fazer |
@@ -23,3 +23,11 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 
 - `next dev` não sobe: `next.config.ts` devolve `headers: []` para `/offline` fora de produção e o Next recusa. Para ver o app local, use `next build` e `next start` com as variáveis do Supabase vazias (modo demonstração).
 - A extensão do Chrome não muda a largura da janela de captura, então não gera as capturas de tablet e celular. Para o "antes/depois" por tamanho, o caminho é o Playwright (item C5 do roadmap), com viewports 390, 768 e 1280.
+
+## Etapa 1: o que mudou
+
+- Paleta do Journal 2.0 nos tokens existentes (papel `#f6f2e8`, folha `#fffdf7`, tinta `#20304a`, azul `#31549a`, marca-texto `#f3d66e`, tinta escura `#213453`; escuro `#151b26`/`#202a39`). Os nomes dos tokens não mudaram, então todas as telas herdam a cor sem edição.
+- Forma: `--radius-md` 8px, `-lg` 10px, `-xl` 11px, `-2xl` 15px (antes 4 a 6px); sombra do cartão mais leve; novo `tracking-label` (0,14em) para os rótulos em caixa alta.
+- Newsreader e IBM Plex mantidas. Teste de contraste (53 casos) passou sem ajustar nada; `pnpm check` 8/8.
+- Fica para a Etapa 7: cores fixas fora do app (templates de e-mail do Supabase, `share-card.ts`, `icon.svg`, ícones PWA, `apps/android`) e as ilustrações de `art.tsx`, que têm cor própria de figurinha.
+- Conferido na tela (desktop): Hoje e Tarefas, claro e escuro. Tablet e celular ainda sem captura.

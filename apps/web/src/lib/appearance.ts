@@ -14,7 +14,7 @@ export type TextSize = keyof typeof TEXT_SIZES;
 export const MOTIONS = { auto: "Automático", full: "Ligadas", reduced: "Reduzidas" } as const;
 export type Motion = keyof typeof MOTIONS;
 /** Cor da barra do navegador em cada tema. */
-const BAR = { light: "#f3eee2", dark: "#151a23" };
+const BAR = { light: "#f6f2e8", dark: "#151b26" };
 
 /** Roda no <head>, antes do React. */
 export const APPEARANCE_SCRIPT = `(function(){try{
