@@ -41,3 +41,18 @@ Referência: `Aurevo-Lab/journal.css` e `lab.css` (nunca editados). Estado atual
 - **Componentes**: `components/ui/` (já tem Button, Card, Note, Label, Heading, Mark, Progress, Chip, Badge, Tabs, RuledTextarea) + novos: `Sidebar`, `AppHeader`, `BottomBar`, `QuickMenu`, `IndexDialog`, `Gallery`/`Tile`, `Row` (a linha `.rule`), `Stat` (rótulo + número + barra), `Cover`, `Digit`, `PageState`.
 - **Regra**: tela nunca escreve cor, raio ou fonte direto; usa token ou componente. Teste de contraste (53 casos) continua guardando as cores.
 - **Temas**: claro e escuro por `data-theme` (já existe) + preferência do sistema; texto maior e movimento reduzido preservados.
+
+## Catálogo das peças (R3)
+
+Todas em `apps/web/src/components/ui/` e exportadas por `ui/index.ts`; usam só tokens (nada de cor ou medida solta) e têm teste em `ui.test.ts`.
+
+| Peça | Uso | Lab |
+|---|---|---|
+| `Subtitle` | linha em itálico sob o título | `.sub` |
+| `Row` + `RowList` | linha de lista: controle, ilustração, título, apoio, ações; quebra em 2 linhas abaixo de 560px; `done` risca | `.rule` |
+| `Gallery` + `Tile` | grade de ilustrações (3 por linha no celular, `auto-fill` de 115px acima); `Tile` vira botão ou link com `as` | `.gallery`, `.tile` |
+| `StatGrid` + `Stat` | 3 cartões-resumo; no celular o primeiro ocupa a linha; `tone="deep"` é o marinho; barra e ação opcionais | `.three` |
+| `Cover` | capa marinha com título e palavra em destaque amarelo | `.cover` |
+| `PageState` | `empty`, `error` (role alert, com ação), `offline` (bilhete) e `loading` (esqueleto); `EmptyState` e `error.tsx` já usam | Vazio/Erro/Offline/Carregando |
+
+Já existiam e ficam: `Button`, `Card`, `Note`, `Label`, `Heading`, `Mark`, `Progress`, `Chip`, `Badge`, `Tabs`, `RuledTextarea`. O diálogo (`Modal`) já é folha de baixo abaixo de 560px com a faixa amarela no topo; o aviso (`UndoToast`) agora é marinho com filete amarelo, acima da barra de baixo e da área segura.

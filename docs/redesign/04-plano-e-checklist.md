@@ -28,7 +28,7 @@ Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila o
 - [x] R0 Base de verificação: gabarito do Lab e `scripts/comparar-lab.mjs` (9 larguras x 2 temas); ambiente com dados (D5) **dispensado por você em 2026-12-15**: as telas com dados serão conferidas em produção só com sua liberação ou no fim (R11)
 - [x] R1 Tokens e Design System: fontes Georgia + Segoe UI (sem download), `--breakpoint-nav` 1000px, `--breakpoint-sheet` 560px, `--size-touch` 44px, movimento, áreas seguras; `design/tokens.test.ts`; `pnpm check` 8/8. O `docs/design/tokens.json` é da paleta antiga e não serve de gabarito; o teste lê o `globals.css`
 - [x] R2 Casca e navegação: menu lateral com grupos (≥1000px, recolhe para 76px e lembra), "Novo registro", Índice com busca (`menu-dialog.tsx`, 6 capítulos, teste de alcance das telas), cabeçalho com caminho, Buscar, Avisos, Tema e Perfil, barra de baixo com Menu; `scripts/verificar-casca.mjs` e matriz de larguras sem problemas; e2e adaptados (não rodados: pedem banco de teste)
-- [ ] R3 Primitivas, modais e estados
+- [x] R3 Primitivas, modais e estados: Subtitle, Row, Gallery/Tile, Stat/StatGrid, Cover e PageState (catálogo em `02-design-system.md`), aviso no estilo do Lab, teste; conferidas numa página provisória (320, 390, 1440, claro e escuro, sem rolagem lateral); as telas passam a usá-las a partir da R4
 - [ ] R4 Meu dia 1 (Hoje, Tarefas, Rotinas, Agenda, Assinar, Importar)
 - [ ] R5 Meu dia 2 (Listas, Hábitos, Metas, Foco, Resumo, Revisão)
 - [ ] R6 Finanças (6 telas)

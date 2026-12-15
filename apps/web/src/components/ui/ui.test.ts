@@ -1,7 +1,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Badge, Button, buttonClass, Card, Chip, Heading, Label, Mark, Note, Progress, Tabs } from "./index";
+import { Badge, Button, buttonClass, Card, Chip, Cover, Gallery, Heading, Label, Mark, Note, PageState, Progress, Row, RowList, Stat, StatGrid, Subtitle, Tabs, Tile } from "./index";
 
 describe("design system: primitivas", () => {
   it("Button não envia formulário por engano e aceita variantes", () => {
@@ -64,5 +64,51 @@ describe("design system: primitivas", () => {
     expect(out).toContain('aria-label="Ver por área"');
     expect(out.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(out).toMatch(/aria-pressed="true"[^>]*>Trabalho/);
+  });
+});
+
+describe("design system: peças da repaginação", () => {
+  it("Subtitle é itálico serifado", () => {
+    expect(html(h(Subtitle, null, "Bom dia"))).toMatch(/^<p class="font-display[^"]*italic"/);
+  });
+
+  it("Row mostra título, apoio, controles e risca o que está feito", () => {
+    const row = html(h(RowList, null, h(Row, { title: "Treino", meta: "18:30", done: true, leading: h("input", { type: "checkbox" }), trailing: h("button", null, "Editar") })));
+    expect(row).toMatch(/^<ul/);
+    expect(row).toContain("line-through");
+    expect(row).toContain("18:30");
+    expect(row).toContain("Editar");
+    expect(html(h(Row, { title: "Sem ilustração" }))).not.toContain("<svg");
+  });
+
+  it("Gallery e Tile: grade e item com ilustração e nome", () => {
+    const out = html(h(Gallery, null, h(Tile, { art: "plant", label: "Pet" })));
+    expect(out).toContain("grid-cols-3");
+    expect(out).toContain("Pet");
+    expect(html(h(Tile, { as: "button", art: null, label: "Sem arte", type: "button" }))).toMatch(/^<button/);
+  });
+
+  it("Stat mostra rótulo, número, nota, barra e ação; deep usa o cartão marinho", () => {
+    const out = html(
+      h(StatGrid, null, h(Stat, { label: "Tarefas", value: "1 / 5", progress: { value: 1, max: 5, label: "Tarefas feitas" }, action: h("a", { href: "/tarefas" }, "Ver tarefas"), tone: "deep" })),
+    );
+    expect(out).toContain("card-deep");
+    expect(out).toContain('role="progressbar"');
+    expect(out).toContain("Ver tarefas");
+    expect(out).toContain("1 / 5");
+  });
+
+  it("Cover leva título com destaque e rótulo", () => {
+    const out = html(h(Cover, { label: "Treinos", title: "Seu diário de", accent: "treinos" }));
+    expect(out).toContain("<h1");
+    expect(out).toContain(">treinos</em>");
+    expect(out).toContain("Treinos");
+  });
+
+  it("PageState: erro avisa com alert, offline com status, vazio sem papel, carregando é esqueleto", () => {
+    expect(html(h(PageState, { kind: "error" }, "Falhou"))).toContain('role="alert"');
+    expect(html(h(PageState, { kind: "offline" }, "Sem rede"))).toContain('role="status"');
+    expect(html(h(PageState, { kind: "empty" }, "Nada"))).not.toContain("role=");
+    expect(html(h(PageState, { kind: "loading" }))).toContain("Carregando");
   });
 });
