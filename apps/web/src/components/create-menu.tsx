@@ -25,7 +25,7 @@ import { sharedSpacesIn } from "@/app/(app)/hoje/spaces";
 import { NewPlanForm } from "@/app/(app)/treinos/plan-form";
 import { AddItemForm, suggestionsFor } from "@/app/(app)/listas/add-item-form";
 import { openEntry } from "@/lib/entry-modal";
-import { transact } from "@/lib/offline/db";
+import { peek } from "@/lib/offline/db";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { SelectField } from "./fields";
 import { Modal } from "./modal";
@@ -117,7 +117,7 @@ async function currentUser(): Promise<string | null> {
   } catch {
     // Sem rede: segue com o que o aparelho guarda.
   }
-  return (await transact(() => undefined).catch(() => null))?.userId ?? null;
+  return (await peek().catch(() => null))?.userId ?? null;
 }
 
 const NEEDS_LOGIN = "Não consegui abrir os seus dados. Entre na sua conta e tente de novo.";

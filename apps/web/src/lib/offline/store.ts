@@ -11,7 +11,7 @@ import {
   type TimerConfig,
   type TodayData,
 } from "@aurevo/core";
-import { transact, type LocalState } from "./db";
+import { peek, transact, type LocalState } from "./db";
 import { reportError } from "../report-error";
 import { forgetOfflineShell } from "./service-worker";
 
@@ -299,7 +299,7 @@ export async function beginTimer(id: string, config: TimerConfig) {
 }
 
 export async function hasActiveWorkout() {
-  const local = await transact(() => undefined);
+  const local = await peek("workout", "timer");
   return Boolean(local?.workout || local?.timer);
 }
 
@@ -335,7 +335,7 @@ export async function clearLocalData() {
 }
 
 export async function pendingCount() {
-  const local = await transact(() => undefined);
+  const local = await peek("queue");
   return local?.queue.length ?? 0;
 }
 
