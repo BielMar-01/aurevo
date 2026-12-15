@@ -17,13 +17,25 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { menuClosed, setMenuClosed, subscribeAppearance } from "@/lib/appearance";
-import { CreateMenu } from "./create-menu";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
+
+/**
+ * O menu "+" traz os formulários (e as ilustrações), que só servem quando ele abre: fora da primeira
+ * carga. Em repouso o navegador baixa o arquivo, para o service worker guardá-lo e o "+" abrir sem
+ * internet (criar tarefa offline é uma regra do app).
+ */
+const loadCreateMenu = () => import("./create-menu").then((module) => module.CreateMenu);
+const CreateMenu = dynamic(loadCreateMenu);
+const whenIdle = (task: () => void) =>
+  typeof window.requestIdleCallback === "function"
+    ? window.requestIdleCallback(task, { timeout: 5000 })
+    : globalThis.setTimeout(task, 2000);
 
 // Ordem da barra inferior: o "+" fica no centro. Treinos, Espaços e Perfil, no celular, no topo.
 const ITEMS = [
@@ -48,6 +60,7 @@ export function AppNav() {
   const pathname = usePathname();
   const closed = useSyncExternalStore(subscribeAppearance, menuClosed, () => false);
   const [creating, setCreating] = useState(false);
+  useEffect(() => void whenIdle(() => void loadCreateMenu()), []);
   /** Com o menu recolhido, o nome continua lá para quem usa leitor de tela. */
   const label = closed ? "lg:sr-only" : "";
 

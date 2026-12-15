@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { EntryForm } from "@/app/(app)/lancar/entry-form";
 import {
   closeEntry,
   getEntry,
@@ -79,6 +79,9 @@ function EntryContent({ type, account }: EntryRequest) {
 }
 
 /** O modal de lançamento, disponível em qualquer tela. */
+/** O formulário de lançamento só carrega quando o modal abre (Dinheiro exige internet). */
+const EntryForm = dynamic(() => import("@/app/(app)/lancar/entry-form").then((module) => module.EntryForm));
+
 export function EntryModal() {
   const request = useSyncExternalStore(watchEntry, getEntry, () => null);
   if (!request) return null;
