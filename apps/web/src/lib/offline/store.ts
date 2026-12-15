@@ -12,6 +12,7 @@ import {
   type TodayData,
 } from "@aurevo/core";
 import { peek, transact, type LocalState } from "./db";
+import { shouldWatch, WATCH_MS } from "./watch";
 import { reportError } from "../report-error";
 import { forgetOfflineShell } from "./service-worker";
 
@@ -365,12 +366,26 @@ export function subscribe(owner: string, listener: () => void) {
   window.addEventListener("online", retry);
   window.addEventListener("offline", wentOffline);
   document.addEventListener("visibilitychange", visible);
+  // Reenvio: ações na fila ou uma sincronização que falhou voltam a tentar a cada 30 s.
   const timer = window.setInterval(() => {
-    // Com Casal ou Família, outras pessoas também mudam as listas: vale buscar com a tela aberta.
-    const data = state.local?.data;
-    const watching = (data?.couple || data?.family) && document.visibilityState === "visible";
-    if (state.local?.queue.length || state.status !== "idle" || watching) retry();
+    if (state.local?.queue.length || state.status !== "idle") retry();
   }, RETRY_MS);
+  // Casal e Família: outras pessoas também mudam as listas, então com a tela aberta pergunta "mudou?"
+  // em intervalo curto (resposta leve, 304). Ver watch.ts.
+  const watcher = window.setInterval(() => {
+    const data = state.local?.data;
+    if (
+      shouldWatch({
+        shared: Boolean(data?.couple || data?.family),
+        visible: document.visibilityState === "visible",
+        online: navigator.onLine,
+        status: state.status,
+        queued: state.local?.queue.length ?? 0,
+      })
+    ) {
+      retry();
+    }
+  }, WATCH_MS);
 
   // Um canal só, mesmo com a tela e o "+" ouvindo ao mesmo tempo.
   if (!channel) {
@@ -386,6 +401,7 @@ export function subscribe(owner: string, listener: () => void) {
     window.removeEventListener("offline", wentOffline);
     document.removeEventListener("visibilitychange", visible);
     window.clearInterval(timer);
+    window.clearInterval(watcher);
     if (listeners.size === 0) {
       channel?.close();
       channel = null;
