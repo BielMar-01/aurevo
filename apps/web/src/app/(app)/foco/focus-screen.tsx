@@ -1,6 +1,7 @@
 "use client";
 
 import { Heading } from "@/components/ui";
+import { TaskTabs } from "../tarefas/task-tabs";
 import {
   FOCUS_MAX_MINUTES,
   FOCUS_PRESETS,
@@ -89,6 +90,7 @@ export function FocusScreen({ userId }: { userId: string }) {
   return (
     <>
       <PageHeader title="Foco" />
+      <TaskTabs current="/foco" />
       <div className="mx-auto max-w-md">
         {run ? (
           <section aria-label="Foco em andamento" className="card text-center">

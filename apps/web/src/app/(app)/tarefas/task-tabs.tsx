@@ -1,24 +1,20 @@
 const TABS = [
   { href: "/tarefas", label: "Tarefas" },
-  { href: "/listas", label: "Listas" },
+  { href: "/tarefas/rotinas", label: "Rotinas" },
   { href: "/agenda", label: "Agenda" },
+  { href: "/listas", label: "Listas" },
+  { href: "/foco", label: "Foco" },
+  { href: "/resumo", label: "Resumo" },
+  { href: "/resumo/revisao", label: "Revisão semanal" },
 ] as const;
 
-/** As duas partes da tela Tarefas. */
+/** As partes de "Meu dia" que andam juntas (abas do Aurevo-Lab), no alto de Tarefas, Agenda e Listas. */
 export function TaskTabs({ current }: { current: (typeof TABS)[number]["href"] }) {
   return (
-    <nav
-      aria-label="Tarefas, listas e agenda"
-      className="mx-auto mb-4 grid max-w-2xl grid-cols-3 gap-1 rounded-full bg-surface-300 p-1"
-    >
+    <nav aria-label="Tarefas, listas e agenda" className="mb-4 flex flex-wrap gap-1.5">
       {TABS.map((tab) => (
         // Navegação completa: sem rede, o service worker entrega a tela guardada.
-        <a
-          key={tab.href}
-          href={tab.href}
-          aria-current={tab.href === current ? "page" : undefined}
-          className={`flex min-h-11 items-center justify-center rounded-full font-semibold ${tab.href === current ? "bg-surface-200 text-ink shadow-sm" : "text-ink-muted"}`}
-        >
+        <a key={tab.href} href={tab.href} aria-current={tab.href === current ? "page" : undefined} className="chip">
           {tab.label}
         </a>
       ))}

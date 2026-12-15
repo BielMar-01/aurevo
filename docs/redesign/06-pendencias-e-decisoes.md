@@ -49,3 +49,10 @@ D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com
 - O Índice não traz Administração nem as telas públicas/de acesso (admin tem layout próprio; as públicas não são de quem está conectado). Telas com parâmetro abrem pela tela-mãe. Diário, Devocional e Atlas entram na R10.
 - Efeito da troca de fonte (R1): o título nível 1 em 42px estourava 7px a 320px; agora é fluido (`clamp`) e quebra palavras longas.
 - Roteiros `e2e/*.mjs` ajustados ao menu novo (botão "Novo registro", Buscar no cabeçalho, menu de 232px, Listas/Agenda com item próprio). **Não rodei:** precisam do banco de teste. Rodar antes de qualquer merge.
+
+## Registro da R4
+
+- Hoje: o cartão Dinheiro livre saiu de dentro do painel de dinheiro e foi para o topo (`today-summary.tsx`, usa o mesmo `useMoneySummary`); o painel segue com alertas, orçamento e contas a vencer (`free={false}`). O cálculo (RN-068/069) abre num diálogo ("Ver o cálculo"); antes era um `<details>`. Os roteiros e2e de dinheiro que abrem esse `<details>` precisam ser ajustados quando rodarem.
+- Abas de "Meu dia": Tarefas, Rotinas, Agenda, Listas, Foco, Resumo, Revisão semanal (o Lab não tem Listas nas abas; mantida para não tirar o acesso). A tela de Listas dizia "Tarefas" no título; corrigido.
+- **Não feito, por depender de dados reais para validar** (o modo demonstração só mostra Hoje): trocar as linhas de `TaskRows`/`TodayHabits` por `Row` com ilustração e caixa quadrada; "Agenda" por dia ao lado de Prioridades em Hoje; "Lembrete para mim" e "Momento de pausa" (não existem no app; só entram se houver dado real). Ao tocar nas linhas, a lógica de fila offline, desfazer e edição precisa ser preservada: fazer com o banco de teste ligado.
+- Cabeçalho: abaixo de 400px o caminho some para os 4 botões caberem.

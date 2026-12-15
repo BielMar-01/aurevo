@@ -151,7 +151,7 @@ export function ListsScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Tarefas" />
+      <PageHeader title="Listas" />
       <TaskTabs current="/listas" />
       <SyncBanner {...banner} />
       {view ? (

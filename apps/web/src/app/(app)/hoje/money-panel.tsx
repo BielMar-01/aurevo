@@ -122,7 +122,7 @@ type State =
  */
 const lastSummary = new Map<string, { etag: string | null; summary: MoneySummary }>();
 
-function useMoneySummary(userId: string) {
+export function useMoneySummary(userId: string) {
   const [state, setState] = useState<State>(() => {
     const known = lastSummary.get(userId);
     return known ? { kind: "ready", summary: known.summary } : { kind: "loading" };
@@ -190,9 +190,11 @@ interface PanelProps {
   userId: string;
   showMoney: boolean;
   showBills: boolean;
+  /** Falso quando o cartão Dinheiro livre já está no topo de Hoje (today-summary.tsx). */
+  free?: boolean;
 }
 
-export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
+export function MoneyPanel({ userId, showMoney, showBills, free = true }: PanelProps) {
   const { state, refresh } = useMoneySummary(userId);
 
   if (state.kind === "loading" || state.kind === "hidden") return null;
@@ -227,7 +229,7 @@ export function MoneyPanel({ userId, showMoney, showBills }: PanelProps) {
           )}
         </div>
       )}
-      {!showMoney ? null : hasAccounts ? (
+      {!showMoney || !free ? null : hasAccounts ? (
         <FreeMoneyCard result={overview} note={`${receivable}${horizonText(overview.horizon)}`} />
       ) : (
         <p className="card">

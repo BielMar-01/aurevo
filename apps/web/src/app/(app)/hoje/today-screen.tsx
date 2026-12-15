@@ -30,6 +30,7 @@ import { ReviewPrompt } from "./review-prompt";
 import { MoneyPanel } from "./money-panel";
 import { NotifyPrompt } from "./notify-prompt";
 import { SyncBanner } from "./sync-banner";
+import { TodaySummary } from "./today-summary";
 import { sharedSpacesIn } from "./spaces";
 import { habitsForToday, TodayHabits } from "./today-habits";
 import { tasksForToday, TodayTasks } from "./today-tasks";
@@ -109,6 +110,18 @@ export function TodayScreen({ userId }: { userId: string }) {
           : 0)
       : null;
 
+  // Os números dos cartões do topo.
+  const dueToday = view && tasks ? tasksForToday(tasks.now, today) : [];
+  const habitsToday = habitsForToday(areaHabits, today);
+  const summaryTasks =
+    view && tasks && shows("tasks")
+      ? { done: dueToday.filter((task) => task.doneAt).length, total: dueToday.length }
+      : undefined;
+  const summaryHabits =
+    view && shows("habits")
+      ? { done: habitsToday.filter((habit) => habit.days.includes(today)).length, total: habitsToday.length }
+      : undefined;
+
   return (
     <>
       {/* A data só aparece no aparelho: a tela guardada pode ser de outro dia. */}
@@ -124,6 +137,7 @@ export function TodayScreen({ userId }: { userId: string }) {
         </div>
       )}
       {view && <AreaChips />}
+      {view && <TodaySummary userId={userId} showMoney={shows("money")} tasks={summaryTasks} habits={summaryHabits} />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
       {training && (
@@ -186,7 +200,7 @@ export function TodayScreen({ userId }: { userId: string }) {
               />
             ),
             money: (shows("money") || shows("bills")) && (
-              <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} />
+              <MoneyPanel userId={userId} showMoney={shows("money")} showBills={shows("bills")} free={false} />
             ),
             lists: shows("lists") && <ListsLink items={view.listItems ?? []} created={view.lists?.length ?? 0} />,
             workouts: shows("workouts") && !training && (

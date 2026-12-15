@@ -272,7 +272,8 @@ body {
   .chip {
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-300 px-4 text-[0.8125rem] font-semibold text-ink-muted;
   }
-  .chip[aria-pressed="true"] {
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"] {
     @apply bg-brand text-on-brand;
   }
   /* Selo: informação curta, sem ação. */

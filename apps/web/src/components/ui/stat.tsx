@@ -4,9 +4,13 @@ import { Label } from "./label";
 import { Progress } from "./progress";
 
 /** Os cartões-resumo do topo de Hoje: 3 em linha; no celular o primeiro ocupa a linha toda e os outros dois dividem a de baixo. */
-export function StatGrid({ children }: { children: ReactNode }) {
+export function StatGrid({ children, columns = 3 }: { children: ReactNode; columns?: 2 | 3 }) {
   return (
-    <div className="mb-4 grid grid-cols-2 gap-2.5 sheet:gap-4 nav:grid-cols-3 [&>:first-child]:col-span-2 nav:[&>:first-child]:col-span-1">
+    <div
+      className={`mb-4 grid grid-cols-2 gap-2.5 sheet:gap-4 ${
+        columns === 3 ? "nav:grid-cols-3 [&>:first-child]:col-span-2 nav:[&>:first-child]:col-span-1" : ""
+      }`}
+    >
       {children}
     </div>
   );

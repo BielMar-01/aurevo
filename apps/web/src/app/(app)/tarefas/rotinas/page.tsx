@@ -24,7 +24,7 @@ export default async function RoutinePage() {
   return (
     <>
       <PageHeader title="Tarefas" />
-      <TaskTabs current="/tarefas" />
+      <TaskTabs current="/tarefas/rotinas" />
       <RoutineBuilder userId={data.claims.sub} />
     </>
   );

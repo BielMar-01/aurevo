@@ -1,6 +1,6 @@
-import { Search } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Mark } from "@/components/ui/mark";
+import { Subtitle } from "@/components/ui/subtitle";
 
 const part = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "America/Sao_Paulo" });
@@ -36,15 +36,7 @@ export function HojeHeader({ shown, name, pending }: Props) {
   const now = new Date();
   return (
     <header className="mb-5">
-      {/* Navegação completa: a busca também abre sem rede. */}
-      <a
-        href="/busca"
-        aria-label="Buscar"
-        className="float-right mt-1 flex size-11 items-center justify-center rounded-full border border-line-strong bg-surface-200"
-      >
-        <Search aria-hidden className="size-5" />
-      </a>
-      <h1 className="font-display text-[44px] leading-[48px] font-semibold">
+      <h1 className="font-display text-[clamp(2rem,10vw,2.75rem)] leading-[1.1] font-semibold break-words">
         <span className="sr-only">Hoje{shown && ", "}</span>
         {shown ? (
           <>
@@ -58,10 +50,10 @@ export function HojeHeader({ shown, name, pending }: Props) {
         )}
       </h1>
       {shown && pending !== null && (
-        <p className="mt-1 font-display text-lg text-ink-muted italic">
+        <Subtitle className="mt-1 !mb-0">
           {greeting(now)}
           {name ? `, ${name}` : ""}. {summary(pending)}
-        </p>
+        </Subtitle>
       )}
     </header>
   );

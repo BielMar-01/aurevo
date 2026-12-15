@@ -1,6 +1,7 @@
 "use client";
 
 import { Heading } from "@/components/ui";
+import { TaskTabs } from "../tarefas/task-tabs";
 import { dueAtFromDay, dueStatus, formatBRL, inArea, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
 import { useEffect, useState } from "react";
 import { AreaChips } from "@/components/area-chips";
@@ -89,6 +90,7 @@ export function WeekScreen({ userId }: { userId: string }) {
   return (
     <>
       <PageHeader title="Resumo da semana" />
+      <TaskTabs current="/resumo" />
       <SyncBanner {...banner} />
       {review ? (
         <div className="mx-auto flex max-w-2xl flex-col gap-4">

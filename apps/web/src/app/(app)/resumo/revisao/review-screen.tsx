@@ -1,6 +1,7 @@
 "use client";
 
 import { Heading } from "@/components/ui";
+import { TaskTabs } from "../../tarefas/task-tabs";
 import { inArea, reviewOverdue, snoozeOptions, weekReview } from "@aurevo/core";
 import { ArrowLeft, ArrowRight, Check, PartyPopper } from "lucide-react";
 import { useState } from "react";
@@ -41,6 +42,7 @@ export function ReviewScreen({ userId }: { userId: string }) {
     return (
       <>
         <PageHeader title="Revisão da semana" />
+      <TaskTabs current="/resumo/revisao" />
         <SyncBanner {...banner} />
         <NoDataState loading={loading} />
       </>
@@ -51,6 +53,7 @@ export function ReviewScreen({ userId }: { userId: string }) {
     return (
       <>
         <PageHeader title="Revisão da semana" />
+      <TaskTabs current="/resumo/revisao" />
         <div className="mx-auto max-w-2xl">
           <section className="sticky-note text-center">
             <PartyPopper aria-hidden className="mx-auto size-10" />
@@ -70,6 +73,7 @@ export function ReviewScreen({ userId }: { userId: string }) {
   return (
     <>
       <PageHeader title="Revisão da semana" />
+      <TaskTabs current="/resumo/revisao" />
       <SyncBanner {...banner} />
       <div className="mx-auto max-w-2xl">
         <AreaChips />

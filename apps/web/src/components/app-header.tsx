@@ -41,13 +41,14 @@ export function AppHeader() {
       >
         <PanelLeft aria-hidden className="size-5" strokeWidth={1.75} />
       </button>
-      <p className="min-w-0 flex-1 truncate text-[0.8125rem] text-ink-muted">
+      <p className="hidden min-w-0 flex-1 truncate text-[0.8125rem] text-ink-muted min-[400px]:block">
         {where ? (
           <>
             {where.chapter} / <span className="text-ink">{where.label}</span>
           </>
         ) : null}
       </p>
+      <span aria-hidden className="flex-1 min-[400px]:hidden" />
       <Link href="/busca" aria-label="Buscar" className={button}>
         <Search aria-hidden className="size-5" strokeWidth={1.75} />
       </Link>
