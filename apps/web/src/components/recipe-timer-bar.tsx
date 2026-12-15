@@ -42,7 +42,7 @@ export function RecipeTimerBar() {
           <div
             key={timer.id}
             role={done ? "alert" : undefined}
-            className={`flex items-center gap-3 rounded-md border p-3 shadow-md ${done ? "border-brand bg-note" : "border-line-strong bg-surface-200"}`}
+            className={`flex items-center gap-3 rounded-md border p-3 shadow-md ${done ? "border-l-4 border-brand border-l-aura bg-note" : "border-line-strong bg-surface-200"}`}
           >
             {done ? <BellRing aria-hidden className="size-6 shrink-0 text-brand" /> : <Timer aria-hidden className="size-6 shrink-0 text-brand" />}
             <div className="min-w-0 flex-1">

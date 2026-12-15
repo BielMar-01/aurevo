@@ -8,7 +8,7 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 | 1 | Tokens do Journal em `globals.css` (cores, raios 8/10/11/15px, sombras, `tracking-label`), `themeColor`, `appearance.ts`, `manifest` | feita (2026-12-15) |
 | 2 | Primitivas em `components/ui/` (Button, Card, Note, Label, Heading, Mark, Progress, Chip, Badge, Tabs, RuledTextarea, campos), docs em `docs/design/design-system.md`; `AreaChips`, `WorkBadge` e `PageHeader` já usam | feita (2026-12-15) |
 | 3 | Casca e navegação (`nav-items.ts`, `mobile-bar.tsx`, `app-nav.tsx`, layout `(app)`) | feita (2026-12-15) |
-| 4 | Modais, folhas, toasts, estado offline | a fazer |
+| 4 | Modais (faixa de marca-texto no topo), aviso de desfazer, barra do cronômetro, tela offline | feita (2026-12-15) |
 | 5 | Telas em ondas: 5a Hoje/Tarefas/Hábitos/Agenda, 5b Listas, 5c Dinheiro/Metas, 5d Treinos/Saúde, 5e Espaços/Casa/Foco/Assistente/Resumo, 5f Perfil/Configurações/Busca/Avisos/Lançar | a fazer |
 | 6 | 46 ilustrações novas e 12 mapas musculares (`ArtKey` no core, validação do sync) | a fazer |
 | 7 | Auth, site público, Kids, `/l/[token]`, admin, ícones PWA | a fazer |
@@ -45,3 +45,11 @@ Referência: `docs/design/Aurevo-Journal/` (mock, tokens, ilustrações). Decis�
 - Barra de baixo com cantos de cima arredondados e sombra; item atual do menu lateral com fundo suave além da cor marca-texto. Barra de 5 lugares, "+" no centro, tablet 96px e desktop 248px (recolhível) ficam como estavam.
 - Teste (`nav-items.test.ts`) garante que todo destino é alcançável no celular e que a barra tem 5 lugares com o Criar no centro.
 - Conferido na tela: desktop (menu lateral). O celular só foi conferido pelo HTML gerado (ícones, faixa e links presentes); o navegador bloqueia iframes e não muda a largura, então a conferência visual de 390px e 768px fica para o Playwright (C5).
+
+## Etapa 4: o que mudou
+
+- Modal: faixa de marca-texto de 5px no topo da folha (celular) e da janela (desktop). Comportamento intocado (`<dialog>`, foco, rascunho, voltar, pergunta ao descartar).
+- Aviso de desfazer e cronômetro da receita: marca-texto na lateral (no cronômetro, só quando acaba).
+- `/offline`: refeita com `Card`, `Label`, `Heading` (“Sem *conexão*”) e `buttonClass`. O service worker segue entregando a mesma rota.
+- Esqueletos de carregamento já usam `card` e `rounded-md`, então herdaram os novos tokens sem mudança.
+- Conferido na tela (desktop): modal do Criar e `/offline`. Celular não conferido (ver Etapa 3).
