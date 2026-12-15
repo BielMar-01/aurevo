@@ -27,6 +27,7 @@ export * from "./workout";
 export * from "./workout-session";
 export * from "./workout-timer";
 export * from "./workout-stats";
+export * from "./workout-repeat";
 export * from "./discover";
 export * from "./statement";
 export * from "./agenda";

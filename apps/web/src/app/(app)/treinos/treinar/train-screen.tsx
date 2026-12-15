@@ -3,6 +3,7 @@
 import {
   SHARED_SPACES,
   SHEET_LIMITS,
+  repeatWorkout,
   startWorkout,
   TIMER_KINDS,
   type SavedWorkout,
@@ -47,6 +48,33 @@ function RemoveWorkout({ workout }: { workout: SavedWorkout }) {
   );
 }
 
+/** Começa um treino novo igual a um treino já feito (RN-204). */
+function RepeatWorkout({ workout }: { workout: SavedWorkout }) {
+  const modal = useModal();
+  const [starting, setStarting] = useState(false);
+  if (workout.timer) return null;
+  return (
+    <button
+      type="button"
+      className="button-primary self-start"
+      disabled={starting}
+      onClick={async () => {
+        if (starting) return;
+        setStarting(true);
+        primeAlarm();
+        const next = repeatWorkout(workout, Date.now(), () => crypto.randomUUID());
+        if (!next) return setStarting(false);
+        modal?.close();
+        // Se outra aba já começou um treino, ele fica.
+        if (!(await changeWorkout((current) => current ?? next))) return setStarting(false);
+        window.scrollTo({ top: 0 });
+      }}
+    >
+      Treinar de novo
+    </button>
+  );
+}
+
 function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<string> }) {
   return (
     <section className="card mb-4 py-3">
@@ -74,6 +102,7 @@ function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<
               }
             >
               <Facts items={workoutFacts(workout)} />
+              <RepeatWorkout workout={workout} />
               <ShareButton label="Compartilhar o treino" card={shareCardOf(workout)} />
               <RemoveWorkout workout={workout} />
             </DetailRow>

@@ -2,6 +2,7 @@
 
 import {
   activeExercise,
+  loadSuggestion,
   CATALOG,
   doneCount,
   exerciseGuide,
@@ -17,6 +18,7 @@ import {
   SHEET_LIMITS,
   workoutLogSchema,
   type ActiveExercise,
+  type DoneSet,
   type ActiveSet,
   type ActiveWorkout,
   type Exercise,
@@ -155,6 +157,7 @@ function SetRow({ exercise, set, index, act }: {
 function ExerciseSlide({
   exercise,
   info,
+  before,
   index,
   total,
   act,
@@ -162,6 +165,8 @@ function ExerciseSlide({
 }: {
   exercise: ActiveExercise;
   info: Exercise | undefined;
+  /** O que fez na última vez, para sugerir a carga de hoje (RN-205). */
+  before?: DoneSet[];
   index: number;
   total: number;
   act: Act;
@@ -171,6 +176,8 @@ function ExerciseSlide({
   const done = exercise.sets.filter((s) => s.done).length;
   const all = done === exercise.sets.length;
   const { howTo: summary } = exerciseGuide(exercise.exercise, info?.description);
+  // Só antes de começar o exercício: depois a pessoa já decidiu a carga.
+  const suggestion = done === 0 ? loadSuggestion(before, exercise.sets[0]?.reps) : null;
   const muscles = info?.muscles ?? [exercise.muscle];
   return (
     <section aria-label={exercise.name} className="card flex h-full flex-col py-3">
@@ -189,6 +196,11 @@ function ExerciseSlide({
           </p>
         </div>
       </div>
+      {suggestion && (
+        <p className="mt-2 rounded-md bg-info-soft p-2 text-[0.8125rem] text-info">
+          Na última vez você fez {suggestion.sets === 1 ? "a série" : `as ${suggestion.sets} séries`} com {formatLoad(suggestion.fromG)} na meta. Hoje, tente {formatLoad(suggestion.toG)}.
+        </p>
+      )}
       <div aria-hidden className={`${COLUMNS} mt-3 text-center text-[0.8125rem] text-ink-muted`}>
         <span>Série</span>
         <span>{timed ? "Segundos" : "Repetições"}</span>
@@ -442,6 +454,7 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
             <ExerciseSlide
               exercise={exercise}
               info={exercises.find((e) => e.id === exercise.exercise)}
+              before={last[exercise.exercise]}
               index={index}
               total={workout.exercises.length}
               act={act}
