@@ -222,3 +222,15 @@ export function exerciseGuide(id: string, own?: string | null): ExerciseGuide {
   const text = (own ?? "").trim();
   return { howTo: INFO[id] ?? (text || null), media: MEDIA[id] ?? null };
 }
+
+/** A chave de um exercício: a do catálogo ("supino-reto") ou o id do exercício criado pela pessoa. A mesma regra está no banco. */
+export const EXERCISE_KEY = /^[a-z0-9][a-z0-9-]{0,59}$/;
+
+/** De onde vem a foto própria de um exercício (RN-214): só entrega a quem a guardou. */
+export const exercisePhotoSrc = (id: string) => `/api/exercise-photo?id=${encodeURIComponent(id)}`;
+
+/** Acrescenta o endereço da foto própria aos exercícios que têm uma. */
+export function withPhotos<T extends { id: string }>(exercises: readonly T[], photos: readonly string[] | undefined): (T & { photo?: string })[] {
+  const have = new Set(photos ?? []);
+  return exercises.map((exercise) => (have.has(exercise.id) ? { ...exercise, photo: exercisePhotoSrc(exercise.id) } : exercise));
+}

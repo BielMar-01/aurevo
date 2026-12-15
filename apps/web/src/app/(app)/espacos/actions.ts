@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { removeHabitPhotos, removePhotos } from "@/lib/server/photos";
+import { removeExercisePhotos, removeHabitPhotos, removePhotos } from "@/lib/server/photos";
 import { createClient } from "@/lib/supabase/server";
 
 export interface ActionResult {
@@ -236,7 +236,9 @@ export async function deleteAccount(password: string): Promise<ActionResult> {
   }
   // A foto sai antes: depois de apagada a conta, ninguém mais teria acesso a ela.
   const photosGone =
-    (await removePhotos(supabase, claims.sub)) && (await removeHabitPhotos(supabase, claims.sub));
+    (await removePhotos(supabase, claims.sub)) &&
+    (await removeHabitPhotos(supabase, claims.sub)) &&
+    (await removeExercisePhotos(supabase, claims.sub));
   if (!photosGone) {
     return { error: "Não consegui apagar as suas fotos. A conta não foi excluída. Tente de novo." };
   }

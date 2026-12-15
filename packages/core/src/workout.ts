@@ -43,6 +43,8 @@ export interface Exercise {
   custom?: boolean;
   /** O "como fazer" que a pessoa escreveu no próprio exercício. */
   description?: string;
+  /** O endereço da foto que a pessoa guardou para este exercício, só dela (RN-214). */
+  photo?: string;
 }
 
 type Row = [id: string, name: string, muscles: Muscle[], modalities: Modality[], timed?: "timed"];

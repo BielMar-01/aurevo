@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const PHOTO_BUCKET = "avatars";
 /** Fotos de hábitos: dono/item/arquivo. Quem enxerga o hábito vê a foto dele. */
 export const HABIT_PHOTO_BUCKET = "habit-photos";
+/** Fotos próprias dos exercícios: pessoa/exercício/arquivo. Só quem as guardou alcança (RN-214). */
+export const EXERCISE_PHOTO_BUCKET = "exercise-photos";
 
 /** Apaga os arquivos de uma pasta, menos o que deve ficar. */
 export async function removeFolder(
@@ -33,6 +35,19 @@ export async function removeHabitPhotos(supabase: SupabaseClient, userId: string
     for (const folder of folders.data) {
       const path = `${userId}/${folder.name}`;
       if (!(await removeFolder(supabase, HABIT_PHOTO_BUCKET, path))) return false;
+    }
+  }
+  return false;
+}
+
+/** Todas as fotos de exercícios da pessoa: uma pasta por exercício. */
+export async function removeExercisePhotos(supabase: SupabaseClient, userId: string) {
+  for (let round = 0; round < 50; round++) {
+    const folders = await supabase.storage.from(EXERCISE_PHOTO_BUCKET).list(userId, { limit: 100 });
+    if (folders.error) return false;
+    if (folders.data.length === 0) return true;
+    for (const folder of folders.data) {
+      if (!(await removeFolder(supabase, EXERCISE_PHOTO_BUCKET, `${userId}/${folder.name}`))) return false;
     }
   }
   return false;

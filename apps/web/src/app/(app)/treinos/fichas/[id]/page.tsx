@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { ConfirmDeleteButton } from "@/components/delete-button";
 import { ModalButton } from "@/components/modal";
 import { PageHeader } from "@/components/page-header";
-import { loadExercises, loadPlans } from "@/lib/server/workouts";
+import { loadExercisePhotoIds, loadExercises, loadPlans } from "@/lib/server/workouts";
 import { pageSession } from "../../../dinheiro/money-session";
 import { deletePlan } from "../../actions";
 import { EditPlanForm, NewPlanForm } from "../../plan-form";
@@ -23,6 +23,8 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
   // Excluída, ou deixou de ser compartilhada: volta para a lista.
   if (!plan) redirect("/treinos");
   const exercises = plan.mine && !plan.group ? await loadExercises(session.supabase, session.userId) : [];
+  // As fotos são da pessoa, mesmo numa ficha de outra.
+  const photos = plan.group ? [] : await loadExercisePhotoIds(session.supabase).catch(() => []);
   const parent = plan.parentId ? plans.find((entry) => entry.id === plan.parentId) : undefined;
   const children = plan.group ? plans.filter((entry) => entry.parentId === plan.id) : [];
 
@@ -84,7 +86,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
             Treinar esta ficha
           </a>
         )}
-        {!plan.group && <Sheet planId={plan.id} entries={plan.entries} mine={plan.mine} exercises={exercises} />}
+        {!plan.group && <Sheet planId={plan.id} entries={plan.entries} mine={plan.mine} exercises={exercises} photos={photos} />}
         {plan.mine && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <ModalButton label="Editar ficha" variant="ghost" className="!mt-0">

@@ -3,10 +3,12 @@
 import {
   CATALOG,
   entrySummary,
+  exercisePhotoSrc,
   familyOf,
   MUSCLES,
   SHARED_SPACES,
   variationsOf,
+  withPhotos,
   type Exercise,
   type WorkoutData,
 } from "@aurevo/core";
@@ -73,7 +75,7 @@ function PlanList({ plans }: { plans: Plans }) {
   );
 }
 
-function PlanView({ plan, plans, custom }: { plan: Plans[number]; plans: Plans; custom: WorkoutData["custom"] }) {
+function PlanView({ plan, plans, custom, photos }: { plan: Plans[number]; plans: Plans; custom: WorkoutData["custom"]; photos: string[] }) {
   const parent = plan.parentId ? plans.find((other) => other.id === plan.parentId) : undefined;
   const children = plan.group ? plans.filter((other) => other.parentId === plan.id) : [];
   return (
@@ -125,7 +127,11 @@ function PlanView({ plan, plans, custom }: { plan: Plans[number]; plans: Plans; 
                     <summary className="flex min-h-11 cursor-pointer items-center text-[0.8125rem] font-semibold text-brand">
                       Como fazer
                     </summary>
-                    <ExerciseHowTo id={entry.exercise} description={custom.find((c) => c.id === entry.exercise)?.description} />
+                    <ExerciseHowTo
+                      id={entry.exercise}
+                      description={custom.find((c) => c.id === entry.exercise)?.description}
+                      photo={photos.includes(entry.exercise) ? exercisePhotoSrc(entry.exercise) : undefined}
+                    />
                   </details>
                 </li>
               ))}
@@ -180,7 +186,7 @@ function ExerciseView({ exercise, all }: { exercise: Exercise; all: Exercise[] }
       </div>
       <div className="card flex flex-col gap-3">
         <MuscleFigure muscles={exercise.muscles} className="mx-auto max-w-xs" />
-        <ExerciseHowTo id={exercise.id} description={exercise.description} />
+        <ExerciseHowTo id={exercise.id} description={exercise.description} photo={exercise.photo} />
         <p className="text-[0.8125rem] text-ink-muted">
           Trabalha mais: {MUSCLES[exercise.muscles[0]!]}
         </p>
@@ -212,7 +218,7 @@ export function SavedScreen({ userId }: { userId: string }) {
   const search = useSyncExternalStore(never, readQuery, () => "");
   const { tab, plan: planId, exercise: exerciseId } = parseQuery(search);
   const data = view?.workouts;
-  const all: Exercise[] = [
+  const all: Exercise[] = withPhotos([
     ...CATALOG,
     ...(data?.custom ?? []).map((row) => ({
       id: row.id,
@@ -222,7 +228,7 @@ export function SavedScreen({ userId }: { userId: string }) {
       custom: true,
       ...(row.description ? { description: row.description } : {}),
     })),
-  ];
+  ], data?.photos);
   const plan = planId ? data?.plans.find((entry) => entry.id === planId) : undefined;
   const exercise = exerciseId ? all.find((entry) => entry.id === exerciseId) : undefined;
 
@@ -246,7 +252,7 @@ export function SavedScreen({ userId }: { userId: string }) {
             ) : !data ? (
               <EmptyState>Ainda não há fichas neste aparelho. Conecte-se uma vez para carregar.</EmptyState>
             ) : plan ? (
-              <PlanView plan={plan} plans={data.plans} custom={data.custom} />
+              <PlanView plan={plan} plans={data.plans} custom={data.custom} photos={data.photos ?? []} />
             ) : (
               <PlanList plans={data.plans} />
             )}

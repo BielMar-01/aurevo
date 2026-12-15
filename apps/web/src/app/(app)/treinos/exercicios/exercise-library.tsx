@@ -20,6 +20,7 @@ import { ModalButton } from "@/components/modal";
 import { createExercise, deleteExercise, updateExercise } from "../actions";
 import { EntryForm } from "../entry-form";
 import { ExerciseHowTo } from "../exercise-guide";
+import { ExercisePhotoEditor } from "./exercise-photo-editor";
 import { ExerciseTags, useExerciseFilter } from "../exercise-filter";
 
 const options = (labels: Record<string, string>) =>
@@ -116,7 +117,7 @@ function ExerciseDetails({
   return (
     <>
       <MuscleFigure muscles={exercise.muscles} className="mx-auto max-w-xs" />
-      <ExerciseHowTo id={exercise.id} description={exercise.description} />
+      <ExerciseHowTo id={exercise.id} description={exercise.description} photo={exercise.photo} />
       <Facts
         items={[
           ["Trabalha mais", MUSCLES[exercise.muscles[0]!]],
@@ -124,6 +125,7 @@ function ExerciseDetails({
           ["Modalidade", exercise.modalities.map((m) => MODALITIES[m]).join(", ")],
         ]}
       />
+      <ExercisePhotoEditor exercise={exercise.id} name={exercise.name} hasPhoto={Boolean(exercise.photo)} />
       {plans.length > 0 ? (
         <ModalButton label="Adicionar a uma ficha" title={exercise.name} variant="primary">
           <EntryForm planId={plans[0]!.id} plans={plans} target={{ type: "add", exercise }} />

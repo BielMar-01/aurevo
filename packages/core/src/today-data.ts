@@ -136,6 +136,8 @@ export interface WorkoutData {
     parentId?: string | null;
   }[];
   custom: { id: string; name: string; muscle: Muscle; modality: Modality; description?: string | null }[];
+  /** Os exercícios para os quais a pessoa guardou uma foto (RN-214). Ausente no que foi guardado antes. */
+  photos?: string[];
   /** A última vez de cada exercício, para já vir com a carga. */
   last: LastSets;
   /** Os treinos mais recentes da própria pessoa, do mais novo para o mais antigo. */

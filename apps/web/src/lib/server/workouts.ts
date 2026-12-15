@@ -10,6 +10,7 @@ import {
   type SavedWorkout,
   type SharedSpace,
   type SheetEntry,
+  withPhotos,
   type WorkoutData,
 } from "@aurevo/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -184,9 +185,11 @@ export async function loadWorkoutData(
   userId: string,
   spaces: SharedSpaces,
 ): Promise<WorkoutData> {
-  const [{ plans }, custom, logs] = await Promise.all([
+  const [{ plans }, custom, photos, logs] = await Promise.all([
     loadPlans(supabase, userId, spaces),
     loadCustom(supabase, userId),
+    // Sem as fotos, o resto dos treinos continua valendo.
+    loadExercisePhotoIds(supabase).catch(() => [] as string[]),
     supabase
       .from("workout_logs")
       .select(LOG_COLUMNS)
@@ -209,6 +212,7 @@ export async function loadWorkoutData(
       parentId,
     })),
     custom,
+    photos,
     last: lastSets(workouts),
     recent: workouts.slice(0, RECENT_WORKOUTS),
     week: workouts
@@ -218,9 +222,16 @@ export async function loadWorkoutData(
 }
 
 /** O catálogo mais os exercícios que a pessoa criou. */
+/** Os exercícios para os quais a própria pessoa guardou uma foto (RN-214). A RLS só entrega as dela. */
+export async function loadExercisePhotoIds(supabase: SupabaseClient): Promise<string[]> {
+  const found = await supabase.from("exercise_photos").select("exercise").limit(200);
+  if (found.error) throw new Error("exercise_photos_unavailable");
+  return found.data.map((row) => row.exercise as string);
+}
+
 export async function loadExercises(supabase: SupabaseClient, userId: string): Promise<Exercise[]> {
-  const rows = await loadCustom(supabase, userId);
-  return [
+  const [rows, photos] = await Promise.all([loadCustom(supabase, userId), loadExercisePhotoIds(supabase).catch(() => [])]);
+  return withPhotos([
     ...CATALOG,
     ...rows.map((row) => ({
       id: row.id,
@@ -230,5 +241,5 @@ export async function loadExercises(supabase: SupabaseClient, userId: string): P
       custom: true,
       ...(row.description ? { description: row.description } : {}),
     })),
-  ];
+  ], photos);
 }

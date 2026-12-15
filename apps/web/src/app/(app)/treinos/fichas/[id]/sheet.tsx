@@ -8,8 +8,7 @@ import {
   MUSCLES,
   SHEET_LIMITS,
   type Exercise,
-  type SheetEntry,
-} from "@aurevo/core";
+  type SheetEntry, exercisePhotoSrc } from "@aurevo/core";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { ActionButton } from "@/components/action-button";
@@ -61,11 +60,11 @@ function AddExercise({ planId, exercises }: { planId: string; exercises: Exercis
   );
 }
 
-function EntryDetails({ entry }: { entry: SheetEntry }) {
+function EntryDetails({ entry, photo }: { entry: SheetEntry; photo?: string }) {
   return (
     <>
       <MuscleFigure muscles={CATALOG.find((e) => e.id === entry.exercise)?.muscles ?? [entry.muscle]} className="mx-auto max-w-xs" />
-      <ExerciseHowTo id={entry.exercise} />
+      <ExerciseHowTo id={entry.exercise} photo={photo} />
       <Facts
         items={[
           ["Séries", entry.sets],
@@ -81,6 +80,8 @@ function EntryDetails({ entry }: { entry: SheetEntry }) {
 }
 
 interface Props {
+  /** Os exercícios para os quais a pessoa guardou uma foto (RN-214), mesmo numa ficha que não é dela. */
+  photos?: string[];
   planId: string;
   entries: SheetEntry[];
   mine: boolean;
@@ -88,7 +89,7 @@ interface Props {
   exercises: Exercise[];
 }
 
-export function Sheet({ planId, entries, mine, exercises }: Props) {
+export function Sheet({ planId, entries, mine, exercises, photos = [] }: Props) {
   const [copyId] = useState(() => crypto.randomUUID());
   return (
     <>
@@ -112,7 +113,7 @@ export function Sheet({ planId, entries, mine, exercises }: Props) {
                   </span>
                 }
               >
-                <EntryDetails entry={entry} />
+                <EntryDetails entry={entry} photo={photos.includes(entry.exercise) ? exercisePhotoSrc(entry.exercise) : undefined} />
                 {mine && (
                   <div className="flex flex-wrap items-center gap-2">
                     <ModalButton label="Editar" ariaLabel={`Editar: ${entry.name}`} title={entry.name} variant="ghost" className="!mt-0">

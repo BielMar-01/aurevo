@@ -260,6 +260,7 @@ export function TrainScreen({ userId }: { userId: string }) {
               workout={active}
               custom={data?.custom ?? []}
               last={data?.last ?? {}}
+              photos={data?.photos}
               onFinished={finishedNow}
             />
           </>

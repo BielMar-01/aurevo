@@ -2,6 +2,7 @@
 
 import {
   activeExercise,
+  withPhotos,
   loadSuggestion,
   CATALOG,
   doneCount,
@@ -190,6 +191,16 @@ function ExerciseSlide({
         <div className="min-w-0">
           <p className="text-[0.8125rem] font-semibold text-brand">{muscles.map((m) => MUSCLES[m]).join(" · ")}</p>
           {summary && <p className="mt-1 text-[0.875rem] leading-5 text-ink-muted">{summary}</p>}
+          {info?.photo && (
+            // eslint-disable-next-line @next/next/no-img-element -- foto privada da própria pessoa (RN-214)
+            <img src={info.photo} alt="Minha foto deste exercício"
+              loading="lazy"
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
+              className="mt-2 max-h-40 w-full rounded-md object-contain"
+            />
+          )}
           <p className="mt-1 text-[0.8125rem] text-ink-muted">
             {done} de {exercise.sets.length} feitas ·{" "}
             {exercise.rest_s > 0 ? `descanso ${formatSeconds(exercise.rest_s)}` : "sem descanso"}
@@ -308,10 +319,12 @@ interface Props {
   workout: ActiveWorkout;
   custom: { id: string; name: string; muscle: Exercise["muscles"][number]; modality: Exercise["modalities"][number] }[];
   last: LastSets;
+  /** Os exercícios com foto própria (RN-214). */
+  photos?: string[];
   onFinished: (saved: SavedWorkout) => void;
 }
 
-export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) {
+export function ActiveWorkoutView({ workout, custom, last, photos, onFinished }: Props) {
   const [error, setError] = useState<string>();
   const [finishing, setFinishing] = useState(false);
   // A mudança vale sobre o que está gravado, com a hora do toque.
@@ -321,10 +334,13 @@ export function ActiveWorkoutView({ workout, custom, last, onFinished }: Props) 
       current?.id === workout.id ? reduceWorkout(current, action, now) : current,
     );
   };
-  const exercises: Exercise[] = [
-    ...CATALOG,
-    ...custom.map((c) => ({ id: c.id, name: c.name, muscles: [c.muscle], modalities: [c.modality], custom: true })),
-  ];
+  const exercises: Exercise[] = withPhotos(
+    [
+      ...CATALOG,
+      ...custom.map((c) => ({ id: c.id, name: c.name, muscles: [c.muscle], modalities: [c.modality], custom: true })),
+    ],
+    photos,
+  );
 
   const discard = (question: string) => {
     if (window.confirm(question)) void changeWorkout((current) => (current?.id === workout.id ? null : current));
