@@ -27,6 +27,7 @@ import { SyncBanner } from "../hoje/sync-banner";
 import { TaskTabs } from "../tarefas/task-tabs";
 import { AddItemForm, suggestionsFor } from "./add-item-form";
 import { RecipeSteps } from "./recipe-steps";
+import { RecipePortions } from "./recipe-portions";
 import { RecipeToMarket } from "./recipe-to-market";
 import { Items, AllItems } from "./list-items";
 import { NewListForm, ListOptions } from "./list-options";
@@ -122,6 +123,8 @@ export function ListsScreen({ userId }: { userId: string }) {
   const [list, setList] = useState<string>("market");
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState("");
+  // Porções da receita aberta (RN-210): só de exibição, e volta a 1× ao trocar de lista.
+  const [portions, setPortions] = useState<{ list: string; factor: number }>({ list: "", factor: 1 });
   const fromLink = useSyncExternalStore(subscribeHash, spaceFromLink, () => null);
   const [chosen, setChosen] = useState<SharedSpace | "mine">();
   const { view, waiting, loading, banner } = useOfflineData(userId);
@@ -229,9 +232,16 @@ export function ListsScreen({ userId }: { userId: string }) {
               {itemsOfList(all, current).length > 3 && (
                 <SearchBox label="Buscar nesta lista" value={filter} onChange={setFilter} />
               )}
+              {custom?.recipe && (
+                <RecipePortions
+                  factor={portions.list === custom.id ? portions.factor : 1}
+                  onChange={(factor) => setPortions({ list: custom.id, factor })}
+                />
+              )}
               <Items
                 key={`items-${current}-${space}`}
                 filter={filter}
+                scale={custom?.recipe && portions.list === custom.id ? portions.factor : 1}
                 heading={custom?.recipe ? "Ingredientes" : undefined}
                 priced={priced}
                 items={itemsOfList(all, current)}
@@ -254,6 +264,7 @@ export function ListsScreen({ userId }: { userId: string }) {
                   list={custom}
                   ingredients={itemsOfList(all, custom.id)}
                   everything={all}
+                  scale={portions.list === custom.id ? portions.factor : 1}
                 />
               )}
               {custom?.recipe && <RecipeSteps key={`steps-${custom.id}`} list={custom} />}

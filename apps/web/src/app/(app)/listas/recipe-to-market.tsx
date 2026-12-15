@@ -1,6 +1,6 @@
 "use client";
 
-import { ingredientsForMarket, spaceOf, type ListItem, type UserList } from "@aurevo/core";
+import { ingredientsForMarket, scaleQuantity, spaceOf, type ListItem, type UserList } from "@aurevo/core";
 import { ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { enqueue } from "@/lib/offline/store";
@@ -12,13 +12,15 @@ interface Props {
   ingredients: ListItem[];
   /** Todos os itens de lista, para saber o que já está no Mercado. */
   everything: ListItem[];
+  /** As porções escolhidas (RN-210): o que vai para o Mercado já vem multiplicado. */
+  scale?: number;
 }
 
 /**
  * Leva os ingredientes que faltam para a lista de Mercado (RN-207). Vale o mesmo grupo da receita:
  * uma receita do Casal manda para o Mercado do Casal; uma só sua, para o seu.
  */
-export function RecipeToMarket({ list, ingredients, everything }: Props) {
+export function RecipeToMarket({ list, ingredients, everything, scale = 1 }: Props) {
   const [busy, setBusy] = useState(false);
   const target = spaceOf(list);
   const market = everything.filter((item) => item.list === "market" && !item.doneAt && spaceOf(item) === target);
@@ -40,7 +42,7 @@ export function RecipeToMarket({ list, ingredients, everything }: Props) {
         dueAt: null,
         createdAt: new Date().toISOString(),
         ...(target ? { shared: true, to: target } : {}),
-        ...(line.quantity ? { quantity: line.quantity } : {}),
+        ...(line.quantity ? { quantity: scaleQuantity(line.quantity, scale).text } : {}),
       });
       if (!saved) break;
     }

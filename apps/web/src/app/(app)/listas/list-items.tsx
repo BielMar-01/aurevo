@@ -3,6 +3,7 @@
 /** As linhas de uma lista: cada item, o total e a visão "Todas" que soma os produtos. */
 import {
   allListsSummary,
+  scaleQuantity,
   groupAllLists,
   formatBRL,
   isFixedList,
@@ -99,15 +100,18 @@ interface RowProps {
   priced: boolean;
   waiting: boolean;
   spaces: SharedSpace[];
+  scale?: number;
 }
 
-function ItemRow({ item, priced, waiting, spaces, defer = false }: RowProps) {
+function ItemRow({ item, priced, waiting, spaces, defer = false, scale }: RowProps) {
   const [editing, setEditing] = useState(false);
   const done = Boolean(item.doneAt);
   const StateIcon = done ? SquareCheck : Square;
   // Um item de lista criada muda de quem vê junto com a lista.
   const canShare = isFixedList(item.list) && spaces.length > 0 && !item.author;
-  const details = [item.quantity, item.author && `por ${item.author}`].filter(Boolean).join(" · ");
+  // Só a exibição muda com as porções; o formulário de editar continua com o que foi escrito.
+  const quantity = scale && scale !== 1 ? scaleQuantity(item.quantity, scale).text : item.quantity;
+  const details = [quantity, item.author && `por ${item.author}`].filter(Boolean).join(" · ");
 
   return (
     <li className={`py-2 ${defer ? "defer-row" : ""}`}>
@@ -187,9 +191,11 @@ interface ItemsProps {
   filter?: string;
   /** Título do cartão, como "Ingredientes" numa receita. */
   heading?: string;
+  /** Porções de uma receita: multiplica as quantidades mostradas (RN-210). 1 ou ausente: como foram escritas. */
+  scale?: number;
 }
 
-export function Items({ priced, items, waiting, spaces, purchase, filter, heading }: ItemsProps) {
+export function Items({ priced, items, waiting, spaces, purchase, filter, heading, scale }: ItemsProps) {
   const totals = listTotals(items);
   // O filtro só esconde linhas: os totais e o "limpar marcados" continuam sendo da lista toda.
   const shown = filter?.trim() ? items.filter((item) => matches(item.title, filter)) : items;
@@ -238,6 +244,7 @@ export function Items({ priced, items, waiting, spaces, purchase, filter, headin
             priced={priced}
             waiting={waiting.has(item.id)}
             spaces={spaces}
+            scale={scale}
           />
         ))}
       </ul>
