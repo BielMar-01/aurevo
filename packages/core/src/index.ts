@@ -52,6 +52,7 @@ export * from "./exercise-info";
 export * from "./text";
 export * from "./recipe";
 export * from "./recipe-scale";
+export * from "./recipe-timer";
 export * from "./exercise-variations";
 export * from "./devotional";
 export * from "./couple-day";

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  findDurations,
   MAX_RECIPE_STEP_TEXT,
   MAX_RECIPE_STEP_TITLE,
   MAX_RECIPE_STEPS,
@@ -8,15 +9,17 @@ import {
   newRecipeStepId,
   nextStepTitle,
   oneLine,
+  recipeTimerId,
   saveRecipeStep,
   type RecipeStep,
   type UserList,
 } from "@aurevo/core";
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Timer, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { GrowingText } from "@/components/growing-text";
 import { Modal } from "@/components/modal";
 import { enqueue } from "@/lib/offline/store";
+import { startStepTimer, stopStepTimer, useRecipeTimers } from "@/lib/recipe-timers";
 
 const send = (list: UserList, steps: RecipeStep[]) =>
   enqueue({ id: crypto.randomUUID(), itemId: list.id, type: "setListSteps", steps });
@@ -75,6 +78,36 @@ function StepForm({ list, step, onDone }: { list: UserList; step?: RecipeStep; o
   );
 }
 
+/** Os tempos que o texto do passo menciona, cada um com o seu cronômetro (RN-211). */
+function StepTimers({ list, step }: { list: UserList; step: RecipeStep }) {
+  const running = useRecipeTimers();
+  const durations = findDurations(`${step.title}. ${step.text}`);
+  if (durations.length === 0) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {durations.map((duration) => {
+        const id = recipeTimerId(list.id, step.id, duration.seconds);
+        const on = running.some((timer) => timer.id === id);
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={on}
+            aria-label={`${on ? "Parar" : "Iniciar"} o cronômetro de ${duration.label}: ${step.title}`}
+            onClick={() =>
+              on ? stopStepTimer(id) : startStepTimer({ id, title: `${list.name} · ${step.title}`, seconds: duration.seconds })
+            }
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-semibold ${on ? "bg-brand text-on-brand" : "border border-line-strong text-brand"}`}
+          >
+            <Timer aria-hidden className="size-4" />
+            {on ? `Parar ${duration.label}` : `Cronômetro: ${duration.label}`}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** O passo a passo de uma receita: passos com título e texto, na ordem em que a pessoa quiser. */
 export function RecipeSteps({ list }: { list: UserList }) {
   const steps = list.steps ?? [];
@@ -118,6 +151,7 @@ export function RecipeSteps({ list }: { list: UserList }) {
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold break-words">{step.title}</h3>
                   {step.text && <p className="mt-1 break-words whitespace-pre-wrap">{step.text}</p>}
+                  <StepTimers list={list} step={step} />
                 </div>
               </div>
               <div className="mt-1 flex flex-wrap justify-end">

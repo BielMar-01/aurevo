@@ -7,6 +7,7 @@ import { EntryModal } from "@/components/entry-modal";
 import { ErrorReporter } from "@/components/error-reporter";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
 import { PushResume } from "@/components/push-resume";
+import { RecipeTimerBar } from "@/components/recipe-timer-bar";
 import { UsageTracker } from "@/components/usage-tracker";
 import { UndoToast } from "@/components/undo-toast";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -25,6 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {!demo && <UsageTracker />}
       <AppNav />
       <UndoToast />
+      <RecipeTimerBar />
       <EntryModal />
       <div className="pb-26 sm:pb-0 sm:pl-(--menu-width)">
         {demo && (
