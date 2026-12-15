@@ -2,9 +2,21 @@
 const PAGES = "aurevo-pages-v1"; // o mesmo nome é usado em src/lib/offline/service-worker.ts
 const STATIC = "aurevo-static-v1";
 // Telas que funcionam sem rede. A primeira é a de entrada. Os dados não vão no HTML.
-const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids", "/treinos/treinar", "/busca", "/agenda", "/foco", "/resumo/revisao"];
+const SHELLS = ["/hoje", "/tarefas", "/listas", "/habitos", "/resumo", "/kids", "/treinos/treinar", "/treinos/guardado", "/busca", "/agenda", "/foco", "/resumo/revisao"];
 // Sem rede, as outras telas de Treinos levam para a de treinar, que funciona.
 const TRAIN = "/treinos/treinar";
+// Fichas e Exercícios sem rede: uma tela de leitura, feita com o que está guardado no aparelho.
+const SAVED = "/treinos/guardado";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Para onde levar, sem rede, quem abriu uma tela de Treinos que precisa de internet. null: a de treinar. */
+function savedTarget(pathname) {
+  if (pathname === "/treinos") return SAVED;
+  if (pathname === "/treinos/exercicios") return SAVED + "?aba=exercicios";
+  const plan = /^\/treinos\/fichas\/([^/]+)$/.exec(pathname);
+  if (plan && UUID.test(plan[1])) return SAVED + "?ficha=" + plan[1];
+  return null;
+}
 // O servidor só entrega esta no modo criança, então só existe guardada nele.
 const KIDS = "/kids";
 const OFFLINE = "/offline";
@@ -70,8 +82,11 @@ async function navigate(request) {
     if (pathname !== KIDS && (await pages.match(KIDS))) return Response.redirect(KIDS);
     if (pathname === "/") return Response.redirect(SHELLS[0]);
     const shell = SHELLS.includes(pathname) ? await pages.match(pathname) : undefined;
-    if (!shell && /^\/treinos(\/|$)/.test(pathname) && (await pages.match(TRAIN))) {
-      return Response.redirect(TRAIN);
+    if (!shell && /^\/treinos(\/|$)/.test(pathname)) {
+      // Fichas e Exercícios têm tela de leitura sem rede; as outras partes levam para a de treinar.
+      const saved = savedTarget(pathname);
+      if (saved && (await pages.match(SAVED))) return Response.redirect(saved);
+      if (await pages.match(TRAIN)) return Response.redirect(TRAIN);
     }
     const fallback = shell ?? (await pages.match(OFFLINE));
     if (fallback) return fallback;

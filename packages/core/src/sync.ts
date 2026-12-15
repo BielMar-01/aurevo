@@ -385,7 +385,7 @@ export interface WorkoutData {
     /** Subficha: o id da ficha mãe. */
     parentId?: string | null;
   }[];
-  custom: { id: string; name: string; muscle: Muscle; modality: Modality }[];
+  custom: { id: string; name: string; muscle: Muscle; modality: Modality; description?: string | null }[];
   /** A última vez de cada exercício, para já vir com a carga. */
   last: LastSets;
   /** Os treinos mais recentes da própria pessoa, do mais novo para o mais antigo. */
