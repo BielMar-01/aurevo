@@ -44,7 +44,7 @@ await run(3184, async ({ APP, createUser, signedIn }) => {
 
   // A tela ainda responde: abre o menu de criar.
   await a.goto(`${APP}/hoje`, { waitUntil: "networkidle" });
-  await a.getByRole("button", { name: "Criar" }).click();
+  await a.getByRole("button", { name: /^(Criar|Novo registro)$/ }).click();
   await a.getByRole("dialog").waitFor();
   step("a hidratação funciona com a política nova");
 });

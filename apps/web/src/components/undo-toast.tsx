@@ -10,7 +10,7 @@ export function UndoToast() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 sm:bottom-6 sm:pl-(--menu-width)"
+      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 nav:bottom-6 nav:pl-(--menu-width)"
     >
       {undo && (
         <div

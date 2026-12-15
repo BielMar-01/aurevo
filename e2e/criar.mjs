@@ -9,7 +9,7 @@ await run(3151, async ({ APP, rows, createUser, signedIn }) => {
   await a.emulateMedia({ reducedMotion: "reduce" });
   const top = () => a.getByRole("dialog").last();
   const nav = () => a.getByRole("navigation", { name: "Principal" });
-  const plus = () => nav().getByRole("button", { name: "Criar", exact: true });
+  const plus = () => nav().getByRole("button", { name: /^(Criar|Novo registro)$/ });
   const pick = async (name) => {
     await plus().click();
     await top().getByRole("button", { name, exact: true }).click();
@@ -250,7 +250,7 @@ await run(3151, async ({ APP, rows, createUser, signedIn }) => {
   await guest.context().close();
   const b = await signedIn(B);
   await b.goto(`${APP}/dinheiro`);
-  await b.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar", exact: true }).click();
+  await b.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: /^(Criar|Novo registro)$/ }).click();
   await b.getByRole("dialog").getByRole("button", { name: "Gasto", exact: true }).click();
   await b.getByRole("dialog").getByText("Antes de lançar, cadastre uma conta", { exact: false }).waitFor();
   check((await b.getByText("Uber").count()) === 0, "outra conta não vê nada");

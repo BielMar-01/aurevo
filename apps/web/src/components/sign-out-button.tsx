@@ -58,12 +58,12 @@ export function SignOutButton({ variant = "button", compact = false }: Props) {
         title={menu && compact ? text : undefined}
         className={
           menu
-            ? `flex min-h-11 w-full items-center justify-center gap-3 rounded-md text-on-brand-deep-muted ${compact ? "" : "lg:justify-start lg:px-4"}`
+            ? `flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-on-brand-deep-muted ${compact ? "justify-center" : ""}`
             : "button-ghost gap-2"
         }
       >
         <LogOut aria-hidden className="size-5" strokeWidth={1.75} />
-        <span className={menu ? `sr-only ${compact ? "" : "lg:not-sr-only"}` : undefined}>{text}</span>
+        <span className={menu && compact ? "sr-only" : undefined}>{text}</span>
       </button>
       {error && (
         <p role="alert" className={`mt-2 text-[0.8125rem] ${menu ? "text-aura" : "text-negative"}`}>

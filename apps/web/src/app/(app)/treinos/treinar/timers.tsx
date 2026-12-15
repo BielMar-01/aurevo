@@ -117,7 +117,7 @@ export function Timers({ workout, act }: Props) {
       {left !== null && (
         <section
           aria-label="Descanso"
-          className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-xl items-center justify-between gap-2 rounded-xl border-2 border-brand bg-surface-200 px-3 py-2 shadow-md sm:bottom-4 sm:left-[calc(var(--menu-width)+0.75rem)]"
+          className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-xl items-center justify-between gap-2 rounded-xl border-2 border-brand bg-surface-200 px-3 py-2 shadow-md nav:bottom-4 nav:left-[calc(var(--menu-width)+0.75rem)]"
         >
           <p className="flex min-w-0 flex-col leading-tight font-semibold">
             <span role="status" className="text-[0.8125rem]">

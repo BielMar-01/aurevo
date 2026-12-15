@@ -22,7 +22,7 @@ await run(3163, async ({ APP, rows, createUser, signedIn }) => {
   await tabs.getByRole("link", { name: "Agenda" }).click();
   await a.waitForURL(`${APP}/agenda`);
   await main.getByText("Nada com data nos próximos 30 dias.", { exact: false }).waitFor();
-  check((await a.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Tarefas" }).getAttribute("aria-current")) !== null, "Tarefas continua marcada no menu");
+  check((await a.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Agenda" }).getAttribute("aria-current")) === "page", "Agenda marcada no menu");
   await a.setViewportSize({ width: 360, height: 780 });
   check((await a.evaluate(() => document.documentElement.scrollWidth)) <= 360, "três abas cabem em 360 px");
   await a.setViewportSize({ width: 390, height: 844 });

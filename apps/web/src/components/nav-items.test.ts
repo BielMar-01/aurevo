@@ -1,25 +1,67 @@
+import { readdirSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MOBILE_SHORTCUTS, NAV_ITEMS } from "./nav-items";
+import { BOTTOM_ITEMS, INDEX_CHAPTERS, NAV_GROUPS, isActive, locate } from "./nav-items";
 
-// No celular o topo tem o ícone de Buscar, de Ajustes e de Perfil (mobile-bar.tsx).
-const TOP_BAR = ["/busca", "/configuracoes", "/perfil"];
+const APP = join(__dirname, "..", "app");
+
+/** Endereços de todas as telas (page.tsx) de uma pasta do app, sem os grupos entre parênteses. */
+function pages(dir: string): string[] {
+  const found: string[] = [];
+  const walk = (current: string) => {
+    for (const name of readdirSync(current)) {
+      const path = join(current, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name === "page.tsx") {
+        const parts = relative(dir, current).split(sep).filter((part) => part && !/^\(.*\)$/.test(part));
+        found.push(`/${parts.join("/")}`);
+      }
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+const indexed = INDEX_CHAPTERS.flatMap((chapter) => chapter.routes.map((route) => route.href));
 
 describe("navegação", () => {
-  it("todo destino é alcançável no celular: barra de baixo, ícones do topo ou faixa de atalhos", () => {
-    const shortcuts = MOBILE_SHORTCUTS.map((item) => item.href);
-    for (const { href, wide } of NAV_ITEMS) {
-      expect(!wide || TOP_BAR.includes(href) || shortcuts.includes(href), href).toBe(true);
+  it("toda tela de quem está conectado está no Índice (as com parâmetro abrem pela tela-mãe)", () => {
+    const real = [...pages(join(APP, "(app)")), "/kids", "/kids/parear", "/offline"].filter(
+      (href) => !href.includes("["),
+    );
+    const missing = real.filter((href) => !indexed.includes(href));
+    expect(missing).toEqual([]);
+  });
+
+  it("o Índice não aponta para tela que não existe", () => {
+    const real = new Set([...pages(join(APP, "(app)")), "/kids", "/kids/parear", "/offline"]);
+    expect(indexed.filter((href) => !real.has(href))).toEqual([]);
+  });
+
+  it("todo item do menu e da barra de baixo está no Índice", () => {
+    for (const { href } of [...NAV_GROUPS.flatMap((group) => group.items), ...BOTTOM_ITEMS]) {
+      expect(indexed, href).toContain(href);
     }
   });
 
-  it("a barra de baixo tem 5 lugares, com o Criar no centro", () => {
-    const bar = NAV_ITEMS.filter((item) => !item.wide);
-    expect(bar).toHaveLength(5);
-    expect(bar[2]?.launch).toBe(true);
+  it("a barra de baixo tem 3 destinos (mais Criar e Menu, 5 lugares)", () => {
+    expect(BOTTOM_ITEMS).toHaveLength(3);
   });
 
-  it("não repete destino", () => {
-    const hrefs = NAV_ITEMS.map((item) => item.href);
-    expect(new Set(hrefs).size).toBe(hrefs.length);
+  it("não repete destino no Índice nem no menu", () => {
+    expect(new Set(indexed).size).toBe(indexed.length);
+    const menu = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
+    expect(new Set(menu).size).toBe(menu.length);
+  });
+
+  it("o caminho do cabeçalho acha o capítulo mais específico", () => {
+    expect(locate("/dinheiro/cartoes")).toEqual({ chapter: "Finanças", label: "Cartões" });
+    expect(locate("/treinos/fichas/abc")).toEqual({ chapter: "Treino e saúde", label: "Treinos" });
+    expect(locate("/nao-existe")).toBeUndefined();
+  });
+
+  it("o item do menu fica ativo nas telas filhas, sem confundir prefixos", () => {
+    expect(isActive("/tarefas", "/tarefas/rotinas")).toBe(true);
+    expect(isActive("/hoje", "/hojeamanha")).toBe(false);
   });
 });

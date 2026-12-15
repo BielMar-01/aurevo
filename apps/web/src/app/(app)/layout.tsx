@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { AppHeader } from "@/components/app-header";
 import { AppNav } from "@/components/app-nav";
 import { EntryModal } from "@/components/entry-modal";
 import { ErrorReporter } from "@/components/error-reporter";
-import { MobileBar } from "@/components/mobile-bar";
 import { KidsLockWatcher } from "@/components/kids-lock-watcher";
+import { MenuDialog } from "@/components/menu-dialog";
 import { PushResume } from "@/components/push-resume";
 import { RecipeTimerBar } from "@/components/recipe-timer-bar";
 import { UsageTracker } from "@/components/usage-tracker";
@@ -23,17 +24,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {!demo && <ErrorReporter />}
       {!demo && <UsageTracker />}
       <AppNav />
+      <MenuDialog />
       <UndoToast />
       <RecipeTimerBar />
       <EntryModal />
-      <div className="pb-26 sm:pb-0 sm:pl-(--menu-width)">
+      <div className="pb-26 nav:pb-0 nav:pl-(--menu-width)">
         {demo && (
           <p role="status" className="bg-info-soft px-4 py-2 text-center text-[0.8125rem] text-info">
             Modo demonstração: os dados são de exemplo e nada é salvo.
           </p>
         )}
-        <MobileBar />
-        <main className="mx-auto w-full max-w-[1120px] px-4 pt-3 pb-6 sm:px-6 sm:pt-6 lg:px-10">
+        <AppHeader />
+        <main className="mx-auto w-full max-w-[1120px] px-4 pt-3 pb-6 sm:px-6 sm:pt-6 nav:px-10">
           {children}
         </main>
       </div>

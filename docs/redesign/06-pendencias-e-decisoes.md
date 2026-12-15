@@ -41,3 +41,11 @@ D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com
 - Fontes: Georgia e Segoe UI são do sistema (sem `next/font`); no Android/Mac caem em Noto Serif/Roboto/system-ui. Números da Georgia saem "antigos" (`1.400`), igual ao Lab.
 - O menu lateral do app usa a serifada nos itens; o Lab usa a sem serifa. Ajusta na R2.
 - E-mails regerados com as novas fontes: colar de novo os 6 modelos no painel do Supabase (pendência herdada).
+
+## Registro da R2
+
+- Ponto de virada do menu: 1000px (antes 640 e 1024). De 560 a 999px o tablet usa barra de baixo e o Índice; o menu lateral de 96px acabou.
+- Menu lateral: 232px aberto, 76px recolhido (D2), preferência em `aurevo-menu`. Hábitos, Agenda e Listas têm lugar próprio; Buscar, Avisos, Tema e Perfil foram para o cabeçalho; Resumo, Foco, Assistente e o resto ficam no Índice (D4). `MobileBar` (faixa de atalhos) foi removida.
+- O Índice não traz Administração nem as telas públicas/de acesso (admin tem layout próprio; as públicas não são de quem está conectado). Telas com parâmetro abrem pela tela-mãe. Diário, Devocional e Atlas entram na R10.
+- Efeito da troca de fonte (R1): o título nível 1 em 42px estourava 7px a 320px; agora é fluido (`clamp`) e quebra palavras longas.
+- Roteiros `e2e/*.mjs` ajustados ao menu novo (botão "Novo registro", Buscar no cabeçalho, menu de 232px, Listas/Agenda com item próprio). **Não rodei:** precisam do banco de teste. Rodar antes de qualquer merge.

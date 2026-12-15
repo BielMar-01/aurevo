@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const SIZE = {
-  1: "text-[42px] leading-[46px] lg:text-5xl",
+  1: "text-[clamp(1.875rem,10vw,2.625rem)] leading-[1.1] break-words lg:text-5xl",
   2: "text-2xl leading-8",
   3: "text-xl leading-7",
 } as const;
