@@ -1,28 +1,13 @@
 "use client";
 
-import {
-  Dumbbell,
-  Flag,
-  HeartPulse,
-  PawPrint,
-  House,
-  ListTodo,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  Search,
-  Settings,
-  Target,
-  UserRound,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { menuClosed, setMenuClosed, subscribeAppearance } from "@/lib/appearance";
 import { Logo } from "./logo";
+import { NAV_ITEMS } from "./nav-items";
 import { SignOutButton } from "./sign-out-button";
 
 /**
@@ -36,24 +21,6 @@ const whenIdle = (task: () => void) =>
   typeof window.requestIdleCallback === "function"
     ? window.requestIdleCallback(task, { timeout: 5000 })
     : globalThis.setTimeout(task, 2000);
-
-// Ordem da barra inferior: o "+" fica no centro. Treinos, Espaços e Perfil, no celular, no topo.
-const ITEMS = [
-  { href: "/hoje", label: "Hoje", icon: House },
-  { href: "/tarefas", label: "Tarefas", icon: ListTodo },
-  // Não troca de tela: abre o modal por cima de onde a pessoa está.
-  { href: "/lancar", label: "Criar", icon: Plus, launch: true },
-  { href: "/habitos", label: "Hábitos", icon: Target },
-  { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
-  { href: "/busca", label: "Buscar", icon: Search, wide: true },
-  { href: "/treinos", label: "Treinos", icon: Dumbbell, wide: true },
-  { href: "/metas", label: "Metas", icon: Flag, wide: true },
-  { href: "/casa", label: "Casa e pets", icon: PawPrint, wide: true },
-  { href: "/saude", label: "Saúde", icon: HeartPulse, wide: true },
-  { href: "/espacos", label: "Espaços", icon: Users, wide: true },
-  { href: "/perfil", label: "Perfil", icon: UserRound, wide: true },
-  { href: "/configuracoes", label: "Ajustes", icon: Settings, wide: true },
-];
 
 /** Barra inferior no celular; menu lateral, que pode ser recolhido, nas telas maiores. */
 export function AppNav() {
@@ -69,7 +36,7 @@ export function AppNav() {
     {creating && <CreateMenu path={pathname} onClose={() => setCreating(false)} />}
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-10 bg-brand-deep pb-[env(safe-area-inset-bottom)] text-on-brand-deep sm:inset-y-0 sm:right-auto sm:flex sm:w-(--menu-width) sm:flex-col sm:overflow-y-auto sm:pb-0"
+      className="fixed inset-x-0 bottom-0 z-10 rounded-t-2xl bg-brand-deep shadow-lg sm:rounded-none sm:shadow-none pb-[env(safe-area-inset-bottom)] text-on-brand-deep sm:inset-y-0 sm:right-auto sm:flex sm:w-(--menu-width) sm:flex-col sm:overflow-y-auto sm:pb-0"
     >
       <div className="hidden px-4 py-5 sm:flex sm:justify-center">
         <span className={closed ? "hidden" : "hidden lg:inline"}>
@@ -80,7 +47,7 @@ export function AppNav() {
         </span>
       </div>
       <ul className="grid h-18 grid-cols-5 items-center px-2 sm:flex sm:h-auto sm:flex-col sm:items-stretch sm:gap-1">
-        {ITEMS.map(({ href, label: name, icon: Icon, launch, wide }) => {
+        {NAV_ITEMS.map(({ href, label: name, icon: Icon, launch, wide }) => {
           // As listas fazem parte de Tarefas, e as abas de Dinheiro, de Dinheiro.
           const active =
             pathname === href ||
@@ -110,7 +77,7 @@ export function AppNav() {
                 title={closed ? name : undefined}
                 aria-current={active ? (pathname === href ? "page" : "true") : undefined}
                 className={`flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-md font-display text-[1.0625rem] sm:text-[0.8125rem] ${closed ? "" : "lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-lg"} ${
-                  active ? "font-semibold text-aura" : "text-on-brand-deep-muted"
+                  active ? "font-semibold text-aura sm:bg-on-brand-deep/10" : "text-on-brand-deep-muted"
                 }`}
               >
                 <Icon aria-hidden className="hidden size-5 sm:block" strokeWidth={1.75} />
