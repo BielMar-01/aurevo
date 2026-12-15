@@ -53,3 +53,4 @@ export * from "./recipe";
 export * from "./exercise-variations";
 export * from "./devotional";
 export * from "./couple-day";
+export * from "./sync-report";

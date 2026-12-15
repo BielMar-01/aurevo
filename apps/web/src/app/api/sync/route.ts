@@ -1,4 +1,4 @@
-import { operationSchema, syncRequestSchema, type SyncResult } from "@aurevo/core";
+import { operationSchema, rejectionReport, syncRequestSchema, type SyncResult } from "@aurevo/core";
 import type { NextRequest } from "next/server";
 import { apiSession, json, sameOrigin } from "@/lib/server/api";
 import { applyOperation } from "@/lib/server/apply-operation";
@@ -32,6 +32,26 @@ export async function POST(request: NextRequest) {
     // Para na primeira falha passageira, para não aplicar fora de ordem.
     if (outcome === "retry") break;
     results.push({ id: raw.id, status: outcome });
+  }
+
+  // RN-201: recusas viram uma linha no registro de falhas (só tipos e contagens) e um log que a
+  // Vercel pode alertar. Uma migração atrasada aparece aqui como várias recusas do mesmo tipo.
+  const report = rejectionReport(parsed.data.operations, results);
+  if (report) {
+    console.error(
+      JSON.stringify({ event: "sync_rejected", serious: report.serious, message: report.message, detail: report.detail }),
+    );
+    // Se o registro falhar, a sincronização não pode falhar junto.
+    await supabase
+      .rpc("log_error", {
+        p_source: "sync",
+        p_screen: "/api/sync",
+        p_message: report.serious ? `Várias recusas: ${report.message}` : report.message,
+        p_detail: report.detail,
+        p_release: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
+        p_device: null,
+      })
+      .then(undefined, () => undefined);
   }
 
   return json({ results });
