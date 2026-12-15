@@ -1,0 +1,27 @@
+# Pendências e decisões
+
+## Decisões que preciso de você (antes da R0)
+
+| # | Decisão | Opções | Recomendação |
+|---|---|---|---|
+| D1 | **Fonte.** O Lab usa Georgia (títulos) e Segoe UI (texto). Em 2026-12-15 você decidiu manter Newsreader e IBM Plex. | Manter / trocar para Georgia e fonte do sistema | Manter Newsreader e IBM Plex: Georgia varia entre aparelhos (no Android costuma cair em serifada genérica) e Segoe UI só existe no Windows. A hierarquia, o tamanho e o itálico azul do Lab são copiados. |
+| D2 | **Menu recolhido no desktop.** No Lab recolher some o menu por inteiro; hoje há uma coluna estreita (76px) com ícones. | Some (Lab) / coluna de ícones | Coluna de ícones: mantém o acesso com um clique; o botão do cabeçalho continua recolhendo e a preferência é salva. |
+| D3 | **Telas novas** Diário, Devocional e Atlas (só existem no Lab; pedem tabelas, regras e migrations). | Entram (R10) / só visual / ficam de fora | Entrar em R10, depois do resto; cada uma com RN, migration, RLS, testes e sua confirmação. Atlas pode ser a galeria de ilustrações que o app já tem (sem tabela). |
+| D4 | **Itens fora do menu do Lab** (Buscar, Casa e pets, Perfil, Assistente, Resumo, Foco). | Só pelo Índice e cabeçalho / também no menu | Índice + cabeçalho (Buscar, Avisos, perfil) e grupo "Minha vida" com Casa e pets; Resumo e Foco ficam em Hoje e no Índice. Teste garante que nada fica inalcançável. |
+| D5 | **Como ver as telas com dados.** | (a) modo demonstração local com os dados Ana/Bruno/Carla do Lab, sem tocar produção; (b) contas mock reais em produção (senhas em `docs/local/acessos-teste.md`), só leitura, com sua autorização por sessão | (a) para o dia a dia e (b) só para conferir fluxos reais, com você liberando. Não digito senhas de produção sem sua ordem. |
+| D6 | **Pasta `Aurevo-Lab/`** (e `docs/design/Aurevo-Journal/`): hoje fora do Git. | Continuam fora do Git / commitar na branch como referência | Commitar `Aurevo-Lab` na branch (é referência oficial e 756 KB), sem alterar nada dentro; `Aurevo-Journal` fica como está. |
+
+## Pendências herdadas
+
+- **Migration 72** (editar treino) ainda não aplicada em produção; precisa da sua confirmação.
+- Colar os 6 e-mails em `packages/db/supabase/templates/` no painel do Supabase (paleta nova).
+- C4: trocar a senha do banco e a chave secreta que passaram pelo chat.
+- Item C5 do roadmap (e2e com Supabase de teste) parcial.
+
+## Decisões técnicas já tomadas
+
+- Trabalho em `redesign/aurevo-lab`, sem push nem deploy. (Esta regra substitui o combinado anterior de dar push sem perguntar, enquanto durar a repaginação.)
+- O app não importa nada do Lab em produção: o Lab só serve de gabarito.
+- A pasta `Aurevo-Lab/android` (WebView de teste) não é usada; o app Android existente (TWA) segue.
+- Os dados do Lab são fictícios: nunca entram no app real.
+- Cores, raios e sombras do Lab já estão nos tokens (Journal 2.0); o trabalho novo é casca, composição, estados e telas novas.

@@ -1,0 +1,47 @@
+# Plano de implementação e checklist
+
+Branch de trabalho: `redesign/aurevo-lab` (criada a partir da `main`). **Sem push e sem deploy** até você pedir. Um commit por etapa, nesta branch. `Aurevo-Lab/` fica intacta.
+
+Ponto de partida: a `main` já traz o Journal 2.0 (etapas 0 a 8 de `docs/planning/repaginacao-journal.md`): paleta, `components/ui`, `Heading` em quase todas as telas, 46 ilustrações, marca e e-mails. Esta repaginação reaproveita isso e muda o que o Lab muda de verdade: **casca, navegação, composição das telas, estados e telas novas**.
+
+Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila offline e sync não mudam; dados reais nunca viram mock; nenhum fluxo some ou encurta; ao fim rodam `pnpm check`, e2e relevantes (`e2e/*.mjs`) e a matriz de largura (`05-matriz-de-testes.md`); captura antes/depois; atualização deste checklist.
+
+## Etapas
+
+| Etapa | Escopo | Telas (ver inventário) | Depende de |
+|---|---|---|---|
+| **R0** Base de verificação | Capturas do Lab nas 9 larguras como gabarito; script Playwright `app × Lab` lado a lado; dados para ver telas (**D5**); `axe-core` para acessibilidade | nenhuma | decisões D1 a D6 |
+| **R1** Tokens e Design System | Tokens únicos (espaçamento, movimento, ponto de quebra 1000px, menu, safe areas), teste que ata `globals.css` a `tokens.json`, fonte (D1), alvo de toque 44px | nenhuma | R0 |
+| **R2** Casca e navegação | `Sidebar` (grupos, "Novo registro", Índice), recolher persistente, `AppHeader`, barra de baixo (Menu), `QuickMenu`, `IndexDialog` com as 78 rotas, busca e criar rápido, safe areas, teclado virtual, foco | todas | R1 |
+| **R3** Primitivas, modais e estados | `Row`, `Gallery`, `Stat`, `Cover`, `Subtitle`, `PageState`; diálogo/folha de baixo; aviso | todas | R2 |
+| **R4** Meu dia 1 | Hoje (título grande, 3 cartões-resumo, Prioridades, Agenda por dia), Tarefas, Rotinas, Agenda, Assinar calendário, Importar agenda | 1 a 6 | R3 |
+| **R5** Meu dia 2 | Listas, Compartilhar lista, Hábitos, Metas, Foco, Resumo, Revisão semanal | 7 a 13 | R3 |
+| **R6** Finanças | Dinheiro, Cartões, Lançamentos, Planejamento, Fechamento, Importar extrato | 14 a 19 | R3 |
+| **R7** Treino e saúde | Treinos (diário ilustrado), Programa, Biblioteca, Ficha, Treinar, Evolução, Guardados; Saúde; Casa e pets; esboços de exercício | 20 a 26, 27, 28 | R3 |
+| **R8** Pessoas e ferramentas | Espaços, Casal, Atividade, Grupo, Responsáveis, Convite, Kids, Parear, Lista recebida, Perfil, Falhas, Assistente, Avisos, Buscar, Lançar, Sem conexão | 29 a 41 | R3 |
+| **R9** Preferências, acesso, público e admin | 12 de Configurações, 6 de Acesso, 7 públicas, 9 de Administração | 42 a 78 | R3 |
+| **R10** Telas novas | Diário, Devocional (+`devocional.svg`), Atlas. Cada uma pede regras (RN), tabela e migration com RLS e testes, e confirmação sua antes de aplicar | 79 a 81 | D3 |
+| **R11** Revisão final | 9 larguras, retrato e paisagem, claro/escuro, teclado, leitor de tela, PWA offline, TWA Android, documentação final | todas | todas |
+
+## Checklist de progresso
+
+- [ ] R0 Base de verificação
+- [ ] R1 Tokens e Design System
+- [ ] R2 Casca e navegação
+- [ ] R3 Primitivas, modais e estados
+- [ ] R4 Meu dia 1 (Hoje, Tarefas, Rotinas, Agenda, Assinar, Importar)
+- [ ] R5 Meu dia 2 (Listas, Hábitos, Metas, Foco, Resumo, Revisão)
+- [ ] R6 Finanças (6 telas)
+- [ ] R7 Treino e saúde (+ Saúde, Casa)
+- [ ] R8 Pessoas e ferramentas
+- [ ] R9 Preferências, acesso, público, admin
+- [ ] R10 Telas novas (Diário, Devocional, Atlas)
+- [ ] R11 Revisão final
+
+## Riscos
+
+- **Reescrever a navegação** mexe em todas as telas: por isso R2 vem antes e é validada em todas as larguras antes de R4.
+- **Tirar itens do menu** (Buscar, Casa e pets, Perfil, Assistente, Resumo, Foco não estão no menu do Lab) não pode esconder funções: o Índice e o cabeçalho cobrem todas as 78 rotas, com teste automático de alcance.
+- **Telas novas** exigem banco: não entram sem sua aprovação (R10).
+- **Offline**: `sw.js` guarda as telas por rota; mudança de casca exige reconferir o cache.
+- **Uma branch longa** diverge da `main`: rebase frequente.
