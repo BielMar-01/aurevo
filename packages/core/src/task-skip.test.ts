@@ -53,3 +53,18 @@ describe("pular esta vez (RN-208)", () => {
     expect(skipTarget(task({ due: "2026-12-15", repeat: "daily", until: "2026-12-16" }), "2026-12-15")).toBe("2026-12-16");
   });
 });
+
+describe("pular a vez num rodízio (RN-208)", () => {
+  it("pular não passa a vez: quem era o responsável continua, com a regra do rodízio intacta", async () => {
+    const { applyOperations } = await import("./apply-operations");
+    const A = "00000000-0000-4000-8000-0000000000a1";
+    const B = "00000000-0000-4000-8000-0000000000b1";
+    const t = task({ due: "2026-12-15", repeat: "daily", assignee: A, rotation: [A, B] });
+    const after = applyOperations({ tasks: [t], habits: [] }, [
+      { id: "00000000-0000-4000-8000-0000000000c1", itemId: t.id, type: "setDue", day: "2026-12-16" },
+    ]);
+    expect(after.tasks).toHaveLength(1);
+    expect(after.tasks[0]).toMatchObject({ assignee: A, rotation: [A, B], repeat: "daily" });
+    expect(after.tasks[0]!.doneAt).toBeNull();
+  });
+});

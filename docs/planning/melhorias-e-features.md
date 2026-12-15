@@ -36,7 +36,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 ## E. Novas features (precisam de decisão do dono do produto)
 - [~] **Treinos:** ~~progressão de carga sugerida~~ (feito, RN-205); ~~copiar treino anterior~~ (feito como "Treinar de novo", RN-204); descanso entre séries já existia (alarme do fim do descanso). **Faltam:** editar treino terminado (acrescentar séries) e foto/vídeo dos exercícios (precisa de decisão: onde guardar a mídia).
 - [~] **Dia do casal:** ~~ofensiva do casal~~ (feito, RN-206, só no histórico); **falta** respostas escritas visíveis aos dois (decidir privacidade: o outro vê a resposta? quando?).
-- [~] **Tarefas:** ~~"pular esta vez" em recorrentes~~ (feito, RN-208, sem migration: é um `setDue` para a próxima data da regra); **falta** rodízio de responsável (a tarefa já tem `rotation` e passa ao próximo ao concluir; conferir o que falta antes de decidir).
+- [x] **Tarefas:** ~~"pular esta vez" em recorrentes~~ (feito, RN-208, sem migration: é um `setDue` para a próxima data da regra); ~~rodízio de responsável~~ **já existia** (conferido em 2026-12-15: formulário, regra no núcleo e no banco, saída de membro, "Sua vez"/"Vez de…" e testes no core e no banco). Pular a vez não passa o turno: quem era o responsável continua (teste em `task-skip.test.ts`).
 - [~] **Receitas:** ~~ingredientes para a lista de mercado~~ (feito, RN-207); **faltam** converter lista existente em receita (precisa de operação nova e migração), ajustar porções (as quantidades são texto livre; só dá para multiplicar o número do começo) e cronômetro por passo.
 - [ ] **Dinheiro:** categorização aprendida das escolhas da pessoa; leitura de fatura em PDF.
 - [ ] **IA / caixa de entrada:** foto de nota fiscal, áudio e WhatsApp (n8n).
