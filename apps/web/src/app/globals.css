@@ -203,6 +203,64 @@ body {
   .button-ghost {
     @apply inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-surface-200 px-5 font-semibold text-ink transition-transform duration-150 ease-out active:translate-y-px;
   }
+  /* ---------- Design system Journal (components/ui) ---------- */
+  /* Cartão azul-marinho: o Dinheiro livre e destaques de peso. */
+  .card-deep {
+    @apply rounded-xl border border-brand-deep bg-brand-deep p-5 text-on-brand-deep shadow-md;
+  }
+  /* Rótulo pequeno em caixa alta, acima de um número ou de uma seção. */
+  .label {
+    @apply text-[0.75rem] font-semibold tracking-label text-ink-muted uppercase;
+  }
+  .card-deep .label {
+    @apply text-on-brand-deep-muted;
+  }
+  /* Marca-texto: realça uma palavra no meio do texto. */
+  .mark {
+    color: inherit;
+    background: linear-gradient(transparent 56%, color-mix(in srgb, var(--aura) 55%, transparent) 56%);
+  }
+  /* Bilhete com fita adesiva no topo (o .sticky-note continua valendo sem fita). */
+  .note {
+    @apply relative rounded-md bg-note p-5 text-ink shadow-md;
+    transform: rotate(-0.6deg);
+  }
+  .note::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 40%;
+    width: 76px;
+    height: 19px;
+    transform: rotate(-4deg);
+    background: color-mix(in srgb, var(--line-strong) 35%, transparent);
+  }
+  /* Campo de escrever em folha pautada (diário, respostas, lembretes). */
+  .field-ruled {
+    line-height: 2rem;
+    padding-block: 0;
+    background-image: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--rule) calc(2rem - 1px) 2rem);
+  }
+  /* Trilha de progresso; a barra por dentro cresce a partir da esquerda. */
+  .progress {
+    @apply h-2 w-full overflow-hidden rounded-full bg-surface-300;
+  }
+  .progress > span {
+    @apply block h-full rounded-full;
+    transform-origin: left center;
+    animation: grow-x 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  /* Chip: botão em pílula, marcado quando escolhido. */
+  .chip {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-300 px-4 text-[0.8125rem] font-semibold text-ink-muted;
+  }
+  .chip[aria-pressed="true"] {
+    @apply bg-brand text-on-brand;
+  }
+  /* Selo: informação curta, sem ação. */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 text-[0.75rem] font-semibold;
+  }
   /* Inclusão e edição: folha que sobe de baixo no celular, janela no meio no computador. */
   .modal {
     @apply m-0 mt-auto flex w-full max-w-none flex-col rounded-t-2xl border border-line bg-surface-200 p-0 text-ink shadow-lg;
