@@ -7,7 +7,7 @@ const SIZE = {
 } as const;
 
 /**
- * Título em Newsreader. `level` escolhe o tamanho e, se `as` não vier, a tag. `as` separa as duas
+ * Título em Georgia (fonte de títulos do Lab). `level` escolhe o tamanho e, se `as` não vier, a tag. `as` separa as duas
  * coisas: um cartão de login pode ter um h1 no tamanho 2. `id` serve de âncora (`#convidar`).
  * `accent` é a palavra em itálico azul no fim do título ("15 de" + "dezembro").
  * A ordem dos níveis na página continua sendo de quem usa.

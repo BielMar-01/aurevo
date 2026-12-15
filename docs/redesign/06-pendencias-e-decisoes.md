@@ -34,3 +34,10 @@ D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com
 
 - O modo demonstração só tem a tela Hoje com dados; Tarefas, Treinos e as demais mostram "aparecem aqui quando as contas estiverem ativadas". Ver as telas com dados exige um banco: **proposta** em vez de simular 25 telas: Supabase local em Docker (migrations reais + dados Ana/Bruno/Carla do Lab), sem tocar produção. O Docker está instalado mas parado, e a primeira subida baixa cerca de 2 GB de imagens. Aguardando seu OK.
 - Em `e2e/` já existem 50 roteiros Playwright, `axe-core` e `run.sh` (banco de teste via `PGHOST`), reaproveitados na matriz de testes.
+
+## Registro da R1
+
+- D5 dispensada pelo usuário ("pode ir direto sem a r0"): sem banco local. Telas com dados ficam para conferência real (produção com liberação) na R11; até lá a verificação é de layout, rolagem lateral e erros de página.
+- Fontes: Georgia e Segoe UI são do sistema (sem `next/font`); no Android/Mac caem em Noto Serif/Roboto/system-ui. Números da Georgia saem "antigos" (`1.400`), igual ao Lab.
+- O menu lateral do app usa a serifada nos itens; o Lab usa a sem serifa. Ajusta na R2.
+- E-mails regerados com as novas fontes: colar de novo os 6 modelos no painel do Supabase (pendência herdada).

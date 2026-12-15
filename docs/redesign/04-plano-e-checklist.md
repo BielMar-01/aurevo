@@ -25,8 +25,8 @@ Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila o
 
 ## Checklist de progresso
 
-- [~] R0 Base de verificação: feito o gabarito do Lab e o `scripts/comparar-lab.mjs` (9 larguras x 2 temas, rolagem lateral e erros de página; a acessibilidade usa o `axe-core` que o `e2e/` já tem); falta o ambiente com dados (D5)
-- [ ] R1 Tokens e Design System
+- [x] R0 Base de verificação: gabarito do Lab e `scripts/comparar-lab.mjs` (9 larguras x 2 temas); ambiente com dados (D5) **dispensado por você em 2026-12-15**: as telas com dados serão conferidas em produção só com sua liberação ou no fim (R11)
+- [x] R1 Tokens e Design System: fontes Georgia + Segoe UI (sem download), `--breakpoint-nav` 1000px, `--breakpoint-sheet` 560px, `--size-touch` 44px, movimento, áreas seguras; `design/tokens.test.ts`; `pnpm check` 8/8. O `docs/design/tokens.json` é da paleta antiga e não serve de gabarito; o teste lê o `globals.css`
 - [ ] R2 Casca e navegação
 - [ ] R3 Primitivas, modais e estados
 - [ ] R4 Meu dia 1 (Hoje, Tarefas, Rotinas, Agenda, Assinar, Importar)

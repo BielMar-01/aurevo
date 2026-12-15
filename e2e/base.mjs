@@ -29,7 +29,7 @@ await run(3142, async ({ APP, db, rows, createUser, device, signedIn, state }) =
   await a.getByRole("heading", { level: 1, name: /^Hoje/ }).waitFor();
   await a.getByText(/(Bom dia|Boa tarde|Boa noite), Teste\. Tudo em dia por hoje\./).waitFor();
   const fonts = await a.evaluate(async () => { await document.fonts.ready; return [getComputedStyle(document.querySelector("h1")).fontFamily, getComputedStyle(document.body).fontFamily]; });
-  check(/Newsreader/.test(fonts[0]) && /Plex/.test(fonts[1]), "fontes novas: " + fonts.join(" / "));
+  check(/Georgia/.test(fonts[0]) && /Segoe UI/.test(fonts[1]), "fontes novas: " + fonts.join(" / "));
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/base-hoje.png` });
   step("visual novo, em modo claro por padrão mesmo com o aparelho no escuro");
 

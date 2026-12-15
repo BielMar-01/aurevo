@@ -10,8 +10,8 @@ const DOT = "#d3cdbe";
 
 function fontFamilies() {
   const style = getComputedStyle(document.body);
-  const display = style.getPropertyValue("--font-newsreader").trim() || "Georgia, serif";
-  const text = style.getPropertyValue("--font-plex").trim() || "system-ui, sans-serif";
+  const display = style.getPropertyValue("--font-display").trim() || "Georgia, serif";
+  const text = style.getPropertyValue("--font-sans").trim() || "system-ui, sans-serif";
   return { display, text };
 }
 

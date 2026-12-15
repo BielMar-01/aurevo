@@ -2,7 +2,7 @@
 
 /*
  * Aurevo "Caderno": papel pontilhado, tinta azul e marca-texto.
- * Tokens do Journal 2.0 (docs/design/Aurevo-Journal/tokens-journal.json, com a Newsreader no lugar da Georgia). Use sempre os tokens, nunca valores fixos.
+ * Tokens do Journal 2.0 (docs/design/Aurevo-Journal/tokens-journal.json; fontes do Aurevo-Lab). Use sempre os tokens, nunca valores fixos.
  */
 :root {
   /* Claro é o padrão; a pessoa pode escolher Escuro ou Automático em Perfil. */
@@ -78,8 +78,29 @@
   --color-rule: var(--rule);
   --color-note: var(--note);
 
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-newsreader), Georgia, serif;
+  /* Fontes do Aurevo-Lab (D1): Georgia nos títulos, Segoe UI no texto. São fontes do sistema, sem
+     download (o app abre offline); onde faltam, cai na equivalente do aparelho. */
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Noto Serif", "Times New Roman", serif;
+
+  /* Ponto de virada do Lab: acima dele o menu fica na lateral, abaixo vira barra de baixo + menu rápido.
+     Uso: `nav:` (ex.: `nav:pl-(--menu-width)`). Folha de baixo dos diálogos: `sheet:`. */
+  --breakpoint-nav: 1000px;
+  --breakpoint-sheet: 560px;
+
+  /* Espaçamento em degraus fixos (4px de base): use em vez de valores soltos nas telas novas. */
+  --spacing-gutter: 1rem;
+  --spacing-section: 1.5rem;
+
+  /* Alvo de toque mínimo (44px) e altura da barra de baixo. */
+  --size-touch: 2.75rem;
+  --size-bottombar: 4.5rem;
+
+  /* Movimento: duração e curva únicas. `prefers-reduced-motion` zera tudo no fim do arquivo. */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 360ms;
+  --ease-out-soft: cubic-bezier(0.2, 0.9, 0.3, 1);
 
   /* Cantos do Journal: campos e botões 8px, cartões 11px, folhas e diálogos 15px. */
   --radius-md: 8px;
@@ -369,6 +390,11 @@ html:has(dialog.modal[open]) {
 /* ---------- Menu lateral (tablet e computador) ---------- */
 :root {
   --menu-width: 96px;
+  /* Áreas seguras (entalhe, barra de gestos): um nome só para a casca e as barras fixas. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 @media (min-width: 1024px) {
   :root {

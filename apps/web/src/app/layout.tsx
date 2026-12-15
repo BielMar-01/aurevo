@@ -1,20 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { APPEARANCE_SCRIPT } from "@/lib/appearance";
 import { SITE, SOCIAL_IMAGE } from "@/lib/site";
 import "./globals.css";
-
-const plex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex",
-});
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
-});
 
 const TITLE = `${SITE.name}: ${SITE.tagline.replace(/\.$/, "")}`;
 
@@ -53,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     // O tema é aplicado pelo script antes do React: a diferença no <html> é esperada.
-    <html lang="pt-BR" className={`${plex.variable} ${newsreader.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         {/* Antes de desenhar, para a tela não piscar no tema errado. Vale também sem rede. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
