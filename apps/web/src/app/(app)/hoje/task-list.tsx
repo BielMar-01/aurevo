@@ -203,6 +203,8 @@ interface RowProps {
   task: Task;
   /** Dentro da tarefa mãe: não repete "de fulano". */
   inside?: boolean;
+  /** Linha de lista longa: o navegador a desenha só quando chega perto da tela. */
+  defer?: boolean;
   /** Todas as tarefas, para achar a mãe e as filhas. */
   all: Task[];
   waiting: boolean;
@@ -212,7 +214,7 @@ interface RowProps {
 }
 
 /** Na linha, só o que ajuda a decidir; o resto e as ações ficam nos detalhes. */
-function TaskRow({ task, inside = false, all, waiting, spaces, people, userId }: RowProps) {
+function TaskRow({ task, inside = false, defer = false, all, waiting, spaces, people, userId }: RowProps) {
   const children = subtasksOf(all, task.id);
   const parent = task.parentId ? all.find((other) => other.id === task.parentId) : undefined;
   const [open, setOpen] = useState(false);
@@ -264,7 +266,7 @@ function TaskRow({ task, inside = false, all, waiting, spaces, people, userId }:
   );
 
   return (
-    <li className="flex items-center gap-1 py-1">
+    <li className={`flex items-center gap-1 py-1 ${defer ? "defer-row" : ""}`}>
       <button
         type="button"
         aria-label={`${isDone ? "Reabrir" : "Concluir"}: ${task.title}`}
@@ -390,6 +392,9 @@ function TaskRow({ task, inside = false, all, waiting, spaces, people, userId }:
   );
 }
 
+/** A partir da linha de número DEFER_FROM, a lista deixa o navegador pular o que está fora da tela. */
+const DEFER_FROM = 30;
+
 interface Props {
   tasks: Task[];
   /** Repetidas que só vencem depois de hoje. */
@@ -412,9 +417,10 @@ export function TaskRows({ tasks, waiting, spaces, people, userId }: RowsProps) 
       items={tasks}
       render={(list) => (
         <ul className="ruled mt-2">
-          {list.map((task) => (
+          {list.map((task, index) => (
             <TaskRow
               key={task.id}
+              defer={index >= DEFER_FROM}
               task={task}
               all={all}
               waiting={waiting.has(task.id)}

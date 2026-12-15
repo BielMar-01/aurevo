@@ -114,14 +114,18 @@ function Price({ item }: { item: ListItem }) {
   );
 }
 
+/** A partir da linha de número DEFER_FROM, a lista deixa o navegador pular o que está fora da tela. */
+const DEFER_FROM = 30;
+
 interface RowProps {
   item: ListItem;
+  defer?: boolean;
   priced: boolean;
   waiting: boolean;
   spaces: SharedSpace[];
 }
 
-function ItemRow({ item, priced, waiting, spaces }: RowProps) {
+function ItemRow({ item, priced, waiting, spaces, defer = false }: RowProps) {
   const [editing, setEditing] = useState(false);
   const done = Boolean(item.doneAt);
   const StateIcon = done ? SquareCheck : Square;
@@ -130,7 +134,7 @@ function ItemRow({ item, priced, waiting, spaces }: RowProps) {
   const details = [item.quantity, item.author && `por ${item.author}`].filter(Boolean).join(" · ");
 
   return (
-    <li className="py-2">
+    <li className={`py-2 ${defer ? "defer-row" : ""}`}>
       <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
@@ -250,9 +254,10 @@ function Items({ priced, items, waiting, spaces, purchase, filter, heading }: It
         </p>
       )}
       <ul className="ruled mt-2">
-        {shown.map((item) => (
+        {shown.map((item, index) => (
           <ItemRow
             key={item.id}
+            defer={index >= DEFER_FROM}
             item={item}
             priced={priced}
             waiting={waiting.has(item.id)}

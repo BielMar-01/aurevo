@@ -176,6 +176,13 @@ body {
 }
 
 @layer components {
+  /* Linhas de listas longas fora da tela não são desenhadas até chegarem perto (B6). Só se usa a
+     partir da 31ª linha, então listas curtas ficam como sempre foram. */
+  .defer-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.5rem;
+  }
+
   .card {
     @apply rounded-xl border border-line bg-surface-200 p-5 shadow-sm;
   }

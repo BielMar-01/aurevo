@@ -18,13 +18,13 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 - [ ] **B3. Realtime no lugar do polling** (Casal e Família): um canal por espaço avisando só "versão mudou".
 - [ ] **B4. Fichas e Exercícios offline** (treino acontece onde o sinal é ruim).
 - [x] **B5. Esqueletos e `loading.tsx`** por rota; prefetch de rota no menu inferior. Feito em 2026-12-15: `loading.tsx` no grupo `(app)` (também habilita o prefetch das rotas de servidor pelo menu), componente `Skeleton`/`ScreenSkeleton` e `NoDataState` nas 9 telas offline (Hoje, Tarefas, Listas, Hábitos, Agenda, Casa, Busca e as duas de Resumo). Não verificado visualmente com sessão logada; falta o esqueleto no Treinar e no Modo Kids.
-- [ ] **B6. Listas longas:** virtualizar ou paginar "Feitas" e usar `content-visibility: auto` abaixo da dobra.
+- [x] **B6. Listas longas:** virtualizar ou paginar "Feitas" e usar `content-visibility: auto` abaixo da dobra. Feito em 2026-12-15: classe `defer-row` a partir da 31ª linha nas tarefas e nos itens de lista (listas curtas não mudam). Não paginei "Feitas": a tela de tarefas já mostra só as de hoje e os itens de lista são no máximo 500. Sem medição em aparelho. Feito em 2026-12-15: classe `defer-row` a partir da 31ª linha nas tarefas e nos itens de lista (listas curtas não mudam). Não paginei "Feitas": a tela de tarefas já mostra só as de hoje e os itens de lista são no máximo 500. Sem medição em aparelho.
 - [ ] **B7. Quebrar arquivos grandes:** `lists-screen.tsx` (771), `item-fields.tsx` (558), `money.ts` (560), `sync.ts` (901).
 
 ## C. Qualidade e operação
 - [ ] **C1. Teste em celular real** (Android e iPhone): alarme, vibração, tela acesa, offline em segundo plano.
-- [ ] **C2. Alerta de falhas:** avisar quando a fila rejeitar operações em série (o que aconteceria com uma migration atrasada).
-- [ ] **C3. `db push` no deploy** (job do CI com aprovação), para o banco nunca ficar atrás do site.
+- [x] **C2. Alerta de falhas:** avisar quando a fila rejeitar operações em série (o que aconteceria com uma migration atrasada). Feito em 2026-12-15 (RN-201): `/api/sync` grava no registro de falhas (origem `sync`, só tipos e contagens, nunca conteúdo) e escreve um log JSON `sync_rejected` que a Vercel pode alertar; 3 ou mais recusas, ou o lote inteiro, contam como graves. Falta criar a regra de alerta na Vercel (Observability/Log Drains) e ver `sync` no painel de gestão. Feito em 2026-12-15 (RN-201): `/api/sync` grava no registro de falhas (origem `sync`, só tipos e contagens, nunca conteúdo) e escreve um log JSON `sync_rejected` que a Vercel pode alertar; 3 ou mais recusas, ou o lote inteiro, contam como graves. Falta criar a regra de alerta na Vercel (Observability/Log Drains) e ver `sync` no painel de gestão.
+- [~] **C3. `db push` no deploy** (job do CI com aprovação), para o banco nunca ficar atrás do site. Workflow `db-migrate.yml` pronto (2026-12-15). **Falta você** criar o ambiente `production` com revisor e o secret `DATABASE_URL` (passos no README). O site pode subir antes da aprovação: escrever migrações compatíveis com o site anterior. Workflow `db-migrate.yml` pronto (2026-12-15). **Falta você** criar o ambiente `production` com revisor e o secret `DATABASE_URL` (passos no README). O site pode subir antes da aprovação: escrever migrações compatíveis com o site anterior.
 - [ ] **C4. Segredos:** trocar a senha do banco e a chave secreta que passaram pelo chat em 2026-12-15 e atualizar a Vercel.
 - [ ] **C5. e2e `.mjs` viram Playwright no CI** (com Supabase de teste).
 
@@ -47,4 +47,6 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 |---|---|---|
 | 2026-12-15 | Arquivo criado. A1 a A3: migration `…067` aplicada em produção (ensaio com ROLLBACK antes; 71 policies reescritas, 3 índices criados). A5 conferida (já existia). B1 e A4 fechados: menu "+" e lançamento sob demanda, e `sideEffects: false` no core (−40 a −100 KB por tela). | B2 e o sync incremental; olhar o esqueleto de B5 logado num aparelho. |
 | 2026-12-15 (3) | B5: esqueletos e `loading.tsx`. | B2 e sync incremental. |
+| 2026-12-15 (5) | C2 (alerta de recusas), C3 (workflow de migração, falta configurar no GitHub), B6 (`defer-row`). | Você: C4 e configurar C3. Eu: sync incremental e B3. |
+| 2026-12-15 (5) | C2 (alerta de recusas), C3 (workflow de migração, falta configurar no GitHub), B6 (`defer-row`). | Você: C4 e configurar C3. Eu: sync incremental e B3. |
 | 2026-12-15 (4) | B2: IndexedDB em partes, migração v1→v2, testes. | Conferir B2 num aparelho real; sync incremental (A4b); B3 (Realtime). |
