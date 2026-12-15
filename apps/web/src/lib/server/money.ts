@@ -4,22 +4,15 @@ import {
   billDaysUntil,
   buildAlerts,
   cardInvoices,
-  effectiveCategories,
   endOfMonth,
-  EXPENSE_CATEGORIES,
   freeMoneyOverview,
   goalReserveCents,
-  INCOME_CATEGORIES,
   invoiceForecast,
   isGoalLate,
   plannedRemainingCents,
   startOfMonth,
   todayInSaoPaulo,
-  type AccountKind,
   type BillRule,
-  type CardInvoices,
-  type FutureInvoice,
-  type Goal,
   type HorizonChoice,
   type SharedSpace,
 } from "@aurevo/core";
@@ -27,227 +20,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { homesOf, loadSharedSpaces } from "./couple";
 import { fetchAll } from "./fetch-all";
 import { dataVersion, memoryKey, remembered } from "./version";
-
-export interface Account {
-  id: string;
-  name: string;
-  kind: AccountKind;
-  /** No cartão, tudo o que se deve (negativo), parcelas futuras inclusive. */
-  balanceCents: number;
-  closingDay: number | null;
-  dueDay: number | null;
-  limitCents: number | null;
-  archived: boolean;
-  /** Cartão adicional: a fatura e o limite são do principal. */
-  parentId: string | null;
-  /** O valor inicial: no cartão, a dívida do começo, com o sinal trocado (negativo). */
-  openingCents: number;
-}
-
-export interface CardAccount extends Account {
-  /** null quando o dia de fechamento não foi informado. */
-  invoices: CardInvoices | null;
-  /** O que pesa no dinheiro livre: o devido sem as parcelas dos meses seguintes. */
-  dueThisMonthCents: number;
-  /** Tudo o que se deve, somando os adicionais (negativo). */
-  totalCents: number;
-  additional: Account[];
-  /** O que já está comprometido nas faturas depois da aberta. */
-  forecast: FutureInvoice[];
-}
-
-export interface Bill {
-  id: string;
-  title: string;
-  amountCents: number;
-  dueDay: string;
-  category: string;
-  /** Como se repete; null quando é de uma vez só. */
-  rule: BillRule | null;
-  /** Dinheiro que vai entrar, não conta a pagar. */
-  income: boolean;
-  paused: boolean;
-  /** Preenchidos quando os vencimentos seguintes ainda não existem e precisam ser contados. */
-  projected: BillRule | null;
-  repeatDay: number | null;
-  /** Conta da casa: onde está compartilhada; null quando é só minha. */
-  space: SharedSpace | null;
-  /** Quem paga: é no dinheiro livre dessa pessoa que a conta pesa. */
-  payerId: string | null;
-  /** Criada por mim: só quem criou muda quem vê. */
-  mine: boolean;
-  canDelete: boolean;
-  /** Quantos vencimentos entram no dinheiro livre, dentro do período. */
-  timesInPeriod: number;
-}
-
-export interface GoalRow extends Goal {
-  id: string;
-  name: string;
-  /** Preenchido numa meta compartilhada. Nela, `monthlyCents` e `monthCents` são os meus. */
-  shared: {
-    space: SharedSpace;
-    mySavedCents: number;
-    plannedCents: number;
-    canDelete: boolean;
-    mine: boolean;
-  } | null;
-}
-
-export interface TransactionRow {
-  id: string;
-  kind: "income" | "expense" | "transfer" | "reimbursement";
-  amount_cents: number;
-  occurred_on: string;
-  category: string | null;
-  description: string | null;
-  split: { with: string; other_cents: number } | null;
-  account_id: string;
-  transfer_id: string | null;
-  bill_id: string | null;
-  couple_space_id: string | null;
-  installment_group: string | null;
-  installment_no: number | null;
-  installment_count: number | null;
-  refund_of: string | null;
-  receivable_id: string | null;
-  settlement_id: string | null;
-}
-
-export const TRANSACTION_COLUMNS =
-  "id, kind, amount_cents, occurred_on, category, description, split, account_id, transfer_id, bill_id, couple_space_id, installment_group, installment_no, installment_count, refund_of, receivable_id, settlement_id";
-
-/** Faturas fechadas só dependem do que veio depois do último fechamento. */
-const CARD_HISTORY_DAYS = 62;
-
-export async function loadAccounts(supabase: SupabaseClient, userId: string) {
-  const [balances, settings] = await Promise.all([
-    supabase
-      .from("account_balances")
-      .select("id, name, kind, balance_cents, archived_at, parent_id")
-      .eq("owner_id", userId)
-      .order("created_at"),
-    supabase.from("accounts").select("id, closing_day, due_day, limit_cents, opening_balance_cents").eq("owner_id", userId),
-  ]);
-  if (balances.error || settings.error) throw new Error("accounts_unavailable");
-  const extra = new Map(settings.data.map((row) => [row.id, row]));
-  return balances.data.map((row): Account => {
-    const card = extra.get(row.id);
-    return {
-      id: row.id,
-      name: row.name,
-      kind: row.kind,
-      balanceCents: Number(row.balance_cents),
-      closingDay: card?.closing_day ?? null,
-      dueDay: card?.due_day ?? null,
-      limitCents: card?.limit_cents ? Number(card.limit_cents) : null,
-      archived: Boolean(row.archived_at),
-      parentId: row.parent_id,
-      openingCents: Number(card?.opening_balance_cents ?? 0),
-    };
-  });
-}
-
-/** As contas que ainda aceitam lançamentos. */
-export const activeAccounts = (accounts: Account[]) => accounts.filter((a) => !a.archived);
+import {
+  TRANSACTION_COLUMNS,
+  CARD_HISTORY_DAYS,
+  type CardAccount,
+  type Bill,
+  type GoalRow,
+  type TransactionRow,
+} from "./money-types";
+import { loadAccounts, loadCategories, loadGoals, jointGoal, loadBudgets } from "./money-loaders";
+export * from "./money-types";
+export * from "./money-loaders";
 
 /** Quantos meses à frente o "Posso comprar?" estima. */
 const OUTLOOK_MONTHS = 12;
-
-export async function loadCategories(supabase: SupabaseClient, userId: string) {
-  const { data, error } = await supabase
-    .from("categories")
-    .select("kind, name, hidden")
-    .eq("owner_id", userId)
-    .order("created_at");
-  if (error) throw new Error("categories_unavailable");
-  const of = (kind: string) => data.filter((c) => c.kind === kind);
-  return {
-    expense: effectiveCategories(EXPENSE_CATEGORIES, of("expense")),
-    income: effectiveCategories(INCOME_CATEGORIES, of("income")),
-  };
-}
-
-/** As descrições dos últimos lançamentos, para sugerir a categoria de um novo. */
-export async function loadCategoryHints(supabase: SupabaseClient, userId: string) {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("kind, description, category")
-    .eq("owner_id", userId)
-    .is("deleted_at", null)
-    .in("kind", ["expense", "income"])
-    .not("description", "is", null)
-    .not("category", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(300);
-  // É só um atalho: sem ele, o lançamento continua funcionando.
-  if (error) return [];
-  return data.map((row) => ({
-    type: row.kind as "expense" | "income",
-    description: row.description as string,
-    category: row.category as string,
-  }));
-}
-
-export async function loadGoals(supabase: SupabaseClient, userId: string): Promise<GoalRow[]> {
-  const [own, shared, homes] = await Promise.all([
-    supabase
-      .from("goal_progress")
-      .select("id, name, target_cents, saved_cents, monthly_cents, month_cents, deadline")
-      .eq("owner_id", userId)
-      .is("space_id", null)
-      .order("created_at"),
-    supabase.rpc("shared_goals"),
-    supabase.from("spaces").select("id, kind").in("kind", ["couple", "family"]),
-  ]);
-  if (own.error || shared.error || homes.error) throw new Error("goals_unavailable");
-  const kindOf = new Map(homes.data.map((row) => [row.id as string, row.kind as SharedSpace]));
-  const personal = own.data.map(
-    (row): GoalRow => ({
-      id: row.id,
-      name: row.name,
-      targetCents: Number(row.target_cents),
-      savedCents: Number(row.saved_cents),
-      monthlyCents: Number(row.monthly_cents),
-      monthCents: Number(row.month_cents),
-      deadline: row.deadline,
-      shared: null,
-    }),
-  );
-  const together = (shared.data as Record<string, string | number | boolean | null>[]).map(
-    (row): GoalRow => ({
-      id: row.id as string,
-      name: row.name as string,
-      targetCents: Number(row.target_cents),
-      savedCents: Number(row.saved_cents),
-      monthlyCents: Number(row.my_monthly_cents),
-      monthCents: Number(row.my_month_cents),
-      deadline: row.deadline as string | null,
-      shared: {
-        space: kindOf.get(row.space_id as string) ?? "couple",
-        mySavedCents: Number(row.my_saved_cents),
-        plannedCents: Number(row.planned_cents),
-        canDelete: Boolean(row.can_delete),
-        mine: Boolean(row.mine),
-      },
-    }),
-  );
-  return [...personal, ...together];
-}
-
-/** Para prazo e atraso, numa meta compartilhada vale o que os dois planejam juntos. */
-export const jointGoal = (goal: GoalRow): Goal =>
-  goal.shared ? { ...goal, monthlyCents: goal.shared.plannedCents, monthCents: 0 } : goal;
-
-export async function loadBudgets(supabase: SupabaseClient, userId: string) {
-  const { data, error } = await supabase
-    .from("budgets")
-    .select("category, monthly_cents")
-    .eq("owner_id", userId)
-    .order("category");
-  if (error) throw new Error("budgets_unavailable");
-  return data.map((row) => ({ category: row.category, monthlyCents: Number(row.monthly_cents) }));
-}
 
 interface AheadInput {
   openBills: Bill[];

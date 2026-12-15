@@ -6,7 +6,14 @@ import { ART_KEYS, NO_ART, type ArtKey } from "./art";
 import { workoutLogSchema } from "./workout-session";
 import { daysBetween, MAX_PAUSE_DAYS, MAX_TRACKER_DAYS } from "./habit";
 import { DAY_PERIOD_KEYS, type DayPeriod } from "./period";
-import { MAX_STEP_LENGTH, MAX_STEPS, MAX_TAG_LENGTH, MAX_TAGS, STEP_ID_PATTERN, TAG_PATTERN } from "./task-extras";
+import {
+  MAX_STEP_LENGTH,
+  MAX_STEPS,
+  MAX_TAG_LENGTH,
+  MAX_TAGS,
+  STEP_ID_PATTERN,
+  TAG_PATTERN,
+} from "./task-extras";
 import { recipeStepsSchema } from "./recipe";
 import { COUPLE_PARTS, type CouplePart } from "./couple-day";
 
