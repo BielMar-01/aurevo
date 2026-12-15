@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   CATALOG,
   entrySummary,
@@ -45,7 +46,7 @@ function PlanList({ plans }: { plans: Plans }) {
   if (top.length === 0) return <EmptyState>Nenhuma ficha guardada neste aparelho.</EmptyState>;
   return (
     <section className="card py-3">
-      <h2 className="font-display text-2xl font-semibold">Fichas</h2>
+      <Heading level={2}>Fichas</Heading>
       <ul aria-label="Fichas" className="ruled">
         {top.map((plan) => {
           const children = plans.filter((child) => child.parentId === plan.id).length;
@@ -147,7 +148,7 @@ function ExerciseList({ all }: { all: Exercise[] }) {
   const { found, controls } = useExerciseFilter(all);
   return (
     <section className="card py-3">
-      <h2 className="font-display text-2xl font-semibold">Exercícios</h2>
+      <Heading level={2}>Exercícios</Heading>
       <div className="mt-2">{controls}</div>
       <ul aria-label="Exercícios" className="ruled mt-2">
         {found.slice(0, 80).map((exercise) => (

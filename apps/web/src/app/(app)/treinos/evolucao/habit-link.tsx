@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { SelectField } from "@/components/fields";
 import { ModalButton } from "@/components/modal";
@@ -16,7 +17,7 @@ export function HabitLink({ habits, current }: { habits: Habit[]; current: strin
   const linked = habits.find((habit) => habit.id === current);
   return (
     <section aria-label="Hábito ligado aos treinos" className="card mb-4">
-      <h2 className="font-display text-2xl font-semibold">Hábito</h2>
+      <Heading level={2}>Hábito</Heading>
       <p className="text-ink-muted">
         {linked ? (
           <>

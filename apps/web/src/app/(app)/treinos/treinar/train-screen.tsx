@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   SHARED_SPACES,
   SHEET_LIMITS,
@@ -79,7 +80,7 @@ function RepeatWorkout({ workout }: { workout: SavedWorkout }) {
 function Recent({ workouts, waiting }: { workouts: SavedWorkout[]; waiting: Set<string> }) {
   return (
     <section className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">Últimos treinos</h2>
+      <Heading level={2}>Últimos treinos</Heading>
       <p className="text-[0.8125rem] text-ink-muted">
         Só você vê.{" "}
         {/* Navegação completa: o histórico inteiro precisa de internet. */}
@@ -155,7 +156,7 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
 
   return (
     <section className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">Começar um treino</h2>
+      <Heading level={2}>Começar um treino</Heading>
       {wanted && !plans.some((plan) => plan.id === wanted) && (
         <p className="text-ink-muted">A ficha pedida ainda não está neste aparelho.</p>
       )}
@@ -202,7 +203,7 @@ function Choose({ data, wanted }: { data: WorkoutData; wanted: string | null }) 
 function TimerChoices({ saved }: { saved: Partial<Record<TimerKind, TimerConfig>> }) {
   return (
     <section className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">Treino por tempo</h2>
+      <Heading level={2}>Treino por tempo</Heading>
       <p className="text-[0.8125rem] text-ink-muted">HIIT, lutas, corrida e cross.</p>
       <div className="mt-2 grid grid-cols-2 gap-x-2">
         {(Object.keys(TIMER_KINDS) as TimerKind[]).map((kind) => (
@@ -270,7 +271,7 @@ export function TrainScreen({ userId }: { userId: string }) {
           <>
             {finished && (
               <section role="status" className="sticky-note mb-4">
-                <h2 className="font-display text-2xl font-semibold">Treino guardado</h2>
+                <Heading level={2}>Treino guardado</Heading>
                 <p className="font-display text-lg break-words">
                   {finished.name}: {workoutSummary(finished)}
                 </p>

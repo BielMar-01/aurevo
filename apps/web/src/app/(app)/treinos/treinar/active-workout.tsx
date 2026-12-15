@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   activeExercise,
   withPhotos,
@@ -480,7 +481,7 @@ export function ActiveWorkoutView({ workout, custom, last, photos, onFinished }:
         ))}
         <div className="w-full shrink-0 snap-center px-1">
           <section aria-label="Fim do treino" className="card flex h-full flex-col gap-3 py-3">
-            <h2 className="font-display text-2xl font-semibold">Fim do treino</h2>
+            <Heading level={2}>Fim do treino</Heading>
             <p className="font-display text-lg">
               {exercisesDone} de {workout.exercises.length} exercícios · {doneSets} de {totalSets} séries
             </p>

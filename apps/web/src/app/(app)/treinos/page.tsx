@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { SHARED_SPACES } from "@aurevo/core";
 import { ChevronRight, FolderOpen } from "lucide-react";
 import type { Metadata } from "next";
@@ -32,7 +33,7 @@ function PlanList({ title, plans, all }: { title: string; plans: Plan[]; all: Pl
   const top = plans.filter((plan) => !plan.parentId);
   return (
     <section className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">{title}</h2>
+      <Heading level={2}>{title}</Heading>
       <ul aria-label={title} className="ruled">
         {top.map((plan) =>
           plan.group ? (

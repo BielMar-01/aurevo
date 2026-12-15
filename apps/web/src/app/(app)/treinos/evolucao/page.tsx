@@ -1,3 +1,4 @@
+import { Heading } from "@/components/ui";
 import { exerciseProgress, timeRecords, todayInSaoPaulo, weeklyStats } from "@aurevo/core";
 import type { Metadata } from "next";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -48,7 +49,7 @@ export default async function ProgressPage() {
         ) : (
           <>
             <section aria-label="Nesta semana" className="sticky-note mb-4">
-              <h2 className="font-display text-2xl font-semibold">Nesta semana</h2>
+              <Heading level={2}>Nesta semana</Heading>
               <p className="font-display text-lg">
                 {current.count} {current.count === 1 ? "treino" : "treinos"}
                 {current.count > 0 && `, ${duration(current.seconds)}`}. Desde o começo, {workouts.length}.
@@ -61,19 +62,19 @@ export default async function ProgressPage() {
         <HabitLink habits={link.habits} current={link.habitId} />
         {exercises.length > 0 && (
           <section className="card mb-4 py-3">
-            <h2 className="font-display text-2xl font-semibold">Recordes por exercício</h2>
+            <Heading level={2}>Recordes por exercício</Heading>
             <ExerciseRecords exercises={exercises} />
           </section>
         )}
         {records.length > 0 && (
           <section className="card mb-4 py-3">
-            <h2 className="font-display text-2xl font-semibold">Recordes por tempo</h2>
+            <Heading level={2}>Recordes por tempo</Heading>
             <TimeRecords records={records} />
           </section>
         )}
         {workouts.length > 0 && (
           <section className="card mb-4 py-3">
-            <h2 className="font-display text-2xl font-semibold">Histórico</h2>
+            <Heading level={2}>Histórico</Heading>
             <p className="text-[0.8125rem] text-ink-muted">Só você vê.</p>
             <History workouts={workouts} />
           </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   bestOf,
   formatLoad,
@@ -35,7 +36,7 @@ export function WeekChart({ weeks }: { weeks: WeekStats[] }) {
   const { label, value, text } = METRICS[metric];
   return (
     <section className="card mb-4">
-      <h2 className="font-display text-2xl font-semibold">Por semana</h2>
+      <Heading level={2}>Por semana</Heading>
       <div role="group" aria-label="O que mostrar" className="my-2 flex flex-wrap gap-2">
         {(Object.keys(METRICS) as Metric[]).map((key) => (
           <button

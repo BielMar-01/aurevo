@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   MAX_PROGRAM_WEEKS,
   MAX_PROGRESS_PCT,
@@ -35,7 +36,7 @@ function Card({ program, names, logs, today }: { program: Program; names: Map<st
   const upcoming = state.state === "done" ? [] : sessionsBetween(program, today > program.startDay ? today : program.startDay, addDays(today, 14)).slice(0, 4);
   return (
     <section aria-label={program.name} className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold break-words">{program.name}</h2>
+      <Heading level={2} className="break-words">{program.name}</Heading>
       <p className="text-[0.8125rem] text-ink-muted">
         {state.state === "before" && `Começa em ${shortDay(program.startDay)} (faltam ${state.daysToStart} ${state.daysToStart === 1 ? "dia" : "dias"}).`}
         {state.state === "running" && `Semana ${state.week} de ${state.weeks}.`}
@@ -94,7 +95,7 @@ export function ProgramScreen({ programs, plans, logs, today }: Props) {
         <EmptyState>Para montar um programa, crie antes pelo menos uma ficha em Fichas.</EmptyState>
       ) : (
         <section aria-label="Novo programa" className="card mb-4 py-3">
-          <h2 className="font-display text-2xl font-semibold">Novo programa</h2>
+          <Heading level={2}>Novo programa</Heading>
           <ActionForm action={createProgram} submitLabel="Criar o programa" successMessage="Programa criado.">
             <Field label="Nome do programa" name="name" maxLength={60} placeholder="Força em 4 semanas" autoComplete="off" required />
             <div className="grid grid-cols-2 gap-3">

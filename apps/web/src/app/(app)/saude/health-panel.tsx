@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   formatHealth,
   HEALTH,
@@ -46,7 +47,7 @@ function Card({ kind, health, today, days, children }: { kind: HealthKind; healt
   const average = healthAverage(points, today, 7);
   return (
     <section aria-label={HEALTH[kind].label} className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">{HEALTH[kind].label}</h2>
+      <Heading level={2}>{HEALTH[kind].label}</Heading>
       {children}
       <p className="mt-2 text-[0.8125rem] text-ink-muted">
         {average === null ? "Sem registro nos últimos 7 dias." : `Média dos últimos 7 dias: ${formatHealth(kind, average)}.`}

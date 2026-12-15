@@ -1,5 +1,6 @@
 "use client";
 
+import { Heading } from "@/components/ui";
 import {
   formatChange,
   formatMeasure,
@@ -95,7 +96,7 @@ export function Measures({
 
   return (
     <section aria-label="Medidas do corpo" className="card mb-4 py-3">
-      <h2 className="font-display text-2xl font-semibold">Medidas do corpo</h2>
+      <Heading level={2}>Medidas do corpo</Heading>
       <p className="text-[0.8125rem] text-ink-muted">Só você vê. Nada daqui vai para o casal, a família ou os grupos.</p>
       <div role="group" aria-label="Qual medida" className="mt-3 flex flex-wrap gap-1.5">
         {MEASURE_KINDS.map((k) => (
