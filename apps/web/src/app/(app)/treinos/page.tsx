@@ -94,7 +94,7 @@ export default async function WorkoutsPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title="Treinos" />
+        <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
         <EmptyState>Os treinos aparecem aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );
@@ -105,9 +105,9 @@ export default async function WorkoutsPage() {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <WorkoutTabs current="/treinos" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
-        <WorkoutTabs current="/treinos" />
         {mine.length > 0 ? (
           <PlanList title="Suas fichas" plans={mine} all={plans} />
         ) : (

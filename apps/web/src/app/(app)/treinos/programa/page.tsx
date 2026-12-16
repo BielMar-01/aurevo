@@ -14,7 +14,7 @@ export default async function ProgramPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title="Treinos" />
+        <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
         <EmptyState>Os programas aparecem aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );
@@ -29,9 +29,9 @@ export default async function ProgramPage() {
   const logs = history.map((w) => ({ day: todayInSaoPaulo(new Date(w.startedAt)), planId: w.planId ?? null }));
   return (
     <>
-      <PageHeader title="Treinos" />
+      <WorkoutTabs current="/treinos/programa" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
-        <WorkoutTabs current="/treinos/programa" />
         <ProgramScreen
           programs={programs}
           plans={plans

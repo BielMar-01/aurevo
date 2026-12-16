@@ -30,7 +30,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
         <Link
           href={parent ? `/treinos/fichas/${parent.id}` : "/treinos"}

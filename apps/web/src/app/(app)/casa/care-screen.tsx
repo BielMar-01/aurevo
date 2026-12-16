@@ -81,7 +81,7 @@ export function CareScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Casa e pets" />
+      <PageHeader title="Casa e pets" subtitle="Cuidados do lar e dos bichinhos." />
       <SyncBanner {...banner} />
       <div className="mx-auto max-w-2xl">
         <form onSubmit={(e) => void add(e)} aria-label="Novo cuidado" className="card mb-4 flex flex-col gap-3">

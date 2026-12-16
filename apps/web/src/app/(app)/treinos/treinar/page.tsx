@@ -19,7 +19,7 @@ export default async function TrainPage() {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <EmptyState>Os treinos aparecem aqui quando as contas estiverem ativadas.</EmptyState>
     </>
   );

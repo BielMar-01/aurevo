@@ -23,7 +23,7 @@ export default async function SavedPage() {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <EmptyState>As fichas aparecem aqui quando as contas estiverem ativadas.</EmptyState>
     </>
   );

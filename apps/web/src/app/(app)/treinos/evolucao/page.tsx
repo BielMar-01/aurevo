@@ -20,7 +20,7 @@ export default async function ProgressPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title="Treinos" />
+        <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
         <EmptyState>A evolução aparece aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );
@@ -39,9 +39,9 @@ export default async function ProgressPage() {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <WorkoutTabs current="/treinos/evolucao" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
-        <WorkoutTabs current="/treinos/evolucao" />
         {workouts.length === 0 ? (
           <EmptyState>
             Nenhum treino guardado ainda. Depois do primeiro, a sua evolução aparece aqui.
