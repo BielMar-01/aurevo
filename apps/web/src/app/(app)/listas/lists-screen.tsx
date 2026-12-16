@@ -21,7 +21,7 @@ import { PageHeader, NoDataState } from "@/components/page-header";
 import { SearchBox } from "@/components/search-box";
 import { Modal, ModalButton } from "@/components/modal";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
-import { Art } from "@/components/art";
+import { Gallery, Tile } from "@/components/ui";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
 import { ListTabs } from "./list-tabs";
@@ -94,28 +94,28 @@ function ListPicker({
   onNew: () => void;
 }) {
   return (
-    <div role="group" aria-label="Escolher lista" className="flex flex-wrap gap-2">
+    <Gallery role="group" aria-label="Escolher lista">
       {options.map((option) => (
-        <button
+        <Tile
+          as="button"
           key={option.key}
           type="button"
           aria-pressed={option.key === selected}
           onClick={() => onSelect(option.key)}
-          className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 font-semibold break-words ${option.key === selected ? "bg-brand text-on-brand" : "bg-surface-300 text-ink"}`}
-        >
-          {option.icon && <Art name={option.icon} className="size-6" />}
-          {option.text}
-        </button>
+          art={option.icon ?? null}
+          label={option.text}
+          className={option.key === selected ? "!border-brand !bg-brand !text-on-brand font-semibold" : "font-semibold"}
+        />
       ))}
       <button
         type="button"
         onClick={onNew}
-        className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line-strong px-4 font-semibold text-brand"
+        className="grid min-h-11 content-center justify-items-center gap-1 rounded-lg border border-dashed border-line-strong p-2 text-center text-[0.8125rem] font-semibold text-brand"
       >
-        <Plus aria-hidden className="size-4" />
+        <Plus aria-hidden className="size-8" />
         Nova lista
       </button>
-    </div>
+    </Gallery>
   );
 }
 

@@ -6,6 +6,7 @@ import { EmptyState, NoDataState, PageHeader } from "@/components/page-header";
 import { Heading } from "@/components/ui";
 import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { DevotionalCard } from "../hoje/devotional-card";
+import { DevotionalSteps } from "./devotional-steps";
 import { SyncBanner } from "../hoje/sync-banner";
 
 /** O devocional: versículo, ofensiva e a reflexão do dia. Lê do aparelho, então funciona sem internet. */
@@ -46,6 +47,7 @@ export function DevotionalScreen({ userId }: { userId: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- desenho do próprio app, sem otimização */}
           <img src="/devocional.svg" alt="Livro aberto ao amanhecer" className="mb-4 w-full rounded-lg" />
           <DevotionalCard today={today} days={view.devotionalDays ?? []} />
+          <DevotionalSteps day={today} reflected={Boolean(mine?.body.trim())} />
         </div>
         <section aria-labelledby="reflexao" className="card">
           <Heading level={2} id="reflexao" className="mb-2">

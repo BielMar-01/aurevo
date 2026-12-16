@@ -1,6 +1,6 @@
 "use client";
 
-import { Heading } from "@/components/ui";
+import { Heading, Stat, StatGrid } from "@/components/ui";
 import { TaskTabs } from "../tarefas/task-tabs";
 import { dueAtFromDay, dueStatus, formatBRL, inArea, timeLabel, weekReview, type WeekGoal } from "@aurevo/core";
 import { useEffect, useState } from "react";
@@ -109,17 +109,16 @@ export function WeekScreen({ userId }: { userId: string }) {
               />
             )}
           </div>
-          <section className="sticky-note">
-            <Heading level={2}>Últimos 7 dias</Heading>
-            <p className="font-display text-lg">
-              {plural(review.done.length, "tarefa feita", "tarefas feitas")} e{" "}
-              {plural(
-                review.habits.reduce((sum, entry) => sum + entry.days, 0),
-                "marcação de hábito",
-                "marcações de hábitos",
-              )}
-              , de {shortDay(review.from)} até hoje.
-            </p>
+          <section aria-label="Números dos últimos 7 dias">
+            <StatGrid>
+              <Stat tone="deep" label="Tarefas feitas" value={review.done.length} note={`De ${shortDay(review.from)} até hoje`} />
+              <Stat label="Hábitos" value={review.habits.reduce((sum, entry) => sum + entry.days, 0)} note={review.habits.reduce((sum, entry) => sum + entry.days, 0) === 1 ? "marcação" : "marcações"} />
+              <Stat
+                label="Treinos"
+                value={review.workouts.count}
+                note={review.workouts.count > 0 ? `${Math.max(1, Math.round(review.workouts.seconds / 60))} min no total` : "nenhum nesses dias"}
+              />
+            </StatGrid>
           </section>
 
           {review.workouts.count > 0 && (

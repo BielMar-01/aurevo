@@ -1,5 +1,7 @@
 "use client";
 
+import { Heading } from "@/components/ui";
+import { AgendaStrip } from "./agenda-strip";
 import {
   defaultSpace,
   inArea,
@@ -138,6 +140,7 @@ export function TodayScreen({ userId }: { userId: string }) {
       )}
       {view && <AreaChips />}
       {view && <TodaySummary userId={userId} showMoney={shows("money")} tasks={summaryTasks} habits={summaryHabits} />}
+      {view && <AgendaStrip data={view} today={today} />}
       <NotifyPrompt used={Boolean(view && (view.tasks.length > 0 || view.habits.length > 0))} />
       {/* Um treino começado aparece sempre, mesmo com o atalho escondido. */}
       {training && (
@@ -233,6 +236,23 @@ export function TodayScreen({ userId }: { userId: string }) {
               </a>
             ),
           })}
+          <section aria-labelledby="pausa" className="card mb-4">
+            <Heading level={2} id="pausa">
+              Momento de pausa
+            </Heading>
+            <p className="text-ink-muted">Respire, escreva ou leia algo que acalme.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {/* Navegação completa: sem rede, o service worker entrega a tela guardada. */}
+              {view.devotional && (
+                <a href="/devocional" className="button-ghost">
+                  Devocional
+                </a>
+              )}
+              <a href="/diario" className="button-ghost">
+                Escrever no diário
+              </a>
+            </div>
+          </section>
           <a
             href="/configuracoes/hoje"
             className="inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-semibold text-brand"
