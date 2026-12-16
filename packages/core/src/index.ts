@@ -60,3 +60,4 @@ export * from "./journal";
 export * from "./couple-day";
 export * from "./sync-report";
 export * from "./statement-extras";
+export * from "./done-history";

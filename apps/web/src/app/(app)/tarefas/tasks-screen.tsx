@@ -12,6 +12,7 @@ import { useOfflineData } from "@/lib/offline/use-offline-data";
 import { sharedSpacesIn } from "../hoje/spaces";
 import { SyncBanner } from "../hoje/sync-banner";
 import { TaskList } from "../hoje/task-list";
+import { EarlierDone } from "./earlier-done";
 import { TaskTabs } from "./task-tabs";
 
 /** As coisas do dia a dia. Lê do aparelho, como as outras telas offline. */
@@ -75,6 +76,18 @@ export function TasksScreen({ userId }: { userId: string }) {
             userId={userId}
             initial={defaultSpace(view)}
           />
+          {!filtering && (
+            <div className="mt-3">
+              <EarlierDone
+                tasks={view.tasks}
+                today={today}
+                waiting={waiting}
+                spaces={sharedSpacesIn(view)}
+                people={{ couple: view.couple?.people, family: view.family?.people }}
+                userId={userId}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <NoDataState loading={loading} />

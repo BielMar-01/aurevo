@@ -30,8 +30,8 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 
 ## D. Pendências já conhecidas (ver `decisoes-e-pendencias.md`)
 - [x] D1. ~~Trocar e-mail e senha pela tela~~ (já existia em Configurações → Segurança); ~~foto do perfil visível ao Casal~~ (feito em 2026-12-16, RN-217, migração 74; só o Casal, não Família nem grupos).
-- [ ] D2. Importação: transferências entre contas próprias, parcelas de cartão, PDF.
-- [ ] D3. "Feitas hoje" olhar dias anteriores (hoje só 7 dias no aparelho).
+- [x] D2. ~~Importação: PDF, parcelas de cartão e transferências entre contas próprias~~ (feito em 2026-12-16, RN-218): PDF com texto; parcela mostrada e fora da categoria; transferência/fatura desmarcada com aviso. Limites em `decisoes-e-pendencias.md`.
+- [x] D3. ~~"Feitas hoje" olhar dias anteriores~~ (feito em 2026-12-16, RN-219): "Feitas antes de hoje" em Tarefas, 7 dias no aparelho e o resto pelo servidor, só para ler.
 
 ## E. Novas features (precisam de decisão do dono do produto)
 - [x] **Treinos:** ~~progressão de carga sugerida~~ (feito, RN-205); ~~copiar treino anterior~~ (feito como "Treinar de novo", RN-204); descanso entre séries já existia (alarme do fim do descanso). ~~editar treino terminado~~ (feito em 2026-12-15, RN-215, migração 72: troca as séries e os exercícios; não muda dia, duração nem nome; não acrescenta exercício novo). **Mídia do catálogo** (fotos e vídeos de demonstração) continua dependendo de conteúdo: o espaço (`MEDIA` em `exercise-info.ts`) existe, mas alguém precisa produzir ou licenciar o material.
