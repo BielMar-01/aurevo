@@ -54,6 +54,17 @@ describe("linhas de PDF", () => {
     const { rows } = rowsFromPdfLines(["28/12 LOJA 10,00 D", "02/01 CAFE 5,00 D"], "2027-01-10");
     expect(rows.map((r) => r.day)).toEqual(["2026-12-28", "2027-01-02"]);
   });
+  it("lê a fatura do cartão, com o mês escrito", () => {
+    const { rows } = rowsFromPdfLines(
+      ["Total da fatura R$ 900,00", "05 DEZ MERCADO EXTRA R$ 123,45", "06 de dezembro de 2026 UBER *TRIP 18,90", "28 NOV Pagamento recebido -500,00"],
+      "2026-12-20",
+    );
+    expect(rows).toEqual([
+      { day: "2026-12-05", description: "MERCADO EXTRA", amountCents: 12345 },
+      { day: "2026-12-06", description: "UBER *TRIP", amountCents: 1890 },
+      { day: "2026-11-28", description: "Pagamento recebido", amountCents: -50000 },
+    ]);
+  });
   it("ignora datas que não existem", () => {
     expect(rowsFromPdfLines(["31/02 ALGO 10,00 D"], "2026-12-20").rows).toEqual([]);
   });

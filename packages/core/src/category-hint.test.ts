@@ -45,3 +45,19 @@ describe("suggestCategory", () => {
     expect(suggestCategory(HISTORY, "expense", "uber", [])).toBeNull();
   });
 });
+
+describe("suggestCategory com descrição de extrato", () => {
+  it("acha o lugar no meio do texto do banco, sem número nem prefixo", () => {
+    expect(suggest("COMPRA CARTAO 4421 PAO DE ACUCAR SP")).toBe("Mercado");
+    expect(suggest("PIX ENVIADO UBER *TRIP 9981")).toBe("Transporte");
+    expect(suggest("Pagamento Farmacia Sao Joao Ltda")).toBe("Saúde");
+  });
+  it("só o ruído do banco não sugere nada", () => {
+    expect(suggest("COMPRA CARTAO 1234 PIX")).toBeNull();
+    expect(suggest("Lugar desconhecido XYZ")).toBeNull();
+  });
+  it("entre vários lugares, vence quem tem mais palavras em comum", () => {
+    const history = [spent("Farmácia Popular", "Saúde"), spent("Popular Mercado", "Mercado")];
+    expect(suggestCategory(history, "expense", "COMPRA POPULAR MERCADO CENTRO", ALLOWED)).toBe("Mercado");
+  });
+});

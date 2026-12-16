@@ -71,8 +71,29 @@ export interface PdfResult {
   skipped: number;
 }
 
+/** Fatura de cartão: "05 DEZ" ou "05 de dezembro de 2026". */
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const NAMED_DATE = /^(\d{1,2})\s+(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\.?(?:\s+(?:de\s+)?(\d{4}))?\s+/i;
+
+function startDate(line: string): { dayOfMonth: number; month: number; year?: number; length: number } | null {
+  const numeric = DATE_AT_START.exec(line);
+  if (numeric) {
+    const year = numeric[3] ? (numeric[3].length === 2 ? 2000 + Number(numeric[3]) : Number(numeric[3])) : undefined;
+    return { dayOfMonth: Number(numeric[1]), month: Number(numeric[2]), year, length: numeric[0].length };
+  }
+  const named = NAMED_DATE.exec(line);
+  if (!named) return null;
+  return {
+    dayOfMonth: Number(named[1]),
+    month: MONTHS.indexOf(named[2]!.toLowerCase()) + 1,
+    year: named[3] ? Number(named[3]) : undefined,
+    length: named[0].length,
+  };
+}
+
 /**
- * Lê as linhas de texto de um extrato em PDF: "DD/MM[/AAAA] descrição valor". "D" e "-" no fim são
+ * Lê as linhas de texto de um extrato ou fatura em PDF: "DD/MM[/AAAA] descrição valor" ou
+ * "05 DEZ descrição R$ 123,45". "D" e "-" no fim são
  * saída, "C" é entrada. Sem o ano na linha, vale o de `today` (AAAA-MM-DD); se assim a data ficar
  * no futuro, é do ano anterior (extrato de janeiro com lançamentos de dezembro). Linhas sem data
  * (saldo, títulos) são ignoradas sem contar como falha.
@@ -83,12 +104,12 @@ export function rowsFromPdfLines(lines: readonly string[], today: string): PdfRe
   let skipped = 0;
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, " ").trim();
-    const date = DATE_AT_START.exec(line);
+    const date = startDate(line);
     if (!date) continue;
-    const year = date[3] ? (date[3].length === 2 ? 2000 + Number(date[3]) : Number(date[3])) : fallbackYear;
-    let day = parseStatementDate(`${date[1]}/${date[2]}/${year}`);
-    if (day && !date[3] && day > today) day = parseStatementDate(`${date[1]}/${date[2]}/${year - 1}`);
-    const rest = line.slice(date[0].length);
+    const year = date.year ?? fallbackYear;
+    let day = parseStatementDate(`${date.dayOfMonth}/${date.month}/${year}`);
+    if (day && !date.year && day > today) day = parseStatementDate(`${date.dayOfMonth}/${date.month}/${year - 1}`);
+    const rest = line.slice(date.length);
     const amount = AMOUNT_AT_END.exec(rest);
     if (!day || !amount) {
       if (day && /\d/.test(rest)) skipped += 1;

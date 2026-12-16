@@ -13,6 +13,21 @@ const plain = (text: string) =>
     .trim()
     .replace(/\s+/g, " ");
 
+/** Palavras que os bancos põem antes do nome do lugar e que não dizem nada sobre a categoria. */
+const NOISE = new Set([
+  "compra", "cartao", "debito", "credito", "pix", "enviado", "enviada", "recebido", "recebida", "pagamento", "pagto",
+  "pgto", "pag", "transferencia", "transf", "ted", "doc", "boleto", "debito", "automatico", "parc", "parcela",
+  "online", "no", "na", "de", "do", "da", "em", "para", "por", "com", "ltda", "sa", "me", "eireli", "brasil", "br",
+]);
+
+/** As palavras que identificam o lugar: sem números, sem ruído de banco e com pelo menos 4 letras. */
+export function keyWords(text: string): string[] {
+  return plain(text)
+    .replace(/[^a-zs]/g, " ")
+    .split(" ")
+    .filter((word) => word.length >= 4 && !NOISE.has(word));
+}
+
 /** A categoria que mais aparece; no empate, a usada por último. */
 function usual(matches: CategoryHint[]): string | null {
   const count = new Map<string, number>();
@@ -47,5 +62,12 @@ export function suggestCategory(
     const found = usual(known.filter((entry) => matches(entry.description)));
     if (found) return found;
   }
-  return null;
+  // Extrato de banco: "COMPRA CARTAO 1234 MERCADO EXTRA SP" ainda é o "Mercado Extra" que a pessoa já lançou.
+  const words = keyWords(typed);
+  if (words.length === 0) return null;
+  const scored = known
+    .map((entry) => ({ entry, shared: keyWords(entry.description).filter((w) => words.includes(w)).length }))
+    .filter(({ shared }) => shared > 0);
+  const best = Math.max(0, ...scored.map(({ shared }) => shared));
+  return best === 0 ? null : usual(scored.filter(({ shared }) => shared === best).map(({ entry }) => entry));
 }
