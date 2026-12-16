@@ -1,5 +1,6 @@
 /** As operações que o aparelho envia ao servidor e o que se pode pedir na sincronização. */
 import { z } from "zod";
+import { JOURNAL_KINDS, JOURNAL_MAX } from "./journal";
 import { TIME_PATTERN, timeInSaoPaulo, todayInSaoPaulo } from "./day";
 import { MAX_CENTS } from "./money-input";
 import { ART_KEYS, NO_ART, type ArtKey } from "./art";
@@ -223,6 +224,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("setImage"), art: art.or(z.literal(NO_ART)).nullable() }),
   /** Marca ou desmarca um dia do devocional (o itemId só identifica a operação). */
   z.object({ ...base, type: z.literal("setDevotional"), day: z.iso.date(), done: z.boolean() }),
+  /** Diário e reflexão do devocional: grava o texto do dia; vazio apaga (o itemId só identifica a operação). */
+  z.object({ ...base, type: z.literal("saveJournal"), day: z.iso.date(), kind: z.enum(JOURNAL_KINDS), body: z.string().max(JOURNAL_MAX) }),
   /** Dia do casal: cada pessoa marca a sua parte (o itemId é o id do espaço do Casal). */
   z.object({ ...base, type: z.literal("setCoupleDay"), day: z.iso.date(), part: z.enum(COUPLE_PARTS as [CouplePart, ...CouplePart[]]), done: z.boolean() }),
   /** Dia do casal: a resposta escrita da pergunta do dia; nula ou vazia apaga (itemId é o id do espaço do Casal). */

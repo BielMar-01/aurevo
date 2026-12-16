@@ -1,10 +1,12 @@
 import {
+  BookOpen,
   CalendarDays,
   Dumbbell,
   Flag,
   HeartPulse,
   House,
   ListTodo,
+  NotebookPen,
   PawPrint,
   Settings,
   ShoppingBasket,
@@ -48,6 +50,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/dinheiro", label: "Dinheiro", icon: Wallet },
       { href: "/treinos", label: "Treinos", icon: Dumbbell },
       { href: "/saude", label: "Saúde", icon: HeartPulse },
+      { href: "/devocional", label: "Devocional", icon: BookOpen },
+      { href: "/diario", label: "Diário", icon: NotebookPen },
       { href: "/casa", label: "Casa e pets", icon: PawPrint },
     ],
   },
@@ -126,6 +130,11 @@ export const INDEX_CHAPTERS: IndexChapter[] = [
     Responsáveis: "espacos/familia/kids",
     "Modo criança": "kids",
     Parear: "kids/parear",
+  }),
+  chapter("Extras", "", {
+    Diário: "diario",
+    Devocional: "devocional",
+    Atlas: "atlas",
   }),
   chapter("Ferramentas", "", {
     Perfil: "perfil",

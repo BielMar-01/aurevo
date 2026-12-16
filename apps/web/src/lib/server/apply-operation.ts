@@ -1,4 +1,5 @@
 import {
+  cleanJournal,
   dueAtFromDay,
   isFixedList,
   PRICED_LISTS,
@@ -301,6 +302,18 @@ export async function applyOperation(
       const { error } = op.done
         ? await supabase.from("devotional_days").insert({ user_id: userId, day: op.day })
         : await supabase.from("devotional_days").delete().eq("user_id", userId).eq("day", op.day);
+      return outcome(error);
+    }
+    case "saveJournal": {
+      if (op.day > todayInSaoPaulo()) return "rejected";
+      const body = cleanJournal(op.body);
+      // Reenviar não duplica: tipo e dia são a chave. Texto vazio apaga o dia. A RLS recusa a reflexão
+      // do devocional se ele estiver desligado.
+      const { error } = body
+        ? await supabase
+            .from("journal_entries")
+            .upsert({ user_id: userId, day: op.day, kind: op.kind, body }, { onConflict: "user_id,day,kind" })
+        : await supabase.from("journal_entries").delete().eq("user_id", userId).eq("day", op.day).eq("kind", op.kind);
       return outcome(error);
     }
     case "setCoupleDay": {
