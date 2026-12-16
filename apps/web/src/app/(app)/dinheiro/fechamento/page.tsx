@@ -121,8 +121,8 @@ export default async function ClosingPage({
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro/fechamento" />
+      <PageHeader title="Dinheiro" subtitle="Conferir o mês e fechar as contas." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <MonthNav month={month} path="/dinheiro/fechamento" />
         {!finished && (

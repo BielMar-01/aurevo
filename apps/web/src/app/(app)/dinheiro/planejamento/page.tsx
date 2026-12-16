@@ -55,8 +55,8 @@ export default async function PlanningPage() {
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro/planejamento" />
+      <PageHeader title="Dinheiro" subtitle="O que vem pela frente." />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <GoalsSection
           goals={money.goals}

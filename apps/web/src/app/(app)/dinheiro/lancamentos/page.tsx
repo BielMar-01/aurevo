@@ -57,8 +57,8 @@ export default async function EntriesPage({
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro/lancamentos" />
+      <PageHeader title="Dinheiro" subtitle="Tudo o que entrou e saiu." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <MonthNav month={month} path="/dinheiro/lancamentos" keep={filters} />
         <p className="card">

@@ -25,7 +25,8 @@ export default async function MoneyPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title="Dinheiro" />
+        <MoneyTabs current="/dinheiro" />
+        <PageHeader title="Dinheiro" subtitle="Quanto do seu dinheiro é livre de verdade." />
         <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} note="Exemplo fictício." />
       </>
     );
@@ -39,8 +40,8 @@ export default async function MoneyPage() {
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro" />
+      <PageHeader title="Dinheiro" subtitle="Quanto do seu dinheiro é livre de verdade." />
       <MoneyPanels
         overdue={money.unpaidBills.filter((bill) => bill.dueDay < money.today).length}
         summary={

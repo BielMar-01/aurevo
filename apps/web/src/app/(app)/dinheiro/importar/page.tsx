@@ -22,8 +22,8 @@ export default async function ImportPage() {
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro/importar" />
+      <PageHeader title="Dinheiro" subtitle="Traga o extrato do banco para cá." />
       <div className="mx-auto max-w-2xl">
         <Heading level={2}>Importar extrato</Heading>
         <ImportScreen

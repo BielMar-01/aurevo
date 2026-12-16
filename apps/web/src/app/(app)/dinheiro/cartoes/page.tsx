@@ -243,8 +243,8 @@ export default async function CardsPage() {
 
   return (
     <>
-      <PageHeader title="Dinheiro" />
-      <MoneyTabs />
+      <MoneyTabs current="/dinheiro/cartoes" />
+      <PageHeader title="Dinheiro" subtitle="Cartões, faturas e limites." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {money.cards.length === 0 ? (
           <EmptyState>

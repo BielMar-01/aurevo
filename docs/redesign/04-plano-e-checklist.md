@@ -31,7 +31,7 @@ Regras de cada etapa: regras de negócio, APIs, auth, permissões, banco, fila o
 - [x] R3 Primitivas, modais e estados: Subtitle, Row, Gallery/Tile, Stat/StatGrid, Cover e PageState (catálogo em `02-design-system.md`), aviso no estilo do Lab, teste; conferidas numa página provisória (320, 390, 1440, claro e escuro, sem rolagem lateral); as telas passam a usá-las a partir da R4
 - [~] R4 Meu dia 1: Hoje com os 3 cartões-resumo (Dinheiro livre com "Ver o cálculo" em diálogo, Tarefas e Hábitos x/y com barra), título fluido, abas do Lab (Tarefas, Rotinas, Agenda, Listas, Foco, Resumo, Revisão semanal) em Tarefas, Rotinas, Agenda, Importar, Listas, Foco, Resumo e Revisão. Falta: linhas com ilustração (Row) nas listas, faixa de dias da Agenda em Hoje, conferência com dados reais (ver 06)
 - [~] R5 Meu dia 2: abas do Lab no alto (Meu dia em Hábitos, Metas, Foco, Resumo e Revisão; Listas e Compartilhar lista em Listas) antes do título, título "Minhas listas" com destaque, `PageHeader` com destaque e subtítulo; matriz de 9 larguras sem problemas. Falta: linhas com ilustração e galeria de capas de Listas, cartões de Metas e composição de Resumo, que dependem de dados reais (ver 06)
-- [ ] R6 Finanças (6 telas)
+- [~] R6 Finanças: abas do Lab em chips antes do título (Dinheiro, Cartões, Lançamentos, Planejamento, Fechamento, Importar extrato), subtítulo em cada tela, abas também no modo demonstração; matriz de 9 larguras x 2 temas sem problemas. Falta: conferência com dados reais (cartões, faturas, lançamentos) e Row com ilustração nas listas de contas
 - [ ] R7 Treino e saúde (+ Saúde, Casa)
 - [ ] R8 Pessoas e ferramentas
 - [ ] R9 Preferências, acesso, público, admin
