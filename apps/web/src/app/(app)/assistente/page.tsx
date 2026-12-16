@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Assistente" };
 export default function AssistantPage() {
   return (
     <>
-      <PageHeader title="Assistente" />
+      <PageHeader title="Assistente" subtitle="Pergunte sobre o seu dia." />
       <EmptyState>Em construção: você escreve do seu jeito e confirma antes de salvar.</EmptyState>
     </>
   );

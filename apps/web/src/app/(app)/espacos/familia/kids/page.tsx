@@ -39,6 +39,7 @@ import {
 } from "./actions";
 import { PairingCode } from "./kids-devices";
 import { EnterKidsButton, MissionForm, RewardForm } from "./kids-forms";
+import { SpaceTabs } from "../../space-tabs";
 
 export const metadata: Metadata = { title: "Modo Kids" };
 
@@ -86,7 +87,8 @@ export default async function GuardianKidsPage() {
 
   return (
     <>
-      <PageHeader title="Modo Kids" />
+      <SpaceTabs current="/espacos/familia/kids" />
+      <PageHeader title="Modo Kids" subtitle="Tarefas das crianças, com você no controle." />
       <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
         <ArrowLeft aria-hidden className="size-5" />
         Voltar para Espaços

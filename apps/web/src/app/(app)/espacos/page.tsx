@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CoupleSection } from "./couple-section";
 import { FamilySection } from "./family-section";
 import { GroupsSection } from "./groups-section";
+import { SpaceTabs } from "./space-tabs";
 
 export const metadata: Metadata = { title: "Espaços" };
 
@@ -21,7 +22,8 @@ export default async function SpacesPage() {
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Espaços" />
+        <SpaceTabs current="/espacos" />
+        <PageHeader title="Espaços" subtitle="Casal, família e grupos, cada um com o que escolher compartilhar." />
         <EmptyState>Entre com uma conta para ver seus espaços.</EmptyState>
       </>
     );
@@ -38,7 +40,8 @@ export default async function SpacesPage() {
 
   return (
     <>
-      <PageHeader title="Espaços" />
+      <SpaceTabs current="/espacos" />
+      <PageHeader title="Espaços" subtitle="Casal, família e grupos, cada um com o que escolher compartilhar." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <section className="card">
           <Heading level={2}>Pessoal</Heading>

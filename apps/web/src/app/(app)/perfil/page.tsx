@@ -37,7 +37,7 @@ export default async function ProfilePage() {
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Perfil" />
+        <PageHeader title="Perfil" subtitle="Seus dados e a sua conta." />
         <EmptyState>Entre com uma conta para ver o seu perfil.</EmptyState>
       </>
     );
@@ -57,7 +57,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="Perfil" />
+      <PageHeader title="Perfil" subtitle="Seus dados e a sua conta." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <section className="card flex flex-col gap-4">
           <PhotoEditor hasPhoto={Boolean(profile.data.avatar_path)} />

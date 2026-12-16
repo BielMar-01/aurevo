@@ -39,7 +39,7 @@ export default async function ErrorsPage() {
 
   return (
     <>
-      <PageHeader title="Registro de falhas" />
+      <PageHeader title="Registro de falhas" subtitle="O que deu errado neste aparelho." />
       <Link href="/perfil" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
         <ArrowLeft aria-hidden className="size-5" />
         Voltar para o Perfil

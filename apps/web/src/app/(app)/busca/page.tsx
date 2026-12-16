@@ -19,7 +19,7 @@ export default async function SearchPage() {
 
   return (
     <>
-      <PageHeader title="Buscar" />
+      <PageHeader title="Buscar" subtitle="Ache qualquer coisa que você já guardou." />
       <EmptyState>A busca aparece aqui quando as contas estiverem ativadas.</EmptyState>
     </>
   );
