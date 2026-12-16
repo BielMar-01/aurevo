@@ -10,11 +10,21 @@ async function currentPath({ supabase, userId }: Session) {
   return profile.error ? undefined : (profile.data.avatar_path as string | null);
 }
 
-/** A foto de quem está com a sessão, e de mais ninguém. */
-export async function GET() {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A foto de quem está com a sessão e, com `?user=`, a da outra pessoa do Casal (RN-217). */
+export async function GET(request: NextRequest) {
   const session = await apiSession();
   if ("response" in session) return session.response;
-  const path = await currentPath(session);
+  const other = request.nextUrl.searchParams.get("user");
+  if (other !== null && !UUID.test(other)) return json({ error: "invalid" }, 400);
+  let path: string | null | undefined;
+  if (other && other !== session.userId) {
+    const found = await session.supabase.rpc("partner_avatar_path", { p_user: other });
+    path = found.error ? undefined : (found.data as string | null);
+  } else {
+    path = await currentPath(session);
+  }
   if (path === undefined) return json({ error: "temporary" }, 503);
   if (!path) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const file = await session.supabase.storage.from(PHOTO_BUCKET).download(path);

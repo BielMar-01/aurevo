@@ -29,7 +29,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 - [~] **C5. e2e `.mjs` viram Playwright no CI** (com Supabase de teste). Parcial (2026-12-15): `scripts/capturas.mjs` com playwright-core e o Chrome local gera capturas por tamanho/tema no modo demonstração; falta o e2e com Supabase de teste e o CI.
 
 ## D. Pendências já conhecidas (ver `decisoes-e-pendencias.md`)
-- [ ] D1. Trocar e-mail e senha pela tela; foto do perfil visível ao Casal.
+- [x] D1. ~~Trocar e-mail e senha pela tela~~ (já existia em Configurações → Segurança); ~~foto do perfil visível ao Casal~~ (feito em 2026-12-16, RN-217, migração 74; só o Casal, não Família nem grupos).
 - [ ] D2. Importação: transferências entre contas próprias, parcelas de cartão, PDF.
 - [ ] D3. "Feitas hoje" olhar dias anteriores (hoje só 7 dias no aparelho).
 

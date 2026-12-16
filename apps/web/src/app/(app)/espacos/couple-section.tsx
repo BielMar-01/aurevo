@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ActionButton } from "@/components/action-button";
+import { Avatar } from "@/components/avatar";
 import type { Couple } from "@/lib/server/couple";
 import { createCoupleSpace, leaveCouple, removeCoupleMember } from "./actions";
 import { Settlement, Summaries } from "./couple-money";
@@ -35,11 +36,19 @@ export function CoupleSection({ supabase, couple }: { supabase: SupabaseClient; 
   return (
     <>
       <section className="card flex flex-col gap-4">
-        <div>
-          <Heading level={2}>Casal</Heading>
-          <p className="text-ink-muted">
-            {partner ? `Você e ${partner}` : "Falta a outra pessoa entrar."}
-          </p>
+        <div className="flex items-center gap-3">
+          {couple.partner && (
+            <span className="flex shrink-0 -space-x-3" aria-hidden>
+              <Avatar className="size-12" />
+              <Avatar className="size-12" userId={couple.partner.userId} />
+            </span>
+          )}
+          <div className="min-w-0">
+            <Heading level={2}>Casal</Heading>
+            <p className="text-ink-muted">
+              {partner ? `Você e ${partner}` : "Falta a outra pessoa entrar."}
+            </p>
+          </div>
         </div>
         {!partner &&
           (couple.isOwner ? (

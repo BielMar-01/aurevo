@@ -112,8 +112,8 @@
 - Trocar o segredo de envio: atualizar a Vercel, o cofre do Supabase (`aurevo_dispatch_secret`) e o resumo em `app_secrets`. Trocar as chaves VAPID obriga todos os aparelhos a ativar de novo.
 
 ## Pendências do perfil, aparência e falhas
-- A foto só aparece para a própria pessoa. Mostrar para o Casal ou a Família precisa de decisão.
-- Não dá para trocar o e-mail pela tela. A senha também não.
+- A foto aparece para a própria pessoa e para a outra do Casal (RN-217, migração 74). Família e grupos continuam sem ver; precisa de decisão.
+- Trocar e-mail e senha já é possível em Configurações → Segurança (conferido em 2026-12-16).
 - Os dias ativos anteriores foram reconstruídos pelo que ainda existia; conclusões antigas de tarefas não entraram.
 - A limpeza das falhas reduz o risco, mas não garante que nenhum texto passe numa mensagem de erro fora do padrão. Falhas na tela de entrar e no Modo Kids não são anotadas.
 - Os ícones do app instalado, o protótipo e `tokens.json` ainda são do visual anterior.

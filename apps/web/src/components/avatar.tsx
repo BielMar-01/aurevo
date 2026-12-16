@@ -22,9 +22,10 @@ export function photoChanged() {
  * A foto da própria pessoa. A página não leva dados: a imagem é pedida à parte, com a sessão.
  * Sem foto (ou sem rede), fica o ícone.
  */
-export function Avatar({ className = "size-11" }: { className?: string }) {
+export function Avatar({ className = "size-11", userId }: { className?: string; userId?: string }) {
   const current = useSyncExternalStore(subscribe, () => version, () => 0);
-  const src = `/api/profile/photo${current ? `?v=${current}` : ""}`;
+  const query = [userId ? `user=${userId}` : "", current ? `v=${current}` : ""].filter(Boolean).join("&");
+  const src = `/api/profile/photo${query ? `?${query}` : ""}`;
   const [failed, setFailed] = useState<string>();
   return (
     <span
