@@ -63,3 +63,14 @@ D1 trocar as fontes para as do Lab (Georgia nos títulos, Segoe UI no texto, com
 - Título de Listas virou "Minhas *listas*": o nome acessível do `h1` agora é "Minhas listas"; roteiros e2e que procuram o título "Listas" precisam ajustar.
 - Metas: o Lab mostra metas financeiras em cartões com ilustração e barra; o app tem "Metas de vida" com itens (outro modelo). Mantido o do app; os cartões só entram se você pedir (mudaria o modelo).
 - Pendente com dados reais: galeria de capas de Listas (`Gallery`/`Tile`), linhas de produto com `Row`, Resumo em `StatGrid` + cartão marinho, Revisão semanal.
+
+## Registro da R6 a R10 (feito a seu pedido, "sem os dados reais")
+
+- **Padrão aplicado** nas telas de Finanças, Treinos, Espaços e Administração: abas do Lab em chips antes do título (`MoneyTabs`, `WorkoutTabs`, `SpaceTabs`), subtítulo em itálico sob o título e o resto da tela como estava. Nada de função, dado ou regra mudou.
+- **Dinheiro:** a aba "Resumo" agora se chama "Dinheiro" (como no Lab) e ganhou "Importar extrato". As abas aparecem também no modo demonstração.
+- **Treinos:** as 5 abas viraram chips; o desenho de músculo do app (`muscle-figure`) foi mantido, sem trazer os 20 esboços do Lab (comparar na R11 com dados).
+- **Espaços:** abas Espaços, Atividade, Casal e Responsáveis. Roteiros e2e que buscam o link "Espaços" ou "Casal" podem achar dois (menu e aba): ajustar para `getByRole("navigation", { name: ... })`.
+- **Configurações:** segue como lista com uma página por ajuste (o Lab usa abas; 12 abas ficam apertadas no celular). Decisão minha, reversível.
+- **Administração:** só a barra de links virou chips; conferida no código (pede conta de administrador).
+- **R10:** Diário, Devocional e Atlas existem. **Diário e Devocional dependem da migração 73 (`journal_entries`), que não foi aplicada em produção**; sem ela as duas telas abrem, mas gravar falha e a fila tenta de novo. Aplicar só com a sua confirmação, depois do push. As duas telas leem o texto do servidor (não abrem sem internet se não estiverem já abertas); o que se escreve fica como rascunho no aparelho e na fila. Para abrir offline, falta pô-las na lista de telas guardadas do `sw.js` e ler os textos do IndexedDB.
+- **Não feito:** Leitura/Reflexão/Oração do Devocional do Lab (não há regra no app), "Momento de pausa" em Hoje, favoritos do Atlas na nuvem (ficam no aparelho), criar um registro a partir de um desenho do Atlas.
