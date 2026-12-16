@@ -9,9 +9,12 @@ import {
   guessColumns,
   importOperationId,
   likelyDuplicates,
+  looksLikeTransfer,
   parseCsv,
+  parseInstallment,
   parseOfx,
   rowsFromCsv,
+  rowsFromPdfLines,
   statementKeys,
   STATEMENT_LIMITS,
   suggestCategory,
@@ -26,6 +29,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SelectField } from "@/components/fields";
+import { pdfLines } from "@/lib/pdf-lines";
 import { importStatement, type ImportResult } from "./actions";
 
 interface Account {
@@ -42,7 +46,7 @@ interface Props {
 }
 
 type Parsed =
-  | { format: "ofx"; rows: StatementRow[]; skipped: number }
+  | { format: "ofx" | "pdf"; rows: StatementRow[]; skipped: number }
   | { format: "csv"; table: string[][]; header: number; columns: Columns };
 
 interface Line {
@@ -50,6 +54,8 @@ interface Line {
   op: string;
   /** Por que não vem marcada, ou não dá para marcar. */
   note?: string;
+  /** Informação que não impede a importação (a parcela do cartão). */
+  info?: string;
   locked: boolean;
 }
 
@@ -110,12 +116,12 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
   // As linhas do arquivo, na leitura atual.
   const rows = useMemo<StatementRow[]>(() => {
     if (!parsed) return [];
-    return parsed.format === "ofx"
+    return parsed.format !== "csv"
       ? parsed.rows
       : rowsFromCsv(parsed.table, parsed.header, parsed.columns, invert).rows;
   }, [parsed, invert]);
   const skipped =
-    parsed?.format === "ofx"
+    parsed && parsed.format !== "csv"
       ? parsed.skipped
       : parsed
         ? rowsFromCsv(parsed.table, parsed.header, parsed.columns, invert).skipped
@@ -132,7 +138,8 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
 
   const suggest = (row: StatementRow) => {
     const kind = row.amountCents < 0 ? "expense" : "income";
-    return suggestCategory(hints, kind, row.description, categories[kind]) ?? "Outros";
+    const text = parseInstallment(row.description)?.clean ?? row.description;
+    return suggestCategory(hints, kind, text, categories[kind]) ?? "Outros";
   };
 
   async function load(file: File) {
@@ -142,6 +149,18 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
     setChecked(undefined);
     setFileName(file.name);
     if (file.size > STATEMENT_LIMITS.bytes) return setError("O arquivo passa de 2 MB. Exporte um período menor.");
+    if (/.pdf$/i.test(file.name) || file.type === "application/pdf") {
+      try {
+        const found = rowsFromPdfLines(await pdfLines(await file.arrayBuffer()), today);
+        if (found.rows.length === 0) {
+          return setError("Não achei lançamentos neste PDF. Se ele for uma imagem escaneada, não dá para ler: exporte o extrato em CSV ou OFX.");
+        }
+        setInvert(false);
+        return setParsed({ format: "pdf", ...found });
+      } catch {
+        return setError("Não consegui ler este PDF. Exporte o extrato em CSV ou OFX.");
+      }
+    }
     const text = decodeStatement(new Uint8Array(await file.arrayBuffer()));
     if (detectFormat(text) === "ofx") {
       const ofx = parseOfx(text);
@@ -185,11 +204,16 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
       const likely = likelyDuplicates(rows, existing);
       const next = rows.map((row, i): Line => {
         const op = ops[i]!;
-        if (imported.has(op)) return { row, op, note: "já importado antes", locked: true };
-        if (row.day > today) return { row, op, note: "data no futuro", locked: true };
-        if (likely[i]) return { row, op, note: "parece já lançado", locked: false };
-        if (account.card && row.amountCents > 0) return { row, op, note: "pagamento ou estorno: confira", locked: false };
-        return { row, op, locked: false };
+        const part = parseInstallment(row.description);
+        const info = part ? `parcela ${part.no} de ${part.count}` : undefined;
+        if (imported.has(op)) return { row, op, info, note: "já importado antes", locked: true };
+        if (row.day > today) return { row, op, info, note: "data no futuro", locked: true };
+        if (likely[i]) return { row, op, info, note: "parece já lançado", locked: false };
+        if (looksLikeTransfer(row.description)) {
+          return { row, op, info, note: "parece transferência ou fatura: não marquei para não contar duas vezes", locked: false };
+        }
+        if (account.card && row.amountCents > 0) return { row, op, info, note: "pagamento ou estorno: confira", locked: false };
+        return { row, op, info, locked: false };
       });
       setSelected(new Set(next.flatMap((line, i) => (line.locked || line.note ? [] : [i]))));
       setChosen({});
@@ -258,7 +282,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
     <div className="mt-3 flex flex-col gap-4 pb-28">
       <section className="card flex flex-col gap-3">
         <p className="text-ink-muted">
-          Escolha o extrato do banco em CSV ou OFX. O arquivo é lido no seu aparelho; só os lançamentos
+          Escolha o extrato do banco em CSV, OFX ou PDF. O arquivo é lido no seu aparelho; só os lançamentos
           que você confirmar são enviados.
         </p>
         <SelectField
@@ -274,7 +298,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
           Arquivo do extrato
           <input
             type="file"
-            accept=".csv,.ofx,.txt,text/csv,application/x-ofx"
+            accept=".csv,.ofx,.txt,.pdf,text/csv,application/x-ofx,application/pdf"
             className="field font-normal"
             onChange={(event) => {
               const input = event.target;
@@ -386,6 +410,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
                       </span>
                       <span className="block text-[0.8125rem] text-ink-muted">
                         {dayText(line.row.day)}
+                        {line.info && <span> · {line.info}</span>}
                         {line.note && <strong className="text-warning"> · {line.note}</strong>}
                       </span>
                     </span>
