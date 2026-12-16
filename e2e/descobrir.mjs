@@ -42,7 +42,7 @@ await run(3159, async ({ APP, rows, createUser, signedIn, device }) => {
   }
   check((await steps.getByText(/conta|treino/i).count()) === 0, "só os passos do que foi escolhido");
   await shot("primeiros-passos", a, false);
-  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar" }).click();
+  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: /^(Criar|Novo registro)$/ }).click();
   await dialog().getByRole("button", { name: "Tarefa", exact: true }).click();
   await dialog().getByLabel("O que precisa fazer").fill("Primeira tarefa");
   await dialog().getByRole("button", { name: "Adicionar", exact: true }).click();
@@ -234,7 +234,7 @@ await run(3159, async ({ APP, rows, createUser, signedIn, device }) => {
   await shot("hoje-360", a, false);
   await a.setViewportSize({ width: 1280, height: 860 });
   await a.goto(`${APP}/hoje`);
-  await a.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Buscar" }).click();
+  await a.getByRole("banner").getByRole("link", { name: "Buscar" }).click();
   await a.waitForURL(`${APP}/busca`);
   await shot("busca-computador", a, false);
   step("tudo cabe no celular pequeno, e no computador a busca fica no menu");

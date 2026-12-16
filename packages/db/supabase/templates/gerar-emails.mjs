@@ -23,8 +23,8 @@ const C = {
   darkInk: "#f3eddf",
   darkMuted: "#b8bdc8",
 };
-const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
-const SANS = "'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
+const SERIF = "Georgia, 'Times New Roman', serif";
+const SANS = "'Segoe UI', Helvetica, Arial, sans-serif";
 
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 

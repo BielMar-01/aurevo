@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'br.aurevo.lab'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'br.aurevo.lab'
+  minSdk 26
+  targetSdk 35
+  versionCode 1
+  versionName '1.0'
+ }
+ sourceSets.main.assets.srcDir(layout.buildDirectory.dir('demoAssets'))
+}
+def syncDemo = tasks.register('syncDemo', Sync) {
+ from(rootProject.projectDir.parentFile) {
+  include '*.js','*.html','*.css','*.webmanifest','*.svg','icones/**','treinos/**','pwa/**'
+ }
+ into(layout.buildDirectory.dir('demoAssets'))
+}
+tasks.named('preBuild').configure { dependsOn(syncDemo) }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

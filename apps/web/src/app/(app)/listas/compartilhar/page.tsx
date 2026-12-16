@@ -1,4 +1,5 @@
 import { LISTS } from "@aurevo/core";
+import { ListTabs } from "../list-tabs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/page-header";
@@ -14,6 +15,7 @@ export default async function ShareListPage() {
   if (!session) {
     return (
       <>
+        <ListTabs current="/listas/compartilhar" />
         <PageHeader title="Compartilhar uma lista" />
         <EmptyState>Isto aparece aqui quando as contas estiverem ativadas.</EmptyState>
       </>
@@ -34,6 +36,7 @@ export default async function ShareListPage() {
   if (spaces.error || lists.error || links.error) {
     return (
       <>
+        <ListTabs current="/listas/compartilhar" />
         <PageHeader title="Compartilhar uma lista" />
         <EmptyState>Não consegui carregar. Atualize a página para tentar de novo.</EmptyState>
       </>
@@ -55,6 +58,7 @@ export default async function ShareListPage() {
   }));
   return (
     <>
+      <ListTabs current="/listas/compartilhar" />
       <PageHeader title="Compartilhar uma lista" />
       <div className="mx-auto max-w-2xl">
         <Link href="/listas" className="mb-3 inline-flex min-h-11 items-center font-semibold text-brand">← Listas</Link>

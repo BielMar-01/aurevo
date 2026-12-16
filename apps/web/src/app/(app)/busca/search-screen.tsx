@@ -146,7 +146,7 @@ export function SearchScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Buscar" />
+      <PageHeader title="Buscar" subtitle="Ache qualquer coisa que você já guardou." />
       <SyncBanner {...banner} />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <label className="flex flex-col gap-1 font-semibold">

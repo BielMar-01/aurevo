@@ -413,7 +413,7 @@ export function ImportScreen({ accounts, categories, hints, today }: Props) {
 
       {lines.length > 0 && (
         // Fica à vista, acima da barra do app, enquanto a pessoa percorre a lista.
-        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 border-t-2 border-brand bg-surface-200 px-4 py-2 shadow-md sm:bottom-0 sm:left-[calc(var(--menu-width))]">
+        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[9] mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 border-t-2 border-brand bg-surface-200 px-4 py-2 shadow-md nav:bottom-0 nav:left-(--menu-width)">
           <p role="status" className="text-[0.8125rem]">
             <strong>{picked.length} selecionados</strong>
             <br />

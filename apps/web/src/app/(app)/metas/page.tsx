@@ -1,4 +1,5 @@
 import { todayInSaoPaulo } from "@aurevo/core";
+import { TaskTabs } from "../tarefas/task-tabs";
 import type { Metadata } from "next";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { loadGoals } from "@/lib/server/goals";
@@ -12,6 +13,7 @@ export default async function GoalsPage() {
   if (!session) {
     return (
       <>
+      <TaskTabs />
         <PageHeader title="Metas de vida" />
         <EmptyState>As metas aparecem aqui quando as contas estiverem ativadas.</EmptyState>
       </>
@@ -20,6 +22,7 @@ export default async function GoalsPage() {
   const { goals, candidates } = await loadGoals(session.supabase, session.userId);
   return (
     <>
+      <TaskTabs />
       <PageHeader title="Metas de vida" />
       <GoalsScreen goals={goals} candidates={candidates} today={todayInSaoPaulo()} />
     </>

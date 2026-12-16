@@ -170,7 +170,7 @@ await run(3152, async ({ APP, rows, createUser, signedIn }) => {
 
   // ---------- pelo + ----------
   await a.goto(`${APP}/treinos`);
-  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar" }).click();
+  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: /^(Criar|Novo registro)$/ }).click();
   const options = dialog().getByRole("button").filter({ hasNotText: /^$/ });
   check((await options.first().innerText()).trim() === "Ficha de treino", "em Treinos, a ficha vem primeiro");
   await shot("treinos-mais");
@@ -181,7 +181,7 @@ await run(3152, async ({ APP, rows, createUser, signedIn }) => {
   await dialogsLeft(a, 0);
   await main.getByRole("heading", { name: "Treino B" }).waitFor();
   await a.goto(`${APP}/hoje`);
-  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar" }).click();
+  await a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: /^(Criar|Novo registro)$/ }).click();
   await dialog().getByRole("button", { name: "Ficha de treino" }).waitFor();
   await closeModal(a);
   step("o + cria ficha de qualquer tela e, em Treinos, mostra essa opção primeiro");

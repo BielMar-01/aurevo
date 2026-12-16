@@ -14,7 +14,7 @@ export default async function HealthPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title="Saúde" />
+        <PageHeader title="Saúde" subtitle="Água, sono e humor do dia." />
         <EmptyState>A saúde aparece aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );
@@ -24,7 +24,7 @@ export default async function HealthPage() {
   const health = await loadHealth(session.supabase, session.userId, since);
   return (
     <>
-      <PageHeader title="Saúde" />
+      <PageHeader title="Saúde" subtitle="Água, sono e humor do dia." />
       <div className="mx-auto max-w-2xl">
         <p className="mb-4 text-[0.8125rem] text-ink-muted">
           Água, sono e humor do dia, só para você acompanhar. Nada daqui vai para o casal, a família ou os grupos. O

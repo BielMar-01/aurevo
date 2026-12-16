@@ -23,8 +23,8 @@ export default async function RoutinePage() {
   if (!data?.claims) redirect("/entrar");
   return (
     <>
+      <TaskTabs current="/tarefas/rotinas" />
       <PageHeader title="Tarefas" />
-      <TaskTabs current="/tarefas" />
       <RoutineBuilder userId={data.claims.sub} />
     </>
   );

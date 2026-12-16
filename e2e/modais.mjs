@@ -5,7 +5,7 @@ await run(3147, async ({ APP, rows, createUser, signedIn }) => {
   const A = await createUser("Teste Modal A");
   const a = await signedIn(A);
   const dialog = () => a.getByRole("dialog");
-  const plus = () => a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Criar", exact: true });
+  const plus = () => a.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: /^(Criar|Novo registro)$/ });
   const newExpense = async () => {
     await plus().click();
     await dialog().getByRole("button", { name: "Gasto", exact: true }).click();

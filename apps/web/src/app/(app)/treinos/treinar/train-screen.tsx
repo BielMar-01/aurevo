@@ -237,10 +237,10 @@ export function TrainScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      {!active && !timer && <WorkoutTabs current="/treinos/treinar" />}
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
         {/* Durante o treino, as abas saem para dar lugar ao que importa. */}
-        {!active && !timer && <WorkoutTabs current="/treinos/treinar" />}
         <SyncBanner {...banner} />
         {timer ? (
           <>

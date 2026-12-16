@@ -18,6 +18,7 @@ import { EmptyState, PageHeader } from "@/components/page-header";
 import { shortDay } from "@/lib/format-day";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { createClient } from "@/lib/supabase/server";
+import { SpaceTabs } from "../space-tabs";
 
 export const metadata: Metadata = { title: "Atividade" };
 
@@ -46,7 +47,8 @@ export default async function ActivityPage({
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Atividade" />
+        <SpaceTabs current="/espacos/atividade" />
+        <PageHeader title="Atividade" subtitle="O que aconteceu nos seus espaços." />
         <EmptyState>Entre com uma conta para ver a atividade.</EmptyState>
       </>
     );
@@ -112,7 +114,8 @@ export default async function ActivityPage({
 
   return (
     <>
-      <PageHeader title="Atividade" />
+      <SpaceTabs current="/espacos/atividade" />
+      <PageHeader title="Atividade" subtitle="O que aconteceu nos seus espaços." />
       <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
         <ArrowLeft aria-hidden className="size-5" />
         Voltar para Espaços

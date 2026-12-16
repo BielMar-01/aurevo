@@ -28,7 +28,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   if (!code || !invite || !["couple", "family", "group"].includes(invite.space_kind)) {
     return (
       <>
-        <PageHeader title="Convite" />
+        <PageHeader title="Convite" subtitle="Alguém quer compartilhar um espaço com você." />
         <EmptyState>
           Este convite não vale mais ou o código está errado. Peça um novo ou veja{" "}
           <Link href="/espacos" className="font-semibold text-brand underline">
@@ -43,7 +43,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   if (invite.space_kind === "group") {
     return (
       <>
-        <PageHeader title="Convite" />
+        <PageHeader title="Convite" subtitle="Alguém quer compartilhar um espaço com você." />
         <div className="card mx-auto flex max-w-xl flex-col gap-3">
           <Heading level={2} className="break-words">
             {invite.inviter_name} convidou você para um grupo
@@ -66,7 +66,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   if (invite.space_kind === "family") {
     return (
       <>
-        <PageHeader title="Convite" />
+        <PageHeader title="Convite" subtitle="Alguém quer compartilhar um espaço com você." />
         <div className="card mx-auto flex max-w-xl flex-col gap-3">
           <Heading level={2} className="break-words">
             {invite.inviter_name} convidou você para uma Família
@@ -96,7 +96,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
 
   return (
     <>
-      <PageHeader title="Convite" />
+      <PageHeader title="Convite" subtitle="Alguém quer compartilhar um espaço com você." />
       <div className="card mx-auto flex max-w-xl flex-col gap-3">
         <Heading level={2} className="break-words">
           {invite.inviter_name} convidou você para um Casal

@@ -38,7 +38,7 @@ export default async function NotificationsPage() {
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Avisos" />
+        <PageHeader title="Avisos" subtitle="Lembretes e alertas que importam." />
         <EmptyState>Entre com uma conta para configurar os avisos.</EmptyState>
       </>
     );
@@ -74,7 +74,7 @@ export default async function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="Avisos" />
+      <PageHeader title="Avisos" subtitle="Lembretes e alertas que importam." />
       <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
         <ArrowLeft aria-hidden className="size-5" />
         Voltar para Espaços

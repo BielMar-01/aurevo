@@ -332,6 +332,9 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         devotionalDays = [...days].sort();
         break;
       }
+      case "saveJournal":
+        // O texto não faz parte dos dados de Hoje: a tela o lê do servidor e do rascunho do aparelho.
+        break;
       case "setCoupleDay": {
         // Sem espaço de Casal, nada acontece; e só vale no espaço que a tela mostra.
         if (!coupleDay || coupleDay.spaceId !== op.itemId) break;

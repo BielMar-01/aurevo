@@ -13,7 +13,7 @@ export default async function CarePage() {
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Casa e pets" />
+        <PageHeader title="Casa e pets" subtitle="Cuidados do lar e dos bichinhos." />
         <EmptyState>Casa e pets aparecem aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );

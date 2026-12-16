@@ -26,7 +26,7 @@ export function SkeletonCard({ rows = 3 }: { rows?: number }) {
 /** Uma tela inteira em carregamento: dois cartões. */
 export function ScreenSkeleton({ cards = 2 }: { cards?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-live="polite" className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div role="status" aria-busy="true" aria-live="polite" className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <span className="sr-only">Carregando…</span>
       {Array.from({ length: cards }, (_, i) => (
         <SkeletonCard key={i} rows={i === 0 ? 4 : 3} />

@@ -29,7 +29,7 @@ await run(3142, async ({ APP, db, rows, createUser, device, signedIn, state }) =
   await a.getByRole("heading", { level: 1, name: /^Hoje/ }).waitFor();
   await a.getByText(/(Bom dia|Boa tarde|Boa noite), Teste\. Tudo em dia por hoje\./).waitFor();
   const fonts = await a.evaluate(async () => { await document.fonts.ready; return [getComputedStyle(document.querySelector("h1")).fontFamily, getComputedStyle(document.body).fontFamily]; });
-  check(/Newsreader/.test(fonts[0]) && /Plex/.test(fonts[1]), "fontes novas: " + fonts.join(" / "));
+  check(/Georgia/.test(fonts[0]) && /Segoe UI/.test(fonts[1]), "fontes novas: " + fonts.join(" / "));
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/base-hoje.png` });
   step("visual novo, em modo claro por padrão mesmo com o aparelho no escuro");
 
@@ -150,18 +150,18 @@ await run(3142, async ({ APP, db, rows, createUser, device, signedIn, state }) =
   await a.goto(`${APP}/hoje`);
   const nav = a.getByRole("navigation", { name: "Principal" });
   const width = async () => Math.round((await nav.boundingBox()).width);
-  check((await width()) === 248, "menu aberto: " + (await width()));
+  check((await width()) === 232, "menu aberto: " + (await width()));
   await nav.getByRole("button", { name: "Sair da conta" }).waitFor();
   await nav.getByRole("button", { name: "Fechar menu" }).click();
   await until(async () => (await width()) === 76, "menu recolhido");
-  for (const name of ["Hoje", "Tarefas", "Hábitos", "Dinheiro", "Espaços", "Perfil"]) await nav.getByRole("link", { name, exact: true }).waitFor();
+  for (const name of ["Hoje", "Tarefas", "Hábitos", "Dinheiro", "Espaços", "Ajustes"]) await nav.getByRole("link", { name, exact: true }).waitFor();
   await a.reload();
   await until(async () => (await width()) === 76, "continua recolhido");
   const left = await a.evaluate(() => document.querySelector("main").getBoundingClientRect().left);
   check(left >= 76 && left < 248, "o conteúdo usa o espaço: " + left);
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/base-menu-fechado.png` });
   await nav.getByRole("button", { name: "Abrir menu" }).click();
-  await until(async () => (await width()) === 248, "menu aberto de novo");
+  await until(async () => (await width()) === 232, "menu aberto de novo");
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/base-desktop.png` });
   await nav.getByRole("button", { name: "Sair da conta" }).click();
   await a.waitForURL(`${APP}/entrar`);

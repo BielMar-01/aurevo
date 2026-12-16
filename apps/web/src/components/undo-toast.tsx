@@ -10,18 +10,18 @@ export function UndoToast() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4 sm:bottom-6 sm:pl-(--menu-width)"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(6.5rem+var(--safe-bottom))] z-40 flex justify-center px-4 nav:bottom-6 nav:pl-(--menu-width)"
     >
       {undo && (
         <div
           key={undo.key}
-          className="animate-slide-up pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border border-l-4 border-ink border-l-aura bg-note py-1 pr-1 pl-4 shadow-lg"
+          className="animate-slide-up pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-md border-l-4 border-l-aura bg-brand-deep py-1 text-on-brand-deep pr-1 pl-4 shadow-lg"
         >
           <p className="min-w-0 flex-1 py-2 break-words">{undo.message}</p>
           {undo.run && (
             <button
               type="button"
-              className="min-h-11 shrink-0 px-2 font-semibold text-brand underline"
+              className="min-h-11 shrink-0 px-2 font-semibold text-aura underline"
               onClick={() => {
                 dismissUndo();
                 undo.run!();

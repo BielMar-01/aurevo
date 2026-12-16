@@ -16,7 +16,7 @@ export default async function ExercisesPage({
   if (!session) {
     return (
       <>
-        <PageHeader title="Treinos" />
+        <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
         <EmptyState>Os exercícios aparecem aqui quando as contas estiverem ativadas.</EmptyState>
       </>
     );
@@ -28,9 +28,9 @@ export default async function ExercisesPage({
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <WorkoutTabs current="/treinos/exercicios" />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
-        <WorkoutTabs current="/treinos/exercicios" />
         <ExerciseLibrary
           exercises={exercises}
           initialText={(await searchParams).busca?.slice(0, 60)}

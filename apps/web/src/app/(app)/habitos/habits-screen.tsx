@@ -1,6 +1,7 @@
 "use client";
 
 import { defaultSpace, inArea, sortHabits, type Habit, type Tracker } from "@aurevo/core";
+import { TaskTabs } from "../tarefas/task-tabs";
 import { useSyncExternalStore } from "react";
 import { AreaChips } from "@/components/area-chips";
 import { useArea } from "@/lib/use-area";
@@ -41,6 +42,7 @@ export function HabitsScreen({ userId }: { userId: string }) {
 
   return (
     <>
+      <TaskTabs />
       <PageHeader title="Hábitos" />
       <SyncBanner {...banner} />
       {view && detail ? (

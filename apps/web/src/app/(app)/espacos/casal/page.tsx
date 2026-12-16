@@ -20,6 +20,7 @@ import { shortDay } from "@/lib/format-day";
 import { loadSharedSpaces } from "@/lib/server/couple";
 import { AnswerForm } from "./answer-form";
 import { createClient } from "@/lib/supabase/server";
+import { SpaceTabs } from "../space-tabs";
 
 export const metadata: Metadata = { title: "Dias do casal" };
 
@@ -69,7 +70,8 @@ export default async function CoupleHistoryPage() {
   if (!supabase) {
     return (
       <>
-        <PageHeader title="Dias do casal" />
+        <SpaceTabs current="/espacos/casal" />
+        <PageHeader title="Dias do casal" subtitle="Perguntas e momentos a dois." />
         <EmptyState>Entre com uma conta para ver o histórico.</EmptyState>
       </>
     );
@@ -127,7 +129,8 @@ export default async function CoupleHistoryPage() {
 
   return (
     <>
-      <PageHeader title="Dias do casal" />
+      <SpaceTabs current="/espacos/casal" />
+      <PageHeader title="Dias do casal" subtitle="Perguntas e momentos a dois." />
       <Link href="/espacos" className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
         <ArrowLeft aria-hidden className="size-5" />
         Voltar para Espaços

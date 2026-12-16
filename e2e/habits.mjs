@@ -32,7 +32,7 @@ await run(3141, async ({ APP, rows, createUser, device, submitLogin, signedIn, s
   await a.getByRole("navigation", { name: "Tarefas, listas e agenda" }).getByRole("link", { name: "Listas" }).click();
   await a.waitForURL(`${APP}/listas`);
   await a.getByRole("button", { name: "Adicionar item", exact: true }).waitFor();
-  check((await nav(a).getByRole("link", { name: "Tarefas" }).getAttribute("aria-current")) === "true", "Listas faz parte de Tarefas");
+  check((await nav(a).getByRole("link", { name: "Listas" }).getAttribute("aria-current")) === "page", "Listas tem o seu lugar no menu");
   step("menu novo: Tarefas com a aba Listas, Hábitos, e Espaços no topo");
 
   // ---------- casal ----------

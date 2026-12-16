@@ -1,10 +1,9 @@
-import { Heading } from "@/components/ui";
-import { calculateFreeMoney } from "@aurevo/core";
+import { Heading, Stat, StatGrid } from "@/components/ui";
+import { calculateFreeMoney, formatBRL } from "@aurevo/core";
 import { Circle, CircleCheck, Lock, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { FreeMoneyCard } from "@/components/free-money-card";
 import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_FREE_MONEY, DEMO_TASKS } from "./demo-data";
@@ -34,7 +33,14 @@ export default async function TodayPage() {
     <>
       <PageHeader title="Hoje" aside={formatToday()} />
       <div className="flex flex-col gap-4">
-        <FreeMoneyCard result={calculateFreeMoney(DEMO_FREE_MONEY)} />
+        <StatGrid columns={2}>
+          <Stat tone="deep" label="Dinheiro realmente livre" value={formatBRL(calculateFreeMoney(DEMO_FREE_MONEY).freeCents)} note="Até o fim do mês" />
+          <Stat
+            label="Tarefas"
+            value={`${DEMO_TASKS.filter((t) => t.done).length} / ${DEMO_TASKS.length}`}
+            progress={{ value: DEMO_TASKS.filter((t) => t.done).length, max: DEMO_TASKS.length, label: "Tarefas de hoje feitas" }}
+          />
+        </StatGrid>
         <section className="card">
           <Heading level={2}>Agenda e tarefas</Heading>
           <ul className="mt-2 divide-y divide-line">

@@ -235,9 +235,9 @@ export function SavedScreen({ userId }: { userId: string }) {
 
   return (
     <>
-      <PageHeader title="Treinos" />
+      <WorkoutTabs current={tab === "exercicios" ? "/treinos/exercicios" : "/treinos"} />
+      <PageHeader title="Treinos" subtitle="Fichas, treino e evolução." />
       <div className="mx-auto max-w-2xl">
-        <WorkoutTabs current={tab === "exercicios" ? "/treinos/exercicios" : "/treinos"} />
         <SyncBanner {...banner} />
         {!view ? (
           <NoDataState loading={loading} />

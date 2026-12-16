@@ -47,7 +47,7 @@ export default async function SettingsPage() {
   const admin = supabase ? await isAdmin(supabase) : false;
   return (
     <>
-      <PageHeader title="Configurações" />
+      <PageHeader title="Configurações" subtitle="Aparência, conta, dinheiro e o que mais for seu." />
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {GROUPS.map((group) => (
           <section key={group.title} aria-label={group.title} className="card py-2">

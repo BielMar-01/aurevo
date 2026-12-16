@@ -35,9 +35,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/hoje" className="flex min-h-11 items-center font-semibold text-brand underline">
           Voltar ao aplicativo
         </Link>
-        <nav aria-label="Administração" className="flex w-full flex-wrap gap-x-1 border-b border-line">
+        <nav aria-label="Administração" className="flex w-full flex-wrap gap-1.5 pt-2">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="flex min-h-11 items-center px-3 font-semibold text-ink-muted hover:text-ink">
+            <Link key={link.href} href={link.href} className="chip">
               {link.label}
             </Link>
           ))}
