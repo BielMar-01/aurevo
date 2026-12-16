@@ -150,6 +150,15 @@ export interface WorkoutData {
 
 export const RECENT_WORKOUTS = 10;
 
+/** Um texto do diário ou da reflexão do devocional (RN-216). */
+export interface JournalData {
+  kind: "diary" | "devotional";
+  /** AAAA-MM-DD. */
+  day: string;
+  body: string;
+  updatedAt: string;
+}
+
 export interface TodayData {
   /** Já passou pela recepção. Ausente no que foi guardado antes dela: vale como já recebida. */
   welcomed?: boolean;
@@ -167,6 +176,8 @@ export interface TodayData {
   devotional?: boolean;
   /** Os dias em que a pessoa fez o devocional. Só vem com o devocional ligado. */
   devotionalDays?: string[];
+  /** Diário e reflexões dos últimos dias, para abrir sem internet. Ausente no que foi guardado antes. */
+  journal?: JournalData[];
   /** Só em quem está num espaço de Casal: o que cada um já marcou no Dia do casal. */
   coupleDay?: { spaceId: string; mine: CoupleMark[]; partner: CoupleMark[]; answers?: CoupleAnswer[] } | null;
   tasks: Task[];

@@ -125,6 +125,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
   let workouts = data.workouts;
   let devotionalDays = data.devotionalDays ?? [];
   let coupleDay = data.coupleDay;
+  let journal = data.journal;
 
   for (const op of withoutUndone(operations)) {
     switch (op.type) {
@@ -332,9 +333,13 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
         devotionalDays = [...days].sort();
         break;
       }
-      case "saveJournal":
-        // O texto não faz parte dos dados de Hoje: a tela o lê do servidor e do rascunho do aparelho.
+      case "saveJournal": {
+        if (journal === undefined) break;
+        const others = journal.filter((entry) => entry.kind !== op.kind || entry.day !== op.day);
+        // Texto vazio apaga o dia, como no servidor.
+        journal = op.body === "" ? others : [...others, { kind: op.kind, day: op.day, body: op.body, updatedAt: "" }];
         break;
+      }
       case "setCoupleDay": {
         // Sem espaço de Casal, nada acontece; e só vale no espaço que a tela mostra.
         if (!coupleDay || coupleDay.spaceId !== op.itemId) break;
@@ -445,6 +450,7 @@ export function applyOperations(data: TodayData, operations: Operation[]): Today
     ...(workouts ? { workouts } : {}),
     ...(data.devotional ? { devotionalDays } : {}),
     ...(coupleDay ? { coupleDay } : {}),
+    ...(journal ? { journal } : {}),
     ...(data.lists === undefined && lists.size === 0 ? {} : { lists: [...lists.values()] }),
   };
 }

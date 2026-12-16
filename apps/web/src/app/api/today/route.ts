@@ -61,6 +61,21 @@ export async function GET(request: Request) {
     : null;
   const devotionalDays = (devotionalRows?.data ?? []).map((row) => String(row.day));
 
+  // Diário e reflexões dos últimos dias vão junto, para abrir as telas sem internet (RN-216).
+  const journalRows = await supabase
+    .from("journal_entries")
+    .select("kind, day, body, updated_at")
+    .eq("user_id", userId)
+    .gte("day", addDaysTo(todayInSaoPaulo(), -60))
+    .order("day", { ascending: false })
+    .limit(200);
+  const journal = (journalRows.data ?? []).map((row) => ({
+    kind: row.kind as "diary" | "devotional",
+    day: String(row.day),
+    body: String(row.body),
+    updatedAt: String(row.updated_at),
+  }));
+
   // Dia do casal: o que cada um marcou nos últimos dias. Só para quem está num espaço de Casal.
   const coupleMarks = couple
     ? await supabase
@@ -318,6 +333,7 @@ export async function GET(request: Request) {
     dayPeriods: profile.data.day_periods,
     ...(profile.data.devotional ? { devotional: true, devotionalDays } : {}),
     coupleDay,
+    journal,
     firstName: firstNameOf(String(profile.data.display_name)),
   };
 
