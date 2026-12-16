@@ -63,3 +63,13 @@ Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` feito. Ordem de ataque sug
 | 2026-12-15 (5) | C2 (alerta de recusas), C3 (workflow de migração, falta configurar no GitHub), B6 (`defer-row`). | Você: C4 e configurar C3. Eu: sync incremental e B3. |
 | 2026-12-15 (5) | C2 (alerta de recusas), C3 (workflow de migração, falta configurar no GitHub), B6 (`defer-row`). | Você: C4 e configurar C3. Eu: sync incremental e B3. |
 | 2026-12-15 (4) | B2: IndexedDB em partes, migração v1→v2, testes. | Conferir B2 num aparelho real; sync incremental (A4b); B3 (Realtime). |
+
+## F. Ideias novas (2026-12-16)
+- [x] **Gastos que se repetem** (RN-222): lista no Planejamento, só leitura.
+- Já existiam, conferido: comparação do mês com o anterior por categoria (Fechamento), progressão de carga no treino (RN-205), divisão de despesas e acerto do Casal, atalhos do ícone no Android (manifest).
+- [ ] Diário com contexto (treino, hábitos e gasto do dia ao lado do texto) e "um ano atrás".
+- [ ] Metas ligadas a hábitos e dinheiro, com progresso automático.
+- [ ] Backup: baixar tudo já existe em `/api/export`; falta **importar de volta**.
+- [ ] Entrada pelo compartilhar do Android (`share_target`): precisa mexer no app TWA e testar em aparelho.
+- [ ] Modo foco com estatística por área.
+- [ ] Captura por foto de nota fiscal ou áudio (decisão de custo e privacidade).

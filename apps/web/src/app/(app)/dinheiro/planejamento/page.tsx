@@ -11,6 +11,7 @@ import { MoneyTabs } from "../money-tabs";
 import { saveBudget } from "../planning-actions";
 import { ModalButton, Section, toOptions } from "../ui";
 import { GoalsSection } from "./goals-section";
+import { RecurringSection } from "./recurring-section";
 
 export const metadata: Metadata = { title: "Planejamento" };
 
@@ -65,6 +66,9 @@ export default async function PlanningPage() {
           homes={money.homes}
         />
         <BudgetsSection {...money} />
+      </div>
+      <div className="mt-4">
+        <RecurringSection supabase={session.supabase} userId={session.userId} today={money.today} />
       </div>
       <Link
         href="/configuracoes/dinheiro"
